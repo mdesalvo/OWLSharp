@@ -819,6 +819,55 @@ public class OWLReasonerTest
     }
 
     [TestMethod]
+    public async Task ShouldMergeEveryInferenceIntoOntologyWhenFactPhaseStopsAtIterationCapAsync()
+    {
+        //Cascading property chains: each one needs the assertion entailed by the previous one, so a cap of 1 iteration stops the Fact phase with inferences still to come
+        OWLObjectProperty step = new OWLObjectProperty(new RDFResource("ex:step"));
+        OWLObjectProperty reach1 = new OWLObjectProperty(new RDFResource("ex:reach1"));
+        OWLObjectProperty reach2 = new OWLObjectProperty(new RDFResource("ex:reach2"));
+        OWLObjectProperty reach3 = new OWLObjectProperty(new RDFResource("ex:reach3"));
+        OWLNamedIndividual[] stops = Enumerable.Range(0, 4).Select(i => new OWLNamedIndividual(new RDFResource($"ex:stop{i}"))).ToArray();
+        OWLOntology ontology = new OWLOntology
+        {
+            ObjectPropertyAxioms = [
+                new OWLSubObjectPropertyOf(new OWLObjectPropertyChain([reach1, step]), reach2),
+                new OWLSubObjectPropertyOf(new OWLObjectPropertyChain([reach2, step]), reach3)
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(reach1, stops[0], stops[1]),
+                new OWLObjectPropertyAssertion(step, stops[1], stops[2]),
+                new OWLObjectPropertyAssertion(step, stops[2], stops[3])
+            ]
+        };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment ] };
+
+        OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { MaxAllowedIterations = 1 });
+
+        Assert.AreEqual(1u, report.IterationsPerformed);
+        Assert.IsFalse(report.ReachedFixpoint);
+        Assert.IsNotEmpty(report.Inferences);
+        Assert.IsTrue(report.Inferences.TrueForAll(inf => IsMergedIntoOntology(ontology, inf)));
+    }
+
+    [TestMethod]
+    public async Task ShouldMergeEveryInferenceIntoOntologyWithoutIterativeReasoningAsync()
+    {
+        OWLOntology ontology = BuildSchemaThenFactDomainPropagationOntology();
+        OWLReasoner reasoner = new OWLReasoner { Rules = [
+            OWLEnums.OWLReasonerRules.SchemaPropertyDomainEntailment,
+            OWLEnums.OWLReasonerRules.FactObjectPropertyDomainEntailment ] };
+
+        OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { EnableIterativeReasoning = false });
+
+        //One Schema-tier inference and one Fact-tier inference: neither is followed by a further round
+        Assert.AreEqual(1u, report.SchemaClosureRounds);
+        Assert.AreEqual(1u, report.IterationsPerformed);
+        Assert.IsNotEmpty(report.Inferences.OfType<OWLInference>().Where(inf => inf.Axiom is OWLObjectPropertyDomain).ToList());
+        Assert.IsNotEmpty(report.Inferences.Where(inf => inf.Axiom is OWLClassAssertion).ToList());
+        Assert.IsTrue(report.Inferences.TrueForAll(inf => IsMergedIntoOntology(ontology, inf)));
+    }
+
+    [TestMethod]
     public async Task ShouldEntailObjectPropertyChainWithDefaultReasonerAsync()
     {
         OWLOntology ontology = new OWLOntology
@@ -1717,6 +1766,15 @@ public class OWLReasonerTest
     }
 
     #region Tests (Two-phase Schema/Fact engine)
+
+    //Checks the inferred axiom against the axioms of the ontology by signature, whatever the axiom list holding it
+    private static bool IsMergedIntoOntology(OWLOntology ontology, OWLInference inference)
+        => ontology.AssertionAxioms.Cast<OWLAxiom>()
+                   .Concat(ontology.ClassAxioms)
+                   .Concat(ontology.ObjectPropertyAxioms)
+                   .Concat(ontology.DataPropertyAxioms)
+                   .Concat(ontology.AnnotationAxioms)
+                   .Any(axiom => string.Equals(axiom.GetXML(), inference.Axiom.GetXML(), System.StringComparison.Ordinal));
 
     //Builds an ontology where a Schema-tier rule (SchemaPropertyDomainEntailment: ObjectPropertyDomain(OP,C1) ^
     //SubClassOf(C1,C2) -> ObjectPropertyDomain(OP,C2)) must first materialize a NEW ObjectPropertyDomain(OP,C2)
