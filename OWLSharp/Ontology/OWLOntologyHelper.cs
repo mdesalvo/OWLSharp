@@ -221,6 +221,8 @@ namespace OWLSharp.Ontology
                     void LoadDeclarations(OWLOntology ont)
                     {
                         HashSet<string> namedIndividuals = new HashSet<string>();
+                        HashSet<string> owlTypedPropertyIRIs = new HashSet<string>();
+                        HashSet<string> rdfTypedPropertyIRIs = new HashSet<string>();
 
                         //Class, Datatype, ObjectProperty, DataProperty, AnnotationProperty, NamedIndividual
                         foreach (RDFTriple typeTriple in typeGraph.Where(t => !((RDFResource)t.Subject).IsBlank))
@@ -244,18 +246,27 @@ namespace OWLSharp.Ontology
                             if (typeTriple.Object.Equals(RDFVocabulary.OWL.OBJECT_PROPERTY))
                             {
                                 ont.DeclarationAxioms.Add(new OWLDeclaration(((RDFResource)typeTriple.Subject).ToEntity<OWLObjectProperty>()));
+                                owlTypedPropertyIRIs.Add(typeTriple.Subject.ToString());
                                 continue;
                             }
 
                             if (typeTriple.Object.Equals(RDFVocabulary.OWL.DATATYPE_PROPERTY))
                             {
                                 ont.DeclarationAxioms.Add(new OWLDeclaration(((RDFResource)typeTriple.Subject).ToEntity<OWLDataProperty>()));
+                                owlTypedPropertyIRIs.Add(typeTriple.Subject.ToString());
                                 continue;
                             }
 
                             if (typeTriple.Object.Equals(RDFVocabulary.OWL.ANNOTATION_PROPERTY))
                             {
                                 ont.DeclarationAxioms.Add(new OWLDeclaration(((RDFResource)typeTriple.Subject).ToEntity<OWLAnnotationProperty>()));
+                                owlTypedPropertyIRIs.Add(typeTriple.Subject.ToString());
+                                continue;
+                            }
+
+                            if (typeTriple.Object.Equals(RDFVocabulary.RDF.PROPERTY))
+                            {
+                                rdfTypedPropertyIRIs.Add(typeTriple.Subject.ToString());
                                 continue;
                             }
 
@@ -264,6 +275,12 @@ namespace OWLSharp.Ontology
                                 namedIndividuals.Add(typeTriple.Subject.ToString());
                             }
                         }
+
+                        //A property typed rdf:Property alone has no OWL2 declaration: the mapping leaves it out, so the loss is reported
+                        //(the built-in annotation properties are implicitly declared and lose nothing)
+                        foreach (string rdfTypedPropertyIRI in rdfTypedPropertyIRIs.Where(iri => !owlTypedPropertyIRIs.Contains(iri)
+                                                                                                  && !BuiltInAnnotationProperties.Any(builtIn => string.Equals(builtIn.ToString(), iri, StringComparison.Ordinal))))
+                            OWLEvents.RaiseWarning($"Property '{rdfTypedPropertyIRI}' is typed rdf:Property only, so it is left out of the ontology together with its domain, range and assertions: type it as owl:ObjectProperty, owl:DatatypeProperty or owl:AnnotationProperty to keep it");
 
                         //NamedIndividual (undeclared, type-inferred via SPARQL): the members of an owl:Class, of an rdfs:Class (declared as a class too) or of an owl:Restriction
                         RDFSelectQuery namedIdvQuery = new RDFSelectQuery()
@@ -1254,13 +1271,18 @@ namespace OWLSharp.Ontology
                         //The annotations of the ontology IRI are the header ones, which are read as ontology annotations
                         RDFResource ontologyIRI = new RDFResource(ont.IRI);
 
-                        //Anonymous individuals found in the assertions already loaded, on either side of a property assertion: Mapping 3.2.5 annotates
+                        //Anonymous individuals found in the assertions already loaded: class assertions, positive and negative property assertions
+                        //(on either side of an object one) and same or different individuals assertions. Mapping 3.2.5 annotates
                         //"each blank node or IRI x such that x is not in RIND", but this loader does not consume the triples of class expressions
                         //and lists (which the Mapping removes before this step) so the blanks of those must stay out: only the individuals are taken
                         HashSet<string> anonymousIndividualIRIs = new HashSet<string>(
                             ont.AssertionAxioms.OfType<OWLClassAssertion>().Select(asn => asn.IndividualExpression)
                                 .Concat(ont.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().SelectMany(asn => new[] { asn.SourceIndividualExpression, asn.TargetIndividualExpression }))
                                 .Concat(ont.AssertionAxioms.OfType<OWLDataPropertyAssertion>().Select(asn => asn.IndividualExpression))
+                                .Concat(ont.AssertionAxioms.OfType<OWLSameIndividual>().SelectMany(asn => asn.IndividualExpressions))
+                                .Concat(ont.AssertionAxioms.OfType<OWLDifferentIndividuals>().SelectMany(asn => asn.IndividualExpressions))
+                                .Concat(ont.AssertionAxioms.OfType<OWLNegativeObjectPropertyAssertion>().SelectMany(asn => new[] { asn.SourceIndividualExpression, asn.TargetIndividualExpression }))
+                                .Concat(ont.AssertionAxioms.OfType<OWLNegativeDataPropertyAssertion>().Select(asn => asn.IndividualExpression))
                                 .OfType<OWLAnonymousIndividual>()
                                 .Select(anonymousIndividual => anonymousIndividual.GetIRI().ToString()), StringComparer.Ordinal);
 

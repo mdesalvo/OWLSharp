@@ -360,6 +360,31 @@ public class OWLClassAxiomHelperTest
     }
 
     [TestMethod]
+    public void ShouldGetDisjointClassesFromDisjointUnion()
+    {
+        OWLClass wine = new OWLClass(new RDFResource("ex:Wine"));
+        OWLClass stillWine = new OWLClass(new RDFResource("ex:StillWine"));
+        OWLClass sparklingWine = new OWLClass(new RDFResource("ex:SparklingWine"));
+        OWLClass redStillWine = new OWLClass(new RDFResource("ex:RedStillWine"));
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLDisjointUnion(wine, [ stillWine, sparklingWine ]),
+                new OWLEquivalentClasses([ redStillWine, stillWine ])
+            ]
+        };
+
+        //The parts of the union are pairwise disjoint (while the union is not disjoint with its parts)
+        Assert.IsTrue(ontology.CheckAreDisjointClasses(stillWine, sparklingWine));
+        Assert.IsTrue(ontology.CheckAreDisjointClasses(sparklingWine, stillWine));
+        Assert.IsFalse(ontology.CheckAreDisjointClasses(wine, stillWine));
+        Assert.IsFalse(ontology.CheckAreDisjointClasses(stillWine, wine));
+
+        //A class equivalent to a part is disjoint with the other part
+        Assert.IsTrue(ontology.CheckAreDisjointClasses(redStillWine, sparklingWine));
+    }
+
+    [TestMethod]
     public void ShouldGetDisjointClasses()
     {
         OWLOntology ontology = new OWLOntology

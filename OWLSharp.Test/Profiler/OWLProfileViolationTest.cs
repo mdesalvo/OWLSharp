@@ -38,6 +38,18 @@ public class OWLProfileViolationTest
     }
 
     [TestMethod]
+    public void ShouldRenderViolationAsOneLine()
+    {
+        OWLProfileViolation violation = new OWLProfileViolation(
+            OWLEnums.OWLProfiles.EL,
+            "rulename",
+            "this construct is not admitted in EL.",
+            "remove it or switch to a less restrictive profile.");
+
+        Assert.AreEqual("EL rulename: this construct is not admitted in EL. Suggestion: remove it or switch to a less restrictive profile.", violation.ToString());
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnCreatingViolationWithNullRuleName()
         => Assert.ThrowsExactly<OWLException>(() => _ = new OWLProfileViolation(OWLEnums.OWLProfiles.EL, null, "description", "suggestion"));
 

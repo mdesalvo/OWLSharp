@@ -387,9 +387,24 @@ namespace OWLSharp.Ontology
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public Task ToFileAsync(OWLEnums.OWLFormats owlFormat, string outputFile, bool includeInferences=true)
-            => string.IsNullOrWhiteSpace(outputFile)
-                ? throw new OWLException($"Cannot write ontology to file because given '{nameof(outputFile)}' parameter is null or empty")
-                : ToStreamAsync(owlFormat, new FileStream(outputFile, FileMode.Create), includeInferences);
+        {
+            if (string.IsNullOrWhiteSpace(outputFile))
+                throw new OWLException($"Cannot write ontology to file because given '{nameof(outputFile)}' parameter is null or empty");
+
+            //An uncreatable path (missing folder or denied access) is reported with the library exception instead of a bare IOException
+            FileStream fileStream;
+            try
+            {
+                fileStream = new FileStream(outputFile, FileMode.Create);
+            }
+            catch (Exception ex)
+            {
+                throw new OWLException($"Cannot write ontology to file because: {ex.Message}", ex);
+            }
+
+            //The stream export takes ownership of the file stream
+            return ToStreamAsync(owlFormat, fileStream, includeInferences);
+        }
 
         /// <summary>
         /// Exports this ontology to a stream serialized in the given format (includes inferred axioms by default)

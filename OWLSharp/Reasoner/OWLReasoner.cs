@@ -70,7 +70,8 @@ namespace OWLSharp.Reasoner
         /// configured on the ontology) against the now-schema-stable ontology, under the existing iterative/capped
         /// fixpoint logic (see <see cref="OWLReasonerOptions"/>). If <see cref="OWLReasonerOptions.ForceRLFixpointConvergence"/>
         /// is explicitly opted into, see <see cref="DetermineMaxAllowedIterationsAsync"/> for how the Fact-phase cap
-        /// is (or isn't) relaxed.
+        /// is (or isn't) relaxed.<br/><br/>
+        /// Every inference of the report is merged into the given ontology.
         /// </summary>
         /// <returns>The report collecting the discovered inferences and the Fact-phase fixpoint iteration metrics</returns>
         public async Task<OWLReasonerReport> ApplyToOntologyAsync(OWLOntology ontology, OWLReasonerOptions reasonerOptions=null)
@@ -101,24 +102,19 @@ namespace OWLSharp.Reasoner
                 {
                     OWLEvents.RaiseInfo("Launching Schema phase (T-Box closure)...");
 
-                    // Execute the first round of T-Box (schema closure) reasoning
-                    List<OWLInference> roundInferences = await ExecuteRulesAsync(ontology, schemaRules, includeSWRLRules: false);
-                    schemaClosureRounds = 1;
-                    schemaInferences.AddRange(roundInferences);
-
-                    // Iterate the subsequent rounds of T-Box (schema closure) reasoning, if enabled.
-                    // At each round, schema inferences are phisically merged into the ontology
-                    if (reasonerOptions.EnableIterativeReasoning)
+                    // Run the rounds of T-Box (schema closure) reasoning: the first one always happens and the
+                    // following ones only if iterative reasoning is enabled and the previous round found something new.
+                    // Every round merges its inferences into the ontology, so the next round sees them and the
+                    // ontology holds every schema inference of the report even when the loop stops after one round
+                    List<OWLInference> roundInferences;
+                    do
                     {
-                        while (roundInferences.Count > 0)
-                        {
-                            MergeInferences(ontology, roundInferences);
-
-                            roundInferences = await ExecuteRulesAsync(ontology, schemaRules, includeSWRLRules: false);
-                            schemaClosureRounds++;
-                            schemaInferences.AddRange(roundInferences);
-                        }
+                        roundInferences = await ExecuteRulesAsync(ontology, schemaRules, includeSWRLRules: false);
+                        schemaClosureRounds++;
+                        schemaInferences.AddRange(roundInferences);
+                        MergeInferences(ontology, roundInferences);
                     }
+                    while (reasonerOptions.EnableIterativeReasoning && roundInferences.Count > 0);
 
                     OWLEvents.RaiseInfo($"Completed Schema phase in {schemaClosureRounds} round(s) => {schemaInferences.Count} inferences");
                 }
@@ -188,8 +184,8 @@ namespace OWLSharp.Reasoner
         }
 
         /// <summary>
-        /// Executes a single Fact-tier (+ SWRL) reasoning iteration and, if iterative reasoning is enabled and new
-        /// knowledge was found, recurses until fixpoint or <see cref="OWLReasonerOptions.MaxAllowedIterations"/> is reached.
+        /// Executes a single Fact-tier (+ SWRL) reasoning iteration, merges its inferences into the ontology and,
+        /// if iterative reasoning is enabled and new knowledge was found, recurses until fixpoint or <see cref="OWLReasonerOptions.MaxAllowedIterations"/> is reached.
         /// </summary>
         private static async Task<(List<OWLInference> Inferences, uint IterationsPerformed, bool ReachedFixpoint)> IterateFactPhaseAsync(
             OWLOntology ontology, OWLReasonerOptions reasonerOptions, List<OWLEnums.OWLReasonerRules> factRules)
@@ -197,6 +193,13 @@ namespace OWLSharp.Reasoner
             // Run one Fact-tier (+ SWRL) round against the ontology's current state (schema already closed, plus
             // whatever the previous Fact-phase rounds have merged in so far)
             List<OWLInference> inferences = await ExecuteRulesAsync(ontology, factRules, includeSWRLRules: true);
+
+            OWLEvents.RaiseInfo($"Merging inferences after Fact-phase iteration {reasonerOptions.CurrentIteration}...");
+
+            // Fold this round's inferences into the ontology after every iteration: the next round sees them as regular
+            // axioms (e.g. a freshly inferred ClassAssertion becoming usable by another Fact rule) and the ontology
+            // holds every inference of the report even when the phase stops at this round
+            MergeInferences(ontology, inferences);
 
             //This iteration is the one currently in progress: record it as the (so far) last performed iteration
             uint iterationsPerformed = reasonerOptions.CurrentIteration;
@@ -208,12 +211,6 @@ namespace OWLSharp.Reasoner
                  && inferences.Count > 0
                  && reasonerOptions.CurrentIteration < reasonerOptions.MaxAllowedIterations)
             {
-                OWLEvents.RaiseInfo($"Merging inferences after Fact-phase iteration {reasonerOptions.CurrentIteration}...");
-
-                // Fold this round's inferences into the ontology so the next round's rule execution can see them
-                // as regular axioms (e.g. a freshly inferred ClassAssertion becoming usable by another Fact rule)
-                MergeInferences(ontology, inferences);
-
                 // Advance the iteration counter before recursing into the next round
                 reasonerOptions.CurrentIteration++;
 

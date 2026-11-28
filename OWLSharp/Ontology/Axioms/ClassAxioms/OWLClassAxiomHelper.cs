@@ -225,18 +225,18 @@ namespace OWLSharp.Ontology
         }
 
         /// <summary>
-        /// Checks for the existence of an OWLDisjointClasses axiom directly or indirectly relating the given class expressions in the T-BOX of the given ontology
+        /// Checks for the existence of an OWLDisjointClasses or OWLDisjointUnion axiom directly or indirectly relating the given class expressions as disjoint in the T-BOX of the given ontology
         /// </summary>
         public static bool CheckAreDisjointClasses(this OWLOntology ontology, OWLClassExpression leftClassExpr, OWLClassExpression rightClassExpr)
             => ontology != null && leftClassExpr != null && rightClassExpr != null && GetDisjointClasses(ontology, leftClassExpr).Any(cex => cex.GetIRI().Equals(rightClassExpr.GetIRI()));
 
         /// <summary>
-        /// Enlists the class expressions which are directly or indirectly related as disjoint classes to the given class expression in the T-BOX of the given ontology
+        /// Enlists the class expressions which OWLDisjointClasses or OWLDisjointUnion axioms directly or indirectly relate as disjoint to the given class expression in the T-BOX of the given ontology
         /// </summary>
         public static List<OWLClassExpression> GetDisjointClasses(this OWLOntology ontology, OWLClassExpression classExpr)
         {
             #region Utilities
-            List<OWLClassExpression> FindDisjointClasses(RDFResource classExprIRI, List<OWLDisjointClasses> axioms, HashSet<long> visitContext)
+            List<OWLClassExpression> FindDisjointClasses(RDFResource classExprIRI, List<OWLDisjointClasses> axioms, List<OWLDisjointUnion> unionAxioms, HashSet<long> visitContext)
             {
                 List<OWLClassExpression> foundDisjClassExprs = new List<OWLClassExpression>();
 
@@ -248,6 +248,10 @@ namespace OWLSharp.Ontology
                 #region Discovery
                 foreach (OWLDisjointClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => cex.GetIRI().Equals(classExprIRI))))
                     foundDisjClassExprs.AddRange(axiom.ClassExpressions);
+
+                //DisjointUnion(C,CE1..CEn) makes only the parts pairwise disjoint: C is their union so it is never disjoint with them
+                foreach (OWLDisjointUnion unionAxiom in unionAxioms.Where(ax => ax.ClassExpressions.Any(cex => cex.GetIRI().Equals(classExprIRI))))
+                    foundDisjClassExprs.AddRange(unionAxiom.ClassExpressions);
                 #endregion
 
                 foundDisjClassExprs.RemoveAll(res => res.GetIRI().Equals(classExprIRI));
@@ -260,15 +264,16 @@ namespace OWLSharp.Ontology
             {
                 HashSet<long> visitContext = new HashSet<long>();
                 List<OWLDisjointClasses> disjointClassAxioms = GetClassAxiomsOfType<OWLDisjointClasses>(ontology);
-                disjClassExprs.AddRange(FindDisjointClasses(classExpr.GetIRI(), disjointClassAxioms, visitContext));
+                List<OWLDisjointUnion> disjointUnionAxioms = GetClassAxiomsOfType<OWLDisjointUnion>(ontology);
+                disjClassExprs.AddRange(FindDisjointClasses(classExpr.GetIRI(), disjointClassAxioms, disjointUnionAxioms, visitContext));
 
                 //EquivalentClasses(C1,C2) ^ DisjointWith(C2,C3) -> DisjointWith(C1,C3)
                 foreach (OWLClassExpression equivClassExpr in GetEquivalentClasses(ontology, classExpr))
-                    disjClassExprs.AddRange(FindDisjointClasses(equivClassExpr.GetIRI(), disjointClassAxioms, visitContext));
+                    disjClassExprs.AddRange(FindDisjointClasses(equivClassExpr.GetIRI(), disjointClassAxioms, disjointUnionAxioms, visitContext));
 
                 //SubClassOf(C1,C2) ^ DisjointWith(C2,C3) -> DisjointWith(C1,C3)
                 foreach (OWLClassExpression superClassExpr in GetSuperClassesOf(ontology, classExpr))
-                    disjClassExprs.AddRange(FindDisjointClasses(superClassExpr.GetIRI(), disjointClassAxioms, visitContext));
+                    disjClassExprs.AddRange(FindDisjointClasses(superClassExpr.GetIRI(), disjointClassAxioms, disjointUnionAxioms, visitContext));
             }
             return OWLExpressionHelper.RemoveDuplicates(disjClassExprs);
         }

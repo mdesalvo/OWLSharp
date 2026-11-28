@@ -56,5 +56,13 @@ namespace OWLSharp.Profiler
             Suggestion = suggestion?.Trim() ?? throw new OWLException($"Cannot emit profile violation because given '{nameof(suggestion)}' parameter is null");
         }
         #endregion
+
+        #region Methods
+        /// <summary>
+        /// Gets a one-line representation of this violation
+        /// </summary>
+        public override string ToString()
+            => $"{Profile} {RuleName}: {Description} Suggestion: {Suggestion}";
+        #endregion
     }
 }

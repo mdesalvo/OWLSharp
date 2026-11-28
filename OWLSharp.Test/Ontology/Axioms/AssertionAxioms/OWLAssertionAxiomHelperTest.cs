@@ -14,10 +14,13 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
+using OWLSharp.Validator;
 using RDFSharp.Model;
 
 namespace OWLSharp.Test.Ontology;
@@ -1441,6 +1444,113 @@ public class OWLAssertionAxiomHelperTest
                     new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("10", RDFModelEnums.RDFDatatypes.XSD_INTEGER)), RDFVocabulary.XSD.MAX_INCLUSIVE)
                 ]),
             new OWLLiteral(new RDFTypedLiteral("5.99", RDFModelEnums.RDFDatatypes.XSD_DOUBLE))));
+    }
+
+    [TestMethod]
+    public async Task ShouldCheckIsLiteralOfDefinedDatatypeAsync()
+    {
+        OWLDatatype alcoholByVolume = new OWLDatatype(new RDFResource("ex:abv"));
+        OWLDataProperty alcohol = new OWLDataProperty(new RDFResource("ex:alcohol"));
+        OWLNamedIndividual rosso = new OWLNamedIndividual(new RDFResource("ex:rosso-2021"));
+        OWLLiteral Decimal(string value) => new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLOntology BuildOntology(string alcoholValue) => new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(alcohol),
+                new OWLDeclaration(rosso)
+            ],
+            DatatypeDefinitionAxioms = [
+                new OWLDatatypeDefinition(alcoholByVolume, new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL), [
+                    new OWLFacetRestriction(Decimal("0"), RDFVocabulary.XSD.MIN_INCLUSIVE),
+                    new OWLFacetRestriction(Decimal("20"), RDFVocabulary.XSD.MAX_INCLUSIVE) ]))
+            ],
+            DataPropertyAxioms = [ new OWLDataPropertyRange(alcohol, alcoholByVolume) ],
+            AssertionAxioms = [ new OWLDataPropertyAssertion(alcohol, rosso, Decimal(alcoholValue)) ]
+        };
+
+        //A defined datatype has exactly the values of its definition
+        OWLOntology ontology = BuildOntology("13.5");
+        Assert.IsTrue(ontology.CheckIsLiteralOf(alcoholByVolume, Decimal("13.5")));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(alcoholByVolume, Decimal("135")));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(alcoholByVolume, new OWLLiteral(new RDFPlainLiteral("13.5"))));
+
+        //The range of a data property is a defined datatype: the value in range is no violation
+        OWLValidatorReport validReport = await OWLValidator.Default.ApplyToOntologyAsync(ontology);
+        Assert.IsFalse(validReport.Issues.Any(issue => string.Equals(issue.RuleName, nameof(OWLEnums.OWLValidatorRules.DataPropertyRangeAnalysis), StringComparison.Ordinal)));
+
+        //The value out of the definition is a violation
+        OWLValidatorReport invalidReport = await OWLValidator.Default.ApplyToOntologyAsync(BuildOntology("135"));
+        Assert.IsTrue(invalidReport.Issues.Any(issue => string.Equals(issue.RuleName, nameof(OWLEnums.OWLValidatorRules.DataPropertyRangeAnalysis), StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    public void ShouldCheckIsLiteralOfDatatypeDefinedThroughAnotherDefinedDatatype()
+    {
+        OWLDatatype alcoholByVolume = new OWLDatatype(new RDFResource("ex:abv"));
+        OWLDatatype lightAlcoholByVolume = new OWLDatatype(new RDFResource("ex:lightAbv"));
+        OWLDatatype aliasAlcoholByVolume = new OWLDatatype(new RDFResource("ex:aliasAbv"));
+        OWLLiteral Decimal(string value) => new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLOntology ontology = new OWLOntology
+        {
+            DatatypeDefinitionAxioms = [
+                new OWLDatatypeDefinition(alcoholByVolume, new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL), [
+                    new OWLFacetRestriction(Decimal("0"), RDFVocabulary.XSD.MIN_INCLUSIVE),
+                    new OWLFacetRestriction(Decimal("20"), RDFVocabulary.XSD.MAX_INCLUSIVE) ])),
+                //Defined on the top of another defined datatype
+                new OWLDatatypeDefinition(lightAlcoholByVolume, new OWLDataIntersectionOf([
+                    alcoholByVolume,
+                    new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL), [
+                        new OWLFacetRestriction(Decimal("10"), RDFVocabulary.XSD.MAX_INCLUSIVE) ]) ])),
+                new OWLDatatypeDefinition(aliasAlcoholByVolume, alcoholByVolume)
+            ]
+        };
+
+        Assert.IsTrue(ontology.CheckIsLiteralOf(lightAlcoholByVolume, Decimal("8.5")));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(lightAlcoholByVolume, Decimal("13.5")));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(lightAlcoholByVolume, Decimal("25")));
+        Assert.IsTrue(ontology.CheckIsLiteralOf(aliasAlcoholByVolume, Decimal("13.5")));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(aliasAlcoholByVolume, Decimal("25")));
+
+        //The same defined datatype may occur twice in a data range: it is no cycle
+        Assert.IsTrue(ontology.CheckIsLiteralOf(new OWLDataIntersectionOf([ alcoholByVolume, aliasAlcoholByVolume ]), Decimal("13.5")));
+    }
+
+    [TestMethod]
+    public void ShouldNotOverflowCheckingIsLiteralOfDatatypeWithCyclicDefinition()
+    {
+        OWLDatatype firstDatatype = new OWLDatatype(new RDFResource("ex:first"));
+        OWLDatatype secondDatatype = new OWLDatatype(new RDFResource("ex:second"));
+        OWLDatatype selfDatatype = new OWLDatatype(new RDFResource("ex:self"));
+        OWLOntology ontology = new OWLOntology
+        {
+            DatatypeDefinitionAxioms = [
+                new OWLDatatypeDefinition(firstDatatype, secondDatatype),
+                new OWLDatatypeDefinition(secondDatatype, firstDatatype),
+                new OWLDatatypeDefinition(selfDatatype, selfDatatype)
+            ]
+        };
+        OWLLiteral literal = new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+
+        Assert.IsFalse(ontology.CheckIsLiteralOf(firstDatatype, literal));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(secondDatatype, literal));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(selfDatatype, literal));
+    }
+
+    [TestMethod]
+    public void ShouldCheckIsLiteralOfDatatypeRestrictionWithDecimalOrNegativeBounds()
+    {
+        OWLLiteral Decimal(string value) => new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLDatatypeRestriction Restriction(string bound, RDFResource facet)
+            => new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL), [ new OWLFacetRestriction(Decimal(bound), facet) ]);
+        OWLOntology ontology = new OWLOntology();
+
+        //A bound with decimals is not dropped
+        Assert.IsFalse(ontology.CheckIsLiteralOf(Restriction("15.5", RDFVocabulary.XSD.MIN_EXCLUSIVE), Decimal("10.0")));
+        Assert.IsTrue(ontology.CheckIsLiteralOf(Restriction("15.5", RDFVocabulary.XSD.MIN_EXCLUSIVE), Decimal("16.0")));
+
+        //A negative bound is not dropped
+        Assert.IsFalse(ontology.CheckIsLiteralOf(Restriction("-1", RDFVocabulary.XSD.MIN_INCLUSIVE), Decimal("-5")));
+        Assert.IsTrue(ontology.CheckIsLiteralOf(Restriction("-1", RDFVocabulary.XSD.MIN_INCLUSIVE), Decimal("-0.5")));
     }
     #endregion
 }
