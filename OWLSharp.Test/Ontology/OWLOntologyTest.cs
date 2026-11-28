@@ -15,6 +15,7 @@
 */
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -2326,6 +2327,62 @@ public class OWLOntologyTest
         Assert.IsTrue(annotationAssertion.AnnotationProperty.GetIRI().Equals(RDFVocabulary.RDFS.LABEL));
         Assert.AreEqual(classAssertion.IndividualExpression.GetIRI().ToString(), annotationAssertion.SubjectIRI);
         Assert.IsTrue(annotationAssertion.ValueLiteral.GetLiteral().Equals(new RDFPlainLiteral("Unknown grape")));
+    }
+
+    [TestMethod]
+    public async Task ShouldReadAnnotationAssertionOnAnonymousIndividualOfSameIndividualFromGraphAsync()
+    {
+        //A grape without an IRI that appears only as a member of an owl:sameAs
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:Grape a owl:Class .
+            vr:sangiovese a owl:NamedIndividual .
+            vr:sangiovese owl:sameAs _:g .
+            _:g rdfs:label "Unknown grape" .
+            """)));
+
+        //The anonymous individual is found through the SameIndividual axiom: it has no class or property assertion
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsEmpty(ontology.AssertionAxioms.OfType<OWLClassAssertion>().ToList());
+        OWLSameIndividual sameIndividual = ontology.AssertionAxioms.OfType<OWLSameIndividual>().Single();
+        OWLAnonymousIndividual anonymousIndividual = sameIndividual.IndividualExpressions.OfType<OWLAnonymousIndividual>().Single();
+        OWLAnnotationAssertion annotationAssertion = ontology.AnnotationAxioms.OfType<OWLAnnotationAssertion>().Single();
+        Assert.IsTrue(annotationAssertion.AnnotationProperty.GetIRI().Equals(RDFVocabulary.RDFS.LABEL));
+        Assert.AreEqual(anonymousIndividual.GetIRI().ToString(), annotationAssertion.SubjectIRI);
+        Assert.IsTrue(annotationAssertion.ValueLiteral.GetLiteral().Equals(new RDFPlainLiteral("Unknown grape")));
+    }
+
+    [TestMethod]
+    public async Task ShouldWarnOnReadingRDFPropertyOnlyFromGraphAsync()
+    {
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:untypedWarnedProperty a rdf:Property .
+            vr:objectTypedProperty a rdf:Property , owl:ObjectProperty .
+            vr:datatypeTypedProperty a rdf:Property , owl:DatatypeProperty .
+            vr:annotationTypedProperty a rdf:Property , owl:AnnotationProperty .
+            """)));
+
+        //OnWarning is a static event: it is subscribed and released around the call to keep the captured messages from leaking across tests
+        List<string> warnings = [];
+        void Handler(string message) => warnings.Add(message);
+        OWLEvents.OnWarning += Handler;
+        try { _ = await OWLOntology.FromRDFGraphAsync(graph); }
+        finally { OWLEvents.OnWarning -= Handler; }
+
+        //Only the property typed rdf:Property alone is reported
+        List<string> propertyWarnings = warnings.Where(warning => warning.Contains("vallerosa.example/vocab#")).ToList();
+        Assert.HasCount(1, propertyWarnings);
+        Assert.EndsWith(";WARNING;Property 'https://vallerosa.example/vocab#untypedWarnedProperty' is typed rdf:Property only, so it is left out of the ontology together with its domain, range and assertions: type it as owl:ObjectProperty, owl:DatatypeProperty or owl:AnnotationProperty to keep it", propertyWarnings[0]);
     }
 
     [TestMethod]
