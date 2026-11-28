@@ -140,7 +140,8 @@ namespace OWLSharp
             /// SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)<br/>
             /// SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)<br/>
             /// EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)<br/>
-            /// DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
+            /// DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)<br/>
+            /// SubClassOf(C1,ObjectIntersectionOf(C2,C3)) -> SubClassOf(C1,C2) ^ SubClassOf(C1,C3)
             /// <para>W3C OWL2 RL/RDF: scm-sco, scm-eqc1, scm-eqc2, scm-int</para><para>Tier: Schema</para>
             /// </summary>
             SchemaSubClassOfEntailment = 16,
@@ -204,6 +205,7 @@ namespace OWLSharp
             /// SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1) -> ObjectPropertyAssertion(OP,I1,I2)<br/>
             /// SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I) -> DataPropertyAssertion(DP,I,LIT)<br/>
             /// ObjectPropertyAssertion(OP,I1,V) ^ ObjectHasValue(OP,V) [referenced] -> ClassAssertion(ObjectHasValue(OP,V),I1)<br/>
+            /// ObjectPropertyAssertion(OP,V,I1) ^ ObjectHasValue(ObjectInverseOf(OP),V) [referenced] -> ClassAssertion(ObjectHasValue(ObjectInverseOf(OP),V),I1)<br/>
             /// DataPropertyAssertion(DP,I,LIT) ^ DataHasValue(DP,LIT) [referenced] -> ClassAssertion(DataHasValue(DP,LIT),I)
             /// <para>W3C OWL2 RL/RDF: cls-hv1, cls-hv2</para><para>Tier: Fact</para>
             /// </summary>
@@ -276,7 +278,8 @@ namespace OWLSharp
             /// SameIndividual(I1,I2) ^ ObjectPropertyAssertion(OP,I3,I2) -> ObjectPropertyAssertion(OP,I3,I1)<br/>
             /// SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I1,LIT) -> DataPropertyAssertion(DP,I2,LIT)<br/>
             /// SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I2,LIT) -> DataPropertyAssertion(DP,I1,LIT)<br/>
-            /// SameIndividual(I1,I2) ^ ClassAssertion(C,I1) -> ClassAssertion(C,I2)
+            /// SameIndividual(I1,I2) ^ ClassAssertion(C,I1) -> ClassAssertion(C,I2)<br/>
+            /// SameIndividual(I1,I2) ^ ClassAssertion(C,I2) -> ClassAssertion(C,I1)
             /// <para>W3C OWL2 RL/RDF: eq-sym, eq-trans, eq-rep-s, eq-rep-o</para><para>Tier: Fact</para>
             /// </summary>
             FactSameIndividualEntailment = 38,
