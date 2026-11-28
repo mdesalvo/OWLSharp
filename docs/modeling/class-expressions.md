@@ -55,14 +55,14 @@ void PrintMembers(OWLClassExpression expression)
     Console.WriteLine(members.Count == 0 ? "(none)" : string.Join(" ", members));
 }
 
-OWLClass wine = new OWLClass(new RDFResource(vr + "Wine"));
-OWLClass redWine = new OWLClass(new RDFResource(vr + "RedWine"));
-OWLClass whiteWine = new OWLClass(new RDFResource(vr + "WhiteWine"));
-OWLObjectProperty producedBy = new OWLObjectProperty(new RDFResource(vr + "producedBy"));
-OWLObjectProperty grape = new OWLObjectProperty(new RDFResource(vr + "grape"));
-OWLObjectProperty method = new OWLObjectProperty(new RDFResource(vr + "method"));
-OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
-OWLDataProperty organic = new OWLDataProperty(new RDFResource(vr + "organic"));
+OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
+OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
+OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLObjectProperty grape = new RDFResource(vr + "grape").ToEntity<OWLObjectProperty>();
+OWLObjectProperty method = new RDFResource(vr + "method").ToEntity<OWLObjectProperty>();
+OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
+OWLDataProperty organic = new RDFResource(vr + "organic").ToEntity<OWLDataProperty>();
 
 PrintMembers(wine);
 ```
@@ -85,6 +85,17 @@ Reds and whites together, the union of the [patterns](https://mdesalvo.github.io
 
 ```manchester
 vr:RedWine or vr:WhiteWine
+```
+
+```functional
+ObjectUnionOf( vr:RedWine vr:WhiteWine )
+```
+
+```xml
+<ObjectUnionOf>
+  <Class IRI="https://vallerosa.example/vocab#RedWine" />
+  <Class IRI="https://vallerosa.example/vocab#WhiteWine" />
+</ObjectUnionOf>
 ```
 
 ```csharp
@@ -111,6 +122,20 @@ An intersection keeps the individuals of all its parts. The organic wines, where
 vr:Wine and (vr:organic value "true"^^xsd:boolean)
 ```
 
+```functional
+ObjectIntersectionOf( vr:Wine DataHasValue( vr:organic "true"^^xsd:boolean ) )
+```
+
+```xml
+<ObjectIntersectionOf>
+  <Class IRI="https://vallerosa.example/vocab#Wine" />
+  <DataHasValue>
+    <DataProperty IRI="https://vallerosa.example/vocab#organic" />
+    <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">true</Literal>
+  </DataHasValue>
+</ObjectIntersectionOf>
+```
+
 ```csharp
 OWLLiteral yes = new OWLLiteral(new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN));
 PrintMembers(new OWLObjectIntersectionOf(new List<OWLClassExpression> { wine, new OWLDataHasValue(organic, yes) }));
@@ -129,7 +154,7 @@ vrd:bianco-2023 vrd:vermentino-2023
 The complement is where OWL2 stops behaving like a query. The wines that are not organic look like an easy question:
 
 ```csharp
-OWLClass organicWine = new OWLClass(new RDFResource(vr + "OrganicWine"));
+OWLClass organicWine = new RDFResource(vr + "OrganicWine").ToEntity<OWLClass>();
 PrintMembers(new OWLObjectIntersectionOf(new List<OWLClassExpression> { wine, new OWLObjectComplementOf(organicWine) }));
 ```
 
@@ -153,10 +178,21 @@ The tasting night of the [Values](https://mdesalvo.github.io/RDFSharp/query/valu
 {vrd:sangiovese, vrd:vermentino}
 ```
 
+```functional
+ObjectOneOf( vrd:sangiovese vrd:vermentino )
+```
+
+```xml
+<ObjectOneOf>
+  <NamedIndividual IRI="https://vallerosa.example/id/sangiovese" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vermentino" />
+</ObjectOneOf>
+```
+
 ```csharp
-OWLObjectOneOf tastingGrapes = new OWLObjectOneOf(new List<OWLIndividualExpression> {
-    new OWLNamedIndividual(new RDFResource(vrd + "sangiovese")),
-    new OWLNamedIndividual(new RDFResource(vrd + "vermentino")) });
+OWLNamedIndividual sangiovese = new RDFResource(vrd + "sangiovese").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual vermentino = new RDFResource(vrd + "vermentino").ToEntity<OWLNamedIndividual>();
+OWLObjectOneOf tastingGrapes = new OWLObjectOneOf(new List<OWLIndividualExpression> { sangiovese, vermentino });
 PrintMembers(tastingGrapes);
 ```
 
@@ -180,6 +216,20 @@ A restriction describes individuals by their links. The wines made from a grape 
 
 ```manchester
 vr:grape some {vrd:sangiovese, vrd:vermentino}
+```
+
+```functional
+ObjectSomeValuesFrom( vr:grape ObjectOneOf( vrd:sangiovese vrd:vermentino ) )
+```
+
+```xml
+<ObjectSomeValuesFrom>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+  <ObjectOneOf>
+    <NamedIndividual IRI="https://vallerosa.example/id/sangiovese" />
+    <NamedIndividual IRI="https://vallerosa.example/id/vermentino" />
+  </ObjectOneOf>
+</ObjectSomeValuesFrom>
 ```
 
 ```csharp
@@ -206,8 +256,29 @@ vr:producedBy value vrd:poggio-alto
 inverse vr:producedBy some vr:RedWine
 ```
 
+```functional
+ObjectHasValue( vr:producedBy vrd:poggio-alto )
+
+ObjectSomeValuesFrom( ObjectInverseOf( vr:producedBy ) vr:RedWine )
+```
+
+```xml
+<ObjectHasValue>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+  <NamedIndividual IRI="https://vallerosa.example/id/poggio-alto" />
+</ObjectHasValue>
+
+<ObjectSomeValuesFrom>
+  <ObjectInverseOf>
+    <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+  </ObjectInverseOf>
+  <Class IRI="https://vallerosa.example/vocab#RedWine" />
+</ObjectSomeValuesFrom>
+```
+
 ```csharp
-PrintMembers(new OWLObjectHasValue(producedBy, new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"))));
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
+PrintMembers(new OWLObjectHasValue(producedBy, poggioAlto));
 PrintMembers(new OWLObjectSomeValuesFrom(new OWLObjectInverseOf(producedBy), redWine));
 ```
 
@@ -230,6 +301,22 @@ Cardinalities count the links. The blends, wines of 2 grapes or more, against th
 vr:grape min 2
 
 vr:grape exactly 1
+```
+
+```functional
+ObjectMinCardinality( 2 vr:grape )
+
+ObjectExactCardinality( 1 vr:grape )
+```
+
+```xml
+<ObjectMinCardinality cardinality="2">
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+</ObjectMinCardinality>
+
+<ObjectExactCardinality cardinality="1">
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+</ObjectExactCardinality>
 ```
 
 ```csharp
@@ -260,8 +347,30 @@ A data restriction looks at values. The light whites of the [Filters](https://md
 vr:WhiteWine and (vr:alcohol some xsd:decimal[< "13"^^xsd:decimal])
 ```
 
+```functional
+ObjectIntersectionOf(
+    vr:WhiteWine
+    DataSomeValuesFrom( vr:alcohol DatatypeRestriction( xsd:decimal xsd:maxExclusive "13"^^xsd:decimal ) ) )
+```
+
+```xml
+<ObjectIntersectionOf>
+  <Class IRI="https://vallerosa.example/vocab#WhiteWine" />
+  <DataSomeValuesFrom>
+    <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+    <DatatypeRestriction>
+      <Datatype IRI="http://www.w3.org/2001/XMLSchema#decimal" />
+      <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#maxExclusive">
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">13</Literal>
+      </FacetRestriction>
+    </DatatypeRestriction>
+  </DataSomeValuesFrom>
+</ObjectIntersectionOf>
+```
+
 ```csharp
-OWLDatatypeRestriction underThirteen = new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL),
+OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
+OWLDatatypeRestriction underThirteen = new OWLDatatypeRestriction(xsdDecimal,
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("13", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_EXCLUSIVE) });
 PrintMembers(new OWLObjectIntersectionOf(new List<OWLClassExpression> { whiteWine, new OWLDataSomeValuesFrom(alcohol, underThirteen) }));
@@ -289,14 +398,41 @@ vr:Wine
     and (vr:method value vrd:appassimento)
 ```
 
+```functional
+ObjectIntersectionOf(
+    vr:Wine
+    DataSomeValuesFrom( vr:alcohol DatatypeRestriction( xsd:decimal xsd:minExclusive "15"^^xsd:decimal ) )
+    ObjectHasValue( vr:method vrd:appassimento ) )
+```
+
+```xml
+<ObjectIntersectionOf>
+  <Class IRI="https://vallerosa.example/vocab#Wine" />
+  <DataSomeValuesFrom>
+    <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+    <DatatypeRestriction>
+      <Datatype IRI="http://www.w3.org/2001/XMLSchema#decimal" />
+      <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#minExclusive">
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">15</Literal>
+      </FacetRestriction>
+    </DatatypeRestriction>
+  </DataSomeValuesFrom>
+  <ObjectHasValue>
+    <ObjectProperty IRI="https://vallerosa.example/vocab#method" />
+    <NamedIndividual IRI="https://vallerosa.example/id/appassimento" />
+  </ObjectHasValue>
+</ObjectIntersectionOf>
+```
+
 ```csharp
-OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL),
+OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(xsdDecimal,
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("15", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MIN_EXCLUSIVE) });
+OWLNamedIndividual appassimento = new RDFResource(vrd + "appassimento").ToEntity<OWLNamedIndividual>();
 OWLClassExpression strongFromDriedGrapes = new OWLObjectIntersectionOf(new List<OWLClassExpression> {
     wine,
     new OWLDataSomeValuesFrom(alcohol, overFifteen),
-    new OWLObjectHasValue(method, new OWLNamedIndividual(new RDFResource(vrd + "appassimento"))) });
+    new OWLObjectHasValue(method, appassimento) });
 PrintMembers(strongFromDriedGrapes);
 ```
 

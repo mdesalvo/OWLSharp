@@ -54,7 +54,9 @@ flowchart TB
 | `vrd:vermentino-2023` Vermentino of the Plain | `vr:WhiteWine` | 2023 | 12.5 | 13.00 | yes | Vermentino |
 | `vrd:rosato-2024` Valley Rosé | `vr:RoseWine` | 2024 | 12.0 | 10.00 | no | Sangiovese |
 
-One of them as the ontology writes it, in Manchester syntax:
+One of them as the ontology writes it, in the 3 syntaxes of OWL2:
+
+<div class="pair" markdown="1">
 
 ```manchester
 Individual: vrd:vinsanto-2015
@@ -62,6 +64,79 @@ Individual: vrd:vinsanto-2015
     Types: vr:SweetWine
     Annotations: rdfs:label "Vin Santo della Valle"@IT, rdfs:label "Valley Vin Santo"@EN
 ```
+
+```functional
+ObjectPropertyAssertion( vr:producedBy vrd:vinsanto-2015 vrd:le-crete )
+ObjectPropertyAssertion( vr:grape vrd:vinsanto-2015 vrd:trebbiano )
+ObjectPropertyAssertion( vr:grape vrd:vinsanto-2015 vrd:malvasia )
+DataPropertyAssertion( vr:alcohol vrd:vinsanto-2015 "16.0"^^xsd:decimal )
+DataPropertyAssertion( vr:price vrd:vinsanto-2015 "38.00"^^xsd:decimal )
+DataPropertyAssertion( vr:organic vrd:vinsanto-2015 "false"^^xsd:boolean )
+DataPropertyAssertion( vr:vintage vrd:vinsanto-2015 "2015"^^xsd:integer )
+ObjectPropertyAssertion( vr:method vrd:vinsanto-2015 vrd:appassimento )
+ClassAssertion( vr:SweetWine vrd:vinsanto-2015 )
+AnnotationAssertion( rdfs:label vrd:vinsanto-2015 "Vin Santo della Valle"@IT )
+AnnotationAssertion( rdfs:label vrd:vinsanto-2015 "Valley Vin Santo"@EN )
+```
+
+```xml
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <NamedIndividual IRI="https://vallerosa.example/id/le-crete" />
+</ObjectPropertyAssertion>
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <NamedIndividual IRI="https://vallerosa.example/id/trebbiano" />
+</ObjectPropertyAssertion>
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <NamedIndividual IRI="https://vallerosa.example/id/malvasia" />
+</ObjectPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">16.0</Literal>
+</DataPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#price" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">38.00</Literal>
+</DataPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#organic" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+</DataPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#integer">2015</Literal>
+</DataPropertyAssertion>
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#method" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <NamedIndividual IRI="https://vallerosa.example/id/appassimento" />
+</ObjectPropertyAssertion>
+<ClassAssertion>
+  <Class IRI="https://vallerosa.example/vocab#SweetWine" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+</ClassAssertion>
+<AnnotationAssertion>
+  <AnnotationProperty IRI="http://www.w3.org/2000/01/rdf-schema#label" />
+  <IRI>https://vallerosa.example/id/vinsanto-2015</IRI>
+  <Literal xml:lang="IT">Vin Santo della Valle</Literal>
+</AnnotationAssertion>
+<AnnotationAssertion>
+  <AnnotationProperty IRI="http://www.w3.org/2000/01/rdf-schema#label" />
+  <IRI>https://vallerosa.example/id/vinsanto-2015</IRI>
+  <Literal xml:lang="EN">Valley Vin Santo</Literal>
+</AnnotationAssertion>
+```
+
+</div>
 
 The Vin Santo is the one wine of the catalog made from dried grapes: `vr:method vrd:appassimento` says so, which the RDFSharp catalog did not.
 

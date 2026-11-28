@@ -51,7 +51,7 @@ Every example works on the Vallerosa case, described in `vallerosa.md`. The onto
 {: .story}
 ```
 
-**Pairs.** When an example has a standard form and a C# form, put both in a pair, the standard form first. Readers switch between them with tabs; when the lines are short enough, they appear side by side. The reader's choice of language is remembered across pages. The standard form is Manchester syntax; OWL2/XML and Functional syntax appear where a chapter is about them.
+**Pairs.** When an example has a standard form and a C# form, put them in a pair, the standard forms first. Readers switch between them with tabs; a pair of 2 short blocks appears side by side. The reader's choice of language is remembered across pages. An axiom is given in the 3 syntaxes of OWL2, in this order: Manchester, Functional, OWL2/XML, then C#. The Functional and OWL2/XML text is the one the library writes for the axioms of the Manchester block (OWL2/XML is the native format of OWLSharp); where Manchester has no form for an axiom, the pair starts with Functional.
 
 ````markdown
 <div class="pair" markdown="1">
@@ -61,8 +61,18 @@ ObjectProperty: vr:partOf
     Characteristics: Transitive
 ```
 
+```functional
+TransitiveObjectProperty( vr:partOf )
+```
+
+```xml
+<TransitiveObjectProperty>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#partOf" />
+</TransitiveObjectProperty>
+```
+
 ```csharp
-ontology.ObjectPropertyAxioms.Add(new OWLTransitiveObjectProperty(partOf));
+ontology.DeclareObjectPropertyAxiom(new OWLTransitiveObjectProperty(partOf));
 ```
 
 </div>
@@ -97,7 +107,7 @@ Add `data-label="vallerosa.omn"` to name it after a file instead of "Result".
 - Never a comma before "and", never a sentence that opens with "And" or "Or".
 - Numbers in digits: 42 rules, 30 checks, 2 phases. A quotation of another document stays as it was written.
 - C# uses the helpers of the library rather than the axiom lists: `DeclareEntity` and the `Declare...Axiom` methods to add, `Get...AxiomsOfType<T>()`, the `Check...` methods and the views to read. A list is touched directly only where no helper does the job (`RemoveAll`, counts).
-- C# follows the library: explicit types (`OWLClass redWine = new OWLClass(...)`), descriptive names, entities declared as locals before the axioms that use them, the `Async` methods. No `var`.
+- C# follows the library: explicit types, entities made with `ToEntity<T>()` (`OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();`), descriptive names, entities declared as locals before the axioms that use them, the `Async` methods. No `var`.
 - Every claim about OWL2 is checked against the W3C recommendation and against the source of the library.
 - Every example must compile and run against the current source of the library, not against older documentation. Every output shown must come from running it.
 

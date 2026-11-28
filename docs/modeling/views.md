@@ -36,15 +36,16 @@ RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
-OWLNamedIndividualView poggioAlto = new OWLNamedIndividualView(new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto")), vallerosa);
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividualView poggioAltoView = new OWLNamedIndividualView(poggioAlto, vallerosa);
 
 async Task DescribeAsync()
 {
-    foreach (OWLClassAssertion assertion in await poggioAlto.ClassAssertionsAsync())
+    foreach (OWLClassAssertion assertion in await poggioAltoView.ClassAssertionsAsync())
         Console.WriteLine($"a {Short(assertion.ClassExpression.GetIRI())}");
-    foreach (OWLObjectPropertyAssertion assertion in (await poggioAlto.ObjectAssertionsAsync()).OrderBy(assertion => Short(assertion.ObjectPropertyExpression.GetIRI())))
+    foreach (OWLObjectPropertyAssertion assertion in (await poggioAltoView.ObjectAssertionsAsync()).OrderBy(assertion => Short(assertion.ObjectPropertyExpression.GetIRI())))
         Console.WriteLine($"{Short(assertion.ObjectPropertyExpression.GetIRI())} {Short(assertion.TargetIndividualExpression.GetIRI())}");
-    foreach (OWLAnnotationAssertion annotation in await poggioAlto.DataAnnotationsAsync())
+    foreach (OWLAnnotationAssertion annotation in await poggioAltoView.DataAnnotationsAsync())
         Console.WriteLine($"label {annotation.ValueLiteral.GetLiteral()}");
 }
 
@@ -90,11 +91,13 @@ The 2 wines come from the inverse of `vr:producedBy`. `owl:Thing` comes from the
 The property that the RDFSharp manual walked by hand and the class it queried for every subclass:
 
 ```csharp
-OWLObjectPropertyView comesFrom = new OWLObjectPropertyView(new OWLObjectProperty(new RDFResource(vr + "comesFrom")), vallerosa);
-Console.WriteLine($"{(await comesFrom.ObjectAssertionsAsync()).Count} comesFrom links, domain {string.Join(" ", (await comesFrom.DomainsAsync()).Select(domain => Short(domain.GetIRI())))}");
+OWLObjectProperty comesFrom = new RDFResource(vr + "comesFrom").ToEntity<OWLObjectProperty>();
+OWLObjectPropertyView comesFromView = new OWLObjectPropertyView(comesFrom, vallerosa);
+Console.WriteLine($"{(await comesFromView.ObjectAssertionsAsync()).Count} comesFrom links, domain {string.Join(" ", (await comesFromView.DomainsAsync()).Select(domain => Short(domain.GetIRI())))}");
 
-OWLClassView wine = new OWLClassView(new OWLClass(new RDFResource(vr + "Wine")), vallerosa);
-Console.WriteLine($"{(await wine.IndividualsAsync()).Count} wines, {(await wine.SubClassesAsync()).Count(subclass => subclass.IsClass)} named subclasses, disjoint with {(await wine.DisjointClassesAsync()).Count} classes");
+OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
+OWLClassView wineView = new OWLClassView(wine, vallerosa);
+Console.WriteLine($"{(await wineView.IndividualsAsync()).Count} wines, {(await wineView.SubClassesAsync()).Count(subclass => subclass.IsClass)} named subclasses, disjoint with {(await wineView.DisjointClassesAsync()).Count} classes");
 ```
 
 <div class="result" markdown="1">

@@ -45,6 +45,63 @@ Individual: vrd:rosso-2022
            vr:organic "false"^^xsd:boolean
 ```
 
+```functional
+Declaration( NamedIndividual( vrd:rosso-2022 ) )
+ClassAssertion( vr:RedWine vrd:rosso-2022 )
+ObjectPropertyAssertion( vr:producedBy vrd:rosso-2022 vrd:poggio-alto )
+ObjectPropertyAssertion( vr:grape vrd:rosso-2022 vrd:sangiovese )
+ObjectPropertyAssertion( vr:grape vrd:rosso-2022 vrd:canaiolo )
+DataPropertyAssertion( vr:vintage vrd:rosso-2022 "2022"^^xsd:integer )
+DataPropertyAssertion( vr:alcohol vrd:rosso-2022 "13.5"^^xsd:decimal )
+DataPropertyAssertion( vr:price vrd:rosso-2022 "15.00"^^xsd:decimal )
+DataPropertyAssertion( vr:organic vrd:rosso-2022 "false"^^xsd:boolean )
+```
+
+```xml
+<Declaration>
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+</Declaration>
+<ClassAssertion>
+  <Class IRI="https://vallerosa.example/vocab#RedWine" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+</ClassAssertion>
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <NamedIndividual IRI="https://vallerosa.example/id/poggio-alto" />
+</ObjectPropertyAssertion>
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <NamedIndividual IRI="https://vallerosa.example/id/sangiovese" />
+</ObjectPropertyAssertion>
+<ObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <NamedIndividual IRI="https://vallerosa.example/id/canaiolo" />
+</ObjectPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#integer">2022</Literal>
+</DataPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">13.5</Literal>
+</DataPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#price" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">15.00</Literal>
+</DataPropertyAssertion>
+<DataPropertyAssertion>
+  <DataProperty IRI="https://vallerosa.example/vocab#organic" />
+  <NamedIndividual IRI="https://vallerosa.example/id/rosso-2022" />
+  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+</DataPropertyAssertion>
+```
+
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
@@ -57,17 +114,17 @@ RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 string Short(OWLIndividualExpression individual)
     => individual.GetIRI().ToString().Replace(vrd.ToString(), "vrd:").Replace("http://dbpedia.org/resource/", "dbr:");
 
-OWLClass redWine = new OWLClass(new RDFResource(vr + "RedWine"));
-OWLObjectProperty producedBy = new OWLObjectProperty(new RDFResource(vr + "producedBy"));
-OWLObjectProperty grape = new OWLObjectProperty(new RDFResource(vr + "grape"));
-OWLDataProperty vintage = new OWLDataProperty(new RDFResource(vr + "vintage"));
-OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
-OWLDataProperty price = new OWLDataProperty(new RDFResource(vr + "price"));
-OWLDataProperty organic = new OWLDataProperty(new RDFResource(vr + "organic"));
-OWLNamedIndividual rosso2022 = new OWLNamedIndividual(new RDFResource(vrd + "rosso-2022"));
-OWLNamedIndividual poggioAlto = new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"));
-OWLNamedIndividual sangiovese = new OWLNamedIndividual(new RDFResource(vrd + "sangiovese"));
-OWLNamedIndividual canaiolo = new OWLNamedIndividual(new RDFResource(vrd + "canaiolo"));
+OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLObjectProperty grape = new RDFResource(vr + "grape").ToEntity<OWLObjectProperty>();
+OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
+OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
+OWLDataProperty price = new RDFResource(vr + "price").ToEntity<OWLDataProperty>();
+OWLDataProperty organic = new RDFResource(vr + "organic").ToEntity<OWLDataProperty>();
+OWLNamedIndividual rosso2022 = new RDFResource(vrd + "rosso-2022").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual sangiovese = new RDFResource(vrd + "sangiovese").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual canaiolo = new RDFResource(vrd + "canaiolo").ToEntity<OWLNamedIndividual>();
 
 vallerosa.DeclareEntity(rosso2022);
 vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(redWine, rosso2022));
@@ -100,7 +157,8 @@ The catalog links each grape to its DBpedia resource with `owl:sameAs`, which th
 
 ```csharp
 Console.WriteLine(string.Join(" ", vallerosa.GetSameIndividuals(sangiovese).Select(Short)));
-Console.WriteLine(vallerosa.CheckIsSameIndividual(new OWLNamedIndividual(new RDFResource("http://dbpedia.org/resource/Sangiovese")), sangiovese));
+OWLNamedIndividual dbpediaSangiovese = new RDFResource("http://dbpedia.org/resource/Sangiovese").ToEntity<OWLNamedIndividual>();
+Console.WriteLine(vallerosa.CheckIsSameIndividual(dbpediaSangiovese, sangiovese));
 ```
 
 <div class="result" markdown="1">
@@ -120,9 +178,21 @@ The other way round is less obvious. OWL2 makes **no unique name assumption**: 2
 DifferentIndividuals: vrd:poggio-alto, vrd:le-crete, vrd:tre-ulivi
 ```
 
+```functional
+DifferentIndividuals( vrd:poggio-alto vrd:le-crete vrd:tre-ulivi )
+```
+
+```xml
+<DifferentIndividuals>
+  <NamedIndividual IRI="https://vallerosa.example/id/poggio-alto" />
+  <NamedIndividual IRI="https://vallerosa.example/id/le-crete" />
+  <NamedIndividual IRI="https://vallerosa.example/id/tre-ulivi" />
+</DifferentIndividuals>
+```
+
 ```csharp
-OWLNamedIndividual leCrete = new OWLNamedIndividual(new RDFResource(vrd + "le-crete"));
-OWLNamedIndividual treUlivi = new OWLNamedIndividual(new RDFResource(vrd + "tre-ulivi"));
+OWLNamedIndividual leCrete = new RDFResource(vrd + "le-crete").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual treUlivi = new RDFResource(vrd + "tre-ulivi").ToEntity<OWLNamedIndividual>();
 
 Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
 vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi }));
@@ -153,10 +223,22 @@ Individual: vrd:vinsanto-2015
     Facts: not vr:pairsWith vrd:grilled-steak
 ```
 
+```functional
+NegativeObjectPropertyAssertion( vr:pairsWith vrd:vinsanto-2015 vrd:grilled-steak )
+```
+
+```xml
+<NegativeObjectPropertyAssertion>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#pairsWith" />
+  <NamedIndividual IRI="https://vallerosa.example/id/vinsanto-2015" />
+  <NamedIndividual IRI="https://vallerosa.example/id/grilled-steak" />
+</NegativeObjectPropertyAssertion>
+```
+
 ```csharp
-OWLObjectProperty pairsWith = new OWLObjectProperty(new RDFResource(vr + "pairsWith"));
-OWLNamedIndividual vinsanto = new OWLNamedIndividual(new RDFResource(vrd + "vinsanto-2015"));
-OWLNamedIndividual grilledSteak = new OWLNamedIndividual(new RDFResource(vrd + "grilled-steak"));
+OWLObjectProperty pairsWith = new RDFResource(vr + "pairsWith").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual grilledSteak = new RDFResource(vrd + "grilled-steak").ToEntity<OWLNamedIndividual>();
 
 vallerosa.DeclareEntity(grilledSteak);
 vallerosa.DeclareAssertionAxiom(new OWLNegativeObjectPropertyAssertion(pairsWith, vinsanto, grilledSteak));

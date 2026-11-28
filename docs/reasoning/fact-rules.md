@@ -57,9 +57,9 @@ RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
-OWLObjectProperty producedBy = new OWLObjectProperty(new RDFResource(vr + "producedBy"));
-OWLNamedIndividual rosso2021 = new OWLNamedIndividual(new RDFResource(vrd + "rosso-2021"));
-OWLNamedIndividual orderName = new OWLNamedIndividual(new RDFResource(vrd + "fattoria-poggio-alto"));
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual rosso2021 = new RDFResource(vrd + "rosso-2021").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual orderName = new RDFResource(vrd + "fattoria-poggio-alto").ToEntity<OWLNamedIndividual>();
 
 vallerosa.DeclareEntity(orderName);
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2021, orderName));

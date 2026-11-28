@@ -138,7 +138,8 @@ OWL2 works with a fixed list of datatypes, the [OWL 2 datatype map](https://www.
 The Vallerosa ontology counts its vintages as integers instead. The assertions are rewritten and the range is stated again:
 
 ```csharp
-OWLDataProperty vintage = new OWLDataProperty(new RDFResource(vr + "vintage"));
+OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
+OWLDatatype xsdInteger = RDFVocabulary.XSD.INTEGER.ToEntity<OWLDatatype>();
 
 foreach (OWLDataPropertyAssertion vintageAssertion in await new OWLDataPropertyView(vintage, ontology).DataAssertionsAsync())
 {
@@ -147,7 +148,7 @@ foreach (OWLDataPropertyAssertion vintageAssertion in await new OWLDataPropertyV
     ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, (OWLNamedIndividual)vintageAssertion.IndividualExpression,
         new OWLLiteral(new RDFTypedLiteral(year, RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
 }
-ontology.DeclareDataPropertyAxiom(new OWLDataPropertyRange(vintage, new OWLDatatype(RDFVocabulary.XSD.INTEGER)));
+ontology.DeclareDataPropertyAxiom(new OWLDataPropertyRange(vintage, xsdInteger));
 
 Console.WriteLine((await new OWLDataPropertyView(vintage, ontology).DataAssertionsAsync()).First().Literal.GetLiteral());
 ```

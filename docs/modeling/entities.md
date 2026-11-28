@@ -19,7 +19,7 @@ lede: In RDF an IRI is just a name. In OWL2 every name is an entity of one kind 
 | named individual | `OWLNamedIndividual` | one thing of the domain | `vrd:rosso-2021`, `vrd:tuscany` |
 | datatype | `OWLDatatype` | a set of values | `xsd:decimal`, `vr:abv` |
 
-Each class takes the IRI as an `RDFResource` or, abbreviated, as an `XmlQualifiedName` of .NET with the local name and the namespace. Both forms name the same entity: `GetIRI()` gives the full IRI either way. A blank resource is refused, since an entity always has a name.
+Each class takes the IRI as an `RDFResource` or, abbreviated, as an `XmlQualifiedName` of .NET with the local name and the namespace. Both forms name the same entity: `GetIRI()` gives the full IRI either way. A blank resource is refused, since an entity always has a name. An `RDFResource` also turns into an entity with the extension method `ToEntity<T>()`, which calls the same constructor: `new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>()`. The rest of this manual writes entities that way.
 
 ```csharp
 using System.Xml;
@@ -30,10 +30,10 @@ using RDFSharp.Model;
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 
-OWLClass whiteWine = new OWLClass(new RDFResource(vr + "WhiteWine"));
+OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
 OWLClass sameWhiteWine = new OWLClass(new XmlQualifiedName("WhiteWine", vr.ToString()));
-OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
-OWLNamedIndividual vermentino = new OWLNamedIndividual(new RDFResource(vrd + "vermentino-2023"));
+OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
+OWLNamedIndividual vermentino = new RDFResource(vrd + "vermentino-2023").ToEntity<OWLNamedIndividual>();
 
 Console.WriteLine(whiteWine.GetIRI());
 Console.WriteLine(sameWhiteWine.GetIRI().Equals(whiteWine.GetIRI()));
@@ -62,9 +62,9 @@ The vocabularies of OWL2 have built-in entities that every ontology knows withou
 
 <!-- pagecheck: skip -->
 ```csharp
-OWLClass thing = new OWLClass(RDFVocabulary.OWL.THING);
-OWLAnnotationProperty label = new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL);
-OWLDatatype decimalType = new OWLDatatype(RDFVocabulary.XSD.DECIMAL);
+OWLClass thing = RDFVocabulary.OWL.THING.ToEntity<OWLClass>();
+OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
+OWLDatatype decimalType = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
 ```
 
 ## Declarations
@@ -78,7 +78,8 @@ ontology.DeclareEntity(alcohol);
 ontology.DeclareEntity(vermentino);
 
 Console.WriteLine(ontology.CheckHasEntity(alcohol));
-Console.WriteLine(ontology.CheckHasEntity(new OWLObjectProperty(new RDFResource(vr + "alcohol"))));
+OWLObjectProperty alcoholAsObjectProperty = new RDFResource(vr + "alcohol").ToEntity<OWLObjectProperty>();
+Console.WriteLine(ontology.CheckHasEntity(alcoholAsObjectProperty));
 ```
 
 <div class="result" markdown="1">

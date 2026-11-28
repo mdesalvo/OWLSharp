@@ -42,6 +42,47 @@ Rule:
     -> vr:priceWithVAT(?w, ?t)
 ```
 
+```functional
+DLSafeRule(
+    Body(
+        ClassAtom( vr:Wine Variable( <urn:swrl:var#w> ) )
+        DataPropertyAtom( vr:price Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#p> ) )
+        BuiltInAtom(
+            swrlb:multiply
+            Variable( <urn:swrl:var#t> )
+            Variable( <urn:swrl:var#p> )
+            "1.22"^^xsd:decimal ) )
+    Head( DataPropertyAtom( vr:priceWithVAT Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#t> ) ) ) )
+```
+
+```xml
+<DLSafeRule>
+  <Body>
+    <ClassAtom>
+      <Class IRI="https://vallerosa.example/vocab#Wine" />
+      <Variable IRI="urn:swrl:var#w" />
+    </ClassAtom>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#price" />
+      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#p" />
+    </DataPropertyAtom>
+    <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#multiply">
+      <Variable IRI="urn:swrl:var#t" />
+      <Variable IRI="urn:swrl:var#p" />
+      <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">1.22</Literal>
+    </BuiltInAtom>
+  </Body>
+  <Head>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#priceWithVAT" />
+      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#t" />
+    </DataPropertyAtom>
+  </Head>
+</DLSafeRule>
+```
+
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
@@ -56,9 +97,9 @@ RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 OWLLiteral Decimal(string value) => new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
 
-OWLClass wine = new OWLClass(new RDFResource(vr + "Wine"));
-OWLDataProperty price = new OWLDataProperty(new RDFResource(vr + "price"));
-OWLDataProperty priceWithVAT = new OWLDataProperty(new RDFResource(vr + "priceWithVAT"));
+OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
+OWLDataProperty price = new RDFResource(vr + "price").ToEntity<OWLDataProperty>();
+OWLDataProperty priceWithVAT = new RDFResource(vr + "priceWithVAT").ToEntity<OWLDataProperty>();
 SWRLVariableArgument w = new SWRLVariableArgument(new RDFVariable("?w"));
 SWRLVariableArgument p = new SWRLVariableArgument(new RDFVariable("?p"));
 SWRLVariableArgument t = new SWRLVariableArgument(new RDFVariable("?t"));
@@ -114,8 +155,43 @@ Rule:
     -> vr:PremiumWine(?w)
 ```
 
+```functional
+DLSafeRule(
+    Body(
+        ClassAtom( vr:Wine Variable( <urn:swrl:var#w> ) )
+        DataPropertyAtom( vr:priceWithVAT Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#t> ) )
+        BuiltInAtom( swrlb:greaterThan Variable( <urn:swrl:var#t> ) "40"^^xsd:decimal ) )
+    Head( ClassAtom( vr:PremiumWine Variable( <urn:swrl:var#w> ) ) ) )
+```
+
+```xml
+<DLSafeRule>
+  <Body>
+    <ClassAtom>
+      <Class IRI="https://vallerosa.example/vocab#Wine" />
+      <Variable IRI="urn:swrl:var#w" />
+    </ClassAtom>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#priceWithVAT" />
+      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#t" />
+    </DataPropertyAtom>
+    <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#greaterThan">
+      <Variable IRI="urn:swrl:var#t" />
+      <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">40</Literal>
+    </BuiltInAtom>
+  </Body>
+  <Head>
+    <ClassAtom>
+      <Class IRI="https://vallerosa.example/vocab#PremiumWine" />
+      <Variable IRI="urn:swrl:var#w" />
+    </ClassAtom>
+  </Head>
+</DLSafeRule>
+```
+
 ```csharp
-OWLClass premiumWine = new OWLClass(new RDFResource(vr + "PremiumWine"));
+OWLClass premiumWine = new RDFResource(vr + "PremiumWine").ToEntity<OWLClass>();
 vallerosa.DeclareEntity(premiumWine);
 vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("Premium"), new RDFPlainLiteral("Above 40 euros with VAT"),
@@ -154,9 +230,50 @@ Rule:
     -> vr:age(?w, ?age)
 ```
 
+```functional
+DLSafeRule(
+    Body(
+        ClassAtom( vr:Wine Variable( <urn:swrl:var#w> ) )
+        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#y> ) )
+        BuiltInAtom(
+            swrlb:subtract
+            Variable( <urn:swrl:var#age> )
+            "2026"^^xsd:integer
+            Variable( <urn:swrl:var#y> ) ) )
+    Head( DataPropertyAtom( vr:age Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#age> ) ) ) )
+```
+
+```xml
+<DLSafeRule>
+  <Body>
+    <ClassAtom>
+      <Class IRI="https://vallerosa.example/vocab#Wine" />
+      <Variable IRI="urn:swrl:var#w" />
+    </ClassAtom>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
+      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#y" />
+    </DataPropertyAtom>
+    <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#subtract">
+      <Variable IRI="urn:swrl:var#age" />
+      <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#integer">2026</Literal>
+      <Variable IRI="urn:swrl:var#y" />
+    </BuiltInAtom>
+  </Body>
+  <Head>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#age" />
+      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#age" />
+    </DataPropertyAtom>
+  </Head>
+</DLSafeRule>
+```
+
 ```csharp
-OWLDataProperty vintage = new OWLDataProperty(new RDFResource(vr + "vintage"));
-OWLDataProperty age = new OWLDataProperty(new RDFResource(vr + "age"));
+OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
+OWLDataProperty age = new RDFResource(vr + "age").ToEntity<OWLDataProperty>();
 SWRLVariableArgument y = new SWRLVariableArgument(new RDFVariable("?y"));
 SWRLVariableArgument years = new SWRLVariableArgument(new RDFVariable("?age"));
 
