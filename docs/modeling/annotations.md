@@ -32,8 +32,8 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-OWLAnnotationProperty label = new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL);
-OWLNamedIndividual riserva = new OWLNamedIndividual(new RDFResource(vrd + "riserva-2019"));
+OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
+OWLNamedIndividual riserva = new RDFResource(vrd + "riserva-2019").ToEntity<OWLNamedIndividual>();
 
 foreach (OWLAnnotationAssertion assertion in vallerosa.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
                                                       .Where(assertion => assertion.SubjectIRI == riserva.GetIRI().ToString()
@@ -71,9 +71,37 @@ Individual: vrd:riserva-2019
         vr:suggestedPairing vrd:wild-boar-stew
 ```
 
+```functional
+Declaration( AnnotationProperty( vr:suggestedPairing ) )
+Declaration( AnnotationProperty( vr:suggestedBy ) )
+AnnotationAssertion(
+    Annotation( vr:suggestedBy vrd:giulia-neri )
+    vr:suggestedPairing
+    vrd:riserva-2019
+    vrd:wild-boar-stew )
+```
+
+```xml
+<Declaration>
+  <AnnotationProperty IRI="https://vallerosa.example/vocab#suggestedPairing" />
+</Declaration>
+<Declaration>
+  <AnnotationProperty IRI="https://vallerosa.example/vocab#suggestedBy" />
+</Declaration>
+<AnnotationAssertion>
+  <Annotation>
+    <AnnotationProperty IRI="https://vallerosa.example/vocab#suggestedBy" />
+    <IRI>https://vallerosa.example/id/giulia-neri</IRI>
+  </Annotation>
+  <AnnotationProperty IRI="https://vallerosa.example/vocab#suggestedPairing" />
+  <IRI>https://vallerosa.example/id/riserva-2019</IRI>
+  <IRI>https://vallerosa.example/id/wild-boar-stew</IRI>
+</AnnotationAssertion>
+```
+
 ```csharp
-OWLAnnotationProperty suggestedPairing = new OWLAnnotationProperty(new RDFResource(vr + "suggestedPairing"));
-OWLAnnotationProperty suggestedBy = new OWLAnnotationProperty(new RDFResource(vr + "suggestedBy"));
+OWLAnnotationProperty suggestedPairing = new RDFResource(vr + "suggestedPairing").ToEntity<OWLAnnotationProperty>();
+OWLAnnotationProperty suggestedBy = new RDFResource(vr + "suggestedBy").ToEntity<OWLAnnotationProperty>();
 RDFResource wildBoarStew = new RDFResource(vrd + "wild-boar-stew");
 RDFResource giuliaNeri = new RDFResource(vrd + "giulia-neri");
 
@@ -90,8 +118,8 @@ vallerosa.DeclareAnnotationAxiom(advice);
 The advice is in the ontology with its author, yet it is not a fact about the wine. The wines that pair with wild boar stew are still none:
 
 ```csharp
-OWLObjectProperty pairsWith = new OWLObjectProperty(new RDFResource(vr + "pairsWith"));
-OWLNamedIndividual stew = new OWLNamedIndividual(wildBoarStew);
+OWLObjectProperty pairsWith = new RDFResource(vr + "pairsWith").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual stew = wildBoarStew.ToEntity<OWLNamedIndividual>();
 
 await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
 Console.WriteLine(vallerosa.GetIndividualsOf(new OWLObjectHasValue(pairsWith, stew)).Count);
@@ -116,7 +144,8 @@ Any axiom can carry annotations, the facts of the catalog as much as the rules o
 ```csharp
 OWLDisjointClasses colours = vallerosa.GetClassAxiomsOfType<OWLDisjointClasses>()
                                       .First(axiom => axiom.ClassExpressions.Any(expression => expression.GetIRI().Equals(new RDFResource(vr + "RedWine"))));
-colours.Annotations.Add(new OWLAnnotation(new OWLAnnotationProperty(RDFVocabulary.RDFS.COMMENT),
+OWLAnnotationProperty comment = RDFVocabulary.RDFS.COMMENT.ToEntity<OWLAnnotationProperty>();
+colours.Annotations.Add(new OWLAnnotation(comment,
     new OWLLiteral(new RDFPlainLiteral("Agreed by the three wineries in 2026", "en"))));
 
 MemoryStream stream = new MemoryStream();

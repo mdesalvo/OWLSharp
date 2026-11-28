@@ -43,6 +43,31 @@ Rule:
     -> vr:pairsWith(?w, vrd:grilled-steak)
 ```
 
+```functional
+DLSafeRule(
+    Body( ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#w> ) vrd:poggio-alto ) )
+    Head( ObjectPropertyAtom( vr:pairsWith Variable( <urn:swrl:var#w> ) vrd:grilled-steak ) ) )
+```
+
+```xml
+<DLSafeRule>
+  <Body>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+      <Variable IRI="urn:swrl:var#w" />
+      <NamedIndividual IRI="https://vallerosa.example/id/poggio-alto" />
+    </ObjectPropertyAtom>
+  </Body>
+  <Head>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#pairsWith" />
+      <Variable IRI="urn:swrl:var#w" />
+      <NamedIndividual IRI="https://vallerosa.example/id/grilled-steak" />
+    </ObjectPropertyAtom>
+  </Head>
+</DLSafeRule>
+```
+
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
@@ -56,15 +81,16 @@ RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
-OWLObjectProperty producedBy = new OWLObjectProperty(new RDFResource(vr + "producedBy"));
-OWLObjectProperty pairsWith = new OWLObjectProperty(new RDFResource(vr + "pairsWith"));
-OWLNamedIndividual grilledSteak = new OWLNamedIndividual(new RDFResource(vrd + "grilled-steak"));
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLObjectProperty pairsWith = new RDFResource(vr + "pairsWith").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual grilledSteak = new RDFResource(vrd + "grilled-steak").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
 SWRLVariableArgument w = new SWRLVariableArgument(new RDFVariable("?w"));
 
 vallerosa.DeclareEntity(grilledSteak);
 vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("Steak"), new RDFPlainLiteral("Every wine of Poggio Alto pairs with grilled steak"),
-    new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(producedBy, w, new SWRLIndividualArgument(new RDFResource(vrd + "poggio-alto"))) } },
+    new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(producedBy, w, new SWRLIndividualArgument(poggioAlto.GetIRI())) } },
     new SWRLConsequent { Atoms = { new SWRLObjectPropertyAtom(pairsWith, w, new SWRLIndividualArgument(grilledSteak.GetIRI())) } }));
 ```
 
@@ -73,9 +99,9 @@ vallerosa.DeclareRule(new SWRLRule(
 The Rosso of 2022 arrives after the rule, as it did after the update in the RDFSharp manual. A reasoner with no rule of its own runs the rule of the ontology:
 
 ```csharp
-OWLNamedIndividual rosso2022 = new OWLNamedIndividual(new RDFResource(vrd + "rosso-2022"));
+OWLNamedIndividual rosso2022 = new RDFResource(vrd + "rosso-2022").ToEntity<OWLNamedIndividual>();
 vallerosa.DeclareEntity(rosso2022);
-vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2022, new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"))));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2022, poggioAlto));
 
 OWLReasonerReport report = await new OWLReasoner().ApplyToOntologyAsync(vallerosa);
 foreach (OWLInference inference in report.Inferences)
@@ -109,10 +135,71 @@ Rule:
     -> vr:verticalWith(?a, ?b)
 ```
 
+```functional
+DLSafeRule(
+    Body(
+        ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#p> ) )
+        ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#b> ) Variable( <urn:swrl:var#p> ) )
+        ObjectPropertyAtom( vr:grape Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#g> ) )
+        ObjectPropertyAtom( vr:grape Variable( <urn:swrl:var#b> ) Variable( <urn:swrl:var#g> ) )
+        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#ya> ) )
+        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#b> ) Variable( <urn:swrl:var#yb> ) )
+        BuiltInAtom( swrlb:notEqual Variable( <urn:swrl:var#ya> ) Variable( <urn:swrl:var#yb> ) ) )
+    Head( ObjectPropertyAtom( vr:verticalWith Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#b> ) ) ) )
+```
+
+```xml
+<DLSafeRule>
+  <Body>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+      <Variable IRI="urn:swrl:var#a" />
+      <Variable IRI="urn:swrl:var#p" />
+    </ObjectPropertyAtom>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+      <Variable IRI="urn:swrl:var#b" />
+      <Variable IRI="urn:swrl:var#p" />
+    </ObjectPropertyAtom>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+      <Variable IRI="urn:swrl:var#a" />
+      <Variable IRI="urn:swrl:var#g" />
+    </ObjectPropertyAtom>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
+      <Variable IRI="urn:swrl:var#b" />
+      <Variable IRI="urn:swrl:var#g" />
+    </ObjectPropertyAtom>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
+      <Variable IRI="urn:swrl:var#a" />
+      <Variable IRI="urn:swrl:var#ya" />
+    </DataPropertyAtom>
+    <DataPropertyAtom>
+      <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
+      <Variable IRI="urn:swrl:var#b" />
+      <Variable IRI="urn:swrl:var#yb" />
+    </DataPropertyAtom>
+    <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#notEqual">
+      <Variable IRI="urn:swrl:var#ya" />
+      <Variable IRI="urn:swrl:var#yb" />
+    </BuiltInAtom>
+  </Body>
+  <Head>
+    <ObjectPropertyAtom>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#verticalWith" />
+      <Variable IRI="urn:swrl:var#a" />
+      <Variable IRI="urn:swrl:var#b" />
+    </ObjectPropertyAtom>
+  </Head>
+</DLSafeRule>
+```
+
 ```csharp
-OWLObjectProperty grape = new OWLObjectProperty(new RDFResource(vr + "grape"));
-OWLObjectProperty verticalWith = new OWLObjectProperty(new RDFResource(vr + "verticalWith"));
-OWLDataProperty vintage = new OWLDataProperty(new RDFResource(vr + "vintage"));
+OWLObjectProperty grape = new RDFResource(vr + "grape").ToEntity<OWLObjectProperty>();
+OWLObjectProperty verticalWith = new RDFResource(vr + "verticalWith").ToEntity<OWLObjectProperty>();
+OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
 SWRLVariableArgument a = new SWRLVariableArgument(new RDFVariable("?a"));
 SWRLVariableArgument b = new SWRLVariableArgument(new RDFVariable("?b"));
 SWRLVariableArgument p = new SWRLVariableArgument(new RDFVariable("?p"));

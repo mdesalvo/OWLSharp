@@ -27,17 +27,48 @@ Class: vr:AffordableRed
     EquivalentTo: vr:RedWine and (vr:price some xsd:decimal[< "20"^^xsd:decimal])
 ```
 
+```functional
+Declaration( Class( vr:AffordableRed ) )
+EquivalentClasses(
+    vr:AffordableRed
+    ObjectIntersectionOf(
+        vr:RedWine
+        DataSomeValuesFrom( vr:price DatatypeRestriction( xsd:decimal xsd:maxExclusive "20"^^xsd:decimal ) ) ) )
+```
+
+```xml
+<Declaration>
+  <Class IRI="https://vallerosa.example/vocab#AffordableRed" />
+</Declaration>
+<EquivalentClasses>
+  <Class IRI="https://vallerosa.example/vocab#AffordableRed" />
+  <ObjectIntersectionOf>
+    <Class IRI="https://vallerosa.example/vocab#RedWine" />
+    <DataSomeValuesFrom>
+      <DataProperty IRI="https://vallerosa.example/vocab#price" />
+      <DatatypeRestriction>
+        <Datatype IRI="http://www.w3.org/2001/XMLSchema#decimal" />
+        <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#maxExclusive">
+          <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">20</Literal>
+        </FacetRestriction>
+      </DatatypeRestriction>
+    </DataSomeValuesFrom>
+  </ObjectIntersectionOf>
+</EquivalentClasses>
+```
+
 ```csharp
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 
-OWLClass redWine = new OWLClass(new RDFResource(vr + "RedWine"));
-OWLClass affordableRed = new OWLClass(new RDFResource(vr + "AffordableRed"));
-OWLDataProperty price = new OWLDataProperty(new RDFResource(vr + "price"));
+OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
+OWLClass affordableRed = new RDFResource(vr + "AffordableRed").ToEntity<OWLClass>();
+OWLDataProperty price = new RDFResource(vr + "price").ToEntity<OWLDataProperty>();
+OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
 
 OWLDatatypeRestriction underTwenty = new OWLDatatypeRestriction(
-    new OWLDatatype(RDFVocabulary.XSD.DECIMAL),
+    xsdDecimal,
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_EXCLUSIVE) });
 

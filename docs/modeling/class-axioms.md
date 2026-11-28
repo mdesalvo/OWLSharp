@@ -40,10 +40,10 @@ RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 string Short(OWLExpression expression)
     => expression.GetIRI().ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
-OWLClass wine = new OWLClass(new RDFResource(vr + "Wine"));
-OWLClass redWine = new OWLClass(new RDFResource(vr + "RedWine"));
-OWLClass whiteWine = new OWLClass(new RDFResource(vr + "WhiteWine"));
-OWLClass sweetWine = new OWLClass(new RDFResource(vr + "SweetWine"));
+OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
+OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
+OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
+OWLClass sweetWine = new RDFResource(vr + "SweetWine").ToEntity<OWLClass>();
 
 Console.WriteLine(string.Join(" ", vallerosa.GetSubClassesOf(wine).Select(Short).OrderBy(name => name)));
 Console.WriteLine(vallerosa.CheckIsSubClassOf(sweetWine, wine));
@@ -87,12 +87,35 @@ SubClassOf(
     vr:SweetWine )
 ```
 
-```csharp
-OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
-OWLObjectProperty method = new OWLObjectProperty(new RDFResource(vr + "method"));
-OWLNamedIndividual appassimento = new OWLNamedIndividual(new RDFResource(vrd + "appassimento"));
+```xml
+<SubClassOf>
+  <ObjectIntersectionOf>
+    <Class IRI="https://vallerosa.example/vocab#Wine" />
+    <DataSomeValuesFrom>
+      <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+      <DatatypeRestriction>
+        <Datatype IRI="http://www.w3.org/2001/XMLSchema#decimal" />
+        <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#minExclusive">
+          <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">15</Literal>
+        </FacetRestriction>
+      </DatatypeRestriction>
+    </DataSomeValuesFrom>
+    <ObjectHasValue>
+      <ObjectProperty IRI="https://vallerosa.example/vocab#method" />
+      <NamedIndividual IRI="https://vallerosa.example/id/appassimento" />
+    </ObjectHasValue>
+  </ObjectIntersectionOf>
+  <Class IRI="https://vallerosa.example/vocab#SweetWine" />
+</SubClassOf>
+```
 
-OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL),
+```csharp
+OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
+OWLObjectProperty method = new RDFResource(vr + "method").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual appassimento = new RDFResource(vrd + "appassimento").ToEntity<OWLNamedIndividual>();
+OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
+
+OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(xsdDecimal,
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("15", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MIN_EXCLUSIVE) });
 OWLClassExpression strongFromDriedGrapes = new OWLObjectIntersectionOf(new List<OWLClassExpression> {
@@ -108,7 +131,7 @@ This pair shows the Functional-Style syntax: [Manchester syntax](https://www.w3.
 The Vin Santo is already a sweet wine in the catalog. The axiom shows what it is for when a new wine comes in: Tenuta Le Crete adds a straw wine of 2022, made from dried grapes with an alcohol of 15.5, but records it only as a wine.
 
 ```csharp
-OWLNamedIndividual passito = new OWLNamedIndividual(new RDFResource(vrd + "passito-2022"));
+OWLNamedIndividual passito = new RDFResource(vrd + "passito-2022").ToEntity<OWLNamedIndividual>();
 vallerosa.DeclareEntity(passito);
 vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(wine, passito));
 vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, passito,
@@ -133,8 +156,8 @@ Nobody wrote that the straw wine is sweet: it is, because it satisfies the condi
 `EquivalentClasses` states that the expressions have the same members. Between a named class and an anonymous expression it is a **definition**: the expression is both a necessary and a sufficient condition. The 2 defined classes of the Vallerosa ontology are of this kind:
 
 ```csharp
-OWLClass tuscanWine = new OWLClass(new RDFResource(vr + "TuscanWine"));
-OWLClass organicWine = new OWLClass(new RDFResource(vr + "OrganicWine"));
+OWLClass tuscanWine = new RDFResource(vr + "TuscanWine").ToEntity<OWLClass>();
+OWLClass organicWine = new RDFResource(vr + "OrganicWine").ToEntity<OWLClass>();
 
 foreach (OWLEquivalentClasses definition in vallerosa.GetClassAxiomsOfType<OWLEquivalentClasses>())
     Console.WriteLine(string.Join(" = ", definition.ClassExpressions.Select(expression => expression.GetType().Name)));
@@ -164,6 +187,18 @@ The organic wines are found at once: their definition asks for a value that the 
 
 ```manchester
 DisjointClasses: vr:RedWine, vr:WhiteWine, vr:RoseWine
+```
+
+```functional
+DisjointClasses( vr:RedWine vr:WhiteWine vr:RoseWine )
+```
+
+```xml
+<DisjointClasses>
+  <Class IRI="https://vallerosa.example/vocab#RedWine" />
+  <Class IRI="https://vallerosa.example/vocab#WhiteWine" />
+  <Class IRI="https://vallerosa.example/vocab#RoseWine" />
+</DisjointClasses>
 ```
 
 ```csharp
@@ -197,9 +232,21 @@ Class: vr:Wine
     DisjointUnionOf: vr:StillWine, vr:SparklingWine
 ```
 
+```functional
+DisjointUnion( vr:Wine vr:StillWine vr:SparklingWine )
+```
+
+```xml
+<DisjointUnion>
+  <Class IRI="https://vallerosa.example/vocab#Wine" />
+  <Class IRI="https://vallerosa.example/vocab#StillWine" />
+  <Class IRI="https://vallerosa.example/vocab#SparklingWine" />
+</DisjointUnion>
+```
+
 ```csharp
-OWLClass stillWine = new OWLClass(new RDFResource(vr + "StillWine"));
-OWLClass sparklingWine = new OWLClass(new RDFResource(vr + "SparklingWine"));
+OWLClass stillWine = new RDFResource(vr + "StillWine").ToEntity<OWLClass>();
+OWLClass sparklingWine = new RDFResource(vr + "SparklingWine").ToEntity<OWLClass>();
 vallerosa.DeclareEntity(stillWine);
 vallerosa.DeclareEntity(sparklingWine);
 vallerosa.DeclareClassAxiom(new OWLDisjointUnion(wine, new List<OWLClassExpression> { stillWine, sparklingWine }));

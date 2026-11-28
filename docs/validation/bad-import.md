@@ -23,12 +23,14 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-OWLNamedIndividual nero = new OWLNamedIndividual(new RDFResource(vrd + "nero-2024"));
-OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
+OWLNamedIndividual nero = new RDFResource(vrd + "nero-2024").ToEntity<OWLNamedIndividual>();
+OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
+OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
+OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
 
 vallerosa.DeclareEntity(nero);
-vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(new RDFResource(vr + "RedWine")), nero));
-vallerosa.DeclareAnnotationAxiom(new OWLAnnotationAssertion(new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL), nero.GetIRI(),
+vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(redWine, nero));
+vallerosa.DeclareAnnotationAxiom(new OWLAnnotationAssertion(label, nero.GetIRI(),
     new OWLLiteral(new RDFPlainLiteral("Vin rouge de Vallerosa", "fr"))));
 OWLDataPropertyAssertion wrongAlcohol = new OWLDataPropertyAssertion(alcohol, nero, new OWLLiteral(new RDFTypedLiteral("135", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)));
 vallerosa.DeclareAssertionAxiom(wrongAlcohol);
@@ -80,14 +82,15 @@ consistent True
 A second import of the same wine is sloppier in other ways. It records the Nero as a white wine too; it gives it 2 producers, Tenuta Le Crete and Podere Tre Ulivi. Each line is fine for a shape that counts values or checks their type. The ontology knows 2 more things: the colours are disjoint and a wine has one producer. With the 3 wineries declared different, as the cooperative did in [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}):
 
 ```csharp
-OWLObjectProperty producedBy = new OWLObjectProperty(new RDFResource(vr + "producedBy"));
-OWLNamedIndividual poggioAlto = new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"));
-OWLNamedIndividual leCrete = new OWLNamedIndividual(new RDFResource(vrd + "le-crete"));
-OWLNamedIndividual treUlivi = new OWLNamedIndividual(new RDFResource(vrd + "tre-ulivi"));
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual leCrete = new RDFResource(vrd + "le-crete").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual treUlivi = new RDFResource(vrd + "tre-ulivi").ToEntity<OWLNamedIndividual>();
+OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
 
 vallerosa.AssertionAxioms.RemoveAll(axiom => axiom.IsInference);
 vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi }));
-vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(new RDFResource(vr + "WhiteWine")), nero));
+vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(whiteWine, nero));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, nero, leCrete));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, nero, treUlivi));
 await ValidateAsync(vallerosa);

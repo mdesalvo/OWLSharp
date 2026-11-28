@@ -39,7 +39,8 @@ RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 OWLOntology ontology = new OWLOntology(new Uri("https://vallerosa.example/ontology"), new Uri("https://vallerosa.example/ontology/2026"));
 ontology.Prefix(new OWLPrefix(vr));
 ontology.Prefix(new OWLPrefix(vrd));
-ontology.Annotate(new OWLAnnotation(new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL),
+OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
+ontology.Annotate(new OWLAnnotation(label,
     new OWLLiteral(new RDFPlainLiteral("The Vallerosa ontology", "en"))));
 
 Console.WriteLine(ontology.IRI);
@@ -60,9 +61,9 @@ owl rdfs rdf xsd xml vr vrd
 The axioms go in their lists with `Add`, like any list. Here is the Vermentino of the Plain, the wine that the [RDFSharp manual](https://mdesalvo.github.io/RDFSharp/model/triples/) typed in triple by triple: a white wine with an alcohol of 12.5. What each line means is the subject of the next chapters; for now they are what the syntaxes will write.
 
 ```csharp
-OWLClass whiteWine = new OWLClass(new RDFResource(vr + "WhiteWine"));
-OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
-OWLNamedIndividual vermentino = new OWLNamedIndividual(new RDFResource(vrd + "vermentino-2023"));
+OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
+OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
+OWLNamedIndividual vermentino = new RDFResource(vrd + "vermentino-2023").ToEntity<OWLNamedIndividual>();
 
 ontology.DeclareEntity(whiteWine);
 ontology.DeclareEntity(alcohol);

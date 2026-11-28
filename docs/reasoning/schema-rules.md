@@ -47,9 +47,9 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:");
-OWLClass wine = new OWLClass(new RDFResource(vr + "Wine"));
-OWLClass tuscanWine = new OWLClass(new RDFResource(vr + "TuscanWine"));
-OWLClass sweetWine = new OWLClass(new RDFResource(vr + "SweetWine"));
+OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
+OWLClass tuscanWine = new RDFResource(vr + "TuscanWine").ToEntity<OWLClass>();
+OWLClass sweetWine = new RDFResource(vr + "SweetWine").ToEntity<OWLClass>();
 bool HasSubClassOf(OWLClass subClass, OWLClass superClass) => vallerosa.CheckHasClassAxiom(new OWLSubClassOf(subClass, superClass));
 
 Console.WriteLine($"helper {vallerosa.CheckIsSubClassOf(tuscanWine, wine)}, axiom {HasSubClassOf(tuscanWine, wine)}");

@@ -44,6 +44,25 @@ ObjectProperty: vr:producedBy
     Characteristics: Functional
 ```
 
+```functional
+TransitiveObjectProperty( vr:partOf )
+InverseObjectProperties( vr:producedBy vr:produces )
+FunctionalObjectProperty( vr:producedBy )
+```
+
+```xml
+<TransitiveObjectProperty>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#partOf" />
+</TransitiveObjectProperty>
+<InverseObjectProperties>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+  <ObjectProperty IRI="https://vallerosa.example/vocab#produces" />
+</InverseObjectProperties>
+<FunctionalObjectProperty>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+</FunctionalObjectProperty>
+```
+
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
@@ -54,11 +73,11 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 
-OWLObjectProperty partOf = new OWLObjectProperty(new RDFResource(vr + "partOf"));
-OWLObjectProperty producedBy = new OWLObjectProperty(new RDFResource(vr + "producedBy"));
-OWLObjectProperty produces = new OWLObjectProperty(new RDFResource(vr + "produces"));
-OWLObjectProperty locatedIn = new OWLObjectProperty(new RDFResource(vr + "locatedIn"));
-OWLObjectProperty comesFrom = new OWLObjectProperty(new RDFResource(vr + "comesFrom"));
+OWLObjectProperty partOf = new RDFResource(vr + "partOf").ToEntity<OWLObjectProperty>();
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLObjectProperty produces = new RDFResource(vr + "produces").ToEntity<OWLObjectProperty>();
+OWLObjectProperty locatedIn = new RDFResource(vr + "locatedIn").ToEntity<OWLObjectProperty>();
+OWLObjectProperty comesFrom = new RDFResource(vr + "comesFrom").ToEntity<OWLObjectProperty>();
 
 Console.WriteLine(vallerosa.CheckHasTransitiveObjectProperty(partOf));
 Console.WriteLine(vallerosa.CheckHasFunctionalObjectProperty(producedBy));
@@ -94,6 +113,38 @@ ObjectProperty: vr:comesFrom
     SubPropertyChain: vr:producedBy o vr:locatedIn, vr:comesFrom o vr:partOf
     Domain: vr:Wine
     Range: vr:Area
+```
+
+```functional
+SubObjectPropertyOf( ObjectPropertyChain( vr:producedBy vr:locatedIn ) vr:comesFrom )
+SubObjectPropertyOf( ObjectPropertyChain( vr:comesFrom vr:partOf ) vr:comesFrom )
+ObjectPropertyDomain( vr:comesFrom vr:Wine )
+ObjectPropertyRange( vr:comesFrom vr:Area )
+```
+
+```xml
+<SubObjectPropertyOf>
+  <ObjectPropertyChain>
+    <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
+    <ObjectProperty IRI="https://vallerosa.example/vocab#locatedIn" />
+  </ObjectPropertyChain>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#comesFrom" />
+</SubObjectPropertyOf>
+<SubObjectPropertyOf>
+  <ObjectPropertyChain>
+    <ObjectProperty IRI="https://vallerosa.example/vocab#comesFrom" />
+    <ObjectProperty IRI="https://vallerosa.example/vocab#partOf" />
+  </ObjectPropertyChain>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#comesFrom" />
+</SubObjectPropertyOf>
+<ObjectPropertyDomain>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#comesFrom" />
+  <Class IRI="https://vallerosa.example/vocab#Wine" />
+</ObjectPropertyDomain>
+<ObjectPropertyRange>
+  <ObjectProperty IRI="https://vallerosa.example/vocab#comesFrom" />
+  <Class IRI="https://vallerosa.example/vocab#Area" />
+</ObjectPropertyRange>
 ```
 
 ```csharp
@@ -133,8 +184,8 @@ A property defined by a chain, or a transitive one, is **not simple**: its links
 The axioms add no fact by themselves; the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}) applies them. A preview, on the Vin Santo:
 
 ```csharp
-OWLNamedIndividual vinsanto = new OWLNamedIndividual(new RDFResource(vrd + "vinsanto-2015"));
-OWLNamedIndividual leCrete = new OWLNamedIndividual(new RDFResource(vrd + "le-crete"));
+OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual leCrete = new RDFResource(vrd + "le-crete").ToEntity<OWLNamedIndividual>();
 
 await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
 

@@ -70,7 +70,8 @@ A facet is an `OWLFacetRestriction(literal, facet)`, where the facet is one of t
 `CheckIsLiteralOf(range, literal)` tells whether a value belongs to a data range. The import of the RDFSharp manual, 135 instead of 13.5, against the alcohol of the cooperative:
 
 ```csharp
-OWLDatatypeRestriction alcoholByVolume = new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DECIMAL),
+OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
+OWLDatatypeRestriction alcoholByVolume = new OWLDatatypeRestriction(xsdDecimal,
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("0", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MIN_INCLUSIVE),
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_INCLUSIVE) });
@@ -108,8 +109,38 @@ DataProperty: vr:alcohol
     Range: vr:abv
 ```
 
+```functional
+DatatypeDefinition(
+    vr:abv
+    DatatypeRestriction( xsd:decimal xsd:minInclusive "0"^^xsd:decimal xsd:maxInclusive "20"^^xsd:decimal ) )
+FunctionalDataProperty( vr:alcohol )
+DataPropertyRange( vr:alcohol vr:abv )
+```
+
+```xml
+<FunctionalDataProperty>
+  <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+</FunctionalDataProperty>
+<DataPropertyRange>
+  <DataProperty IRI="https://vallerosa.example/vocab#alcohol" />
+  <Datatype IRI="https://vallerosa.example/vocab#abv" />
+</DataPropertyRange>
+<DatatypeDefinition>
+  <Datatype IRI="https://vallerosa.example/vocab#abv" />
+  <DatatypeRestriction>
+    <Datatype IRI="http://www.w3.org/2001/XMLSchema#decimal" />
+    <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#minInclusive">
+      <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">0</Literal>
+    </FacetRestriction>
+    <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#maxInclusive">
+      <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">20</Literal>
+    </FacetRestriction>
+  </DatatypeRestriction>
+</DatatypeDefinition>
+```
+
 ```csharp
-OWLDatatype abv = new OWLDatatype(new RDFResource(vr + "abv"));
+OWLDatatype abv = new RDFResource(vr + "abv").ToEntity<OWLDatatype>();
 
 Console.WriteLine(vallerosa.CheckHasDatatypeDefinition(new OWLDatatypeDefinition(abv, alcoholByVolume)));
 Console.WriteLine(vallerosa.CheckIsLiteralOf(abv, right));
@@ -145,11 +176,22 @@ Class: vr:Producer
     HasKey: vr:vatNumber
 ```
 
+```functional
+HasKey( vr:Producer ( ) ( vr:vatNumber ) )
+```
+
+```xml
+<HasKey>
+  <Class IRI="https://vallerosa.example/vocab#Producer" />
+  <DataProperty IRI="https://vallerosa.example/vocab#vatNumber" />
+</HasKey>
+```
+
 ```csharp
-OWLClass producer = new OWLClass(new RDFResource(vr + "Producer"));
-OWLDataProperty vatNumber = new OWLDataProperty(new RDFResource(vr + "vatNumber"));
-OWLNamedIndividual poggioAlto = new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"));
-OWLNamedIndividual registered = new OWLNamedIndividual(new RDFResource(vrd + "IT01234560527"));
+OWLClass producer = new RDFResource(vr + "Producer").ToEntity<OWLClass>();
+OWLDataProperty vatNumber = new RDFResource(vr + "vatNumber").ToEntity<OWLDataProperty>();
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual registered = new RDFResource(vrd + "IT01234560527").ToEntity<OWLNamedIndividual>();
 OWLLiteral number = new OWLLiteral(new RDFTypedLiteral("IT01234560527", RDFModelEnums.RDFDatatypes.XSD_STRING));
 
 vallerosa.DeclareEntity(vatNumber);

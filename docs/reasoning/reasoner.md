@@ -60,7 +60,7 @@ The query has no path: one triple pattern, a wine typed `vr:TuscanWine`. Before 
 The Vin Santo, typed `vr:SweetWine` in the catalog, shows the other promise. The report says which rules gave it its new classes:
 
 ```csharp
-OWLNamedIndividual vinsanto = new OWLNamedIndividual(new RDFResource(vrd + "vinsanto-2015"));
+OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OWLNamedIndividual>();
 foreach (OWLInference inference in report.Inferences.Where(inference => inference.Axiom is OWLClassAssertion assertion
                                                                         && assertion.IndividualExpression.GetIRI().Equals(vinsanto.GetIRI())
                                                                         && assertion.ClassExpression.IsClass))
@@ -129,7 +129,7 @@ Most of the inferences are about the schema. The disjointness of the colours and
 A Tuscan wine is a fact deduced from deduced facts. The rules of an iteration all read the ontology as the previous iteration left it: the first iteration gives each wine the subzone of its producer, through the first link of the `vr:comesFrom` chain, while transitivity closes `vr:partOf`; the second one climbs from the subzone to every area that contains it, Tuscany included; only the third can match the definition of `vr:TuscanWine`. The same ontology, reasoned with a growing cap:
 
 ```csharp
-OWLClass tuscanWine = new OWLClass(new RDFResource(vr + "TuscanWine"));
+OWLClass tuscanWine = new RDFResource(vr + "TuscanWine").ToEntity<OWLClass>();
 foreach (uint cap in new uint[] { 1, 2, 3, 4 })
 {
     OWLOntology fresh = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");

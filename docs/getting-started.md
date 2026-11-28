@@ -35,12 +35,13 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 
-OWLClass redWine = new OWLClass(new RDFResource(vr + "RedWine"));
-OWLClass affordableRed = new OWLClass(new RDFResource(vr + "AffordableRed"));
-OWLDataProperty price = new OWLDataProperty(new RDFResource(vr + "price"));
+OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
+OWLClass affordableRed = new RDFResource(vr + "AffordableRed").ToEntity<OWLClass>();
+OWLDataProperty price = new RDFResource(vr + "price").ToEntity<OWLDataProperty>();
+OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
 
 OWLDatatypeRestriction underTwenty = new OWLDatatypeRestriction(
-    new OWLDatatype(RDFVocabulary.XSD.DECIMAL),
+    xsdDecimal,
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_EXCLUSIVE) });
 

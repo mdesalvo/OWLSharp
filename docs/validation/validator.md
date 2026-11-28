@@ -58,10 +58,10 @@ The validator does not reason. Its rules read the axioms that the ontology holds
 ```csharp
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(
-    new OWLObjectProperty(new RDFResource(vr + "producedBy")),
-    new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto")),
-    new OWLNamedIndividual(new RDFResource(vrd + "rosso-2021"))));
+OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
+OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
+OWLNamedIndividual rosso2021 = new RDFResource(vrd + "rosso-2021").ToEntity<OWLNamedIndividual>();
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, poggioAlto, rosso2021));
 
 OWLValidatorReport before = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
 Console.WriteLine($"before reasoning: consistent {before.IsConsistent}, {before.Issues.Count} issues");
