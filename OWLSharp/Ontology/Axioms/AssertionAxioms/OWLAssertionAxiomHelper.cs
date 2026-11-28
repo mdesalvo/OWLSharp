@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -515,122 +516,151 @@ namespace OWLSharp.Ontology
         }
 
         /// <summary>
-        /// Checks if the given literal is compatible with the given OWLDataRange expression in the T-BOX of the given ontology
+        /// Checks if the given literal belongs to the given OWLDataRange expression, resolving the datatypes defined by the OWLDatatypeDefinition axioms of the given ontology
         /// </summary>
         public static bool CheckIsLiteralOf(this OWLOntology ontology, OWLDataRangeExpression drExpr, OWLLiteral literal)
         {
-            if (ontology != null && drExpr != null && literal != null)
+            #region Utilities
+            //The set holds the defined datatypes under resolution on the current path: meeting one again means a cyclic definition
+            bool CheckIsLiteralOfDataRange(OWLDataRangeExpression currentDrExpr, HashSet<string> resolvingDatatypeIRIs)
             {
-                RDFLiteral rdfLiteral = literal.GetLiteral();
-                RDFResource drExprIRI = drExpr.GetIRI();
-
-                #region Datatype
-                if (drExpr.IsDatatype)
+                if (ontology != null && currentDrExpr != null && literal != null)
                 {
-                    //Literals are instances of rdfs:Literal
-                    if (drExprIRI.Equals(RDFVocabulary.RDFS.LITERAL))
-                        return true;
+                    RDFLiteral rdfLiteral = literal.GetLiteral();
+                    RDFResource drExprIRI = currentDrExpr.GetIRI();
 
-                    //Plain literals are instances of rdf:langString when having language,
-                    //are instances of rdf:dirLangString when having direction language,
-                    //otherwise they are instances of rdf:PlainLiteral
-                    if (drExprIRI.Equals(RDFVocabulary.RDF.LANG_STRING))
-                        return rdfLiteral is RDFPlainLiteral rdfPlainLiteral && rdfPlainLiteral.HasLanguage();
-                    if (drExprIRI.Equals(RDFVocabulary.RDF.DIR_LANG_STRING))
-                        return rdfLiteral is RDFPlainLiteral rdfPlainLiteral && rdfPlainLiteral.HasDirection();
-                    if (drExprIRI.Equals(RDFVocabulary.RDF.PLAIN_LITERAL))
-                        return rdfLiteral is RDFPlainLiteral;
-                    if (rdfLiteral is RDFPlainLiteral)
-                        return false;
-
-                    //Typed literals are instances of explicit datatype
-                    return string.Equals(((RDFTypedLiteral)rdfLiteral).Datatype.ToString(), drExprIRI.ToString());
-                }
-                #endregion
-
-                #region Enumerate
-                if (drExpr.IsEnumerate)
-                    return ((OWLDataOneOf)drExpr).Literals.Any(lit => lit.GetLiteral().Equals(rdfLiteral));
-                #endregion
-
-                #region Composite
-                if (drExpr.IsComposite)
-                {
-                    switch (drExpr)
+                    #region Datatype
+                    if (currentDrExpr.IsDatatype)
                     {
-                        case OWLDataUnionOf dtUnionOf:
-                            return dtUnionOf.DataRangeExpressions.Any(drex => ontology.CheckIsLiteralOf(drex, literal));
-                        case OWLDataIntersectionOf dtIntersectionOf:
-                            return dtIntersectionOf.DataRangeExpressions.All(drex => ontology.CheckIsLiteralOf(drex, literal));
-                        case OWLDataComplementOf dtComplementOf:
-                            return !ontology.CheckIsLiteralOf(dtComplementOf.DataRangeExpression, literal);
-                    }
-                }
-                #endregion
+                        //Literals are instances of rdfs:Literal
+                        if (drExprIRI.Equals(RDFVocabulary.RDFS.LITERAL))
+                            return true;
 
-                #region DatatypeRestriction
-                if (drExpr.IsDatatypeRestriction)
-                {
-                    //No way to check a plain literal against a datarange expression
-                    if (rdfLiteral is RDFPlainLiteral)
-                        return false;
+                        //Plain literals are instances of rdf:langString when having language,
+                        //are instances of rdf:dirLangString when having direction language,
+                        //otherwise they are instances of rdf:PlainLiteral
+                        if (drExprIRI.Equals(RDFVocabulary.RDF.LANG_STRING))
+                            return rdfLiteral is RDFPlainLiteral rdfPlainLiteral && rdfPlainLiteral.HasLanguage();
+                        if (drExprIRI.Equals(RDFVocabulary.RDF.DIR_LANG_STRING))
+                            return rdfLiteral is RDFPlainLiteral rdfPlainLiteral && rdfPlainLiteral.HasDirection();
+                        if (drExprIRI.Equals(RDFVocabulary.RDF.PLAIN_LITERAL))
+                            return rdfLiteral is RDFPlainLiteral;
 
-                    OWLDatatypeRestriction dtRestr = (OWLDatatypeRestriction)drExpr;
-                    RDFTypedLiteral rdfTypedLiteral = (RDFTypedLiteral)rdfLiteral;
+                        //Typed literals are instances of their explicit datatype
+                        if (rdfLiteral is RDFTypedLiteral rdfTypedDatatypeLiteral
+                             && string.Equals(rdfTypedDatatypeLiteral.Datatype.ToString(), drExprIRI.ToString()))
+                            return true;
 
-                    //We must build the RDF datatype corresponding to the OWL datatype restriction
-                    RDFDatatype drExprDatatype = new RDFDatatype(drExprIRI.URI, dtRestr.Datatype.GetIRI().ToString().GetEnumFromDatatype(), null);
-                    foreach (OWLFacetRestriction dtRestrFacet in dtRestr.FacetRestrictions ?? Enumerable.Empty<OWLFacetRestriction>())
-                    {
-                        //Numeric
-                        if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString())
-                             || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString())
-                             || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString())
-                             || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString())
-                             || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString())
-                             || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString())
-                             || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()))
-                               && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralNF
-                               && dtRestrFacetTypedLiteralNF.HasDecimalDatatype()
-                               && uint.TryParse(dtRestrFacetTypedLiteralNF.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint dtRestrFacetTypedLiteralValue))
+                        //A defined datatype has exactly the values of its definition (also plain ones):
+                        //a datatype already under resolution on this path is a cyclic definition and has no values
+                        List<OWLDatatypeDefinition> datatypeDefinitions = ontology.DatatypeDefinitionAxioms.Where(ax => ax.Datatype.GetIRI().Equals(drExprIRI)).ToList();
+                        if (datatypeDefinitions.Count > 0 && resolvingDatatypeIRIs.Add(drExprIRI.ToString()))
                         {
-                            if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString()))
-                                drExprDatatype.Facets.Add(new RDFLengthFacet(dtRestrFacetTypedLiteralValue));
-                            else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString()))
-                                drExprDatatype.Facets.Add(new RDFMinLengthFacet(dtRestrFacetTypedLiteralValue));
-                            else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()))
-                                drExprDatatype.Facets.Add(new RDFMaxLengthFacet(dtRestrFacetTypedLiteralValue));
-                            else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString()))
-                                drExprDatatype.Facets.Add(new RDFMinExclusiveFacet(dtRestrFacetTypedLiteralValue));
-                            else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString()))
-                                drExprDatatype.Facets.Add(new RDFMinInclusiveFacet(dtRestrFacetTypedLiteralValue));
-                            else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString()))
-                                drExprDatatype.Facets.Add(new RDFMaxExclusiveFacet(dtRestrFacetTypedLiteralValue));
-                            else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()))
-                                drExprDatatype.Facets.Add(new RDFMaxInclusiveFacet(dtRestrFacetTypedLiteralValue));
-                            continue;
+                            bool belongsToDefinition = datatypeDefinitions.Any(ax => CheckIsLiteralOfDataRange(ax.DataRangeExpression, resolvingDatatypeIRIs));
+
+                            //The datatype leaves the path so that a sibling branch reaching it again is not mistaken for a cycle
+                            resolvingDatatypeIRIs.Remove(drExprIRI.ToString());
+                            return belongsToDefinition;
                         }
+                        return false;
+                    }
+                    #endregion
 
-                        //Pattern
-                        if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.PATTERN.ToString())
-                             && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralPF
-                             && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI))
+                    #region Enumerate
+                    if (currentDrExpr.IsEnumerate)
+                        return ((OWLDataOneOf)currentDrExpr).Literals.Any(lit => lit.GetLiteral().Equals(rdfLiteral));
+                    #endregion
+
+                    #region Composite
+                    if (currentDrExpr.IsComposite)
+                    {
+                        switch (currentDrExpr)
                         {
-                            drExprDatatype.Facets.Add(new RDFPatternFacet(dtRestrFacetTypedLiteralPF.Value));
+                            case OWLDataUnionOf dtUnionOf:
+                                return dtUnionOf.DataRangeExpressions.Any(drex => CheckIsLiteralOfDataRange(drex, resolvingDatatypeIRIs));
+                            case OWLDataIntersectionOf dtIntersectionOf:
+                                return dtIntersectionOf.DataRangeExpressions.All(drex => CheckIsLiteralOfDataRange(drex, resolvingDatatypeIRIs));
+                            case OWLDataComplementOf dtComplementOf:
+                                return !CheckIsLiteralOfDataRange(dtComplementOf.DataRangeExpression, resolvingDatatypeIRIs);
                         }
                     }
+                    #endregion
 
-                    //Then we try validate the given literal against the reconstructed RDF datatype
-                    try
+                    #region DatatypeRestriction
+                    if (currentDrExpr.IsDatatypeRestriction)
                     {
-                        _ = new RDFTypedLiteral(rdfTypedLiteral.Value, drExprDatatype);
-                        return true;
+                        //No way to check a plain literal against a datarange expression
+                        if (rdfLiteral is RDFPlainLiteral)
+                            return false;
+
+                        OWLDatatypeRestriction dtRestr = (OWLDatatypeRestriction)currentDrExpr;
+                        RDFTypedLiteral rdfTypedLiteral = (RDFTypedLiteral)rdfLiteral;
+
+                        //We must build the RDF datatype corresponding to the OWL datatype restriction
+                        RDFDatatype drExprDatatype = new RDFDatatype(drExprIRI.URI, dtRestr.Datatype.GetIRI().ToString().GetEnumFromDatatype(), null);
+                        foreach (OWLFacetRestriction dtRestrFacet in dtRestr.FacetRestrictions ?? Enumerable.Empty<OWLFacetRestriction>())
+                        {
+                            //Length facets are non-negative integers
+                            if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString())
+                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString())
+                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()))
+                                   && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralLF
+                                   && dtRestrFacetTypedLiteralLF.HasDecimalDatatype()
+                                   && uint.TryParse(dtRestrFacetTypedLiteralLF.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint dtRestrFacetLengthValue))
+                            {
+                                if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString()))
+                                    drExprDatatype.Facets.Add(new RDFLengthFacet(dtRestrFacetLengthValue));
+                                else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString()))
+                                    drExprDatatype.Facets.Add(new RDFMinLengthFacet(dtRestrFacetLengthValue));
+                                else
+                                    drExprDatatype.Facets.Add(new RDFMaxLengthFacet(dtRestrFacetLengthValue));
+                                continue;
+                            }
+
+                            //Bound facets are signed numbers with an optional fractional part
+                            if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString())
+                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString())
+                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString())
+                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()))
+                                   && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralBF
+                                   && dtRestrFacetTypedLiteralBF.HasDecimalDatatype()
+                                   && double.TryParse(dtRestrFacetTypedLiteralBF.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double dtRestrFacetBoundValue))
+                            {
+                                if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString()))
+                                    drExprDatatype.Facets.Add(new RDFMinExclusiveFacet(dtRestrFacetBoundValue));
+                                else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString()))
+                                    drExprDatatype.Facets.Add(new RDFMinInclusiveFacet(dtRestrFacetBoundValue));
+                                else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString()))
+                                    drExprDatatype.Facets.Add(new RDFMaxExclusiveFacet(dtRestrFacetBoundValue));
+                                else
+                                    drExprDatatype.Facets.Add(new RDFMaxInclusiveFacet(dtRestrFacetBoundValue));
+                                continue;
+                            }
+
+                            //Pattern
+                            if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.PATTERN.ToString())
+                                 && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralPF
+                                 && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI))
+                            {
+                                drExprDatatype.Facets.Add(new RDFPatternFacet(dtRestrFacetTypedLiteralPF.Value));
+                            }
+                        }
+
+                        //Then we try validate the given literal against the reconstructed RDF datatype
+                        try
+                        {
+                            _ = new RDFTypedLiteral(rdfTypedLiteral.Value, drExprDatatype);
+                            return true;
+                        }
+                        catch { /* NO-OP */ }
                     }
-                    catch { /* NO-OP */ }
+                    #endregion
                 }
-                #endregion
+                return false;
             }
-            return false;
+            #endregion
+
+            return CheckIsLiteralOfDataRange(drExpr, new HashSet<string>(StringComparer.Ordinal));
         }
         #endregion
 
