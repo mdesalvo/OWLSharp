@@ -57,5 +57,13 @@ namespace OWLSharp.Validator
             Suggestion = suggestion?.Trim() ?? throw new OWLException($"Cannot emit issue because given '{nameof(suggestion)}' parameter is null");
         }
         #endregion
+
+        #region Methods
+        /// <summary>
+        /// Gets a one-line representation of this issue
+        /// </summary>
+        public override string ToString()
+            => $"{Severity} {RuleName}: {Description} Suggestion: {Suggestion}";
+        #endregion
     }
 }

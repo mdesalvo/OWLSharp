@@ -37,6 +37,14 @@ public class OWLIssueTest
     }
 
     [TestMethod]
+    public void ShouldRenderIssueAsOneLine()
+    {
+        OWLIssue issue = new OWLIssue(OWLEnums.OWLIssueSeverity.Warning, "rulename", "this is a warning.", "try solve this way...");
+
+        Assert.AreEqual("Warning rulename: this is a warning. Suggestion: try solve this way...", issue.ToString());
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptiononCreatingInferenceWithNullRuleName()
         => Assert.ThrowsExactly<OWLException>(() => _ = new OWLIssue(OWLEnums.OWLIssueSeverity.Warning, null, "this is a warning", "try solve this way..."));
 
