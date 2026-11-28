@@ -31,4 +31,4 @@ OWLSharp implements W3C recommendations; when in doubt about what something mean
 
 ## Help and contributions
 
-Questions, bugs and ideas are welcome as [GitHub issues](https://github.com/mdesalvo/OWLSharp/issues). Every page of this manual has an *Improve this page* link at its foot: a correction is one pull request away.
+Questions, bugs and ideas are welcome as [GitHub issues](https://github.com/mdesalvo/OWLSharp/issues).
