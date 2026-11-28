@@ -1555,6 +1555,16 @@ public class OWLOntologyTest
         => await Assert.ThrowsExactlyAsync<OWLException>(() => new OWLOntology().ToFileAsync(OWLEnums.OWLFormats.OWL2XML, null));
 
     [TestMethod]
+    public async Task ShouldThrowExceptionOnWritingOntologyToFileBecauseUncreatablePathAsync()
+    {
+        OWLException exception = await Assert.ThrowsExactlyAsync<OWLException>(() => new OWLOntology().ToFileAsync(OWLEnums.OWLFormats.OWL2XML,
+            Path.Combine(Environment.CurrentDirectory, "OWLOntologyTest_NonExistentFolder", "ontology.owx")));
+
+        Assert.StartsWith("Cannot write ontology to file because: ", exception.Message);
+        Assert.IsInstanceOfType<IOException>(exception.InnerException);
+    }
+
+    [TestMethod]
     public async Task ShouldWriteOntologyToStreamAsync()
     {
         OWLOntology ontology = new OWLOntology(new Uri("ex:ont"), new Uri("ex:ont/v1"));
