@@ -16,7 +16,8 @@
     - { title: Data properties and datatypes, url: /modeling/data-properties/, blurb: "Functional values, data ranges, datatype definitions with facets, keys." }
     - { title: Individuals and assertions, url: /modeling/assertions/, blurb: "Facts about individuals, negative facts, same and different individuals." }
     - { title: Annotations, url: /modeling/annotations/, blurb: "Labels and comments on entities, on axioms and on the ontology itself." }
-    - { title: Imports, url: /modeling/imports/, blurb: "Build on ontologies published by others." }
+    # Imports waits for the import closure fix (#128)
+    # - { title: Imports, url: /modeling/imports/, blurb: "Build on ontologies published by others." }
     - { title: Views, url: /modeling/views/, blurb: "Ask the ontology what it says about one class, property or individual." }
 - group: Reasoning
   pages:

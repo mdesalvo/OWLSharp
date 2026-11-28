@@ -16,7 +16,7 @@ lede: An OWLOntology holds the header of an ontology and its axioms, sorted by k
 |---|---|
 | `IRI`, `VersionIRI` | the name of the ontology and of its version, as strings |
 | `Prefixes` | the short names that the Manchester and Functional writers use for long IRIs |
-| `Imports` | the other ontologies this one builds on ([Imports]({{ '/modeling/imports/' | relative_url }})) |
+| `Imports` | the other ontologies this one builds on |
 | `Annotations` | labels, comments and other annotations on the ontology itself |
 | `DeclarationAxioms` | which IRIs are classes, properties, individuals or datatypes ([Entities and declarations]({{ '/modeling/entities/' | relative_url }})) |
 | `ClassAxioms` | subclasses, equivalent and disjoint classes ([Class axioms]({{ '/modeling/class-axioms/' | relative_url }})) |

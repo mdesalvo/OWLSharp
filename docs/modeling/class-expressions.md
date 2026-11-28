@@ -77,7 +77,7 @@ vrd:bianco-2023 vrd:riserva-2019 vrd:rosato-2024 vrd:rosso-2021 vrd:vermentino-2
 
 No wine of the file is asserted to be a `vr:Wine`: the six come from the four subclasses of the colours.
 
-## And, or, not
+## Intersection, union, complement
 
 Reds and whites together, the union of the [patterns](https://mdesalvo.github.io/RDFSharp/query/patterns/) chapter:
 

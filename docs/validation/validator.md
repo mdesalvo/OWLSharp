@@ -1,0 +1,86 @@
+---
+title: Running the validator
+permalink: /validation/validator/
+tagline: Rules, severities and the report, to tell whether the ontology is consistent
+lede: The validator applies a set of analysis rules to an ontology and reports each problem it finds as an issue with a severity. An ontology with no issue of severity Error is consistent.
+---
+
+> In [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) and [Fact rules]({{ '/reasoning/fact-rules/' | relative_url }}) a wine with two producers was either a merger of two names or a contradiction. The validator is what tells the contradiction.
+{: .story}
+
+## The validator
+
+| Member | What it does |
+|---|---|
+| `OWLValidator.Default` | a validator with all the 30 rules of `OWLEnums.OWLValidatorRules` |
+| `new OWLValidator().AddRule(rule)` | a validator with the rules you choose; `AddRule` returns the validator |
+| `Rules` | the rules that the validator applies |
+| `ApplyToOntologyAsync(ontology)` | applies the rules and returns an `OWLValidatorReport`; the ontology is not changed |
+
+| Report and issue | Says |
+|---|---|
+| `OWLValidatorReport.Issues` | the `OWLIssue` list |
+| `OWLValidatorReport.IsConsistent` | `true` when no issue has severity `Error` |
+| `OWLIssue.Severity` | `Error` for a contradiction, `Warning` for a pitfall that is legal but probably wrong |
+| `OWLIssue.RuleName`, `Description`, `Suggestion` | the rule that found it, what it found, what to do; `ToString()` gives the three in one line |
+
+As with the reasoner, `OWLValidator.Default` is shared by the whole program: a set of your own starts from `new OWLValidator()`. The [Analysis rules]({{ '/validation/analysis-rules/' | relative_url }}) chapter lists the rules.
+
+## The Vallerosa ontology
+
+```csharp
+using OWLSharp;
+using OWLSharp.Ontology;
+using OWLSharp.Reasoner;
+using OWLSharp.Validator;
+using RDFSharp.Model;
+
+OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
+
+OWLValidatorReport asWritten = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"as written: consistent {asWritten.IsConsistent}, {asWritten.Issues.Count} issues");
+```
+
+<div class="result" markdown="1">
+
+```
+as written: consistent True, 0 issues
+```
+
+</div>
+
+The ontology contradicts itself nowhere: the alcohol of every wine is inside `vr:abv`, no wine has two colours, no winery is a wine.
+
+## Validate after reasoning
+
+The validator does not reason. Its rules read the axioms that the ontology holds, so a contradiction that only follows from them stays hidden until the reasoner writes the consequence down. An order record gets the direction of `vr:producedBy` wrong, with the winery as subject:
+
+```csharp
+RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
+RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
+vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(
+    new OWLObjectProperty(new RDFResource(vr + "producedBy")),
+    new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto")),
+    new OWLNamedIndividual(new RDFResource(vrd + "rosso-2021"))));
+
+OWLValidatorReport before = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"before reasoning: consistent {before.IsConsistent}, {before.Issues.Count} issues");
+
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, new OWLReasonerOptions { MaxAllowedIterations = 4 });
+OWLValidatorReport after = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"after reasoning: consistent {after.IsConsistent}");
+foreach (IGrouping<string, OWLIssue> rule in after.Issues.Where(issue => issue.Severity == OWLEnums.OWLIssueSeverity.Error).GroupBy(issue => issue.RuleName))
+    Console.WriteLine($"{rule.Count()} errors from {rule.Key}");
+```
+
+<div class="result" markdown="1">
+
+```
+before reasoning: consistent True, 0 issues
+after reasoning: consistent False
+7 errors from DisjointClassesAnalysis
+```
+
+</div>
+
+The domain of `vr:producedBy` is `vr:Wine` and its range is `vr:Producer`: the reasoner makes Poggio Alto a wine and the Vallerosa Red a producer. Both were already of the other kind, which is disjoint, so every pair of disjoint classes that each of them now straddles is an error, the pair of top classes and those of their subclasses. Before the reasoner the validator had nothing to compare. The habit follows: reason first, then validate.
