@@ -2,7 +2,7 @@
 title: Getting started
 permalink: /getting-started/
 tagline: From an empty project to a first deduction
-lede: Three steps to a console program that loads an OWL2 ontology, defines a class and lets the reasoner find its members.
+lede: 3 steps to a console program that loads an OWL2 ontology, defines a class and lets the reasoner find its members.
 ---
 
 ## 1. Install
@@ -44,8 +44,8 @@ OWLDatatypeRestriction underTwenty = new OWLDatatypeRestriction(
     new List<OWLFacetRestriction> {
         new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_EXCLUSIVE) });
 
-vallerosa.DeclarationAxioms.Add(new OWLDeclaration(affordableRed));
-vallerosa.ClassAxioms.Add(new OWLEquivalentClasses(new List<OWLClassExpression> {
+vallerosa.DeclareEntity(affordableRed);
+vallerosa.DeclareClassAxiom(new OWLEquivalentClasses(new List<OWLClassExpression> {
     affordableRed,
     new OWLObjectIntersectionOf(new List<OWLClassExpression> { redWine, new OWLDataSomeValuesFrom(price, underTwenty) }) }));
 

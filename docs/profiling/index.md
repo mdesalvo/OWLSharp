@@ -3,7 +3,7 @@ title: Profiling at a glance
 permalink: /profiling/
 eyebrow: Profiling
 tagline: Trade expressivity for speed, knowingly
-lede: "OWL2 defines three profiles, EL, QL and RL, that give up part of the language so that reasoning stays fast. The Profiler part of OWLSharp tells whether an ontology stays inside them and, when it does not, which axiom takes it out."
+lede: "OWL2 defines 3 profiles, EL, QL and RL, that give up part of the language so that reasoning stays fast. The Profiler part of OWLSharp tells whether an ontology stays inside them and, when it does not, which axiom takes it out."
 ---
 
 ## What you find here
@@ -16,7 +16,7 @@ using OWLSharp.Ontology;
 using OWLSharp.Profiler;
 ```
 
-The first chapter explains the three profiles: what each one leaves out and what it is good for. The second runs the profiler on the Vallerosa ontology and reads its violations.
+The first chapter explains the 3 profiles: what each one leaves out and what it is good for. The second runs the profiler on the Vallerosa ontology and reads its violations.
 
 {% include layer-cards.html group="Profiling" %}
 

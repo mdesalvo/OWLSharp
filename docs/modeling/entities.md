@@ -5,15 +5,15 @@ tagline: Every name has a kind
 lede: In RDF an IRI is just a name. In OWL2 every name is an entity of one kind (a class, a property, an individual or a datatype) and a declaration says which. The axioms of the next chapters are built from entities.
 ---
 
-> In the [Resources, literals and triples](https://mdesalvo.github.io/RDFSharp/model/triples/) chapter of the RDFSharp manual, `vr:WhiteWine`, `vr:alcohol` and `vrd:vermentino-2023` were three `RDFResource` objects, alike. The ontology tells them apart: a class, a data property and an individual.
+> In the [Resources, literals and triples](https://mdesalvo.github.io/RDFSharp/model/triples/) chapter of the RDFSharp manual, `vr:WhiteWine`, `vr:alcohol` and `vrd:vermentino-2023` were 3 `RDFResource` objects, alike. The ontology tells them apart: a class, a data property and an individual.
 {: .story}
 
-## The six kinds of entity
+## The 6 kinds of entity
 
 | Kind | Class | Names | At Vallerosa |
 |---|---|---|---|
 | class | `OWLClass` | a set of individuals | `vr:Wine`, `vr:RedWine` |
-| object property | `OWLObjectProperty` | a relation between two individuals | `vr:producedBy`, `vr:partOf` |
+| object property | `OWLObjectProperty` | a relation between 2 individuals | `vr:producedBy`, `vr:partOf` |
 | data property | `OWLDataProperty` | a relation between an individual and a value | `vr:price`, `vr:vintage` |
 | annotation property | `OWLAnnotationProperty` | a relation that carries information for people, not for the reasoner | `rdfs:label`, `rdfs:comment` |
 | named individual | `OWLNamedIndividual` | one thing of the domain | `vrd:rosso-2021`, `vrd:tuscany` |
@@ -58,7 +58,7 @@ Cannot create OWLClass because given 'iri' parameter is a blank resource
 
 </div>
 
-The vocabularies of OWL2 have built-in entities that every ontology knows without declaring them: the classes `owl:Thing` (every individual) and `owl:Nothing` (no individual), the properties `owl:topObjectProperty` and `owl:bottomObjectProperty` with their data counterparts, the nine annotation properties such as `rdfs:label`, plus the datatypes of the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps) with `rdfs:Literal`. RDFSharp has their IRIs in `RDFVocabulary`:
+The vocabularies of OWL2 have built-in entities that every ontology knows without declaring them: the classes `owl:Thing` (every individual) and `owl:Nothing` (no individual), the properties `owl:topObjectProperty` and `owl:bottomObjectProperty` with their data counterparts, the 9 annotation properties such as `rdfs:label`, plus the datatypes of the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps) with `rdfs:Literal`. RDFSharp has their IRIs in `RDFVocabulary`:
 
 <!-- pagecheck: skip -->
 ```csharp
@@ -69,11 +69,11 @@ OWLDatatype decimalType = new OWLDatatype(RDFVocabulary.XSD.DECIMAL);
 
 ## Declarations
 
-A declaration is an axiom that says "this IRI is an entity of this kind". `OWLDeclaration` has one constructor for each kind and goes in `DeclarationAxioms`. `DeclareEntity` does the same in one call; `CheckHasEntity` tells whether an ontology declares an entity:
+A declaration is an axiom that says "this IRI is an entity of this kind": an `OWLDeclaration`, with one constructor for each kind, kept in `DeclarationAxioms`. `DeclareEntity` builds it and adds it, unless the ontology already declares that entity; `CheckHasEntity` tells whether it does:
 
 ```csharp
 OWLOntology ontology = new OWLOntology(new Uri("https://vallerosa.example/ontology"));
-ontology.DeclarationAxioms.Add(new OWLDeclaration(whiteWine));
+ontology.DeclareEntity(whiteWine);
 ontology.DeclareEntity(alcohol);
 ontology.DeclareEntity(vermentino);
 
@@ -121,7 +121,7 @@ Console.WriteLine($"{vallerosa.GetDeclaredEntitiesOfType<OWLDatatype>().Count} d
 OWL2 does not require every entity to be declared: the [Structural Specification](https://www.w3.org/TR/owl2-syntax/#Typing_Constraints_of_OWL_2_DL) lets an IRI be used as an individual, for instance, without a declaration. Declarations matter where the kind cannot be guessed:
 
 - Manchester syntax cannot tell an object property from a data property in `vr:price some xsd:decimal`, so its reader needs the declaration ([Ontologies and formats]({{ '/modeling/ontologies/' | relative_url }})).
-- OWL 2 DL does not let one IRI be two kinds of property at once, nor a class and a datatype: declaring `vr:alcohol` both as an object property and as a data property makes the ontology fall out of OWL 2 DL.
+- OWL 2 DL does not let one IRI be 2 kinds of property at once, nor a class and a datatype: declaring `vr:alcohol` both as an object property and as a data property makes the ontology fall out of OWL 2 DL.
 - A typo in an IRI makes a new, undeclared entity. In the words of the specification, declarations "can be used to catch obvious errors in ontologies": a tool that expects every entity to be declared notices the one that is not.
 
 The files that OWLSharp writes declare every entity they use, which keeps them readable in every syntax.

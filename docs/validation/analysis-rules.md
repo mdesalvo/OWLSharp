@@ -1,11 +1,11 @@
 ---
 title: Analysis rules
 permalink: /validation/analysis-rules/
-tagline: The thirty checks, from disjoint classes to deprecated terms
+tagline: The 30 checks, from disjoint classes to deprecated terms
 lede: Each analysis rule looks for one kind of problem. The rules that find contradictions report errors; the rules that find legal but suspicious modeling report warnings.
 ---
 
-> The [Running the validator]({{ '/validation/validator/' | relative_url }}) chapter caught a winery that the reasoner had made a wine. That was `DisjointClassesAnalysis`, one of the thirty rules below.
+> The [Running the validator]({{ '/validation/validator/' | relative_url }}) chapter caught a winery that the reasoner had made a wine. That was `DisjointClassesAnalysis`, one of the 30 rules below.
 {: .story}
 
 ## Errors and warnings

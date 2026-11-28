@@ -8,7 +8,7 @@ lede: A view gathers in one object the questions you would ask about a class, a 
 > In the [Query forms](https://mdesalvo.github.io/RDFSharp/query/query-forms/) chapter of the RDFSharp manual, a `DESCRIBE` asked for "everything about one resource": Fattoria Poggio Alto, as triples. A view asks the same of the ontology and answers with axioms, before reasoning and after.
 {: .story}
 
-## Five views
+## 5 views
 
 | View | Built on | Answers |
 |---|---|---|
@@ -18,7 +18,7 @@ lede: A view gathers in one object the questions you would ask about a class, a 
 | `OWLDataPropertyView(property, ontology)` | a data property | sub, super, equivalent and disjoint properties, domains, ranges, `DataAssertionsAsync`, `IsFunctionalAsync` |
 | `OWLNamedIndividualView(individual, ontology)` | a named individual | `ClassAssertionsAsync`, `ObjectAssertionsAsync`, `DataAssertionsAsync`, the negative assertions, `SameIndividualsAsync`, `DifferentIndividualsAsync`, annotations |
 
-Every view answers on the ontology as it is when the method is called: the same view gives more answers after the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}) has added its inferences. The annotations come in two methods, `ObjectAnnotationsAsync` for the annotations whose value is an IRI and `DataAnnotationsAsync` for those whose value is a literal.
+Every view answers on the ontology as it is when the method is called: the same view gives more answers after the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}) has added its inferences. The annotations come in 2 methods, `ObjectAnnotationsAsync` for the annotations whose value is an IRI and `DataAnnotationsAsync` for those whose value is a literal.
 
 ## A winery
 
@@ -62,7 +62,7 @@ label Fattoria Poggio Alto
 
 </div>
 
-A member of the cooperative, located on the Hilltop, called Fattoria Poggio Alto: the three facts of the catalog. Its wines are not there, because the catalog states them from the side of the wines. After the reasoner, the same view knows more:
+A member of the cooperative, located on the Hilltop, called Fattoria Poggio Alto: the 3 facts of the catalog. Its wines are not there, because the catalog states them from the side of the wines. After the reasoner, the same view knows more:
 
 ```csharp
 await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
@@ -83,7 +83,7 @@ label Fattoria Poggio Alto
 
 </div>
 
-The two wines come from the inverse of `vr:producedBy`. `owl:Thing` comes from the class hierarchy that the Schema rules close, where every class is a subclass of `owl:Thing`; the same closure puts it among the domains of `vr:comesFrom` below. `vr:Producer` is not repeated: the domain of `vr:produces` infers it again, but an inference equal to an asserted axiom is left out.
+The 2 wines come from the inverse of `vr:producedBy`. `owl:Thing` comes from the class hierarchy that the Schema rules close, where every class is a subclass of `owl:Thing`; the same closure puts it among the domains of `vr:comesFrom` below. `vr:Producer` is not repeated: the domain of `vr:produces` infers it again, but an inference equal to an asserted axiom is left out.
 
 ## A property and a class
 

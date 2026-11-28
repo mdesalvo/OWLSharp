@@ -17,7 +17,7 @@ lede: Object property axioms say what a relation between individuals is like. A 
 | `OWLSubObjectPropertyOf(p, q)` | `SubPropertyOf: q` | every `p` link is a `q` link |
 | `OWLSubObjectPropertyOf(chain, q)` | `SubPropertyChain: p1 o p2` | following `p1` then `p2` gives a `q` link |
 | `OWLEquivalentObjectProperties(list)` | `EquivalentTo:` | the properties have the same links |
-| `OWLDisjointObjectProperties(list)` | `DisjointWith:` | no two individuals are linked by two of them |
+| `OWLDisjointObjectProperties(list)` | `DisjointWith:` | no 2 individuals are linked by 2 of them |
 | `OWLInverseObjectProperties(p, q)` | `InverseOf: q` | `a p b` exactly when `b q a` |
 | `OWLFunctionalObjectProperty(p)` | `Characteristics: Functional` | an individual has at most one `p` link |
 | `OWLInverseFunctionalObjectProperty(p)` | `Characteristics: InverseFunctional` | an individual is reached by at most one `p` link |
@@ -27,11 +27,11 @@ lede: Object property axioms say what a relation between individuals is like. A 
 | `OWLReflexiveObjectProperty(p)` | `Characteristics: Reflexive` | every individual is linked to itself |
 | `OWLIrreflexiveObjectProperty(p)` | `Characteristics: Irreflexive` | no individual is linked to itself |
 
-They go in `ObjectPropertyAxioms`. The characteristics take an object property or its inverse; the other axioms take any object property expression. The ontology answers questions about them with `GetSubObjectPropertiesOf`, `GetSuperObjectPropertiesOf`, `GetEquivalentObjectProperties`, `GetDisjointObjectProperties` and their `Check...` forms, plus one `CheckHas...ObjectProperty` method for each characteristic.
+`DeclareObjectPropertyAxiom` adds them to `ObjectPropertyAxioms`, unless the ontology already has them. The characteristics take an object property or its inverse; the other axioms take any object property expression. The ontology answers questions about them with `GetSubObjectPropertiesOf`, `GetSuperObjectPropertiesOf`, `GetEquivalentObjectProperties`, `GetDisjointObjectProperties` and their `Check...` forms, plus one `CheckHas...ObjectProperty` method for each characteristic.
 
 ## Characteristics
 
-The Vallerosa ontology gives three of its properties a characteristic or an inverse:
+The Vallerosa ontology gives 3 of its properties a characteristic or an inverse:
 
 <div class="pair" markdown="1">
 
@@ -80,12 +80,12 @@ True
 What each one buys:
 
 - `vr:partOf` is **transitive**: the catalog says that the Hilltop is part of the valley and the valley part of Tuscany, so the Hilltop is part of Tuscany and of Italy as well.
-- `vr:producedBy` is **functional**: a wine has one producer. If an import gives a wine a second producer, either the two names are the same winery or the import is wrong; the reasoner deduces the first ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})) and the [validator]({{ '/validation/' | relative_url }}) reports the second when the two wineries are known to be different.
+- `vr:producedBy` is **functional**: a wine has one producer. If an import gives a wine a second producer, either the 2 names are the same winery or the import is wrong; the reasoner deduces the first ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})) and the [validator]({{ '/validation/' | relative_url }}) reports the second when the 2 wineries are known to be different.
 - `vr:produces` is the **inverse** of `vr:producedBy`: the catalog writes only `vrd:rosso-2021 vr:producedBy vrd:poggio-alto`; the ontology knows that Poggio Alto produces the Vallerosa Red.
 
 ## Chains of properties
 
-A chain makes one property out of several in a row. `vr:comesFrom` has two:
+A chain makes one property out of several in a row. `vr:comesFrom` has 2:
 
 <div class="pair" markdown="1">
 
@@ -120,7 +120,7 @@ A chain is built with `OWLObjectPropertyChain`, a list of object property expres
 
 <!-- pagecheck: skip -->
 ```csharp
-vallerosa.ObjectPropertyAxioms.Add(new OWLSubObjectPropertyOf(
+vallerosa.DeclareObjectPropertyAxiom(new OWLSubObjectPropertyOf(
     new OWLObjectPropertyChain(new List<OWLObjectPropertyExpression> { producedBy, locatedIn }), comesFrom));
 ```
 
@@ -138,12 +138,13 @@ OWLNamedIndividual leCrete = new OWLNamedIndividual(new RDFResource(vrd + "le-cr
 
 await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
 
-Console.WriteLine("comes from: " + string.Join(" ", vallerosa.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>()
-    .Where(assertion => assertion.ObjectPropertyExpression.GetIRI().Equals(comesFrom.GetIRI()) && assertion.SourceIndividualExpression.GetIRI().Equals(vinsanto.GetIRI()))
-    .Select(assertion => assertion.TargetIndividualExpression.GetIRI().ToString().Replace(vrd.ToString(), "vrd:")).OrderBy(area => area)));
-Console.WriteLine("Le Crete produces: " + string.Join(" ", vallerosa.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>()
-    .Where(assertion => assertion.ObjectPropertyExpression.GetIRI().Equals(produces.GetIRI()) && assertion.SourceIndividualExpression.GetIRI().Equals(leCrete.GetIRI()))
-    .Select(assertion => assertion.TargetIndividualExpression.GetIRI().ToString().Replace(vrd.ToString(), "vrd:")).OrderBy(wine => wine)));
+async Task PrintLinksAsync(string label, OWLNamedIndividual individual, OWLObjectProperty property)
+    => Console.WriteLine(label + string.Join(" ", (await new OWLNamedIndividualView(individual, vallerosa).ObjectAssertionsAsync())
+        .Where(assertion => assertion.ObjectPropertyExpression.GetIRI().Equals(property.GetIRI()))
+        .Select(assertion => assertion.TargetIndividualExpression.GetIRI().ToString().Replace(vrd.ToString(), "vrd:")).OrderBy(target => target)));
+
+await PrintLinksAsync("comes from: ", vinsanto, comesFrom);
+await PrintLinksAsync("Le Crete produces: ", leCrete, produces);
 ```
 
 <div class="result" markdown="1">
@@ -155,4 +156,4 @@ Le Crete produces: vrd:bianco-2023 vrd:vinsanto-2015
 
 </div>
 
-The Vin Santo comes from the North Hill, the Rose Valley, Tuscany and Italy, four facts that no file states. Tenuta Le Crete produces its two wines, though the catalog only says it the other way round.
+The Vin Santo comes from the North Hill, the Rose Valley, Tuscany and Italy, 4 facts that no file states. Tenuta Le Crete produces its 2 wines, though the catalog only says it the other way round.

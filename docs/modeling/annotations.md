@@ -17,7 +17,7 @@ lede: Annotations carry labels, comments, sources and notes. They can sit on an 
 | the ontology | `OWLAnnotation(property, value)` passed to `Annotate` | `Annotations` |
 | another annotation | `OWLAnnotation(property, value)` set as its `Annotation` | the annotation |
 
-The value of an annotation is a literal, an IRI or an anonymous individual. The property is an `OWLAnnotationProperty`: the nine built into OWL2 need no declaration (`rdfs:label`, `rdfs:comment`, `rdfs:seeAlso`, `rdfs:isDefinedBy`, `owl:deprecated`, `owl:versionInfo`, `owl:priorVersion`, `owl:backwardCompatibleWith`, `owl:incompatibleWith`), any other is declared like an entity.
+The value of an annotation is a literal, an IRI or an anonymous individual. The property is an `OWLAnnotationProperty`: the 9 built into OWL2 need no declaration (`rdfs:label`, `rdfs:comment`, `rdfs:seeAlso`, `rdfs:isDefinedBy`, `owl:deprecated`, `owl:versionInfo`, `owl:priorVersion`, `owl:backwardCompatibleWith`, `owl:incompatibleWith`), any other is declared like an entity.
 
 ## Labels
 
@@ -82,7 +82,7 @@ vallerosa.DeclareEntity(suggestedBy);
 
 OWLAnnotationAssertion advice = new OWLAnnotationAssertion(suggestedPairing, riserva.GetIRI(), wildBoarStew);
 advice.Annotations.Add(new OWLAnnotation(suggestedBy, giuliaNeri));
-vallerosa.AnnotationAxioms.Add(advice);
+vallerosa.DeclareAnnotationAxiom(advice);
 ```
 
 </div>
@@ -120,7 +120,9 @@ colours.Annotations.Add(new OWLAnnotation(new OWLAnnotationProperty(RDFVocabular
     new OWLLiteral(new RDFPlainLiteral("Agreed by the three wineries in 2026", "en"))));
 
 MemoryStream stream = new MemoryStream();
-await new OWLOntology(new Uri("https://vallerosa.example/excerpt")) { ClassAxioms = { colours } }.ToStreamAsync(OWLEnums.OWLFormats.OWL2Functional, stream);
+OWLOntology excerpt = new OWLOntology(new Uri("https://vallerosa.example/excerpt"));
+excerpt.DeclareClassAxiom(colours);
+await excerpt.ToStreamAsync(OWLEnums.OWLFormats.OWL2Functional, stream);
 Console.WriteLine(System.Text.Encoding.UTF8.GetString(stream.ToArray()).Split('\n').First(line => line.Contains("DisjointClasses")).Trim());
 ```
 
@@ -132,7 +134,7 @@ DisjointClasses( Annotation( rdfs:comment "Agreed by the three wineries in 2026"
 
 </div>
 
-Annotations take part in the identity of an axiom: two `DisjointClasses` with the same classes and different annotations are two axioms.
+Annotations take part in the identity of an axiom: 2 `DisjointClasses` with the same classes and different annotations are 2 axioms.
 
 ## Annotation property axioms
 

@@ -29,7 +29,7 @@ A rule has an **antecedent** (the facts it looks for) and a **consequent** (the 
 | `SWRLSameIndividualAtom(x, y)`, `SWRLDifferentIndividualsAtom(x, y)` | `x` and `y` are the same individual, are different ones |
 | `SWRLAnnotationPropertyAtom(property, x, v)` | `x` has the annotation `v` |
 
-The rule goes in the `Rules` of the ontology. Every reasoner runs the rules of the ontology in its Fact phase (also a reasoner with no rule of its own) and names each inference after the label of the rule that made it. The variables match the individuals and the values that the facts of the ontology name, the asserted ones and those deduced by earlier iterations.
+`DeclareRule` adds the rule to the `Rules` of the ontology. Every reasoner runs the rules of the ontology in its Fact phase (also a reasoner with no rule of its own) and names each inference after the label of the rule that made it. The variables match the individuals and the values that the facts of the ontology name, the asserted ones and those deduced by earlier iterations.
 
 ## Grilled steak, for good
 
@@ -62,7 +62,7 @@ OWLNamedIndividual grilledSteak = new OWLNamedIndividual(new RDFResource(vrd + "
 SWRLVariableArgument w = new SWRLVariableArgument(new RDFVariable("?w"));
 
 vallerosa.DeclareEntity(grilledSteak);
-vallerosa.Rules.Add(new SWRLRule(
+vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("Steak"), new RDFPlainLiteral("Every wine of Poggio Alto pairs with grilled steak"),
     new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(producedBy, w, new SWRLIndividualArgument(new RDFResource(vrd + "poggio-alto"))) } },
     new SWRLConsequent { Atoms = { new SWRLObjectPropertyAtom(pairsWith, w, new SWRLIndividualArgument(grilledSteak.GetIRI())) } }));
@@ -75,7 +75,7 @@ The Rosso of 2022 arrives after the rule, as it did after the update in the RDFS
 ```csharp
 OWLNamedIndividual rosso2022 = new OWLNamedIndividual(new RDFResource(vrd + "rosso-2022"));
 vallerosa.DeclareEntity(rosso2022);
-vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(producedBy, rosso2022, new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"))));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2022, new OWLNamedIndividual(new RDFResource(vrd + "poggio-alto"))));
 
 OWLReasonerReport report = await new OWLReasoner().ApplyToOntologyAsync(vallerosa);
 foreach (OWLInference inference in report.Inferences)
@@ -96,7 +96,7 @@ The new vintage pairs with grilled steak because it is a wine of Poggio Alto, to
 
 ## What OWL2 cannot say
 
-A **vertical** is a tasting of several vintages of one wine: same winery, same grape, different years. The class and property axioms of OWL2 describe one individual at a time and the individuals it links to, along a tree; they cannot ask that two wines share a producer and a grape at once, nor compare the years of two wines. A rule can, because its variables tie the atoms together:
+A **vertical** is a tasting of several vintages of one wine: same winery, same grape, different years. The class and property axioms of OWL2 describe one individual at a time and the individuals it links to, along a tree; they cannot ask that 2 wines share a producer and a grape at once, nor compare the years of 2 wines. A rule can, because its variables tie the atoms together:
 
 <div class="pair" markdown="1">
 
@@ -121,7 +121,7 @@ SWRLVariableArgument ya = new SWRLVariableArgument(new RDFVariable("?ya"));
 SWRLVariableArgument yb = new SWRLVariableArgument(new RDFVariable("?yb"));
 
 vallerosa.DeclareEntity(verticalWith);
-vallerosa.Rules.Add(new SWRLRule(
+vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("Vertical"), new RDFPlainLiteral("Two vintages of the same winery and the same grape"),
     new SWRLAntecedent {
         Atoms = { new SWRLObjectPropertyAtom(producedBy, a, p), new SWRLObjectPropertyAtom(producedBy, b, p),
@@ -148,4 +148,4 @@ vrd:vinsanto-2015 with vrd:bianco-2023
 
 </div>
 
-Two verticals in the catalog: the Sangiovese of Poggio Alto in the Red and the Reserve; the Trebbiano with Malvasia of Le Crete in the White and the Vin Santo. Each comes in both directions, since the rule does not tell `?a` from `?b`. The Rosso of 2022 is in neither: this page gave it a producer only, with no grape and no vintage for the rule to match. `swrlb:notEqual` keeps a wine from being a vertical with itself; the [built-ins]({{ '/reasoning/swrl-builtins/' | relative_url }}) are the subject of the next chapter.
+2 verticals in the catalog: the Sangiovese of Poggio Alto in the Red and the Reserve; the Trebbiano with Malvasia of Le Crete in the White and the Vin Santo. Each comes in both directions, since the rule does not tell `?a` from `?b`. The Rosso of 2022 is in neither: this page gave it a producer only, with no grape and no vintage for the rule to match. `swrlb:notEqual` keeps a wine from being a vertical with itself; the [built-ins]({{ '/reasoning/swrl-builtins/' | relative_url }}) are the subject of the next chapter.

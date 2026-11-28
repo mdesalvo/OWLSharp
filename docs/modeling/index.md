@@ -3,7 +3,7 @@ title: Modeling at a glance
 permalink: /modeling/
 eyebrow: Modeling
 tagline: Say what the data means
-lede: "The Ontology part of OWLSharp is where an ontology takes shape: entities and the axioms that relate them, class expressions that describe a class by what its members are, annotations and imports, written in the three syntaxes of OWL2."
+lede: "The Ontology part of OWLSharp is where an ontology takes shape: entities and the axioms that relate them, class expressions that describe a class by what its members are, annotations and imports, written in the 3 syntaxes of OWL2."
 ---
 
 ## What you find here

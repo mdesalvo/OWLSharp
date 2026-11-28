@@ -5,7 +5,7 @@ tagline: Facts, negative facts and the names of things
 lede: Assertions are the facts of an ontology. They say which class an individual belongs to, what it is linked to and what it is not linked to, which names stand for the same thing or for different things.
 ---
 
-> The 2022 vintage of the Rosso reaches the cellar. In the [Insert and delete](https://mdesalvo.github.io/RDFSharp/query/insert-delete/) chapter of the RDFSharp manual it entered the catalog as eight triples of a SPARQL update; here it enters the ontology as assertions. The grapes linked to DBpedia by the [Federations](https://mdesalvo.github.io/RDFSharp/query/federations/) chapter get the meaning that `owl:sameAs` always promised.
+> The 2022 vintage of the Rosso reaches the cellar. In the [Insert and delete](https://mdesalvo.github.io/RDFSharp/query/insert-delete/) chapter of the RDFSharp manual it entered the catalog as 8 triples of a SPARQL update; here it enters the ontology as assertions. The grapes linked to DBpedia by the [Federations](https://mdesalvo.github.io/RDFSharp/query/federations/) chapter get the meaning that `owl:sameAs` always promised.
 {: .story}
 
 ## The assertions
@@ -20,7 +20,7 @@ lede: Assertions are the facts of an ontology. They say which class an individua
 | `OWLSameIndividual(list)` | `SameIndividual: a, b` | the names stand for one individual |
 | `OWLDifferentIndividuals(list)` | `DifferentIndividuals: a, b, c` | the names stand for individuals that are all different |
 
-They go in `AssertionAxioms` and take named or anonymous individuals. The ontology answers questions about them:
+They take named or anonymous individuals. `DeclareAssertionAxiom` adds one to `AssertionAxioms`, unless the ontology already has it. The ontology answers questions about them:
 
 | Method | Answers |
 |---|---|
@@ -70,14 +70,14 @@ OWLNamedIndividual sangiovese = new OWLNamedIndividual(new RDFResource(vrd + "sa
 OWLNamedIndividual canaiolo = new OWLNamedIndividual(new RDFResource(vrd + "canaiolo"));
 
 vallerosa.DeclareEntity(rosso2022);
-vallerosa.AssertionAxioms.Add(new OWLClassAssertion(redWine, rosso2022));
-vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(producedBy, rosso2022, poggioAlto));
-vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(grape, rosso2022, sangiovese));
-vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(grape, rosso2022, canaiolo));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(vintage, rosso2022, new OWLLiteral(new RDFTypedLiteral("2022", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(alcohol, rosso2022, new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(price, rosso2022, new OWLLiteral(new RDFTypedLiteral("15.00", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(organic, rosso2022, new OWLLiteral(new RDFTypedLiteral("false", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN))));
+vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(redWine, rosso2022));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2022, poggioAlto));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(grape, rosso2022, sangiovese));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(grape, rosso2022, canaiolo));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, rosso2022, new OWLLiteral(new RDFTypedLiteral("2022", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, rosso2022, new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(price, rosso2022, new OWLLiteral(new RDFTypedLiteral("15.00", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(organic, rosso2022, new OWLLiteral(new RDFTypedLiteral("false", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN))));
 
 Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(redWine).Select(Short).OrderBy(name => name)));
 ```
@@ -92,11 +92,11 @@ vrd:riserva-2019 vrd:rosso-2021 vrd:rosso-2022
 
 </div>
 
-An object property assertion links two individuals; it is also written the other way round with an inverse property, `OWLObjectInverseOf(producedBy)`, from the winery to the wine. A data property assertion takes an `OWLLiteral`, which wraps an RDFSharp literal: typed, as here, or plain with a language tag.
+An object property assertion links 2 individuals; it is also written the other way round with an inverse property, `OWLObjectInverseOf(producedBy)`, from the winery to the wine. A data property assertion takes an `OWLLiteral`, which wraps an RDFSharp literal: typed, as here, or plain with a language tag.
 
 ## Same names, different names
 
-The catalog links each grape to its DBpedia resource with `owl:sameAs`, which the lift reads as `SameIndividual`. Two names, one grape:
+The catalog links each grape to its DBpedia resource with `owl:sameAs`, which the lift reads as `SameIndividual`. 2 names, one grape:
 
 ```csharp
 Console.WriteLine(string.Join(" ", vallerosa.GetSameIndividuals(sangiovese).Select(Short)));
@@ -112,7 +112,7 @@ True
 
 </div>
 
-The other way round is less obvious. OWL2 makes **no unique name assumption**: two different IRIs may well name the same individual, unless the ontology says otherwise. Nothing in the catalog says that Poggio Alto, Le Crete and Tre Ulivi are three wineries. Usually it does not matter; it matters as soon as an axiom could merge them. `vr:producedBy` is functional, so a wine recorded with two producers makes the reasoner conclude that the two names are one winery. The cooperative knows better and says so:
+The other way round is less obvious. OWL2 makes **no unique name assumption**: 2 different IRIs may well name the same individual, unless the ontology says otherwise. Nothing in the catalog says that Poggio Alto, Le Crete and Tre Ulivi are 3 wineries. Usually it does not matter; it matters as soon as an axiom could merge them. `vr:producedBy` is functional, so a wine recorded with 2 producers makes the reasoner conclude that the 2 names are one winery. The cooperative knows better and says so:
 
 <div class="pair" markdown="1">
 
@@ -125,7 +125,7 @@ OWLNamedIndividual leCrete = new OWLNamedIndividual(new RDFResource(vrd + "le-cr
 OWLNamedIndividual treUlivi = new OWLNamedIndividual(new RDFResource(vrd + "tre-ulivi"));
 
 Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
-vallerosa.AssertionAxioms.Add(new OWLDifferentIndividuals(new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi }));
+vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi }));
 Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
 ```
 
@@ -140,7 +140,7 @@ True
 
 </div>
 
-With the three wineries different, a wine with two producers is no longer a merger: it is a contradiction, which the [validator]({{ '/validation/' | relative_url }}) reports.
+With the 3 wineries different, a wine with 2 producers is no longer a merger: it is a contradiction, which the [validator]({{ '/validation/' | relative_url }}) reports.
 
 ## Negative facts
 
@@ -159,7 +159,7 @@ OWLNamedIndividual vinsanto = new OWLNamedIndividual(new RDFResource(vrd + "vins
 OWLNamedIndividual grilledSteak = new OWLNamedIndividual(new RDFResource(vrd + "grilled-steak"));
 
 vallerosa.DeclareEntity(grilledSteak);
-vallerosa.AssertionAxioms.Add(new OWLNegativeObjectPropertyAssertion(pairsWith, vinsanto, grilledSteak));
+vallerosa.DeclareAssertionAxiom(new OWLNegativeObjectPropertyAssertion(pairsWith, vinsanto, grilledSteak));
 Console.WriteLine(vallerosa.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>().Count);
 ```
 

@@ -1,7 +1,7 @@
 ---
 title: Checking profiles
 permalink: /profiling/profiler/
-tagline: Check one profile or all three and read the violations
+tagline: Check one profile or all 3 and read the violations
 lede: The profiler checks the axioms of an ontology against the grammar of a profile and lists, for each axiom that does not fit, what is wrong and what to do about it.
 ---
 
@@ -13,7 +13,7 @@ lede: The profiler checks the axioms of an ontology against the grammar of a pro
 | Member | What it does |
 |---|---|
 | `ontology.CheckProfileAsync(profile)` | checks the ontology against one of `OWLEnums.OWLProfiles.EL`, `QL`, `RL` and returns an `OWLProfileReport` |
-| `ontology.CheckProfilesAsync()` | checks all three and returns a dictionary of reports, keyed by profile |
+| `ontology.CheckProfilesAsync()` | checks all 3 and returns a dictionary of reports, keyed by profile |
 | `OWLProfileReport.IsCompliant` | `true` when there is no violation |
 | `OWLProfileReport.Violations` | the `OWLProfileViolation` list: `Profile`, `RuleName`, `Description` with the offending axiom, `Suggestion` |
 
@@ -76,7 +76,7 @@ after the reasoner, still RL compliant: True
 
 The reasoner no longer needs a cap chosen by hand: on an RL ontology the closure of the rules ends, so it goes on until an iteration finds nothing. The last line is the profiler leaving the inferences out: the reasoned ontology is still the RL ontology that was written.
 
-## All three profiles
+## All 3 profiles
 
 `CheckProfilesAsync` is the way to see at once where an ontology stands. On the copy without the range:
 
@@ -95,4 +95,4 @@ RL: 0 violations
 
 </div>
 
-One violation less in each profile than for the whole ontology in [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}): the range of `vr:alcohol` was outside all three. EL and QL still refuse the constructs that the ontology uses on purpose.
+One violation less in each profile than for the whole ontology in [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}): the range of `vr:alcohol` was outside all 3. EL and QL still refuse the constructs that the ontology uses on purpose.

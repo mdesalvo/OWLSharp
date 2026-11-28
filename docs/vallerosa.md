@@ -5,7 +5,7 @@ tagline: The same cooperative, now with an ontology
 lede: Every example of this manual works on the Vallerosa ontology, grown from the vocabulary and the catalog of the RDFSharp manual. Its wines, wineries and places are the same; what is new is what the ontology says about them.
 ---
 
-Vallerosa is a cooperative of three family wineries in a Tuscan valley, the running example of the [RDFSharp manual](https://mdesalvo.github.io/RDFSharp/vallerosa/). The cooperative, its wineries and its wines are fictional; the grapes and the regions are real. Every IRI lives under `vallerosa.example`, a domain reserved for examples.
+Vallerosa is a cooperative of 3 family wineries in a Tuscan valley, the running example of the [RDFSharp manual](https://mdesalvo.github.io/RDFSharp/vallerosa/). The cooperative, its wineries and its wines are fictional; the grapes and the regions are real. Every IRI lives under `vallerosa.example`, a domain reserved for examples.
 
 ## The files
 
@@ -16,7 +16,7 @@ Vallerosa is a cooperative of three family wineries in a Tuscan valley, the runn
   <a class="card" href="{{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}"><span class="kind">Turtle · RDF</span><h3>vallerosa-catalog.ttl</h3><p>The catalog of the RDFSharp manual, as it was.</p></a>
 </div>
 
-The two Turtle files are where the ontology comes from: [From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }}) lifts them, step by step. The two ontology files are written by OWLSharp itself and carry the same 268 axioms.
+The 2 Turtle files are where the ontology comes from: [From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }}) lifts them, step by step. The 2 ontology files are written by OWLSharp itself and carry the same 268 axioms.
 
 | Prefix | Namespace | Holds |
 |---|---|---|
@@ -28,11 +28,11 @@ The two Turtle files are where the ontology comes from: [From RDF to OWL]({{ '/m
 
 | Winery | Subzone | Makes |
 |---|---|---|
-| Fattoria Poggio Alto (`vrd:poggio-alto`) | Hilltop (`vrd:poggio`) | the two reds |
+| Fattoria Poggio Alto (`vrd:poggio-alto`) | Hilltop (`vrd:poggio`) | the 2 reds |
 | Tenuta Le Crete (`vrd:le-crete`) | North Hill (`vrd:colle-nord`) | the white blend and the Vin Santo |
 | Cantina dei Tre Ulivi (`vrd:tre-ulivi`) | The Plain (`vrd:piana`) | the Vermentino and the rosé |
 
-The three subzones are `vr:partOf` the valley `vrd:valle-rosa`, which is part of Tuscany, which is part of Italy. In the RDFSharp manual a query walked this chain with a property path. Here the ontology knows it: `vr:partOf` is transitive and `vr:comesFrom` follows a wine to its producer, to the producer's subzone and up through every area that contains it.
+The 3 subzones are `vr:partOf` the valley `vrd:valle-rosa`, which is part of Tuscany, which is part of Italy. In the RDFSharp manual a query walked this chain with a property path. Here the ontology knows it: `vr:partOf` is transitive and `vr:comesFrom` follows a wine to its producer, to the producer's subzone and up through every area that contains it.
 
 ```mermaid
 flowchart TB
@@ -76,10 +76,10 @@ The classes and the properties are those of the RDFSharp vocabulary. OWL2 lets t
 | a wine has one producer | `vr:producedBy` is functional | [Object property axioms]({{ '/modeling/object-properties/' | relative_url }}) |
 | a wine comes from the area of its producer and from every area containing it | `vr:producedBy o vr:locatedIn` and `vr:comesFrom o vr:partOf` are sub-properties of `vr:comesFrom` | [Object property axioms]({{ '/modeling/object-properties/' | relative_url }}) |
 | a red wine is never a white wine nor a rosé | `DisjointClasses: vr:RedWine, vr:WhiteWine, vr:RoseWine` | [Class axioms]({{ '/modeling/class-axioms/' | relative_url }}) |
-| a wine is never a winery, an area or a grape | the nine top classes are disjoint | [Class axioms]({{ '/modeling/class-axioms/' | relative_url }}) |
+| a wine is never a winery, an area or a grape | the 9 top classes are disjoint | [Class axioms]({{ '/modeling/class-axioms/' | relative_url }}) |
 | a Tuscan wine is a wine that comes from Tuscany | `vr:TuscanWine` is equivalent to `vr:Wine and (vr:comesFrom value vrd:tuscany)` | [Class expressions]({{ '/modeling/class-expressions/' | relative_url }}) |
 | an organic wine is a wine whose organic flag is true | `vr:OrganicWine` is equivalent to `vr:Wine and (vr:organic value true)` | [Class expressions]({{ '/modeling/class-expressions/' | relative_url }}) |
-| a wine has one vintage, one alcohol, one price and one organic flag | the four data properties are functional | [Data properties and datatypes]({{ '/modeling/data-properties/' | relative_url }}) |
+| a wine has one vintage, one alcohol, one price and one organic flag | the 4 data properties are functional | [Data properties and datatypes]({{ '/modeling/data-properties/' | relative_url }}) |
 | an alcohol content is a decimal from 0 to 20 | the datatype `vr:abv` is `xsd:decimal[>= 0, <= 20]`, the range of `vr:alcohol` | [Data properties and datatypes]({{ '/modeling/data-properties/' | relative_url }}) |
 | a grape of the catalog is the grape DBpedia describes | `SameIndividual: vrd:sangiovese, dbr:Sangiovese` and the like | [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) |
 

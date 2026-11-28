@@ -2,7 +2,7 @@
 title: Working with inferences
 permalink: /reasoning/inferences/
 tagline: Read the inferences, keep them in the ontology or leave them out of the file
-lede: After the reasoner, the ontology holds two kinds of axioms, the ones that were written and the ones that were deduced. Each deduced axiom carries a flag, which decides what the files, the graphs and the tools do with it.
+lede: After the reasoner, the ontology holds 2 kinds of axioms, the ones that were written and the ones that were deduced. Each deduced axiom carries a flag, which decides what the files, the graphs and the tools do with it.
 ---
 
 > The [Ontologies and formats]({{ '/modeling/ontologies/' | relative_url }}) chapter promised to show when the `includeInferences` argument of the writers matters; [Views]({{ '/modeling/views/' | relative_url }}) promised to tell an inferred axiom from an asserted one. Both answers are here.
@@ -20,7 +20,7 @@ lede: After the reasoner, the ontology holds two kinds of axioms, the ones that 
 
 The reasoner only adds: it never takes an axiom out of the ontology, its own inferences included.
 
-## One run, two kinds of axioms
+## One run, 2 kinds of axioms
 
 ```csharp
 using OWLSharp;
@@ -81,7 +81,7 @@ graph: 835 triples with inferences, 364 without
 
 </div>
 
-Two habits follow. The file that people edit is written with `includeInferences: false`, so that it keeps only what someone decided; the reasoner runs again after each load. A file with the inferences is a product for whoever wants the answers without running a reasoner, such as a SPARQL endpoint or a shop that reads schema.org: it is rebuilt from the asserted file, never edited.
+2 habits follow. The file that people edit is written with `includeInferences: false`, so that it keeps only what someone decided; the reasoner runs again after each load. A file with the inferences is a product for whoever wants the answers without running a reasoner, such as a SPARQL endpoint or a shop that reads schema.org: it is rebuilt from the asserted file, never edited.
 
 ## Taking the inferences out
 

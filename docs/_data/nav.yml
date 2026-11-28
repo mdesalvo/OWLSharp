@@ -32,12 +32,12 @@
   pages:
     - { title: Profiling at a glance, url: /profiling/, overview: true }
     - { title: OWL2 profiles, url: /profiling/profiles/, blurb: "EL, QL and RL: what each profile gives up and what it buys." }
-    - { title: Checking profiles, url: /profiling/profiler/, blurb: "Check one profile or all three and read the violations." }
+    - { title: Checking profiles, url: /profiling/profiler/, blurb: "Check 1 profile or all 3 and read the violations." }
 - group: Validation
   pages:
     - { title: Validation at a glance, url: /validation/, overview: true }
     - { title: Running the validator, url: /validation/validator/, blurb: "Rules, severities and the report: is the ontology consistent?" }
-    - { title: Analysis rules, url: /validation/analysis-rules/, blurb: "The thirty checks, from disjoint classes to deprecated terms." }
+    - { title: Analysis rules, url: /validation/analysis-rules/, blurb: "The 30 checks, from disjoint classes to deprecated terms." }
     - { title: A bad import, url: /validation/bad-import/, blurb: "Find and fix what a sloppy import breaks." }
 - group: Beyond
   pages:

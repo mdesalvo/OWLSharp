@@ -5,7 +5,7 @@ tagline: Describe a class by what its members are
 lede: A class expression describes a set of individuals without naming it, by combining classes and by restricting properties. It is the piece of OWL2 that turns the filters of a query into knowledge the ontology holds.
 ---
 
-> The RDFSharp manual asked its questions in SPARQL: reds and whites together in [Variables and patterns](https://mdesalvo.github.io/RDFSharp/query/patterns/), the light whites under 13 degrees in [Filters](https://mdesalvo.github.io/RDFSharp/query/filters/), the wines of the two grapes of a tasting night in [Values](https://mdesalvo.github.io/RDFSharp/query/values/). Each of those questions is a set of wines; OWL2 can describe each set.
+> The RDFSharp manual asked its questions in SPARQL: reds and whites together in [Variables and patterns](https://mdesalvo.github.io/RDFSharp/query/patterns/), the light whites under 13 degrees in [Filters](https://mdesalvo.github.io/RDFSharp/query/filters/), the wines of the 2 grapes of a tasting night in [Values](https://mdesalvo.github.io/RDFSharp/query/values/). Each of those questions is a set of wines; OWL2 can describe each set.
 {: .story}
 
 ## Expressions and their members
@@ -75,7 +75,7 @@ vrd:bianco-2023 vrd:riserva-2019 vrd:rosato-2024 vrd:rosso-2021 vrd:vermentino-2
 
 </div>
 
-No wine of the file is asserted to be a `vr:Wine`: the six come from the four subclasses of the colours.
+No wine of the file is asserted to be a `vr:Wine`: the 6 come from the 4 subclasses of the colours.
 
 ## Intersection, union, complement
 
@@ -145,7 +145,7 @@ None. The reason is worth knowing. OWL2 reasons under the **open world assumptio
 
 ## Enumerations
 
-The tasting night of the [Values](https://mdesalvo.github.io/RDFSharp/query/values/) chapter needed the two grapes as a fixed list, because "nothing in the catalog says that these two belong together". An enumeration is that list as a class:
+The tasting night of the [Values](https://mdesalvo.github.io/RDFSharp/query/values/) chapter needed the 2 grapes as a fixed list, because "nothing in the catalog says that these two belong together". An enumeration is that list as a class:
 
 <div class="pair" markdown="1">
 
@@ -170,7 +170,7 @@ dbr:Sangiovese dbr:Vermentino vrd:sangiovese vrd:vermentino
 
 </div>
 
-Four members for two names: the catalog says that `vrd:sangiovese` is the same individual as `dbr:Sangiovese` of DBpedia, so the enumeration holds it under both names. `GetIndividualsOf` follows `SameIndividual` unless its second argument, `enableSameAsEntailment`, is `false`.
+4 members for 2 names: the catalog says that `vrd:sangiovese` is the same individual as `dbr:Sangiovese` of DBpedia, so the enumeration holds it under both names. `GetIndividualsOf` follows `SameIndividual` unless its second argument, `enableSameAsEntailment`, is `false`.
 
 ## Object restrictions
 
@@ -222,7 +222,7 @@ vrd:poggio-alto
 
 </div>
 
-Cardinalities count the links. The blends, wines of two grapes or more, against the wines of exactly one grape:
+Cardinalities count the links. The blends, wines of 2 grapes or more, against the wines of exactly one grape:
 
 <div class="pair" markdown="1">
 
