@@ -16,7 +16,7 @@ using OWLSharp.Ontology;
 using OWLSharp.Validator;
 ```
 
-The first chapter runs the validator and reads its report. The second lists the thirty rules. The last one brings back the sloppy import of the RDFSharp manual, `vrd:nero-2024`, to show what OWL2 finds in it, what it does not find and why.
+The first chapter runs the validator and reads its report. The second lists the 30 rules. The last one brings back the sloppy import of the RDFSharp manual, `vrd:nero-2024`, to show what OWL2 finds in it, what it does not find and why.
 
 {% include layer-cards.html group="Validation" %}
 

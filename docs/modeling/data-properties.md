@@ -16,10 +16,10 @@ lede: Data property axioms say what a relation between an individual and a value
 | `OWLDataPropertyRange(d, R)` | `Range: R` | every `d` value is in the data range `R` |
 | `OWLSubDataPropertyOf(d, e)` | `SubPropertyOf: e` | every `d` value is an `e` value |
 | `OWLEquivalentDataProperties(list)` | `EquivalentTo:` | the properties have the same values |
-| `OWLDisjointDataProperties(list)` | `DisjointWith:` | no individual has the same value for two of them |
+| `OWLDisjointDataProperties(list)` | `DisjointWith:` | no individual has the same value for 2 of them |
 | `OWLFunctionalDataProperty(d)` | `Characteristics: Functional` | an individual has at most one `d` value |
 
-They go in `DataPropertyAxioms`. The ontology answers with `GetSubDataPropertiesOf`, `GetSuperDataPropertiesOf`, `GetEquivalentDataProperties`, `GetDisjointDataProperties`, their `Check...` forms and `CheckHasFunctionalDataProperty`. The four data properties of the Vallerosa ontology are functional, each with its range:
+`DeclareDataPropertyAxiom` adds them to `DataPropertyAxioms`, unless the ontology already has them. The ontology answers with `GetSubDataPropertiesOf`, `GetSuperDataPropertiesOf`, `GetEquivalentDataProperties`, `GetDisjointDataProperties`, their `Check...` forms and `CheckHasFunctionalDataProperty`. The 4 data properties of the Vallerosa ontology are functional, each with its range:
 
 ```csharp
 using OWLSharp;
@@ -130,11 +130,11 @@ False
 
 The named datatype answers like its definition. A definition can use other defined datatypes. OWL 2 DL forbids cycles among them; on a cyclic definition `CheckIsLiteralOf` answers `false` rather than loop.
 
-Two things to know about datatypes outside the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps). A datatype of your own, such as `vr:abv`, is fine as long as a definition says what it is. A datatype of XML Schema outside the map, such as `xsd:gYear` or `xsd:date`, is not allowed in OWL 2 DL, which is why the Vallerosa ontology counts its vintages as integers ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }})). The [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}) are stricter still: none of them admits a datatype restriction, so `vr:abv` is the one axiom that keeps the Vallerosa ontology out of OWL 2 RL.
+2 things to know about datatypes outside the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps). A datatype of your own, such as `vr:abv`, is fine as long as a definition says what it is. A datatype of XML Schema outside the map, such as `xsd:gYear` or `xsd:date`, is not allowed in OWL 2 DL, which is why the Vallerosa ontology counts its vintages as integers ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }})). The [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}) are stricter still: none of them admits a datatype restriction, so `vr:abv` is the one axiom that keeps the Vallerosa ontology out of OWL 2 RL.
 
 ## Keys
 
-A key says that the individuals of a class with the same values for some properties are the same individual. `OWLHasKey(class, properties)` takes object properties or data properties and goes in `KeyAxioms`; keys apply only to named individuals.
+A key says that the individuals of a class with the same values for some properties are the same individual. `OWLHasKey(class, properties)` takes object properties or data properties; `DeclareHasKey` adds it to `KeyAxioms`; keys apply only to named individuals.
 
 The cooperative registers its wineries with their VAT numbers. An import from the regional register brings Poggio Alto under another name, with the same number:
 
@@ -154,10 +154,10 @@ OWLLiteral number = new OWLLiteral(new RDFTypedLiteral("IT01234560527", RDFModel
 
 vallerosa.DeclareEntity(vatNumber);
 vallerosa.DeclareEntity(registered);
-vallerosa.KeyAxioms.Add(new OWLHasKey(producer, new List<OWLDataProperty> { vatNumber }));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(vatNumber, poggioAlto, number));
-vallerosa.AssertionAxioms.Add(new OWLClassAssertion(producer, registered));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(vatNumber, registered, number));
+vallerosa.DeclareHasKey(new OWLHasKey(producer, new List<OWLDataProperty> { vatNumber }));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vatNumber, poggioAlto, number));
+vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(producer, registered));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vatNumber, registered, number));
 
 OWLSharp.Reasoner.OWLReasonerReport report = await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
 foreach (OWLSharp.Reasoner.OWLInference inference in report.Inferences.Where(inference => inference.RuleName == "FactHasKeyEntailment"))
@@ -174,4 +174,4 @@ vrd:poggio-alto = vrd:IT01234560527
 
 </div>
 
-The reasoner concludes that the two names are the same winery: from there every fact about one is a fact about the other ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})). A functional property does the same from the other side: two values of `vr:producedBy` for one wine make two names of one winery.
+The reasoner concludes that the 2 names are the same winery: from there every fact about one is a fact about the other ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})). A functional property does the same from the other side: 2 values of `vr:producedBy` for one wine make 2 names of one winery.

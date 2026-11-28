@@ -50,9 +50,7 @@ string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:");
 OWLClass wine = new OWLClass(new RDFResource(vr + "Wine"));
 OWLClass tuscanWine = new OWLClass(new RDFResource(vr + "TuscanWine"));
 OWLClass sweetWine = new OWLClass(new RDFResource(vr + "SweetWine"));
-bool HasSubClassOf(OWLClass subClass, OWLClass superClass)
-    => vallerosa.GetClassAxiomsOfType<OWLSubClassOf>().Any(axiom => axiom.SubClassExpression.GetIRI().Equals(subClass.GetIRI())
-                                                                    && axiom.SuperClassExpression.GetIRI().Equals(superClass.GetIRI()));
+bool HasSubClassOf(OWLClass subClass, OWLClass superClass) => vallerosa.CheckHasClassAxiom(new OWLSubClassOf(subClass, superClass));
 
 Console.WriteLine($"helper {vallerosa.CheckIsSubClassOf(tuscanWine, wine)}, axiom {HasSubClassOf(tuscanWine, wine)}");
 
@@ -107,4 +105,4 @@ vr:Shop
 
 </div>
 
-The sweet wines are disjoint with the eight other top classes, one `DisjointClasses` axiom per pair, which the [validator]({{ '/validation/' | relative_url }}) reads to catch an individual that is both. Each pair is written twice, once in each order: the axioms are equal for OWL2, so the count of the report is about twice the number of pairs.
+The sweet wines are disjoint with the 8 other top classes, one `DisjointClasses` axiom per pair, which the [validator]({{ '/validation/' | relative_url }}) reads to catch an individual that is both. Each pair is written twice, once in each order: the axioms are equal for OWL2, so the count of the report is about twice the number of pairs.

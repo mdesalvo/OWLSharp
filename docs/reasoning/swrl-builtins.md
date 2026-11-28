@@ -10,7 +10,7 @@ lede: A built-in is a condition on values, written in the antecedent of a rule. 
 
 ## How a built-in works
 
-A built-in is an `SWRLBuiltIn` in the `BuiltIns` of an antecedent, made by one of its factory methods: `SWRLBuiltIn.Multiply(result, x, y)` is `swrlb:multiply`. The [SWRL submission](https://www.w3.org/submissions/SWRL/) defines the built-ins as predicates on their arguments, with the meaning of the [XPath functions](https://www.w3.org/TR/xpath-functions-31/) they are named after; OWLSharp follows it with three rules:
+A built-in is an `SWRLBuiltIn` in the `BuiltIns` of an antecedent, made by one of its factory methods: `SWRLBuiltIn.Multiply(result, x, y)` is `swrlb:multiply`. The [SWRL submission](https://www.w3.org/submissions/SWRL/) defines the built-ins as predicates on their arguments, with the meaning of the [XPath functions](https://www.w3.org/TR/xpath-functions-31/) they are named after; OWLSharp follows it with 3 rules:
 
 - a built-in that **computes** (the math, the string functions, `booleanNot`) compares its first argument with the value it computes from the others. When the first argument is a variable that nothing has bound yet, the built-in binds it to the computed value instead;
 - a built-in that **tests** (comparisons, string tests, dates and durations) is true or false on its arguments;
@@ -27,7 +27,7 @@ The atoms bind their variables first, then the built-ins are evaluated in the or
 | string test | `stringEqualIgnoreCase`, `contains`, `containsIgnoreCase`, `startsWith`, `endsWith`, `matches`, `langMatches` | no |
 | date and time | `date`, `time`, `dateTime`, `dayTimeDuration`, `yearMonthDuration` | no |
 
-All of them are in the `swrlb:` namespace of the submission, except `langMatches`, an OWLSharp extension that is true when two plain literals have the same language tag, compared exactly (it has no language ranges as the SPARQL function of the same name has). A few behaviours worth knowing, all as in XPath: `round` rounds halves upwards (2.5 gives 3, -2.5 gives -2) while `roundHalfToEven` rounds them to the even neighbour; `upperCase` and `lowerCase` do not depend on the culture of the machine; `substringBefore` and `substringAfter` give the empty string when the separator is missing; `normalizeSpace` trims the ends and collapses the inner whitespace.
+All of them are in the `swrlb:` namespace of the submission, except `langMatches`, an OWLSharp extension that is true when 2 plain literals have the same language tag, compared exactly (it has no language ranges as the SPARQL function of the same name has). A few behaviours worth knowing, all as in XPath: `round` rounds halves upwards (2.5 gives 3, -2.5 gives -2) while `roundHalfToEven` rounds them to the even neighbour; `upperCase` and `lowerCase` do not depend on the culture of the machine; `substringBefore` and `substringAfter` give the empty string when the separator is missing; `normalizeSpace` trims the ends and collapses the inner whitespace.
 
 ## The price with VAT
 
@@ -64,7 +64,7 @@ SWRLVariableArgument p = new SWRLVariableArgument(new RDFVariable("?p"));
 SWRLVariableArgument t = new SWRLVariableArgument(new RDFVariable("?t"));
 
 vallerosa.DeclareEntity(priceWithVAT);
-vallerosa.Rules.Add(new SWRLRule(
+vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("VAT"), new RDFPlainLiteral("The price with Italian VAT"),
     new SWRLAntecedent {
         Atoms = { new SWRLClassAtom(wine, w), new SWRLDataPropertyAtom(price, w, p) },
@@ -117,7 +117,7 @@ Rule:
 ```csharp
 OWLClass premiumWine = new OWLClass(new RDFResource(vr + "PremiumWine"));
 vallerosa.DeclareEntity(premiumWine);
-vallerosa.Rules.Add(new SWRLRule(
+vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("Premium"), new RDFPlainLiteral("Above 40 euros with VAT"),
     new SWRLAntecedent {
         Atoms = { new SWRLClassAtom(wine, w), new SWRLDataPropertyAtom(priceWithVAT, w, t) },
@@ -161,7 +161,7 @@ SWRLVariableArgument y = new SWRLVariableArgument(new RDFVariable("?y"));
 SWRLVariableArgument years = new SWRLVariableArgument(new RDFVariable("?age"));
 
 vallerosa.DeclareEntity(age);
-vallerosa.Rules.Add(new SWRLRule(
+vallerosa.DeclareRule(new SWRLRule(
     new RDFPlainLiteral("Age"), new RDFPlainLiteral("Years since the vintage, in 2026"),
     new SWRLAntecedent {
         Atoms = { new SWRLClassAtom(wine, w), new SWRLDataPropertyAtom(vintage, w, y) },

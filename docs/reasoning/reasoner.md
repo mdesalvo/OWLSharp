@@ -2,7 +2,7 @@
 title: Running the reasoner
 permalink: /reasoning/reasoner/
 tagline: Rules, options, iterations and the report
-lede: The reasoner applies a set of rules to an ontology and adds to it the axioms that follow from what is written. It works in two phases, the class and property hierarchy first and the facts after; it returns a report of what it found and how.
+lede: The reasoner applies a set of rules to an ontology and adds to it the axioms that follow from what is written. It works in 2 phases, the class and property hierarchy first and the facts after; it returns a report of what it found and how.
 ---
 
 > In the [Property paths](https://mdesalvo.github.io/RDFSharp/query/property-paths/) chapter of the RDFSharp manual, every query walked by hand the routes that the vocabulary implies: `rdfs:subClassOf*` to reach every wine and `vr:producedBy/vr:locatedIn/vr:partOf*` to reach every wine of Tuscany. The chapter ended on a promise: "a reasoner knows that every sweet wine is a wine, without you writing the walk". Here neither walk is written.
@@ -55,7 +55,7 @@ Console.WriteLine((await winesOfTuscany.ApplyToOntologyAsync(vallerosa)).SelectR
 
 </div>
 
-The query has no path: one triple pattern, a wine typed `vr:TuscanWine`. Before the reasoner no wine of the file has that type. After it all six have it, because the ontology says what a Tuscan wine is and how a wine comes from an area ([Class axioms]({{ '/modeling/class-axioms/' | relative_url }}), [Object property axioms]({{ '/modeling/object-properties/' | relative_url }})). Passing a reasoner as the last argument of the query's `ApplyToOntologyAsync` runs it before the query.
+The query has no path: one triple pattern, a wine typed `vr:TuscanWine`. Before the reasoner no wine of the file has that type. After it all 6 have it, because the ontology says what a Tuscan wine is and how a wine comes from an area ([Class axioms]({{ '/modeling/class-axioms/' | relative_url }}), [Object property axioms]({{ '/modeling/object-properties/' | relative_url }})). Passing a reasoner as the last argument of the query's `ApplyToOntologyAsync` runs it before the query.
 
 The Vin Santo, typed `vr:SweetWine` in the catalog, shows the other promise. The report says which rules gave it its new classes:
 
@@ -79,9 +79,9 @@ vr:TuscanWine by FactClassAssertionEntailment
 
 Every sweet wine is a wine: the Vin Santo now is one by an axiom of the ontology, not by a walk written in a query. `owl:Thing` is printed with its full IRI: it is the class of everything.
 
-## Two phases
+## 2 phases
 
-The rules come in two tiers, which the reasoner runs one after the other.
+The rules come in 2 tiers, which the reasoner runs one after the other.
 
 - The **Schema** rules deduce axioms about classes and properties from other such axioms: a subclass of a subclass is a subclass, the domain of a property holds for its subproperties. They run in rounds until a round finds nothing new. No rule deduces a class or property axiom from a fact, so this phase is closed once and for all before the facts are touched. The [Schema rules]({{ '/reasoning/schema-rules/' | relative_url }}) chapter lists them.
 - The **Fact** rules deduce facts about individuals: class assertions, property assertions, same individuals. Each iteration works on the facts that the previous ones added, up to a cap. The SWRL rules of the ontology run with them. The [Fact rules]({{ '/reasoning/fact-rules/' | relative_url }}) chapter lists them.
@@ -114,7 +114,7 @@ foreach (IGrouping<string, OWLInference> rule in report.Inferences.GroupBy(infer
 
 </div>
 
-Most of the inferences are about the schema. The disjointness of the colours and of the top classes passes to their subclasses, one `DisjointClasses` axiom per pair. Each of the 15 classes gets four axioms that OWL 2 RL writes for every class: a subclass of itself, equivalent to itself, a subclass of `owl:Thing`, a superclass of `owl:Nothing`. The Fact phase stopped at its cap, which is the subject of the next section.
+Most of the inferences are about the schema. The disjointness of the colours and of the top classes passes to their subclasses, one `DisjointClasses` axiom per pair. Each of the 15 classes gets 4 axioms that OWL 2 RL writes for every class: a subclass of itself, equivalent to itself, a subclass of `owl:Thing`, a superclass of `owl:Nothing`. The Fact phase stopped at its cap, which is the subject of the next section.
 
 ## Iterations and the fixpoint
 
@@ -150,7 +150,7 @@ cap 4: 4 iterations, 399 inferences, 6 Tuscan wines, fixpoint True
 
 </div>
 
-Three iterations, the default, find every Tuscan wine, yet the report cannot say so: the third iteration still found something, so the phase stopped at the cap with `ReachedFixpoint` at `false`. The fourth iteration finds nothing new and only then the reasoner knows that it is done. On an ontology of your own, `ReachedFixpoint` is the answer to whether the cap was enough.
+3 iterations, the default, find every Tuscan wine, yet the report cannot say so: the third iteration still found something, so the phase stopped at the cap with `ReachedFixpoint` at `false`. The fourth iteration finds nothing new and only then the reasoner knows that it is done. On an ontology of your own, `ReachedFixpoint` is the answer to whether the cap was enough.
 
 `ForceRLFixpointConvergence` does the same without guessing a cap, on the ontologies where OWL 2 RL guarantees that the closure ends. The Vallerosa ontology is not one of them: its datatype `vr:abv` is outside OWL 2 RL ([Data properties and datatypes]({{ '/modeling/data-properties/' | relative_url }})), so the option keeps the default cap:
 
@@ -187,7 +187,7 @@ Console.WriteLine($"{chainReport.Inferences.Count} comesFrom links in {chainRepo
 
 </div>
 
-Alone, the chain climbs one level at each iteration: the subzone of the producer, the valley, Tuscany, Italy, then an iteration that finds nothing. Four areas for each of the six wines make the same 24 links that the full reasoner finds, where transitivity shortens the climb; there is no class assertion and no hierarchy. A reasoner of your own fits when the ontology is large and the question is known.
+Alone, the chain climbs one level at each iteration: the subzone of the producer, the valley, Tuscany, Italy, then an iteration that finds nothing. 4 areas for each of the 6 wines make the same 24 links that the full reasoner finds, where transitivity shortens the climb; there is no class assertion and no hierarchy. A reasoner of your own fits when the ontology is large and the question is known.
 
 ## Following the reasoner
 

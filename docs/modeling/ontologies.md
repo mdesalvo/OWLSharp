@@ -1,7 +1,7 @@
 ---
 title: Ontologies and formats
 permalink: /modeling/ontologies/
-tagline: The container of everything, in three syntaxes
+tagline: The container of everything, in 3 syntaxes
 lede: An OWLOntology holds the header of an ontology and its axioms, sorted by kind. It writes itself in OWL2/XML, Manchester and Functional syntax, reads itself back from any of them and turns into an RDF graph when RDFSharp needs one.
 ---
 
@@ -16,7 +16,7 @@ lede: An OWLOntology holds the header of an ontology and its axioms, sorted by k
 |---|---|
 | `IRI`, `VersionIRI` | the name of the ontology and of its version, as strings |
 | `Prefixes` | the short names that the Manchester and Functional writers use for long IRIs |
-| `Imports` | the other ontologies this one builds on ([Imports]({{ '/modeling/imports/' | relative_url }})) |
+| `Imports` | the other ontologies this one builds on |
 | `Annotations` | labels, comments and other annotations on the ontology itself |
 | `DeclarationAxioms` | which IRIs are classes, properties, individuals or datatypes ([Entities and declarations]({{ '/modeling/entities/' | relative_url }})) |
 | `ClassAxioms` | subclasses, equivalent and disjoint classes ([Class axioms]({{ '/modeling/class-axioms/' | relative_url }})) |
@@ -26,7 +26,7 @@ lede: An OWLOntology holds the header of an ontology and its axioms, sorted by k
 | `AnnotationAxioms` | the annotations on entities ([Annotations]({{ '/modeling/annotations/' | relative_url }})) |
 | `Rules` | the SWRL rules ([SWRL rules]({{ '/reasoning/swrl-rules/' | relative_url }})) |
 
-Three constructors build one: `new OWLOntology()` gives an empty ontology with no IRI, `new OWLOntology(iri, versionIri)` gives it a name and `new OWLOntology(other)` copies another one, header and axioms, into new lists. Every new ontology starts with five prefixes, `owl`, `rdfs`, `rdf`, `xsd` and `xml`; `Prefix` adds more and `Annotate` adds an annotation to the header.
+3 constructors build one: `new OWLOntology()` gives an empty ontology with no IRI, `new OWLOntology(iri, versionIri)` gives it a name and `new OWLOntology(other)` copies another one, header and axioms, into new lists. Every new ontology starts with 5 prefixes, `owl`, `rdfs`, `rdf`, `xsd` and `xml`; `Prefix` adds more and `Annotate` adds an annotation to the header.
 
 ```csharp
 using OWLSharp;
@@ -64,17 +64,17 @@ OWLClass whiteWine = new OWLClass(new RDFResource(vr + "WhiteWine"));
 OWLDataProperty alcohol = new OWLDataProperty(new RDFResource(vr + "alcohol"));
 OWLNamedIndividual vermentino = new OWLNamedIndividual(new RDFResource(vrd + "vermentino-2023"));
 
-ontology.DeclarationAxioms.Add(new OWLDeclaration(whiteWine));
-ontology.DeclarationAxioms.Add(new OWLDeclaration(alcohol));
-ontology.DeclarationAxioms.Add(new OWLDeclaration(vermentino));
-ontology.AssertionAxioms.Add(new OWLClassAssertion(whiteWine, vermentino));
-ontology.AssertionAxioms.Add(new OWLDataPropertyAssertion(alcohol, vermentino,
+ontology.DeclareEntity(whiteWine);
+ontology.DeclareEntity(alcohol);
+ontology.DeclareEntity(vermentino);
+ontology.DeclareAssertionAxiom(new OWLClassAssertion(whiteWine, vermentino));
+ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, vermentino,
     new OWLLiteral(new RDFTypedLiteral("12.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
 ```
 
-## Three syntaxes
+## 3 syntaxes
 
-OWL2 has one structure and several ways to write it. OWLSharp reads and writes three, named by `OWLEnums.OWLFormats`:
+OWL2 has one structure and several ways to write it. OWLSharp reads and writes 3, named by `OWLEnums.OWLFormats`:
 
 | Value | Syntax | Usual extension | Good for |
 |---|---|---|---|
@@ -202,12 +202,12 @@ The reading side mirrors the writing one, as static methods that return a new on
 
 | Method | Reads |
 |---|---|
-| `FromFileAsync(format, path)` | a file in one of the three syntaxes |
-| `FromStreamAsync(format, stream)` | a stream in one of the three syntaxes |
+| `FromFileAsync(format, path)` | a file in one of the 3 syntaxes |
+| `FromStreamAsync(format, stream)` | a stream in one of the 3 syntaxes |
 | `FromRDFGraphAsync(graph)` | an RDFSharp graph ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }})) |
 | `FromUriAsync(uri, timeout)` | a document on the Web, in any syntax the server declares |
 
-The Vallerosa ontology is shipped in two of them, OWL2/XML and Manchester. Read from either file, it is the same ontology:
+The Vallerosa ontology is shipped in 2 of them, OWL2/XML and Manchester. Read from either file, it is the same ontology:
 
 ```csharp
 OWLOntology fromXml = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
@@ -235,7 +235,7 @@ OWLOntology remote = await OWLOntology.FromUriAsync(new Uri("https://www.w3.org/
 
 ## What the writers leave out
 
-Two kinds of axioms carry a mark that the writers look at:
+2 kinds of axioms carry a mark that the writers look at:
 
 - an axiom that the reasoner deduced has `IsInference` set. `ToStreamAsync`, `ToFileAsync` and `ToRDFGraphAsync` write the inferences unless their last argument, `includeInferences`, is `false`. [Working with inferences]({{ '/reasoning/inferences/' | relative_url }}) shows when that matters.
 - an axiom that came from an imported ontology has `IsImport` set. The writers never write it: the file keeps the `Imports` entry instead, so that whoever reads it loads the imported ontology on their own.

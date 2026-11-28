@@ -2,22 +2,22 @@
 title: Class axioms
 permalink: /modeling/class-axioms/
 tagline: Subclasses, definitions and classes that never meet
-lede: Four axioms relate classes to each other. A subclass is contained in its superclass, equivalent classes have the same members, disjoint classes share none and a disjoint union splits a class into parts that do not overlap.
+lede: 4 axioms relate classes to each other. A subclass is contained in its superclass, equivalent classes have the same members, disjoint classes share none and a disjoint union splits a class into parts that do not overlap.
 ---
 
-> In the [Property paths](https://mdesalvo.github.io/RDFSharp/query/property-paths/) chapter of the RDFSharp manual, every query that wanted "every wine, whatever its subclass" walked `rdfs:subClassOf*` by hand. In the ontology the hierarchy is stated once; so are two things RDF Schema could not say: that a red wine is never a white wine and what makes a wine Tuscan.
+> In the [Property paths](https://mdesalvo.github.io/RDFSharp/query/property-paths/) chapter of the RDFSharp manual, every query that wanted "every wine, whatever its subclass" walked `rdfs:subClassOf*` by hand. In the ontology the hierarchy is stated once; so are 2 things RDF Schema could not say: that a red wine is never a white wine and what makes a wine Tuscan.
 {: .story}
 
-## The four axioms
+## The 4 axioms
 
 | Axiom | Manchester | Says |
 |---|---|---|
 | `OWLSubClassOf(sub, super)` | `Class: sub SubClassOf: super` | every individual of `sub` is an individual of `super` |
 | `OWLEquivalentClasses(list)` | `EquivalentClasses: A, B` | the expressions have the same individuals |
-| `OWLDisjointClasses(list)` | `DisjointClasses: A, B, C` | no individual belongs to two of them |
+| `OWLDisjointClasses(list)` | `DisjointClasses: A, B, C` | no individual belongs to 2 of them |
 | `OWLDisjointUnion(C, list)` | `Class: C DisjointUnionOf: A, B` | `C` is the union of the expressions, which are disjoint |
 
-They take class expressions, named or not; they go in `ClassAxioms`. On the ontology, a family of extension methods answers questions about them:
+They take class expressions, named or not. `DeclareClassAxiom` adds one to `ClassAxioms`, unless the ontology already has it. On the ontology, a family of extension methods answers questions about them:
 
 | Method | Answers |
 |---|---|
@@ -60,7 +60,7 @@ True
 
 ## Subclasses
 
-`SubClassOf` is the one class axiom that RDF Schema has too, as `rdfs:subClassOf`: the lift of the [previous chapter]({{ '/modeling/from-rdf/' | relative_url }}) brought the four colours below `vr:Wine`. With it, the members of a class include those of its subclasses, without any walk:
+`SubClassOf` is the one class axiom that RDF Schema has too, as `rdfs:subClassOf`: the lift of the [previous chapter]({{ '/modeling/from-rdf/' | relative_url }}) brought the 4 colours below `vr:Wine`. With it, the members of a class include those of its subclasses, without any walk:
 
 ```csharp
 Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(wine).Select(Short).OrderBy(name => name)));
@@ -98,7 +98,7 @@ OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(new OWLDatatype(
 OWLClassExpression strongFromDriedGrapes = new OWLObjectIntersectionOf(new List<OWLClassExpression> {
     wine, new OWLDataSomeValuesFrom(alcohol, overFifteen), new OWLObjectHasValue(method, appassimento) });
 
-vallerosa.ClassAxioms.Add(new OWLSubClassOf(strongFromDriedGrapes, sweetWine));
+vallerosa.DeclareClassAxiom(new OWLSubClassOf(strongFromDriedGrapes, sweetWine));
 ```
 
 </div>
@@ -110,10 +110,10 @@ The Vin Santo is already a sweet wine in the catalog. The axiom shows what it is
 ```csharp
 OWLNamedIndividual passito = new OWLNamedIndividual(new RDFResource(vrd + "passito-2022"));
 vallerosa.DeclareEntity(passito);
-vallerosa.AssertionAxioms.Add(new OWLClassAssertion(wine, passito));
-vallerosa.AssertionAxioms.Add(new OWLDataPropertyAssertion(alcohol, passito,
+vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(wine, passito));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, passito,
     new OWLLiteral(new RDFTypedLiteral("15.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
-vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(method, passito, appassimento));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(method, passito, appassimento));
 
 Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(sweetWine).Select(Short).OrderBy(name => name)));
 ```
@@ -130,7 +130,7 @@ Nobody wrote that the straw wine is sweet: it is, because it satisfies the condi
 
 ## Equivalent classes
 
-`EquivalentClasses` states that the expressions have the same members. Between a named class and an anonymous expression it is a **definition**: the expression is both a necessary and a sufficient condition. The two defined classes of the Vallerosa ontology are of this kind:
+`EquivalentClasses` states that the expressions have the same members. Between a named class and an anonymous expression it is a **definition**: the expression is both a necessary and a sufficient condition. The 2 defined classes of the Vallerosa ontology are of this kind:
 
 ```csharp
 OWLClass tuscanWine = new OWLClass(new RDFResource(vr + "TuscanWine"));
@@ -158,7 +158,7 @@ The organic wines are found at once: their definition asks for a value that the 
 
 ## Disjoint classes
 
-`DisjointClasses` says that no individual belongs to two of the classes. RDF Schema had no way to say it: the catalog of the RDFSharp manual could hold a wine both red and white and nothing would object. The Vallerosa ontology states two disjointness axioms, the three colours and the nine top classes of the vocabulary:
+`DisjointClasses` says that no individual belongs to 2 of the classes. RDF Schema had no way to say it: the catalog of the RDFSharp manual could hold a wine both red and white and nothing would object. The Vallerosa ontology states 2 disjointness axioms, the 3 colours and the 9 top classes of the vocabulary:
 
 <div class="pair" markdown="1">
 
@@ -184,11 +184,11 @@ vr:Area vr:Cooperative vr:Dish vr:Grape vr:Person vr:Producer vr:Sale vr:Shop
 
 </div>
 
-A sweet wine and a white wine are not disjoint: the Vin Santo is made from white grapes and a sweet white is possible. A wine is disjoint from the eight other top classes: it is never a winery, an area or a grape. Disjointness does not add facts; it forbids some. A wine asserted both red and white makes the ontology **inconsistent**, a contradiction that the [validator]({{ '/validation/' | relative_url }}) reports.
+A sweet wine and a white wine are not disjoint: the Vin Santo is made from white grapes and a sweet white is possible. A wine is disjoint from the 8 other top classes: it is never a winery, an area or a grape. Disjointness does not add facts; it forbids some. A wine asserted both red and white makes the ontology **inconsistent**, a contradiction that the [validator]({{ '/validation/' | relative_url }}) reports.
 
 ## Disjoint unions
 
-`DisjointUnion` says two things at once: a class is the union of some class expressions and those expressions are pairwise disjoint. The cooperative sells still wines and sparkling wines; every wine is exactly one of the two:
+`DisjointUnion` says 2 things at once: a class is the union of some class expressions and those expressions are pairwise disjoint. The cooperative sells still wines and sparkling wines; every wine is exactly one of the 2:
 
 <div class="pair" markdown="1">
 
@@ -202,7 +202,7 @@ OWLClass stillWine = new OWLClass(new RDFResource(vr + "StillWine"));
 OWLClass sparklingWine = new OWLClass(new RDFResource(vr + "SparklingWine"));
 vallerosa.DeclareEntity(stillWine);
 vallerosa.DeclareEntity(sparklingWine);
-vallerosa.ClassAxioms.Add(new OWLDisjointUnion(wine, new List<OWLClassExpression> { stillWine, sparklingWine }));
+vallerosa.DeclareClassAxiom(new OWLDisjointUnion(wine, new List<OWLClassExpression> { stillWine, sparklingWine }));
 
 Console.WriteLine(vallerosa.CheckAreDisjointClasses(stillWine, sparklingWine));
 Console.WriteLine(vallerosa.CheckIsSubClassOf(stillWine, wine));

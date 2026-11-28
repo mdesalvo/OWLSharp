@@ -5,7 +5,7 @@ tagline: The rules that propagate facts from individual to individual
 lede: The 24 Fact rules deduce facts about individuals from the axioms and from other facts. They run after the Schema rules, in iterations, together with the SWRL rules of the ontology.
 ---
 
-> In the [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) chapter, the cooperative feared that a wine recorded with two producers would make the two names one winery, because `vr:producedBy` is functional. This chapter shows the reasoner doing it.
+> In the [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) chapter, the cooperative feared that a wine recorded with 2 producers would make the 2 names one winery, because `vr:producedBy` is functional. This chapter shows the reasoner doing it.
 {: .story}
 
 ## The rules
@@ -41,7 +41,7 @@ Each rule reads facts and axioms and adds the facts they imply: class assertions
 
 Each iteration runs every Fact rule on the ontology as the previous iteration left it, which is why a fact deduced from deduced facts needs more than one iteration ([Running the reasoner]({{ '/reasoning/reasoner/' | relative_url }})). The [SWRL rules]({{ '/reasoning/swrl-rules/' | relative_url }}) of the ontology run in the same iterations, so a rule of your own can use what these rules deduce and the other way round.
 
-## Two names, one winery
+## 2 names, one winery
 
 The order system of the cooperative writes Fattoria Poggio Alto as `vrd:fattoria-poggio-alto` and records that it produced the Vallerosa Red, which the catalog already gives to `vrd:poggio-alto`:
 
@@ -62,7 +62,7 @@ OWLNamedIndividual rosso2021 = new OWLNamedIndividual(new RDFResource(vrd + "ros
 OWLNamedIndividual orderName = new OWLNamedIndividual(new RDFResource(vrd + "fattoria-poggio-alto"));
 
 vallerosa.DeclareEntity(orderName);
-vallerosa.AssertionAxioms.Add(new OWLObjectPropertyAssertion(producedBy, rosso2021, orderName));
+vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2021, orderName));
 
 OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, new OWLReasonerOptions { MaxAllowedIterations = 4 });
 
@@ -84,11 +84,10 @@ vrd:fattoria-poggio-alto = vrd:poggio-alto by FactSameIndividualEntailment
 
 </div>
 
-A wine has one producer, so two producers of the same wine are the same winery: `FactFunctionalObjectPropertyEntailment` writes it down. `FactSameIndividualEntailment` writes every sameness in the other direction too (the DBpedia names of the grapes included) and gives each name the facts of the other. What the order system's name now knows:
+A wine has one producer, so 2 producers of the same wine are the same winery: `FactFunctionalObjectPropertyEntailment` writes it down. `FactSameIndividualEntailment` writes every sameness in the other direction too (the DBpedia names of the grapes included) and gives each name the facts of the other. What the order system's name now knows:
 
 ```csharp
-foreach (string fact in vallerosa.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>()
-    .Where(assertion => assertion.SourceIndividualExpression.GetIRI().Equals(orderName.GetIRI()))
+foreach (string fact in (await new OWLNamedIndividualView(orderName, vallerosa).ObjectAssertionsAsync())
     .Select(assertion => $"{Short(assertion.ObjectPropertyExpression.GetIRI())} {Short(assertion.TargetIndividualExpression.GetIRI())}")
     .OrderBy(fact => fact))
     Console.WriteLine(fact);
@@ -105,4 +104,4 @@ vr:produces vrd:rosso-2021
 
 </div>
 
-Nobody told the order system that its winery is a member of the cooperative, sits on the Hilltop or makes the Reserve. That is the risk the [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) chapter guarded against with `DifferentIndividuals`: when the three wineries are declared different, the same two producers are a contradiction instead, which the [validator]({{ '/validation/' | relative_url }}) reports.
+Nobody told the order system that its winery is a member of the cooperative, sits on the Hilltop or makes the Reserve. That is the risk the [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) chapter guarded against with `DifferentIndividuals`: when the 3 wineries are declared different, the same 2 producers are a contradiction instead, which the [validator]({{ '/validation/' | relative_url }}) reports.

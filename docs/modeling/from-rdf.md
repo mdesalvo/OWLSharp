@@ -2,7 +2,7 @@
 title: From RDF to OWL
 permalink: /modeling/from-rdf/
 tagline: Lift a vocabulary into an ontology and know what stays behind
-lede: FromRDFGraphAsync reads an RDF graph as an OWL2 ontology, following the mapping that the W3C defines between the two. An RDF Schema vocabulary goes through it once three things are in place; the rest of this chapter is about those three things.
+lede: FromRDFGraphAsync reads an RDF graph as an OWL2 ontology, following the mapping that the W3C defines between the 2. An RDF Schema vocabulary goes through it once 3 things are in place; the rest of this chapter is about those 3 things.
 ---
 
 > The last page of the RDFSharp manual promises that this one "starts from the same Vallerosa files and grows the vocabulary into an ontology". The cooperative hands its Turtle vocabulary and catalog to OWLSharp as they are and asks to read them as an ontology.
@@ -12,7 +12,7 @@ lede: FromRDFGraphAsync reads an RDF graph as an OWL2 ontology, following the ma
 
 `OWLOntology.FromRDFGraphAsync(graph)` takes an `RDFGraph` of RDFSharp and returns an `OWLOntology`. It reads the graph as the [OWL 2 Mapping to RDF Graphs](https://www.w3.org/TR/owl2-mapping-to-rdf/) prescribes: `rdf:type owl:Class` becomes a class declaration, `rdfs:subClassOf` a `SubClassOf` axiom, `rdf:type` on an individual a `ClassAssertion` and so on. The way back is `ToRDFGraphAsync`.
 
-The two files of the RDFSharp manual go into one graph, the way that manual merges them:
+The 2 files of the RDFSharp manual go into one graph, the way that manual merges them:
 
 ```csharp
 using OWLSharp;
@@ -57,7 +57,7 @@ OWLEvents.OnWarning -= CollectWarning;
 
 Console.WriteLine($"{firstTry.DeclarationAxioms.Count} declarations, {firstTry.ClassAxioms.Count} class axioms");
 Console.WriteLine($"{firstTry.ObjectPropertyAxioms.Count} object property axioms, {firstTry.DataPropertyAxioms.Count} data property axioms");
-Console.WriteLine($"{firstTry.AssertionAxioms.OfType<OWLClassAssertion>().Count()} class assertions, {firstTry.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {firstTry.AssertionAxioms.OfType<OWLDataPropertyAssertion>().Count()} data property assertions");
+Console.WriteLine($"{firstTry.GetAssertionAxiomsOfType<OWLClassAssertion>().Count()} class assertions, {firstTry.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {firstTry.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count()} data property assertions");
 Console.WriteLine($"{firstTry.AnnotationAxioms.Count} annotation assertions");
 Console.WriteLine($"{warnings.Count} warnings, the first one:");
 Console.WriteLine(warnings[0]);
@@ -76,7 +76,7 @@ Property 'https://vallerosa.example/vocab#memberOf' is typed rdf:Property only, 
 
 </div>
 
-The classes are there: `rdfs:Class` counts as a class declaration and `rdfs:subClassOf` gives the four subclass axioms of the colours. The individuals are there too, declared because they are members of a class, with their labels. The properties are not.
+The classes are there: `rdfs:Class` counts as a class declaration and `rdfs:subClassOf` gives the 4 subclass axioms of the colours. The individuals are there too, declared because they are members of a class, with their labels. The properties are not.
 
 ## 2. What a property links
 
@@ -95,8 +95,8 @@ foreach (string dataProperty in new[] { "vintage", "alcohol", "price", "organic"
 OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
 Console.WriteLine($"{ontology.DeclarationAxioms.Count} declarations, {ontology.ClassAxioms.Count} class axioms");
 Console.WriteLine($"{ontology.ObjectPropertyAxioms.Count} object property axioms, {ontology.DataPropertyAxioms.Count} data property axioms");
-Console.WriteLine($"{ontology.AssertionAxioms.OfType<OWLClassAssertion>().Count()} class assertions, {ontology.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {ontology.AssertionAxioms.OfType<OWLDataPropertyAssertion>().Count()} data property assertions");
-Console.WriteLine($"{ontology.AssertionAxioms.OfType<OWLSameIndividual>().Count()} same individuals");
+Console.WriteLine($"{ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Count()} class assertions, {ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count()} data property assertions");
+Console.WriteLine($"{ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Count()} same individuals");
 ```
 
 <div class="result" markdown="1">
@@ -110,16 +110,16 @@ Console.WriteLine($"{ontology.AssertionAxioms.OfType<OWLSameIndividual>().Count(
 
 </div>
 
-Seven object properties, four data properties, their domains and ranges, all the facts of the catalog and the five `owl:sameAs` links of the grapes to DBpedia.
+7 object properties, 4 data properties, their domains and ranges, all the facts of the catalog and the 5 `owl:sameAs` links of the grapes to DBpedia.
 
 The other properties of the vocabulary stay untyped on purpose. `vr:blend` holds an `rdf:List`, `vr:awards` an `rdf:Bag` and `vr:claims` reified statements: RDF structures that OWL2 does not model, so they stay in the RDF graph. `vr:score`, `vr:soldTo`, `vr:soldWine`, `vr:bottles` and `vr:date` belong to the scores of the guides and to the sales, which live in the stores of the RDFSharp manual.
 
 ## 3. Datatypes that OWL2 knows
 
-Every data property of the vocabulary has a range. Three of them come through, one does not:
+Every data property of the vocabulary has a range. 3 of them come through, one does not:
 
 ```csharp
-foreach (OWLDataPropertyRange range in ontology.DataPropertyAxioms.OfType<OWLDataPropertyRange>())
+foreach (OWLDataPropertyRange range in ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>())
     Console.WriteLine($"{range.DataProperty.GetIRI()} -> {range.DataRangeExpression.GetIRI()}");
 ```
 
@@ -140,18 +140,16 @@ The Vallerosa ontology counts its vintages as integers instead. The assertions a
 ```csharp
 OWLDataProperty vintage = new OWLDataProperty(new RDFResource(vr + "vintage"));
 
-foreach (OWLDataPropertyAssertion vintageAssertion in ontology.AssertionAxioms.OfType<OWLDataPropertyAssertion>()
-                                                               .Where(assertion => assertion.DataProperty.GetIRI().Equals(vintage.GetIRI())).ToList())
+foreach (OWLDataPropertyAssertion vintageAssertion in await new OWLDataPropertyView(vintage, ontology).DataAssertionsAsync())
 {
     string year = vintageAssertion.Literal.Value.TrimEnd('Z');
     ontology.AssertionAxioms.Remove(vintageAssertion);
-    ontology.AssertionAxioms.Add(new OWLDataPropertyAssertion(vintage, (OWLNamedIndividual)vintageAssertion.IndividualExpression,
+    ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, (OWLNamedIndividual)vintageAssertion.IndividualExpression,
         new OWLLiteral(new RDFTypedLiteral(year, RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
 }
-ontology.DataPropertyAxioms.Add(new OWLDataPropertyRange(vintage, new OWLDatatype(RDFVocabulary.XSD.INTEGER)));
+ontology.DeclareDataPropertyAxiom(new OWLDataPropertyRange(vintage, new OWLDatatype(RDFVocabulary.XSD.INTEGER)));
 
-Console.WriteLine(ontology.AssertionAxioms.OfType<OWLDataPropertyAssertion>()
-                                         .First(assertion => assertion.DataProperty.GetIRI().Equals(vintage.GetIRI())).Literal.GetLiteral());
+Console.WriteLine((await new OWLDataPropertyView(vintage, ontology).DataAssertionsAsync()).First().Literal.GetLiteral());
 ```
 
 <div class="result" markdown="1">
