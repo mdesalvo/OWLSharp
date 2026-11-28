@@ -5,7 +5,7 @@ tagline: Subclasses, definitions and classes that never meet
 lede: Four axioms relate classes to each other. A subclass is contained in its superclass, equivalent classes have the same members, disjoint classes share none and a disjoint union splits a class into parts that do not overlap.
 ---
 
-> In the [Property paths](https://mdesalvo.github.io/RDFSharp/query/property-paths/) chapter of the RDFSharp manual, every query that wanted "every wine, whatever its subclass" walked `rdfs:subClassOf*` by hand. In the ontology the hierarchy is stated once, and so are two things RDF Schema could not say: that a red wine is never a white wine and what makes a wine Tuscan.
+> In the [Property paths](https://mdesalvo.github.io/RDFSharp/query/property-paths/) chapter of the RDFSharp manual, every query that wanted "every wine, whatever its subclass" walked `rdfs:subClassOf*` by hand. In the ontology the hierarchy is stated once; so are two things RDF Schema could not say: that a red wine is never a white wine and what makes a wine Tuscan.
 {: .story}
 
 ## The four axioms
@@ -17,13 +17,13 @@ lede: Four axioms relate classes to each other. A subclass is contained in its s
 | `OWLDisjointClasses(list)` | `DisjointClasses: A, B, C` | no individual belongs to two of them |
 | `OWLDisjointUnion(C, list)` | `Class: C DisjointUnionOf: A, B` | `C` is the union of the expressions, which are disjoint |
 
-They take class expressions, named or not, and go in `ClassAxioms`. On the ontology, a family of extension methods answers questions about them:
+They take class expressions, named or not; they go in `ClassAxioms`. On the ontology, a family of extension methods answers questions about them:
 
 | Method | Answers |
 |---|---|
 | `GetSubClassesOf(C)`, `GetSuperClassesOf(C)` | the class expressions below or above `C`, following subclasses, equivalences and disjoint unions |
 | `GetEquivalentClasses(C)` | the class expressions equivalent to `C`, transitively |
-| `GetDisjointClasses(C)` | the class expressions disjoint with `C`, through `DisjointClasses` axioms, equivalences and subclasses |
+| `GetDisjointClasses(C)` | the class expressions disjoint with `C`, through `DisjointClasses` and `DisjointUnion` axioms, equivalences and subclasses |
 | `CheckIsSubClassOf(A, B)`, `CheckIsSuperClassOf(A, B)`, `CheckAreEquivalentClasses(A, B)`, `CheckAreDisjointClasses(A, B)` | the same questions as yes or no |
 | `GetClassAxiomsOfType<T>()` | the class axioms of one kind |
 
@@ -103,7 +103,7 @@ vallerosa.ClassAxioms.Add(new OWLSubClassOf(strongFromDriedGrapes, sweetWine));
 
 </div>
 
-The Vin Santo is already a sweet wine in the catalog. The axiom shows what it is for when a new wine comes in: Tenuta Le Crete adds a straw wine of 2022, made from dried grapes with an alcohol of 15.5, and records it only as a wine.
+The Vin Santo is already a sweet wine in the catalog. The axiom shows what it is for when a new wine comes in: Tenuta Le Crete adds a straw wine of 2022, made from dried grapes with an alcohol of 15.5, but records it only as a wine.
 
 ```csharp
 OWLNamedIndividual passito = new OWLNamedIndividual(new RDFResource(vrd + "passito-2022"));
@@ -186,7 +186,7 @@ A sweet wine and a white wine are not disjoint: the Vin Santo is made from white
 
 ## Disjoint unions
 
-`DisjointUnion` says two things at once: a class is the union of some class expressions and those expressions are pairwise disjoint. The cooperative sells still wines and sparkling wines, and every wine is exactly one of the two:
+`DisjointUnion` says two things at once: a class is the union of some class expressions and those expressions are pairwise disjoint. The cooperative sells still wines and sparkling wines; every wine is exactly one of the two:
 
 <div class="pair" markdown="1">
 
@@ -211,10 +211,10 @@ Console.WriteLine(vallerosa.CheckIsSubClassOf(stillWine, wine));
 <div class="result" markdown="1">
 
 ```
-False
+True
 True
 ```
 
 </div>
 
-The answers are not the ones the axiom implies, and the difference tells how the helpers work. `CheckIsSubClassOf` follows disjoint unions, so the still wines are wines. `CheckAreDisjointClasses` reads the `DisjointClasses` axioms only, so it does not see that the parts of the union are disjoint. The reasoner turns the disjoint union into the axioms it implies (`SchemaDisjointClassesEntailment` in [Schema rules]({{ '/reasoning/schema-rules/' | relative_url }})); after it, the first question answers `true` as well.
+Both halves of the axiom are visible to the helpers. `CheckAreDisjointClasses` reads the parts of a disjoint union as pairwise disjoint, so a still wine is never a sparkling one. `CheckIsSubClassOf` follows the union, so the still wines are wines. A part is not disjoint with the class it splits: `CheckAreDisjointClasses(stillWine, wine)` answers `false`. The reasoner writes the same knowledge down as explicit `DisjointClasses` axioms (`SchemaDisjointClassesEntailment` in [Schema rules]({{ '/reasoning/schema-rules/' | relative_url }})), which matters for the tools that read the axioms rather than the helpers.

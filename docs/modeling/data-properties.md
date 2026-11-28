@@ -2,7 +2,7 @@
 title: Data properties and datatypes
 permalink: /modeling/data-properties/
 tagline: Values, the ranges they live in and the keys they make
-lede: Data property axioms say what a relation between an individual and a value is like. Data ranges describe sets of values, from a plain datatype to a decimal between 0 and 20, and a datatype definition gives such a set a name. Keys turn values into identity.
+lede: Data property axioms say what a relation between an individual and a value is like. Data ranges describe sets of values, from a plain datatype to a decimal between 0 and 20; a datatype definition gives such a set a name. Keys turn values into identity.
 ---
 
 > In the [Datatypes and facets](https://mdesalvo.github.io/RDFSharp/model/datatypes/) chapter of the RDFSharp manual, a spreadsheet import brought a wine with an alcohol of 135 and the cooperative taught the library that an alcohol by volume is a decimal from 0 to 20. The Vallerosa ontology keeps that lesson as a datatype of its own, `vr:abv`.
@@ -38,7 +38,10 @@ foreach (OWLDataPropertyRange range in vallerosa.GetDataPropertyAxiomsOfType<OWL
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+vr:price functional=True range=xsd:decimal
+vr:organic functional=True range=xsd:boolean
+vr:vintage functional=True range=xsd:integer
+vr:alcohol functional=True range=vr:abv
 ```
 
 </div>
@@ -83,7 +86,9 @@ Console.WriteLine(vallerosa.CheckIsLiteralOf(new OWLDataComplementOf(alcoholByVo
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+True
+False
+True
 ```
 
 </div>
@@ -116,12 +121,14 @@ Console.WriteLine(vallerosa.CheckIsLiteralOf(abv, wrong));
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+True
+True
+False
 ```
 
 </div>
 
-The named datatype answers like its definition. A definition can use other defined datatypes; OWL 2 DL forbids cycles among them, and `CheckIsLiteralOf` answers `false` rather than loop on one.
+The named datatype answers like its definition. A definition can use other defined datatypes. OWL 2 DL forbids cycles among them; on a cyclic definition `CheckIsLiteralOf` answers `false` rather than loop.
 
 Two things to know about datatypes outside the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps). A datatype of your own, such as `vr:abv`, is fine as long as a definition says what it is. A datatype of XML Schema outside the map, such as `xsd:gYear` or `xsd:date`, is not allowed in OWL 2 DL, which is why the Vallerosa ontology counts its vintages as integers ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }})). The [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}) are stricter still: none of them admits a datatype restriction, so `vr:abv` is the one axiom that keeps the Vallerosa ontology out of OWL 2 RL.
 
@@ -162,9 +169,9 @@ foreach (OWLSharp.Reasoner.OWLInference inference in report.Inferences.Where(inf
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+vrd:poggio-alto = vrd:IT01234560527
 ```
 
 </div>
 
-The reasoner concludes that the two names are the same winery, and from there every fact about one is a fact about the other ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})). A functional property does the same from the other side: two values of `vr:producedBy` for one wine make two names of one winery.
+The reasoner concludes that the two names are the same winery: from there every fact about one is a fact about the other ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})). A functional property does the same from the other side: two values of `vr:producedBy` for one wine make two names of one winery.

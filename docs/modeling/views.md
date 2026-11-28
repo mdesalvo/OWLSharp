@@ -54,7 +54,10 @@ await DescribeAsync();
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+a vr:Producer
+vr:locatedIn vrd:poggio
+vr:memberOf vrd:vallerosa
+label Fattoria Poggio Alto
 ```
 
 </div>
@@ -69,12 +72,18 @@ await DescribeAsync();
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+a vr:Producer
+a http://www.w3.org/2002/07/owl#Thing
+vr:locatedIn vrd:poggio
+vr:memberOf vrd:vallerosa
+vr:produces vrd:rosso-2021
+vr:produces vrd:riserva-2019
+label Fattoria Poggio Alto
 ```
 
 </div>
 
-The inverse of `vr:producedBy` gives the two wines, the domains give the class `vr:Producer` again from the properties it uses and `owl:Thing` comes from the class hierarchy closed by the Schema rules.
+The two wines come from the inverse of `vr:producedBy`. `owl:Thing` comes from the class hierarchy that the Schema rules close, where every class is a subclass of `owl:Thing`; the same closure puts it among the domains of `vr:comesFrom` below. `vr:Producer` is not repeated: the domain of `vr:produces` infers it again, but an inference equal to an asserted axiom is left out.
 
 ## A property and a class
 
@@ -91,7 +100,8 @@ Console.WriteLine($"{(await wine.IndividualsAsync()).Count} wines, {(await wine.
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+24 comesFrom links, domain vr:Wine http://www.w3.org/2002/07/owl#Thing
+6 wines, 8 named subclasses, disjoint with 8 classes
 ```
 
 </div>
@@ -109,7 +119,8 @@ Console.WriteLine($"{await summary.SubClassOfCountAsync()} SubClassOf, {await su
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+15 classes, 9 object properties, 4 data properties, 22 named individuals
+55 SubClassOf, 82 class assertions, 73 object property assertions
 ```
 
 </div>

@@ -2,10 +2,10 @@
 title: Annotations
 permalink: /modeling/annotations/
 tagline: What the ontology says to people
-lede: Annotations carry labels, comments, sources and notes. They can sit on an entity, on an axiom, on the ontology itself and on another annotation, and the reasoner ignores all of them: they say something about the ontology, not about wines.
+lede: Annotations carry labels, comments, sources and notes. They can sit on an entity, on an axiom, on the ontology itself and on another annotation. The reasoner ignores all of them: they say something about the ontology, not about wines.
 ---
 
-> In the [Reification](https://mdesalvo.github.io/RDFSharp/model/reification/) chapter of the RDFSharp manual, the sommelier Giulia Neri says that the Vallerosa Reserve goes well with wild boar stew. The cooperative wanted to keep the advice, and who gave it, without printing it in the catalog as a fact. In OWL2 that is what an annotation is for.
+> In the [Reification](https://mdesalvo.github.io/RDFSharp/model/reification/) chapter of the RDFSharp manual, the sommelier Giulia Neri says that the Vallerosa Reserve goes well with wild boar stew. The cooperative wanted to keep the advice and its author without printing it in the catalog as a fact. In OWL2 that is what an annotation is for.
 {: .story}
 
 ## Where annotations go
@@ -46,7 +46,9 @@ Console.WriteLine(vallerosa.Annotations.First(annotation => annotation.Annotatio
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+Vallerosa Riserva@IT
+Vallerosa Reserve@EN
+The Vallerosa ontology@EN
 ```
 
 </div>
@@ -85,7 +87,7 @@ vallerosa.AnnotationAxioms.Add(advice);
 
 </div>
 
-The advice is in the ontology, with its author, and it is not a fact about the wine. The wines that pair with wild boar stew are still none:
+The advice is in the ontology with its author, yet it is not a fact about the wine. The wines that pair with wild boar stew are still none:
 
 ```csharp
 OWLObjectProperty pairsWith = new OWLObjectProperty(new RDFResource(vr + "pairsWith"));
@@ -99,7 +101,8 @@ Console.WriteLine(vallerosa.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+0
+1
 ```
 
 </div>
@@ -124,7 +127,7 @@ Console.WriteLine(System.Text.Encoding.UTF8.GetString(stream.ToArray()).Split('\
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+DisjointClasses( Annotation( rdfs:comment "Agreed by the three wineries in 2026"@EN ) <https://vallerosa.example/vocab#RedWine> <https://vallerosa.example/vocab#WhiteWine> <https://vallerosa.example/vocab#RoseWine> )
 ```
 
 </div>
@@ -145,4 +148,4 @@ The ontology answers with `GetSubAnnotationPropertiesOf`, `GetSuperAnnotationPro
 
 ## Deprecated terms
 
-The built-in property `owl:deprecated` with the value `true` marks an entity that should no longer be used. The vocabulary keeps it, so that old data still reads, and the [validator]({{ '/validation/' | relative_url }}) warns when the ontology keeps using it (`TermsDeprecationAnalysis`).
+The built-in property `owl:deprecated` with the value `true` marks an entity that should no longer be used. The vocabulary keeps it so that old data still reads; the [validator]({{ '/validation/' | relative_url }}) warns when the ontology keeps using it (`TermsDeprecationAnalysis`).

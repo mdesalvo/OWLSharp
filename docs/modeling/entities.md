@@ -2,7 +2,7 @@
 title: Entities and declarations
 permalink: /modeling/entities/
 tagline: Every name has a kind
-lede: In RDF an IRI is just a name. In OWL2 every name is an entity of one kind, a class, a property, an individual or a datatype, and a declaration says which. The axioms of the next chapters are built from entities.
+lede: In RDF an IRI is just a name. In OWL2 every name is an entity of one kind (a class, a property, an individual or a datatype) and a declaration says which. The axioms of the next chapters are built from entities.
 ---
 
 > In the [Resources, literals and triples](https://mdesalvo.github.io/RDFSharp/model/triples/) chapter of the RDFSharp manual, `vr:WhiteWine`, `vr:alcohol` and `vrd:vermentino-2023` were three `RDFResource` objects, alike. The ontology tells them apart: a class, a data property and an individual.
@@ -58,7 +58,7 @@ Cannot create OWLClass because given 'iri' parameter is a blank resource
 
 </div>
 
-The vocabularies of OWL2 have built-in entities that every ontology knows without declaring them: the classes `owl:Thing` (every individual) and `owl:Nothing` (no individual), the properties `owl:topObjectProperty` and `owl:bottomObjectProperty` with their data counterparts, the nine annotation properties such as `rdfs:label`, and the datatypes of the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps) with `rdfs:Literal`. RDFSharp has their IRIs in `RDFVocabulary`:
+The vocabularies of OWL2 have built-in entities that every ontology knows without declaring them: the classes `owl:Thing` (every individual) and `owl:Nothing` (no individual), the properties `owl:topObjectProperty` and `owl:bottomObjectProperty` with their data counterparts, the nine annotation properties such as `rdfs:label`, plus the datatypes of the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps) with `rdfs:Literal`. RDFSharp has their IRIs in `RDFVocabulary`:
 
 <!-- pagecheck: skip -->
 ```csharp
@@ -69,7 +69,7 @@ OWLDatatype decimalType = new OWLDatatype(RDFVocabulary.XSD.DECIMAL);
 
 ## Declarations
 
-A declaration is an axiom that says "this IRI is an entity of this kind". `OWLDeclaration` has one constructor for each kind and goes in `DeclarationAxioms`. `DeclareEntity` does the same in one call, and `CheckHasEntity` tells whether an ontology declares an entity:
+A declaration is an axiom that says "this IRI is an entity of this kind". `OWLDeclaration` has one constructor for each kind and goes in `DeclarationAxioms`. `DeclareEntity` does the same in one call; `CheckHasEntity` tells whether an ontology declares an entity:
 
 ```csharp
 OWLOntology ontology = new OWLOntology(new Uri("https://vallerosa.example/ontology"));
@@ -128,7 +128,7 @@ The files that OWLSharp writes declare every entity they use, which keeps them r
 
 ## Anonymous individuals
 
-An individual can also have no name: `OWLAnonymousIndividual` stands for "something" that the ontology talks about without naming it, as a blank node does in RDF. It is built with a generated identifier or with one of yours, and it can stand wherever an individual stands, in assertions and annotations:
+An individual can also have no name: `OWLAnonymousIndividual` stands for "something" that the ontology talks about without naming it, as a blank node does in RDF. It is built with a generated identifier or with one of yours. It can stand wherever an individual stands, in assertions and annotations:
 
 ```csharp
 OWLAnonymousIndividual someone = new OWLAnonymousIndividual();

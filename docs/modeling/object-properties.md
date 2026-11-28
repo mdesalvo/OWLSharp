@@ -27,7 +27,7 @@ lede: Object property axioms say what a relation between individuals is like. A 
 | `OWLReflexiveObjectProperty(p)` | `Characteristics: Reflexive` | every individual is linked to itself |
 | `OWLIrreflexiveObjectProperty(p)` | `Characteristics: Irreflexive` | no individual is linked to itself |
 
-They go in `ObjectPropertyAxioms`. The characteristics take an object property or its inverse; the other axioms take any object property expression. The ontology answers questions about them with `GetSubObjectPropertiesOf`, `GetSuperObjectPropertiesOf`, `GetEquivalentObjectProperties`, `GetDisjointObjectProperties` and their `Check...` forms, and with one `CheckHas...ObjectProperty` method for each characteristic.
+They go in `ObjectPropertyAxioms`. The characteristics take an object property or its inverse; the other axioms take any object property expression. The ontology answers questions about them with `GetSubObjectPropertiesOf`, `GetSuperObjectPropertiesOf`, `GetEquivalentObjectProperties`, `GetDisjointObjectProperties` and their `Check...` forms, plus one `CheckHas...ObjectProperty` method for each characteristic.
 
 ## Characteristics
 
@@ -79,9 +79,9 @@ True
 
 What each one buys:
 
-- `vr:partOf` is **transitive**: the catalog says that the Hilltop is part of the valley and the valley part of Tuscany, so the Hilltop is part of Tuscany, and of Italy.
+- `vr:partOf` is **transitive**: the catalog says that the Hilltop is part of the valley and the valley part of Tuscany, so the Hilltop is part of Tuscany and of Italy as well.
 - `vr:producedBy` is **functional**: a wine has one producer. If an import gives a wine a second producer, either the two names are the same winery or the import is wrong; the reasoner deduces the first ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})) and the [validator]({{ '/validation/' | relative_url }}) reports the second when the two wineries are known to be different.
-- `vr:produces` is the **inverse** of `vr:producedBy`: the catalog writes only `vrd:rosso-2021 vr:producedBy vrd:poggio-alto`, and the ontology knows that Poggio Alto produces the Vallerosa Red.
+- `vr:produces` is the **inverse** of `vr:producedBy`: the catalog writes only `vrd:rosso-2021 vr:producedBy vrd:poggio-alto`; the ontology knows that Poggio Alto produces the Vallerosa Red.
 
 ## Chains of properties
 
@@ -116,7 +116,7 @@ vr:comesFrom o vr:partOf -> vr:comesFrom
 
 The first chain says that a wine comes from the area of its producer. The second, recursive, says that whatever a wine comes from, it also comes from every area containing it. Together they are the property path of the RDFSharp manual, `vr:producedBy/vr:locatedIn/vr:partOf*`, as a property of the ontology.
 
-A chain is built with `OWLObjectPropertyChain`, a list of object property expressions, and goes in the `OWLSubObjectPropertyOf` constructor that takes a chain:
+A chain is built with `OWLObjectPropertyChain`, a list of object property expressions; it goes in the `OWLSubObjectPropertyOf` constructor that takes a chain:
 
 <!-- pagecheck: skip -->
 ```csharp
@@ -126,7 +126,7 @@ vallerosa.ObjectPropertyAxioms.Add(new OWLSubObjectPropertyOf(
 
 ## What OWL 2 DL forbids
 
-A property defined by a chain, or a transitive one, is **not simple**: its links follow from other links. OWL 2 DL keeps reasoning decidable by [not allowing such properties](https://www.w3.org/TR/owl2-syntax/#Global_Restrictions_on_Axioms_in_OWL_2_DL) in some places: in cardinality restrictions and `Self`, and in functional, inverse functional, irreflexive, asymmetric and disjointness axioms. `vr:comesFrom` cannot be made functional and `vr:partOf` cannot be made irreflexive, however true that might be: the ontology would leave OWL 2 DL. The chains must also be regular: a chain may use the property it defines only as its first or its last link, as the second chain above does.
+A property defined by a chain, or a transitive one, is **not simple**: its links follow from other links. OWL 2 DL keeps reasoning decidable by [not allowing such properties](https://www.w3.org/TR/owl2-syntax/#Global_Restrictions_on_Axioms_in_OWL_2_DL) in some places: in cardinality restrictions, in `Self` and in functional, inverse functional, irreflexive, asymmetric and disjointness axioms. `vr:comesFrom` cannot be made functional and `vr:partOf` cannot be made irreflexive, however true that might be: the ontology would leave OWL 2 DL. The chains must also be regular: a chain may use the property it defines only as its first or its last link, as the second chain above does.
 
 ## What the reasoner makes of them
 

@@ -242,7 +242,7 @@ Two kinds of axioms carry a mark that the writers look at:
 
 ## When something goes wrong
 
-The reading methods and `ToStreamAsync` report their failures as an `OWLException`, whose message tells what went wrong: a path that does not exist, a stream that is `null`, a document that does not parse. `ToFileAsync` opens the file before writing, so a path it cannot create fails with the `IOException` of .NET. Manchester syntax has a trap of its own: a frame such as `vr:price some xsd:decimal` does not say whether `vr:price` is an object property or a data property, so the reader refuses it unless the document declares it:
+The reading and writing methods report their failures as an `OWLException`, whose message tells what went wrong: a path that does not exist or cannot be created, a stream that is `null`, a document that does not parse. When the failure comes from .NET, such as the `IOException` of a missing folder, it is the `InnerException`. Manchester syntax has a trap of its own: a frame such as `vr:price some xsd:decimal` does not say whether `vr:price` is an object property or a data property, so the reader refuses it unless the document declares it:
 
 ```csharp
 string manchester = @"Prefix: vr: <https://vallerosa.example/vocab#>

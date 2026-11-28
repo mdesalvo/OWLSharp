@@ -1,11 +1,11 @@
 ---
 title: From RDF to OWL
 permalink: /modeling/from-rdf/
-tagline: Lift a vocabulary into an ontology, and know what stays behind
+tagline: Lift a vocabulary into an ontology and know what stays behind
 lede: FromRDFGraphAsync reads an RDF graph as an OWL2 ontology, following the mapping that the W3C defines between the two. An RDF Schema vocabulary goes through it once three things are in place; the rest of this chapter is about those three things.
 ---
 
-> The last page of the RDFSharp manual promises that this one "starts from the same Vallerosa files and grows the vocabulary into an ontology". The cooperative takes its vocabulary and its catalog as they are, in Turtle, and asks OWLSharp to read them as an ontology.
+> The last page of the RDFSharp manual promises that this one "starts from the same Vallerosa files and grows the vocabulary into an ontology". The cooperative hands its Turtle vocabulary and catalog to OWLSharp as they are and asks to read them as an ontology.
 {: .story}
 
 ## Read a graph as an ontology
@@ -49,11 +49,18 @@ An RDF graph is just triples; an ontology is a document with a name. The mapping
 RDFResource ontologyIRI = new RDFResource("https://vallerosa.example/ontology");
 graph.AddTriple(new RDFTriple(ontologyIRI, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY));
 
+List<string> warnings = new List<string>();
+void CollectWarning(string message) => warnings.Add(message.Split(';')[2]);
+OWLEvents.OnWarning += CollectWarning;
 OWLOntology firstTry = await OWLOntology.FromRDFGraphAsync(graph);
+OWLEvents.OnWarning -= CollectWarning;
+
 Console.WriteLine($"{firstTry.DeclarationAxioms.Count} declarations, {firstTry.ClassAxioms.Count} class axioms");
 Console.WriteLine($"{firstTry.ObjectPropertyAxioms.Count} object property axioms, {firstTry.DataPropertyAxioms.Count} data property axioms");
 Console.WriteLine($"{firstTry.AssertionAxioms.OfType<OWLClassAssertion>().Count()} class assertions, {firstTry.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {firstTry.AssertionAxioms.OfType<OWLDataPropertyAssertion>().Count()} data property assertions");
 Console.WriteLine($"{firstTry.AnnotationAxioms.Count} annotation assertions");
+Console.WriteLine($"{warnings.Count} warnings, the first one:");
+Console.WriteLine(warnings[0]);
 ```
 
 <div class="result" markdown="1">
@@ -63,6 +70,8 @@ Console.WriteLine($"{firstTry.AnnotationAxioms.Count} annotation assertions");
 0 object property axioms, 0 data property axioms
 21 class assertions, 0 object property assertions, 0 data property assertions
 94 annotation assertions
+19 warnings, the first one:
+Property 'https://vallerosa.example/vocab#memberOf' is typed rdf:Property only, so it is left out of the ontology together with its domain, range and assertions: type it as owl:ObjectProperty, owl:DatatypeProperty or owl:AnnotationProperty to keep it
 ```
 
 </div>
@@ -71,7 +80,7 @@ The classes are there: `rdfs:Class` counts as a class declaration and `rdfs:subC
 
 ## 2. What a property links
 
-RDF Schema types every property with `rdf:Property` and says nothing more. OWL2 needs to know whether a property links an individual to another individual (an **object property**, `owl:ObjectProperty`) or to a value (a **data property**, `owl:DatatypeProperty`): the mapping has no rule for a bare `rdf:Property`, so the importer leaves those properties out, together with their domains, ranges and every assertion that uses them, without a warning.
+RDF Schema types every property with `rdf:Property` and says nothing more. OWL2 needs to know whether a property links an individual to another individual (an **object property**, `owl:ObjectProperty`) or to a value (a **data property**, `owl:DatatypeProperty`): the mapping has no rule for a bare `rdf:Property`, so the importer leaves those properties out, together with their domains, ranges and every assertion that uses them. It says so on `OWLEvents.OnWarning`, once for each property it drops: those are the warnings of the first try. The event is static, so the example removes its handler as soon as the import is over.
 
 The vocabulary itself knows the answer: a range that is a class means an object property, a range that is an XML Schema type means a data property. The cooperative types the properties it wants in the ontology:
 
@@ -162,7 +171,7 @@ The `TrimEnd('Z')` is there because RDFSharp writes every date and time in UTC: 
 | `x rdf:type owl:Ontology` | the ontology header, required |
 | `C rdf:type rdfs:Class` or `owl:Class` | `Declaration(Class(C))` |
 | `p rdf:type owl:ObjectProperty`, `owl:DatatypeProperty`, `owl:AnnotationProperty` | the declaration of the property |
-| `p rdf:type rdf:Property` and nothing more | nothing: the property and its uses are left out |
+| `p rdf:type rdf:Property` and nothing more | nothing: the property and its uses are left out, with a warning |
 | `C1 rdfs:subClassOf C2` | `SubClassOf(C1 C2)` |
 | `p rdfs:domain C`, `p rdfs:range R` | `ObjectPropertyDomain`, `DataPropertyRange` and the like, by the kind of `p` |
 | a range in the OWL 2 datatype map (`xsd:decimal`, `xsd:boolean`, ...) | a data range, with no declaration needed |

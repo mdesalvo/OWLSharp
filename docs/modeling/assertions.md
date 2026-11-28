@@ -2,7 +2,7 @@
 title: Individuals and assertions
 permalink: /modeling/assertions/
 tagline: Facts, negative facts and the names of things
-lede: Assertions are the facts of an ontology. They say which class an individual belongs to and what it is linked to, what it is not linked to, and which names stand for the same thing or for different things.
+lede: Assertions are the facts of an ontology. They say which class an individual belongs to, what it is linked to and what it is not linked to, which names stand for the same thing or for different things.
 ---
 
 > The 2022 vintage of the Rosso reaches the cellar. In the [Insert and delete](https://mdesalvo.github.io/RDFSharp/query/insert-delete/) chapter of the RDFSharp manual it entered the catalog as eight triples of a SPARQL update; here it enters the ontology as assertions. The grapes linked to DBpedia by the [Federations](https://mdesalvo.github.io/RDFSharp/query/federations/) chapter get the meaning that `owl:sameAs` always promised.
@@ -87,7 +87,7 @@ Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(redWine).Select(Sh
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+vrd:riserva-2019 vrd:rosso-2021 vrd:rosso-2022
 ```
 
 </div>
@@ -106,7 +106,8 @@ Console.WriteLine(vallerosa.CheckIsSameIndividual(new OWLNamedIndividual(new RDF
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+dbr:Sangiovese
+True
 ```
 
 </div>
@@ -133,7 +134,8 @@ Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+False
+True
 ```
 
 </div>
@@ -166,7 +168,7 @@ Console.WriteLine(vallerosa.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAs
 <div class="result" markdown="1">
 
 ```
-TO BE FILLED BY PAGECHECK
+1
 ```
 
 </div>

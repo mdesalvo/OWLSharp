@@ -5,7 +5,7 @@ tagline: Describe a class by what its members are
 lede: A class expression describes a set of individuals without naming it, by combining classes and by restricting properties. It is the piece of OWL2 that turns the filters of a query into knowledge the ontology holds.
 ---
 
-> The RDFSharp manual asked its questions in SPARQL: reds and whites together in [Variables and patterns](https://mdesalvo.github.io/RDFSharp/query/patterns/), the light whites under 13 degrees in [Filters](https://mdesalvo.github.io/RDFSharp/query/filters/), the wines of the two grapes of a tasting night in [Values](https://mdesalvo.github.io/RDFSharp/query/values/). Each of those questions is a set of wines, and OWL2 can describe each set.
+> The RDFSharp manual asked its questions in SPARQL: reds and whites together in [Variables and patterns](https://mdesalvo.github.io/RDFSharp/query/patterns/), the light whites under 13 degrees in [Filters](https://mdesalvo.github.io/RDFSharp/query/filters/), the wines of the two grapes of a tasting night in [Values](https://mdesalvo.github.io/RDFSharp/query/values/). Each of those questions is a set of wines; OWL2 can describe each set.
 {: .story}
 
 ## Expressions and their members
@@ -34,7 +34,7 @@ The property `p` of the object restrictions is an object property or its inverse
 
 ## Asking for the members
 
-`GetIndividualsOf(expression)`, an extension method on the ontology, returns the individuals of a class expression: those asserted to it, those of its subclasses and equivalent classes, and those that satisfy its definition according to the facts of the ontology. The examples of this chapter load the Vallerosa ontology and print the members of each expression in short form:
+`GetIndividualsOf(expression)`, an extension method on the ontology, returns the individuals of a class expression: those asserted to it or to its subclasses and equivalent classes, plus those that satisfy its definition according to the facts of the ontology. The examples of this chapter load the Vallerosa ontology and print the members of each expression in short form:
 
 ```csharp
 using OWLSharp;
@@ -141,7 +141,7 @@ PrintMembers(new OWLObjectIntersectionOf(new List<OWLClassExpression> { wine, ne
 
 </div>
 
-None, and the reason is worth knowing. OWL2 reasons under the **open world assumption**: what the ontology does not say is unknown, not false. A SPARQL query with `FILTER NOT EXISTS` answers on what is written; OWL2 answers only with what follows from it. For the Vallerosa Red something does follow: `vr:organic` is functional and the Red has the value `false`, so it cannot also have `true` and a complete OWL2 reasoner proves that it is not an organic wine. OWLSharp works with rules, like the reasoners of the OWL 2 RL profile, and rules do not derive that an individual belongs to a complement: `GetIndividualsOf` gives for `not A` only the individuals asserted to it. To ask for the wines that are not organic, ask for what the ontology states, `vr:organic value false`.
+None. The reason is worth knowing. OWL2 reasons under the **open world assumption**: what the ontology does not say is unknown, not false. A SPARQL query with `FILTER NOT EXISTS` answers on what is written; OWL2 answers only with what follows from it. For the Vallerosa Red something does follow: `vr:organic` is functional and the Red has the value `false`, so it cannot also have `true` and a complete OWL2 reasoner proves that it is not an organic wine. OWLSharp works with rules, like the reasoners of the OWL 2 RL profile. Rules do not derive that an individual belongs to a complement: `GetIndividualsOf` gives for `not A` only the individuals asserted to it. To ask for the wines that are not organic, ask for what the ontology states, `vr:organic value false`.
 
 ## Enumerations
 
@@ -196,7 +196,7 @@ vrd:riserva-2019 vrd:rosato-2024 vrd:rosso-2021 vrd:vermentino-2023
 
 </div>
 
-The wines of one winery, and the wineries of the red wines through the inverse of `vr:producedBy`:
+The wines of one winery, then the wineries of the red wines through the inverse of `vr:producedBy`:
 
 <div class="pair" markdown="1">
 
