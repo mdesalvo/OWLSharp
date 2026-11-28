@@ -78,13 +78,13 @@ The subclass of a `SubClassOf` can be any class expression, not only a named cla
 
 <div class="pair" markdown="1">
 
-```manchester
-Class: vr:SweetWine
-
-(vr:Wine
-    and (vr:alcohol some xsd:decimal[> "15"^^xsd:decimal])
-    and (vr:method value vrd:appassimento))
-    SubClassOf: vr:SweetWine
+```functional
+SubClassOf(
+    ObjectIntersectionOf(
+        vr:Wine
+        DataSomeValuesFrom( vr:alcohol DatatypeRestriction( xsd:decimal xsd:minExclusive "15"^^xsd:decimal ) )
+        ObjectHasValue( vr:method vrd:appassimento ) )
+    vr:SweetWine )
 ```
 
 ```csharp
@@ -102,6 +102,8 @@ vallerosa.ClassAxioms.Add(new OWLSubClassOf(strongFromDriedGrapes, sweetWine));
 ```
 
 </div>
+
+This pair shows the Functional-Style syntax: [Manchester syntax](https://www.w3.org/TR/owl2-manchester-syntax/) has no place for a general class inclusion, since its `SubClassOf:` belongs to the frame of a named class. An ontology saved as Manchester leaves the axiom out and says so on `OWLEvents.OnWarning`; OWL2/XML and Functional-Style keep it.
 
 The Vin Santo is already a sweet wine in the catalog. The axiom shows what it is for when a new wine comes in: Tenuta Le Crete adds a straw wine of 2022, made from dried grapes with an alcohol of 15.5, but records it only as a wine.
 
