@@ -334,7 +334,7 @@ namespace OWLSharp.Ontology
                 };
 
         /// <summary>
-        /// Builds an extension https://github.com/mdesalvo/OWLSharp#langMatches built-in
+        /// Builds an extension https://github.com/mdesalvo/OWLSharp#langMatches built-in, checking whether the language tag of the first argument matches the language range given by the second
         /// </summary>
         /// <exception cref="SWRLException"></exception>
         public static SWRLBuiltIn LangMatches(SWRLArgument leftArg, SWRLArgument rightArg)

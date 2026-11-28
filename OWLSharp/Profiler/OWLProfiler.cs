@@ -65,7 +65,7 @@ namespace OWLSharp.Profiler
         }
 
         /// <summary>
-        /// Checks the given ontology against all the OWL2 profiles, sharing a single walk of its axioms
+        /// Checks the given ontology against every OWL2 profile
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public static async Task<Dictionary<OWLEnums.OWLProfiles, OWLProfileReport>> CheckProfilesAsync(this OWLOntology ontology)

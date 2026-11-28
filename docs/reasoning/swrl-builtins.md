@@ -27,7 +27,7 @@ The atoms bind their variables first, then the built-ins are evaluated in the or
 | string test | `stringEqualIgnoreCase`, `contains`, `containsIgnoreCase`, `startsWith`, `endsWith`, `matches`, `langMatches` | no |
 | date and time | `date`, `time`, `dateTime`, `dayTimeDuration`, `yearMonthDuration` | no |
 
-All of them are in the `swrlb:` namespace of the submission, except `langMatches`, an OWLSharp extension that is true when 2 plain literals have the same language tag, compared exactly (it has no language ranges as the SPARQL function of the same name has). A few behaviours worth knowing, all as in XPath: `round` rounds halves upwards (2.5 gives 3, -2.5 gives -2) while `roundHalfToEven` rounds them to the even neighbour; `upperCase` and `lowerCase` do not depend on the culture of the machine; `substringBefore` and `substringAfter` give the empty string when the separator is missing; `normalizeSpace` trims the ends and collapses the inner whitespace.
+All of them are in the `swrlb:` namespace of the submission, except `langMatches`, an OWLSharp extension with the meaning of the [SPARQL function](https://www.w3.org/TR/sparql11-query/#func-langMatches) of the same name: the language tag of the first argument matches the language range given by the second (`"en"` matches `en` and `en-US`, `"*"` any tag, `""` no tag). A few behaviours worth knowing, all as in XPath: `round` rounds halves upwards (2.5 gives 3, -2.5 gives -2) while `roundHalfToEven` rounds them to the even neighbour; `upperCase` and `lowerCase` do not depend on the culture of the machine; `substringBefore` and `substringAfter` give the empty string when the separator is missing; `normalizeSpace` trims the ends and collapses the inner whitespace.
 
 ## The price with VAT
 

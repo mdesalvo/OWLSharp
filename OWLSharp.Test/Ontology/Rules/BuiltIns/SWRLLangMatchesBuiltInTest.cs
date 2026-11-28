@@ -127,10 +127,14 @@ public class SWRLLangMatchesBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["hello", "hi"]);
-        antecedentResults.AddRow(["hello", "hi@EN-US"]);
-        antecedentResults.AddRow(["http://example.org/", "http://example.org/hello"]);
-        antecedentResults.AddRow(["hello@EN-US", "hi@EN-US"]);
+        antecedentResults.AddRow(["hello@EN-US", "en"]);
+        antecedentResults.AddRow(["hello@EN", "en"]);
+        antecedentResults.AddRow(["hello@IT", "en"]);
+        antecedentResults.AddRow(["hello@EN", "*"]);
+        antecedentResults.AddRow(["hello", "*"]);
+        antecedentResults.AddRow(["hello", ""]);
+        antecedentResults.AddRow(["hello@EN", ""]);
+        antecedentResults.AddRow(["http://example.org/", "en"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.LangMatches(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -142,11 +146,15 @@ public class SWRLLangMatchesBuiltInTest
 
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
-        Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "hi"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "hello@EN-US"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "hi@EN-US"));
+        Assert.HasCount(4, builtinResults.Rows);
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "hello@EN-US"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "en"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "hello@EN"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "en"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?X"] ?? string.Empty), "hello@EN"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"] ?? string.Empty), "*"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?X"] ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?Y"] ?? string.Empty), string.Empty));
 
         //Test with unexisting variables
 
@@ -193,7 +201,7 @@ public class SWRLLangMatchesBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["hello@EN-US", "hi@EN-US"]);
+        antecedentResults.AddRow(["hello@EN-US", "en"]);
 
         SWRLBuiltIn completeBuiltin = SWRLBuiltIn.LangMatches(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -202,7 +210,7 @@ public class SWRLLangMatchesBuiltInTest
         Assert.HasCount(2, completeResults.Columns);
         Assert.HasCount(1, completeResults.Rows);
         Assert.AreEqual("hello@EN-US", completeResults.Rows[0][0]);
-        Assert.AreEqual("hi@EN-US", completeResults.Rows[0][1]);
+        Assert.AreEqual("en", completeResults.Rows[0][1]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.LangMatches(
             new SWRLVariableArgument(new RDFVariable("?F")),
@@ -226,8 +234,8 @@ public class SWRLLangMatchesBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["hello@EN-US", "hi@EN-US"]);
-        antecedentResults.AddRow([null, "hi@EN-US"]);
+        antecedentResults.AddRow(["hello@EN-US", "en"]);
+        antecedentResults.AddRow([null, "en"]);
         antecedentResults.AddRow(["hello@EN-US", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.LangMatches(
@@ -240,7 +248,7 @@ public class SWRLLangMatchesBuiltInTest
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
         Assert.AreEqual("hello@EN-US", builtinResults.Rows[0][0]);
-        Assert.AreEqual("hi@EN-US", builtinResults.Rows[0][1]);
+        Assert.AreEqual("en", builtinResults.Rows[0][1]);
     }
     #endregion
 }

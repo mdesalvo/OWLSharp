@@ -22,7 +22,7 @@ using RDFSharp.Model;
 namespace OWLSharp.Ontology
 {
     /// <summary>
-    /// SWRLLangMatchesBuiltIn implements the extension https://github.com/mdesalvo/OWLSharp#langMatches built-in
+    /// SWRLLangMatchesBuiltIn implements the extension https://github.com/mdesalvo/OWLSharp#langMatches built-in, checking whether the language tag of the first argument matches the language range given by the second
     /// </summary>
     internal static class SWRLLangMatchesBuiltIn
     {
@@ -48,10 +48,17 @@ namespace OWLSharp.Ontology
             if (rightPatternMember == null)
                 return false;
 
-            if (leftPatternMember is RDFPlainLiteral leftPMLit && rightPatternMember is RDFPlainLiteral rightPMLit)
-                return string.Equals(leftPMLit.Language, rightPMLit.Language, StringComparison.Ordinal);
+            //Only a literal carries a language tag and only a literal can express a language range
+            if (!(leftPatternMember is RDFLiteral leftLiteral) || !(rightPatternMember is RDFLiteral rightLiteral))
+                return false;
 
-            return false;
+            //The language range is matched against the tag with the semantics of SPARQL langMatches (RFC 4647 basic filtering)
+            RDFLangMatchesExpression langMatchesExpression = new RDFLangMatchesExpression(
+                new RDFConstantExpression(leftLiteral),
+                new RDFConstantExpression(rightLiteral));
+
+            //A null result means the arguments are not plain literals: the built-in is not satisfied
+            return RDFTypedLiteral.True.Equals(langMatchesExpression.ApplyExpression(antecedentResultsRow));
         }
         #endregion
     }
