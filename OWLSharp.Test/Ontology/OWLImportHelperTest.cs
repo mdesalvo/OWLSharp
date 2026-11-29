@@ -559,6 +559,32 @@ public class OWLImportHelperTest
     }
 
     [TestMethod]
+    public async Task ShouldKeepOneVersionAcrossDirectImportsAsync()
+    {
+        //The working ontology imports two documents directly and each of them brings a different version of the same series
+        using WireMockServer server = WireMockServer.Start();
+        string leftIRI = $"{server.Urls[0]}/across-left.ttl";
+        string rightIRI = $"{server.Urls[0]}/across-right.ttl";
+        string oldVersionIRI = $"{server.Urls[0]}/across-v1.ttl";
+        string newVersionIRI = $"{server.Urls[0]}/across-v2.ttl";
+        ServeDocument(server, "/across-left.ttl", "text/turtle", $"{TurtlePrefixes}<{leftIRI}> a owl:Ontology ; owl:imports <{oldVersionIRI}> .");
+        ServeDocument(server, "/across-right.ttl", "text/turtle", $"{TurtlePrefixes}<{rightIRI}> a owl:Ontology ; owl:imports <{newVersionIRI}> .");
+        ServeDocument(server, "/across-v1.ttl", "text/turtle", $"{TurtlePrefixes}<ex:across-series> a owl:Ontology ; owl:versionIRI <ex:across-series/1> .\nvr:Old a owl:Class .");
+        ServeDocument(server, "/across-v2.ttl", "text/turtle", $"{TurtlePrefixes}<ex:across-series> a owl:Ontology ; owl:versionIRI <ex:across-series/2> .\nvr:New a owl:Class .");
+
+        //The direct imports are resolved as one closure, so that the series check holds across them
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        ontology.Imports.Add(new OWLImport(new RDFResource(leftIRI)));
+        ontology.Imports.Add(new OWLImport(new RDFResource(rightIRI)));
+        await ontology.ResolveImportsAsync();
+
+        //The version reached through the first declared import is merged and the other one is left out
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+        Assert.IsTrue(ontology.DeclarationAxioms.Single().Entity is OWLClass declaredClass
+                      && string.Equals(declaredClass.IRI, "http://example.org/vr#Old", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public async Task ShouldKeepFirstDeclaredVersionAtSameDepthAsync()
     {
         //The top imports two versions of the same series directly: the first declared one is the older
