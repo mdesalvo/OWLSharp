@@ -19,9 +19,9 @@ using Dasync.Collections;
 #endif
 using RDFSharp.Model;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace OWLSharp.Ontology
@@ -33,15 +33,10 @@ namespace OWLSharp.Ontology
     {
         #region Properties
         /// <summary>
-        /// Singleton cache of imported ontologies
+        /// Singleton cache of imported ontologies, shared by concurrent imports
         /// </summary>
-        internal static readonly Dictionary<string, (OWLOntology Ontology, DateTime ExpireTimestamp)> OntologyCache
-            = new Dictionary<string, (OWLOntology, DateTime)>();
-
-        /// <summary>
-        /// Semaphore to control exclusive access to the cache of imported ontologies
-        /// </summary>
-        private static readonly SemaphoreSlim OntologyCacheSemaphore = new SemaphoreSlim(1);
+        internal static readonly ConcurrentDictionary<string, (OWLOntology Ontology, DateTime ExpireTimestamp)> OntologyCache
+            = new ConcurrentDictionary<string, (OWLOntology, DateTime)>();
         #endregion
 
         #region Methods
@@ -67,114 +62,69 @@ namespace OWLSharp.Ontology
                     #endregion
 
                     #region Utilities
-                    //Collects the keys of the documents that the given ontology declares owl:incompatibleWith
-                    List<string> CollectProhibitions(OWLOntology annotatedOntology)
+                    //Collects the keys of the documents that the given ontology declares owl:incompatibleWith (a literal or anonymous value forbids none)
+                    IEnumerable<(string Key, string ForbidderIRI)> CollectProhibitions(OWLOntology annotatedOntology)
+                        => annotatedOntology.Annotations
+                            .Where(annotation => string.Equals(annotation.AnnotationProperty?.GetIRI().ToString(), RDFVocabulary.OWL.INCOMPATIBLE_WITH.ToString(), StringComparison.Ordinal))
+                            .Select(annotation => annotation.ValueIRI ?? (annotation.ValueAbbreviatedIRI == null ? null : string.Concat(annotation.ValueAbbreviatedIRI.Namespace, annotation.ValueAbbreviatedIRI.Name)))
+                            .Where(prohibitedIRI => prohibitedIRI != null)
+                            .Select(prohibitedIRI => (Uri.TryCreate(prohibitedIRI, UriKind.Absolute, out Uri prohibitedUri) ? prohibitedUri.ToString() : prohibitedIRI, annotatedOntology.IRI));
+
+                    //Collects the given documents reachable from the given keys through their imports (each once, depth-first in declaration order)
+                    List<(string Key, OWLOntology Ontology)> CollectImportClosure(IEnumerable<string> documentKeys, IDictionary<string, OWLOntology> documents)
                     {
-                        //The keys of the forbidden documents in the order they are declared
-                        List<string> prohibitedKeys = new List<string>();
-                        foreach (OWLAnnotation annotation in annotatedOntology.Annotations)
-                        {
-                            //Only the owl:incompatibleWith annotations state a prohibition
-                            if (!string.Equals(annotation.AnnotationProperty?.GetIRI().ToString(), RDFVocabulary.OWL.INCOMPATIBLE_WITH.ToString(), StringComparison.Ordinal))
-                                continue;
-
-                            //The value is an IRI (full or abbreviated): a literal or anonymous value forbids no document
-                            string prohibitedIRI = annotation.ValueIRI;
-                            if (prohibitedIRI == null && annotation.ValueAbbreviatedIRI != null)
-                                prohibitedIRI = string.Concat(annotation.ValueAbbreviatedIRI.Namespace, annotation.ValueAbbreviatedIRI.Name);
-                            if (prohibitedIRI == null)
-                                continue;
-
-                            //The prohibition is compared with the keys of the documents: a value that is no absolute Uri keeps its own spelling
-                            prohibitedKeys.Add(Uri.TryCreate(prohibitedIRI, UriKind.Absolute, out Uri prohibitedUri) ? prohibitedUri.ToString() : prohibitedIRI);
-                        }
-                        return prohibitedKeys;
-                    }
-
-                    //Collects the given documents reachable from the given keys through their imports (each once) starting with the first given key
-                    List<(string IRI, OWLOntology Ontology)> CollectImportClosure(IEnumerable<string> documentKeys, IDictionary<string, OWLOntology> documents)
-                    {
-                        //The collected documents in the order they are visited
-                        List<(string IRI, OWLOntology Ontology)> importClosure = new List<(string IRI, OWLOntology Ontology)>();
-
-                        //A document met twice (diamond imports or cycles) is collected once
+                        List<(string Key, OWLOntology Ontology)> importClosure = new List<(string Key, OWLOntology Ontology)>();
                         HashSet<string> visitedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-                        //The documents still to visit: a stack keeps the visit depth-first after the given order
                         Stack<string> pendingKeys = new Stack<string>(documentKeys.Reverse());
                         while (pendingKeys.Count > 0)
                         {
-                            //A document met before or not among the given ones is skipped
+                            //A document met before (diamond imports or cycles) or not among the given ones is skipped
                             string pendingKey = pendingKeys.Pop();
                             if (!visitedKeys.Add(pendingKey) || !documents.TryGetValue(pendingKey, out OWLOntology document))
                                 continue;
                             importClosure.Add((pendingKey, document));
 
-                            //The imports of the document are visited right after it (in declaration order)
+                            //The imports of the document are visited right after it
                             foreach (OWLImport documentImport in Enumerable.Reverse(document.Imports))
                                 pendingKeys.Push(new Uri(documentImport.IRI).ToString());
                         }
                         return importClosure;
                     }
 
-                    //Puts in the cache the document and every accepted document it imports (directly or not, at any depth) and returns them in the order they were reached
-                    async Task<List<(string IRI, OWLOntology Ontology)>> LoadImportClosureAsync(string documentKey, IDictionary<string, string> rootProhibitions)
+                    //Caches the document and every accepted document it imports (directly or not, at any depth) and returns them in the order they were reached
+                    async Task<List<(string Key, OWLOntology Ontology)>> LoadImportClosureAsync(string documentKey)
                     {
                         #region Phase 1: fetch
-                        //Every document met by the walk (cached or fetched) with the ontology that holds its own declarations
-                        Dictionary<string, OWLOntology> visitedDocuments = new Dictionary<string, OWLOntology>();
+                        //A document that the working ontology forbids can never be part of its closure: it is not even read
+                        HashSet<string> rootProhibitedKeys = new HashSet<string>(CollectProhibitions(ontology).Select(prohibition => prohibition.Key), StringComparer.OrdinalIgnoreCase);
 
-                        //The documents read from the network: an RDF one keeps its graph for the parse against the declarations of its closure
+                        //Every document met with the ontology holding its own declarations; each fetched one also keeps its graph (null for an OWL2 document)
+                        Dictionary<string, OWLOntology> visitedDocuments = new Dictionary<string, OWLOntology>();
                         Dictionary<string, RDFGraph> fetchedGraphs = new Dictionary<string, RDFGraph>();
-                        HashSet<string> fetchedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
                         //The closure is walked breadth-first with no recursion, so that its depth is unbounded and a cycle is met only once
                         HashSet<string> visitedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        Queue<string> pendingKeys = new Queue<string>();
-                        pendingKeys.Enqueue(documentKey);
+                        Queue<string> pendingKeys = new Queue<string>(new[] { documentKey });
                         while (pendingKeys.Count > 0)
                         {
-                            //A document met before is skipped
                             string pendingKey = pendingKeys.Dequeue();
                             if (!visitedKeys.Add(pendingKey))
                                 continue;
-
-                            //A document that the working ontology forbids is not read: it can never be part of the closure
-                            if (rootProhibitions.TryGetValue(pendingKey, out string rootForbidder))
+                            if (rootProhibitedKeys.Contains(pendingKey))
                             {
-                                OWLEvents.RaiseWarning($"Import of {pendingKey} is excluded because {rootForbidder} declares it owl:incompatibleWith");
+                                OWLEvents.RaiseWarning($"Import of {pendingKey} is excluded because {ontology.IRI} declares it owl:incompatibleWith");
                                 continue;
                             }
 
-                            //A valid cache entry spares the read of the document, an expired one is dropped so that the document is read again
-                            OWLOntology documentOntology = null;
-                            if (!await OntologyCacheSemaphore.WaitAsync(timeoutMilliseconds))
-                                throw new OWLException($"could not get exclusive access to the cache of imported ontologies within the given timeout ({timeoutMilliseconds} milliseconds)");
-                            try
-                            {
-                                if (OntologyCache.TryGetValue(pendingKey, out (OWLOntology Ontology, DateTime ExpireTimestamp) cacheEntry))
-                                {
-                                    if (cacheEntry.ExpireTimestamp < DateTime.UtcNow)
-                                        OntologyCache.Remove(pendingKey);
-                                    else
-                                        documentOntology = cacheEntry.Ontology;
-                                }
-                            }
-                            finally
-                            {
-                                OntologyCacheSemaphore.Release();
-                            }
-
-                            //The document is read without holding the semaphore, so that the network never blocks the cache
+                            //A valid cache entry spares the read of the document (an expired one is replaced when the document is cached again)
+                            OWLOntology documentOntology = OntologyCache.TryGetValue(pendingKey, out (OWLOntology Ontology, DateTime ExpireTimestamp) cacheEntry)
+                                                            && cacheEntry.ExpireTimestamp >= DateTime.UtcNow ? cacheEntry.Ontology : null;
                             if (documentOntology == null)
                             {
-                                (OWLOntology nativeOntology, RDFGraph documentGraph) = await OWLOntology.ReadFromUriAsync(new Uri(pendingKey), timeoutMilliseconds);
-
                                 //An RDF document is parsed once on its own: its declarations come from its own typing triples only
+                                (OWLOntology nativeOntology, RDFGraph documentGraph) = await OWLOntology.ReadFromUriAsync(new Uri(pendingKey), timeoutMilliseconds);
                                 documentOntology = nativeOntology ?? await OWLOntology.FromRDFGraphAsync(documentGraph);
-                                if (documentGraph != null)
-                                    fetchedGraphs[pendingKey] = documentGraph;
-                                fetchedKeys.Add(pendingKey);
+                                fetchedGraphs[pendingKey] = documentGraph;
                             }
                             visitedDocuments[pendingKey] = documentOntology;
 
@@ -187,14 +137,12 @@ namespace OWLSharp.Ontology
                         #region Selection: incompatible ontologies and versions of the same series
                         //The prohibitions of the working ontology and of every document met count together (even those of a document that ends up excluded),
                         //so that the outcome does not depend on the order of the imports
-                        Dictionary<string, string> prohibitions = new Dictionary<string, string>(rootProhibitions, StringComparer.OrdinalIgnoreCase);
-                        foreach (KeyValuePair<string, OWLOntology> visitedDocument in visitedDocuments)
-                            foreach (string prohibitedKey in CollectProhibitions(visitedDocument.Value))
-                                if (!prohibitions.ContainsKey(prohibitedKey))
-                                    prohibitions[prohibitedKey] = visitedDocument.Value.IRI;
+                        Dictionary<string, string> prohibitions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                        foreach ((string prohibitedKey, string forbidderIRI) in visitedDocuments.Values.Prepend(ontology).SelectMany(CollectProhibitions))
+                            if (!prohibitions.ContainsKey(prohibitedKey))
+                                prohibitions[prohibitedKey] = forbidderIRI;
 
-                        //The ontology series already in the closure with the key of the document that represents each one:
-                        //the working ontology is the first member of its own series
+                        //The ontology series already in the closure with the document representing each one: the working ontology is the first member of its own
                         Dictionary<string, string> acceptedSeries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                         if (!string.IsNullOrWhiteSpace(ontology.IRI))
                             acceptedSeries[Uri.TryCreate(ontology.IRI, UriKind.Absolute, out Uri rootUri) ? rootUri.ToString() : ontology.IRI] = ontology.IRI;
@@ -203,11 +151,10 @@ namespace OWLSharp.Ontology
                         Dictionary<string, OWLOntology> acceptedDocuments = new Dictionary<string, OWLOntology>();
                         List<string> acceptedKeys = new List<string>();
                         HashSet<string> walkedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        Queue<string> walkingKeys = new Queue<string>();
-                        walkingKeys.Enqueue(documentKey);
+                        Queue<string> walkingKeys = new Queue<string>(new[] { documentKey });
                         while (walkingKeys.Count > 0)
                         {
-                            //A document met before is skipped, as is one that the working ontology forbids and that was therefore never read
+                            //A document met before, like one that the working ontology forbids and that was never read, is skipped
                             string walkingKey = walkingKeys.Dequeue();
                             if (!walkedKeys.Add(walkingKey) || !visitedDocuments.TryGetValue(walkingKey, out OWLOntology walkingDocument))
                                 continue;
@@ -221,7 +168,7 @@ namespace OWLSharp.Ontology
                                 continue;
                             }
 
-                            //A second document of a series already in the closure is excluded whatever its version IRI, since it would duplicate or contradict the first one
+                            //A second document of a series already in the closure would duplicate or contradict the first one, whatever its version IRI
                             //(a document without ontology IRI belongs to no series)
                             string seriesKey = string.IsNullOrWhiteSpace(walkingDocument.IRI) ? null : new Uri(walkingDocument.IRI).ToString();
                             if (seriesKey != null && acceptedSeries.TryGetValue(seriesKey, out string winnerKey))
@@ -230,7 +177,7 @@ namespace OWLSharp.Ontology
                                 continue;
                             }
 
-                            //The document is accepted: it represents its series and its imports are walked after those of the documents nearer to the working ontology
+                            //The accepted document represents its series and its imports are walked after those of the documents nearer to the working ontology
                             if (seriesKey != null)
                                 acceptedSeries[seriesKey] = walkingKey;
                             acceptedDocuments[walkingKey] = walkingDocument;
@@ -240,18 +187,16 @@ namespace OWLSharp.Ontology
                         }
                         #endregion
 
-                        #region Phase 2: parse against the declarations of the closure
-                        //Every fetched RDF document of the accepted closure is parsed again with the declarations of its own import closure (CP 3.1):
-                        //those come from the first parses only, so that the order of the parses does not matter even inside a cycle
-                        List<(string IRI, OWLOntology Ontology)> finalDocuments = new List<(string IRI, OWLOntology Ontology)>();
+                        #region Phase 2: parse against the declarations of the closure, then cache
+                        List<(string Key, OWLOntology Ontology)> finalDocuments = new List<(string Key, OWLOntology Ontology)>();
                         foreach (string acceptedKey in acceptedKeys)
                         {
                             //A cached document is already final, an OWL2 one carries the kind of every entity in the axiom itself
                             OWLOntology finalOntology = acceptedDocuments[acceptedKey];
-                            if (fetchedGraphs.TryGetValue(acceptedKey, out RDFGraph documentGraph))
+                            if (fetchedGraphs.TryGetValue(acceptedKey, out RDFGraph documentGraph) && documentGraph != null)
                             {
-                                //The loader recognizes entities by their typing triples: the declarations of the closure are given to it in that form,
-                                //leaving out the document itself (a cycle may bring it back) and the triples it already states
+                                //An RDF document is parsed with the declarations of its own import closure (CP 3.1), given to the loader as typing triples:
+                                //they come from the first parses, so the order of the parses does not matter even inside a cycle
                                 RDFGraph seedGraph = new RDFGraph();
                                 foreach ((string closureKey, OWLOntology closureOntology) in CollectImportClosure(finalOntology.Imports.Select(documentImport => new Uri(documentImport.IRI).ToString()), acceptedDocuments))
                                     if (!string.Equals(closureKey, acceptedKey, StringComparison.OrdinalIgnoreCase))
@@ -260,36 +205,22 @@ namespace OWLSharp.Ontology
                                                 if (!documentGraph.ContainsTriple(typingTriple))
                                                     seedGraph.AddTriple(typingTriple);
 
-                                //A document that the closure adds nothing to keeps its first parse; otherwise the declarations born from the seed
-                                //are removed after the parse, since they belong to the imported documents and the cache keeps each document as it is
+                                //The declarations born from the seed belong to the imported documents: they are removed, so that the cache keeps each document as it is
                                 if (seedGraph.TriplesCount > 0)
                                 {
                                     finalOntology = await OWLOntology.FromRDFGraphAsync(documentGraph.UnionWith(seedGraph));
                                     finalOntology.DeclarationAxioms.RemoveAll(declaration => declaration.Entity.ToRDFGraph().Any(typingTriple => seedGraph.ContainsTriple(typingTriple)));
                                 }
                             }
+
+                            //Only the fetched documents of the accepted closure are cached: one outside it was parsed with an incomplete closure
+                            if (fetchedGraphs.ContainsKey(acceptedKey))
+                                OntologyCache[acceptedKey] = (finalOntology, DateTime.UtcNow.AddMilliseconds(cacheMilliseconds));
                             finalDocuments.Add((acceptedKey, finalOntology));
                         }
                         #endregion
 
-                        #region Phase 3: cache
-                        //Only the fetched documents of the accepted closure are cached: one outside it was parsed with an incomplete closure.
-                        //The indexer replaces an entry that a concurrent load of the same document may have stored in the meantime
-                        if (!await OntologyCacheSemaphore.WaitAsync(timeoutMilliseconds))
-                            throw new OWLException($"could not get exclusive access to the cache of imported ontologies within the given timeout ({timeoutMilliseconds} milliseconds)");
-                        try
-                        {
-                            foreach ((string finalKey, OWLOntology finalOntology) in finalDocuments)
-                                if (fetchedKeys.Contains(finalKey))
-                                    OntologyCache[finalKey] = (finalOntology, DateTime.UtcNow.AddMilliseconds(cacheMilliseconds));
-                        }
-                        finally
-                        {
-                            OntologyCacheSemaphore.Release();
-                        }
-                        #endregion
-
-                        //The accepted documents travel with their ontologies, so that the merge does not depend on entries that a concurrent load may expire
+                        //The accepted documents travel with their ontologies, so that the merge does not depend on cache entries that may expire meanwhile
                         return finalDocuments;
                     }
 
@@ -328,42 +259,17 @@ namespace OWLSharp.Ontology
                         string requestedKey = new Uri(ontologyIRI.ToString()).ToString();
 
                         //A document already merged in this resolution (self-imports, duplicate entries, import cycles) needs no network access at all:
-                        //the check runs under the semaphore since concurrent resolutions share the same set of merged documents
-                        bool isAlreadyMerged;
-                        if (!await OntologyCacheSemaphore.WaitAsync(timeoutMilliseconds))
-                            throw new OWLException($"could not get exclusive access to the cache of imported ontologies within the given timeout ({timeoutMilliseconds} milliseconds)");
-                        try
-                        {
-                            isAlreadyMerged = mergedIRIs.Contains(requestedKey);
-                        }
-                        finally
-                        {
-                            OntologyCacheSemaphore.Release();
-                        }
-                        if (isAlreadyMerged)
-                            return;
-
-                        //The documents that the working ontology declares owl:incompatibleWith can never belong to its closure: a requested one is not even read
-                        Dictionary<string, string> rootProhibitions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                        foreach (string prohibitedKey in CollectProhibitions(ontology))
-                            if (!rootProhibitions.ContainsKey(prohibitedKey))
-                                rootProhibitions[prohibitedKey] = ontology.IRI;
-                        if (rootProhibitions.ContainsKey(requestedKey))
-                        {
-                            OWLEvents.RaiseWarning($"Import of {requestedKey} is excluded because {ontology.IRI} declares it owl:incompatibleWith");
-                            return;
-                        }
+                        //the working ontology is locked since concurrent imports into it share it and the set of merged documents
+                        lock (ontology)
+                            if (mergedIRIs.Contains(requestedKey))
+                                return;
 
                         //The document and its whole import closure are loaded before anything is merged: the excluded documents are left out
-                        List<(string IRI, OWLOntology Ontology)> loadedDocuments = await LoadImportClosureAsync(requestedKey, rootProhibitions);
-
-                        //The accepted documents are merged under the semaphore since the working ontology and the set of merged documents are shared
-                        if (!await OntologyCacheSemaphore.WaitAsync(timeoutMilliseconds))
-                            throw new OWLException($"could not get exclusive access to the cache of imported ontologies within the given timeout ({timeoutMilliseconds} milliseconds)");
-                        try
+                        List<(string Key, OWLOntology Ontology)> loadedDocuments = await LoadImportClosureAsync(requestedKey);
+                        lock (ontology)
                         {
                             //Only the requested document becomes an import directive of the working ontology, the others are reached through it
-                            //(it is missing from the accepted ones when an ontology of its closure forbids it)
+                            //(it is missing from the accepted ones when the closure forbids it)
                             if (shouldCollectImport && loadedDocuments.Count > 0)
                                 ontology.Imports.Add(new OWLImport(new RDFResource(loadedDocuments[0].Ontology.IRI)));
 
@@ -371,10 +277,6 @@ namespace OWLSharp.Ontology
                             foreach ((string loadedKey, OWLOntology loadedOntology) in loadedDocuments)
                                 if (mergedIRIs.Add(loadedKey))
                                     MergeImportedOntology(loadedOntology);
-                        }
-                        finally
-                        {
-                            OntologyCacheSemaphore.Release();
                         }
                     }
                     catch (Exception ex)
