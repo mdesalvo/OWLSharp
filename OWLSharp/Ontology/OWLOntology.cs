@@ -531,6 +531,30 @@ namespace OWLSharp.Ontology
         /// <exception cref="OWLException"></exception>
         public static async Task<OWLOntology> FromUriAsync(Uri uri, int timeoutMilliseconds=20000)
         {
+            //The document is read first: it arrives as an ontology when it is in an OWL2 format or as a graph otherwise
+            (OWLOntology documentOntology, RDFGraph documentGraph) = await ReadFromUriAsync(uri, timeoutMilliseconds);
+
+            //An OWL2 document is already an ontology
+            if (documentOntology != null)
+                return documentOntology;
+
+            try
+            {
+                //An RDF document is translated to OWL2 on its own: the declarations of other documents are not available here
+                return await FromRDFGraphAsync(documentGraph);
+            }
+            catch (Exception ex)
+            {
+                throw new OWLException($"Cannot read OWL2 ontology from Uri {uri} because: " + ex.Message, ex);
+            }
+        }
+
+        /// <summary>
+        /// Reads the document at the given Uri as an ontology when it is in an OWL2 format or as an RDF graph not yet translated otherwise
+        /// </summary>
+        /// <exception cref="OWLException"></exception>
+        internal static async Task<(OWLOntology Ontology, RDFGraph Graph)> ReadFromUriAsync(Uri uri, int timeoutMilliseconds)
+        {
             if (uri == null)
                 throw new OWLException($"Cannot read ontology from Uri because given '{nameof(uri)}' parameter is null or empty");
             if (!uri.IsAbsoluteUri)
@@ -599,12 +623,12 @@ namespace OWLSharp.Ontology
 
                     //The OWL2 formats are read by their own parser from the answer already received
                     if (owlFormat.HasValue)
-                        return await FromStreamAsync(owlFormat.Value, webResponse.GetResponseStream());
+                        return (await FromStreamAsync(owlFormat.Value, webResponse.GetResponseStream()), null);
                 }
 
                 //The RDF formats with their extensions and fallbacks are RDFSharp's to decide:
-                //the document is asked again through its reader (an RDF document costs two requests) and then translated to OWL2
-                return await FromRDFGraphAsync(await RDFGraph.FromUriAsync(uri, timeoutMilliseconds, true));
+                //the document is asked again through its reader (an RDF document costs two requests) and handed back for the caller to translate
+                return (null, await RDFGraph.FromUriAsync(uri, timeoutMilliseconds, true));
             }
             catch (Exception ex)
             {
