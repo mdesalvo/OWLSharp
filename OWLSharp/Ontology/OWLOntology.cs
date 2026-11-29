@@ -526,7 +526,7 @@ namespace OWLSharp.Ontology
                 });
 
         /// <summary>
-        /// Imports the given IRI into an OWLOntology object (aborting with failure in case of timeout)
+        /// Reads the ontology at the given Uri in the OWL2 or RDF format told by the content type of the answer or, when that is generic, by the extension of the Uri
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public static async Task<OWLOntology> FromUriAsync(Uri uri, int timeoutMilliseconds=20000)
@@ -545,49 +545,71 @@ namespace OWLSharp.Ontology
                 webRequest.MaximumAutomaticRedirections = 3;
                 webRequest.AllowAutoRedirect = true;
                 webRequest.Timeout = timeoutMilliseconds;
-                webRequest.Accept = "application/owl+xml,text/owl-manchester,text/owl-functional,application/rdf+xml,text/turtle,application/turtle,application/x-turtle";
+                //Only the OWL2 formats are asked for, since an RDF answer is read again by RDFSharp with its own Accept:
+                //the low-weighted wildcard lets a server that has only RDF send it instead of refusing with 406
+                webRequest.Accept = "application/owl+xml,text/owl-functional,text/owl-manchester,*/*;q=0.1";
 
-                WebResponse webResponse = await webRequest.GetResponseAsync();
-                if (webRequest.HaveResponse)
+                //The response is disposed at the end of the block so that its connection goes back to the pool
+                using (WebResponse webResponse = await webRequest.GetResponseAsync())
                 {
                     //Cascade detection of ContentType from response
                     string responseContentType = webResponse.ContentType;
                     if (string.IsNullOrWhiteSpace(responseContentType))
+                        responseContentType = webResponse.Headers["ContentType"] ?? string.Empty;
+
+                    //A server that tells no content type leaves the choice of the format to the extension of the Uri
+                    bool isContentTypeMissing = string.IsNullOrWhiteSpace(responseContentType);
+
+                    //Only the OWL2 formats are read here: a null value means that the document is an RDF one
+                    OWLEnums.OWLFormats? owlFormat = null;
+
+                    //The OWL2 types are tested before the generic XML ones so that "application/owl+xml" is never taken for plain XML
+                    if (responseContentType.Contains("application/owl+xml"))
+                        owlFormat = OWLEnums.OWLFormats.OWL2XML;
+                    else if (responseContentType.Contains("text/owl-functional"))
+                        owlFormat = OWLEnums.OWLFormats.OWL2Functional;
+                    else if (responseContentType.Contains("text/owl-manchester"))
+                        owlFormat = OWLEnums.OWLFormats.OWL2Manchester;
+                    else if (isContentTypeMissing
+                              || responseContentType.Contains("text/plain")
+                              || responseContentType.Contains("application/octet-stream")
+                              || responseContentType.Contains("application/xml")
+                              || responseContentType.Contains("text/xml"))
                     {
-                        responseContentType = webResponse.Headers["ContentType"];
-                        if (string.IsNullOrWhiteSpace(responseContentType))
-                            responseContentType = "application/rdf+xml"; //Fallback to RDF/XML
+                        //A generic content type says nothing about the document: the extension of the Uri is the only hint left
+                        //Any other extension leaves the format to RDFSharp
+                        switch (Path.GetExtension(remappedUri.AbsolutePath).ToLowerInvariant())
+                        {
+                            //OWL2/XML
+                            case ".owx":
+                                owlFormat = OWLEnums.OWLFormats.OWL2XML;
+                                break;
+
+                            //OWL2/Functional
+                            case ".ofn":
+                                owlFormat = OWLEnums.OWLFormats.OWL2Functional;
+                                break;
+
+                            //OWL2/Manchester
+                            case ".omn":
+                                owlFormat = OWLEnums.OWLFormats.OWL2Manchester;
+                                break;
+                        }
                     }
 
-                    //OWL2/XML
-                    if (responseContentType.Contains("application/owl+xml"))
-                        return await FromStreamAsync(OWLEnums.OWLFormats.OWL2XML, webResponse.GetResponseStream());
-
-                    //OWL2/Manchester
-                    if (responseContentType.Contains("text/owl-manchester"))
-                        return await FromStreamAsync(OWLEnums.OWLFormats.OWL2Manchester, webResponse.GetResponseStream());
-
-                    //OWL2/Functional
-                    if (responseContentType.Contains("text/owl-functional"))
-                        return await FromStreamAsync(OWLEnums.OWLFormats.OWL2Functional, webResponse.GetResponseStream());
-
-                    //RDF/XML
-                    if (responseContentType.Contains("application/rdf+xml"))
-                        return await FromRDFGraphAsync(await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.RdfXml, webResponse.GetResponseStream(), true));
-
-                    //TURTLE
-                    if (responseContentType.Contains("text/turtle")
-                        || responseContentType.Contains("application/turtle")
-                        || responseContentType.Contains("application/x-turtle"))
-                        return await FromRDFGraphAsync(await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, webResponse.GetResponseStream(), true));
+                    //The OWL2 formats are read by their own parser from the answer already received
+                    if (owlFormat.HasValue)
+                        return await FromStreamAsync(owlFormat.Value, webResponse.GetResponseStream());
                 }
+
+                //The RDF formats with their extensions and fallbacks are RDFSharp's to decide:
+                //the document is asked again through its reader (an RDF document costs two requests) and then translated to OWL2
+                return await FromRDFGraphAsync(await RDFGraph.FromUriAsync(uri, timeoutMilliseconds, true));
             }
             catch (Exception ex)
             {
-                throw new OWLException($"Cannot read OWL2 ontology from Uri {uri} because: " + ex.Message);
+                throw new OWLException($"Cannot read OWL2 ontology from Uri {uri} because: " + ex.Message, ex);
             }
-
-            return await Task.FromResult<OWLOntology>(null);
         }
         #endregion
     }

@@ -82,8 +82,8 @@ namespace OWLSharp.Ontology
                             OntologyCache.Remove(ontologyIRIString);
                         if (!OntologyCache.ContainsKey(ontologyIRIString))
                         {
-                            RDFGraph importGraph = await RDFGraph.FromUriAsync(ontologyIRI, timeoutMilliseconds, true);
-                            OWLOntology importOntology = await OWLOntology.FromRDFGraphAsync(importGraph);
+                            //The document is read in whichever OWL2 or RDF format the server answers with
+                            OWLOntology importOntology = await OWLOntology.FromUriAsync(ontologyIRI, timeoutMilliseconds);
                             //Save the ontology into the cache for the given amount of milliseconds
                             OntologyCache.Add(ontologyIRIString, (importOntology, DateTime.UtcNow.AddMilliseconds(cacheMilliseconds)));
                         }

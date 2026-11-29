@@ -20,6 +20,9 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
+using WireMock.RequestBuilders;
+using WireMock.ResponseBuilders;
+using WireMock.Server;
 
 namespace OWLSharp.Test.Ontology;
 
@@ -118,6 +121,101 @@ public class OWLImportHelperTest
 
         //Axioms must have been merged exactly once, not twice
         Assert.HasCount(1, ontology.DeclarationAxioms);
+    }
+
+    [TestMethod]
+    public async Task ShouldImportOntologyFromOWL2XMLAsync()
+    {
+        //The imported document is served as OWL2/XML: a declaration of each class and a subclass axiom between them
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/import-owl2xml").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/owl+xml")
+                .WithBody("""
+                          <?xml version="1.0" encoding="utf-8"?>
+                          <Ontology xmlns:owl="http://www.w3.org/2002/07/owl#" ontologyIRI="ex:imported-owl2xml">
+                            <Prefix name="owl" IRI="http://www.w3.org/2002/07/owl#" />
+                            <Declaration><Class IRI="ex:Dog" /></Declaration>
+                            <Declaration><Class IRI="ex:Animal" /></Declaration>
+                            <SubClassOf><Class IRI="ex:Dog" /><Class IRI="ex:Animal" /></SubClassOf>
+                          </Ontology>
+                          """));
+
+        //The path is distinct per test so that the static cache never serves the document of another test
+        Uri importUri = new Uri($"{server.Urls[0]}/import-owl2xml");
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        await ontology.ImportAsync(importUri);
+
+        //The import directive and the merged axioms must all come from the served document
+        Assert.HasCount(1, ontology.Imports);
+        Assert.IsTrue(string.Equals(ontology.Imports.Single().IRI, "ex:imported-owl2xml", StringComparison.Ordinal));
+        Assert.HasCount(2, ontology.DeclarationAxioms);
+        Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
+
+        //The cache is keyed by the requested Uri
+        Assert.IsTrue(OWLImportHelper.OntologyCache.ContainsKey(importUri.ToString()));
+    }
+
+    [TestMethod]
+    public async Task ShouldImportOntologyFromOWL2FunctionalAsync()
+    {
+        //The imported document is served as OWL2/Functional: a declaration of each class and a subclass axiom between them
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/import-owl2functional").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/owl-functional")
+                .WithBody("Prefix(:=<ex:>)\nOntology(<ex:imported-owl2functional>\nDeclaration(Class(:Dog))\nDeclaration(Class(:Animal))\nSubClassOf(:Dog :Animal)\n)"));
+
+        //The path is distinct per test so that the static cache never serves the document of another test
+        Uri importUri = new Uri($"{server.Urls[0]}/import-owl2functional");
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        await ontology.ImportAsync(importUri);
+
+        //The import directive and the merged axioms must all come from the served document
+        Assert.HasCount(1, ontology.Imports);
+        Assert.IsTrue(string.Equals(ontology.Imports.Single().IRI, "ex:imported-owl2functional", StringComparison.Ordinal));
+        Assert.HasCount(2, ontology.DeclarationAxioms);
+        Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
+
+        //The cache is keyed by the requested Uri
+        Assert.IsTrue(OWLImportHelper.OntologyCache.ContainsKey(importUri.ToString()));
+    }
+
+    [TestMethod]
+    public async Task ShouldImportOntologyFromOWL2ManchesterAsync()
+    {
+        //The imported document is served as OWL2/Manchester: a declaration of each class and a subclass axiom between them
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/import-owl2manchester").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/owl-manchester")
+                .WithBody("Prefix: : <ex:>\nOntology: <ex:imported-owl2manchester>\nClass: :Animal\nClass: :Dog\n    SubClassOf: :Animal"));
+
+        //The path is distinct per test so that the static cache never serves the document of another test
+        Uri importUri = new Uri($"{server.Urls[0]}/import-owl2manchester");
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        await ontology.ImportAsync(importUri);
+
+        //The import directive and the merged axioms must all come from the served document
+        Assert.HasCount(1, ontology.Imports);
+        Assert.IsTrue(string.Equals(ontology.Imports.Single().IRI, "ex:imported-owl2manchester", StringComparison.Ordinal));
+        Assert.HasCount(2, ontology.DeclarationAxioms);
+        Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
+
+        //The cache is keyed by the requested Uri
+        Assert.IsTrue(OWLImportHelper.OntologyCache.ContainsKey(importUri.ToString()));
     }
 
     [TestMethod]

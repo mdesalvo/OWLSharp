@@ -6509,6 +6509,195 @@ public class OWLOntologyTest
     }
 
     [TestMethod]
+    public async Task ShouldReadOntologyFromUriAsOWL2FunctionalAsync()
+    {
+        //The server declares the OWL2/Functional content type so that no extension is needed
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/owl-functional")
+                .WithBody("Prefix(:=<ex:>)\nOntology(<ex:wiremock>\nDeclaration(Class(:Person))\n)"));
+
+        //The document is read by the OWL2/Functional parser
+        OWLOntology ontology = await OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology"));
+
+        //The ontology IRI and the single declaration must come out of the served document
+        Assert.IsNotNull(ontology);
+        Assert.IsTrue(string.Equals(ontology.IRI, "ex:wiremock", StringComparison.Ordinal));
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+    }
+
+    [TestMethod]
+    public async Task ShouldReadOntologyFromUriAsNTriplesAsync()
+    {
+        //The server declares the N-Triples content type so that no extension is needed
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/n-triples")
+                .WithBody("<ex:wiremock> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .\n<ex:Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .\n"));
+
+        //The document is read as an RDF graph and translated to OWL2
+        OWLOntology ontology = await OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology"));
+
+        //The ontology IRI and the single declaration must come out of the served document
+        Assert.IsNotNull(ontology);
+        Assert.IsTrue(string.Equals(ontology.IRI, "ex:wiremock", StringComparison.Ordinal));
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+    }
+
+    [TestMethod]
+    public async Task ShouldReadOntologyFromUriAsTriXAsync()
+    {
+        //The server declares the TriX content type so that no extension is needed
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/trix")
+                .WithBody("""
+                          <?xml version="1.0" encoding="utf-8"?>
+                          <TriX xmlns="http://www.w3.org/2004/03/trix/trix-1/">
+                            <graph>
+                              <uri>ex:context</uri>
+                              <triple>
+                                <uri>ex:wiremock</uri>
+                                <uri>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</uri>
+                                <uri>http://www.w3.org/2002/07/owl#Ontology</uri>
+                              </triple>
+                              <triple>
+                                <uri>ex:Person</uri>
+                                <uri>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</uri>
+                                <uri>http://www.w3.org/2002/07/owl#Class</uri>
+                              </triple>
+                            </graph>
+                          </TriX>
+                          """));
+
+        //The document is read as an RDF graph and translated to OWL2
+        OWLOntology ontology = await OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology"));
+
+        //The ontology IRI and the single declaration must come out of the served document
+        Assert.IsNotNull(ontology);
+        Assert.IsTrue(string.Equals(ontology.IRI, "ex:wiremock", StringComparison.Ordinal));
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+    }
+
+    [TestMethod]
+    public async Task ShouldReadOntologyFromUriByExtensionAsync()
+    {
+        //Four documents are served as plain text on paths that differ by extension only
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology.owx").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/plain")
+                .WithBody("""
+                          <?xml version="1.0" encoding="utf-8"?>
+                          <Ontology xmlns:owl="http://www.w3.org/2002/07/owl#" ontologyIRI="ex:wiremock">
+                            <Prefix name="owl" IRI="http://www.w3.org/2002/07/owl#" />
+                            <Declaration><Class IRI="ex:Person" /></Declaration>
+                          </Ontology>
+                          """));
+        server
+            .Given(Request.Create().WithPath("/ontology.ofn").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/plain")
+                .WithBody("Prefix(:=<ex:>)\nOntology(<ex:wiremock>\nDeclaration(Class(:Person))\n)"));
+        server
+            .Given(Request.Create().WithPath("/ontology.omn").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/plain")
+                .WithBody("Prefix: : <ex:>\nOntology: <ex:wiremock>\nClass: :Person"));
+        server
+            .Given(Request.Create().WithPath("/ontology.ttl").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/plain")
+                .WithBody("""
+                          @prefix owl: <http://www.w3.org/2002/07/owl#> .
+                          <ex:wiremock> a owl:Ontology .
+                          <ex:Person> a owl:Class .
+                          """));
+
+        //Each document must be read in the format that its extension tells
+        foreach (string extension in new[] { "owx", "ofn", "omn", "ttl" })
+        {
+            OWLOntology ontology = await OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology.{extension}"));
+
+            Assert.IsNotNull(ontology);
+            Assert.IsTrue(string.Equals(ontology.IRI, "ex:wiremock", StringComparison.Ordinal));
+            Assert.HasCount(1, ontology.DeclarationAxioms);
+        }
+    }
+
+    [TestMethod]
+    public async Task ShouldReadOntologyFromUriAsRDFXMLWhenContentTypeMissingAsync()
+    {
+        //The server tells no content type and the path has no extension
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithBody("""
+                          <?xml version="1.0" encoding="utf-8"?>
+                          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:owl="http://www.w3.org/2002/07/owl#">
+                            <owl:Ontology rdf:about="ex:wiremock" />
+                            <owl:Class rdf:about="ex:Person" />
+                          </rdf:RDF>
+                          """));
+
+        //The document is assumed to be RDF/XML
+        OWLOntology ontology = await OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology"));
+
+        //The ontology IRI and the single declaration must come out of the served document
+        Assert.IsNotNull(ontology);
+        Assert.IsTrue(string.Equals(ontology.IRI, "ex:wiremock", StringComparison.Ordinal));
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+    }
+
+    [TestMethod]
+    public async Task ShouldThrowExceptionOnReadingOntologyFromUriBecauseUnreadableContentTypeAsync()
+    {
+        //The server answers with an HTML page that is not an ontology document
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/html")
+                .WithBody("<html><body>Not an ontology</body></html>"));
+
+        //The content type is neither an OWL2 nor an RDF one: the read must be refused
+        await Assert.ThrowsExactlyAsync<OWLException>(() => OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology")));
+    }
+
+    [TestMethod]
+    public async Task ShouldThrowExceptionOnReadingOntologyFromUriBecauseGenericContentTypeWithoutExtensionAsync()
+    {
+        //The server answers with plain text on a path that has no extension
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/ontology").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "text/plain")
+                .WithBody("Prefix(:=<ex:>)\nOntology(<ex:wiremock>)"));
+
+        //Neither the content type nor the extension tell the format: the read must be refused
+        await Assert.ThrowsExactlyAsync<OWLException>(() => OWLOntology.FromUriAsync(new Uri($"{server.Urls[0]}/ontology")));
+    }
+
+    [TestMethod]
     public void ShouldDeserializeStandardOwlXmlWithDefaultNamespace()
     {
         //Verifies that a standard OWL2/XML file (default OWL namespace and versionIRI) is read with IRI, version IRI, axioms and literals intact
