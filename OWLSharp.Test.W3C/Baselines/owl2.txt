@@ -1,0 +1,26 @@
+# Known failures of the OWL 2 approved test cases: one per line as "<area> <test IRI> <code> <reason>", where the area is the test method
+# (profile, consistency, inconsistency, positive-entailment, negative-entailment) and the IRI is the one of the test case in the manifest.
+# A line starting with "#" is a comment and blank lines are ignored.
+# A listed check that fails is reported as inconclusive; a listed check that passes fails the run until the line is removed; a line matching no check fails the run as stale.
+
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D003 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D005 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D028 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D031 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D012 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D017 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D029 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D032 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D102 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 K1 GetIndividualsOf overflows the stack on a class defined through a qualified restriction on itself (#140)
+negative-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down

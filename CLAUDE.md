@@ -59,6 +59,10 @@ Those RDFSharp types are `internal`: RDFSharp's `InternalsVisibleTo` grant (`RDF
 
 `Ontology/Expressions/` mirrors the OWL2 class/property/individual/literal/data-range expression hierarchy (e.g. `ObjectHasSelf`, `ObjectHasValue`, restrictions); rule/analysis code pattern-matches on these expression types.
 
+### W3C conformance suite
+
+`OWLSharp.Test.W3C` runs the approved test cases of the OWL 2 Test Case Repository (verbatim copy in `Suites/owl2`, see `Suites/README.md`) against OWLSharp: one test method per area (profile, consistency, inconsistency, positive and negative entailment), limited to the cases of species DL under the Direct Semantics. `Baselines/owl2.txt` lists the known failures as `<area> <test IRI> <code> <reason>`: a listed check that fails is inconclusive, one that passes fails the run. Codes starting with `K` mark checks that are not run at all, because they overflow the stack or never finish and either would bring the test host down. CI runs only `OWLSharp.Test`: run the W3C suite with `dotnet test OWLSharp.Test.W3C -c Release`.
+
 ### Test project layout
 
 `OWLSharp.Test` mirrors `OWLSharp`'s folder structure 1:1, including the Reasoner's `Schema`/`Fact` subfolders (e.g. `Reasoner/RuleSet/Fact/OWLFactHasSelfEntailmentTest.cs` tests `Reasoner/RuleSet/Fact/OWLFactHasSelfEntailment.cs`). It targets `net10.0` only (vs. the library's `netstandard2.0`/`net8.0`/`net10.0`) and depends on the `InternalsVisibleTo` grant from `OWLSharp/Properties/AssemblyInfo.cs` to reach internal rule/helper classes directly.

@@ -46,7 +46,7 @@ jobs:
 
       # A version pushed to nuget.org can only be unlisted, never deleted: nothing goes up unless the suite is green
       - name: Test
-        run: dotnet test OWLSharp.sln -c Release --no-build
+        run: dotnet test OWLSharp.Test/OWLSharp.Test.csproj -c Release --no-build
 
       - name: Login to NuGet
         id: nuget
