@@ -140,14 +140,15 @@ namespace OWLSharp.Ontology
             List<OWLDataPropertyAssertion> dataPropertyAssertions = GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(ontology);
 
             #region Utilities
-            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, HashSet<long> visitContext)
+            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<long, List<OWLIndividualExpression>> visitContext)
             {
-                List<OWLIndividualExpression> foundVisitingClsExprIndividuals = new List<OWLIndividualExpression>();
                 RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
 
                 #region VisitContext
-                if (!visitContext.Add(visitingClsExprIRI.PatternMemberID))
-                    return foundVisitingClsExprIndividuals;
+                if (visitContext.TryGetValue(visitingClsExprIRI.PatternMemberID, out List<OWLIndividualExpression> visitingClsExprIndividuals))
+                    return visitingClsExprIndividuals;
+                List<OWLIndividualExpression> foundVisitingClsExprIndividuals = new List<OWLIndividualExpression>();
+                visitContext.Add(visitingClsExprIRI.PatternMemberID, foundVisitingClsExprIndividuals);
                 #endregion
 
                 #region Discovery
@@ -322,10 +323,18 @@ namespace OWLSharp.Ontology
                                 bool shouldSwitchObjPropIdvs = onPropExpr is OWLObjectInverseOf;
                                 List<OWLObjectPropertyAssertion> inScopeObjPropAssertions = SelectObjectAssertionsByOPEX(objectPropertyAssertions, onPropExpr);
 
-                                //Compute qualified individuals eventually in scope of OMNC/OSVF restriction
+                                //Compute qualified individuals eventually in scope of OMNC/OSVF restriction: the filler is visited within the same
+                                //visit context, so that a class defined through a restriction on itself stops at the cycle (#140)
                                 bool isQualified = onClassExpr != null;
-                                List<OWLIndividualExpression> qualifiedIdvExprs = isQualified ? ontology.GetIndividualsOf(onClassExpr)
-                                    : Enumerable.Empty<OWLIndividualExpression>().ToList();
+                                List<OWLIndividualExpression> qualifiedIdvExprs = new List<OWLIndividualExpression>();
+                                if (isQualified)
+                                {
+                                    qualifiedIdvExprs.AddRange(FindIndividualsOf(onClassExpr, visitContext));
+
+                                    //A filler member is also known by the individuals declared the same as it
+                                    foreach (OWLIndividualExpression qualifiedIdvExpr in qualifiedIdvExprs.ToList())
+                                        qualifiedIdvExprs.AddRange(ontology.GetSameIndividuals(qualifiedIdvExpr));
+                                }
 
                                 //Compute individuals participating to OMNC/OSVF restriction
                                 var occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
@@ -453,7 +462,7 @@ namespace OWLSharp.Ontology
                 }
                 #endregion
 
-                //The visit context only stops cycles through equivalent classes, which live on the current path of the visit: once this
+                //The visit context only stops cycles, which live on the current path of the visit: once this
                 //expression is answered it is released, so another branch of the same query (an operand shared by two intersections) can visit it again.
                 visitContext.Remove(visitingClsExprIRI.PatternMemberID);
 
@@ -464,7 +473,7 @@ namespace OWLSharp.Ontology
             List<OWLIndividualExpression> classIndividuals = new List<OWLIndividualExpression>();
             if (ontology != null && clsExpr != null)
             {
-                classIndividuals.AddRange(FindIndividualsOf(clsExpr, new HashSet<long>()));
+                classIndividuals.AddRange(FindIndividualsOf(clsExpr, new Dictionary<long, List<OWLIndividualExpression>>()));
 
                 if (enableSameAsEntailment)
                 {

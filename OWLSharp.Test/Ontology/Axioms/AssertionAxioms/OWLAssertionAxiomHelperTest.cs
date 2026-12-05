@@ -1264,6 +1264,69 @@ public class OWLAssertionAxiomHelperTest
     }
 
     [TestMethod]
+    public void ShouldGetNoIndividualsOfClassEquivalentToSomeValuesFromOnItselfWithoutLooping()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:b")))
+            ],
+            ClassAxioms = [
+                new OWLEquivalentClasses([
+                    new OWLClass(new RDFResource("ex:C")),
+                    new OWLObjectSomeValuesFrom(new OWLObjectProperty(new RDFResource("ex:p")), new OWLClass(new RDFResource("ex:C"))) ])
+            ]
+        };
+
+        Assert.IsEmpty(ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:C"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetIndividualsOfClassEquivalentToSomeValuesFromOnItself()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:C")), new OWLNamedIndividual(new RDFResource("ex:b")))
+            ],
+            ClassAxioms = [
+                new OWLEquivalentClasses([
+                    new OWLClass(new RDFResource("ex:C")),
+                    new OWLObjectSomeValuesFrom(new OWLObjectProperty(new RDFResource("ex:p")), new OWLClass(new RDFResource("ex:C"))) ])
+            ]
+        };
+
+        List<OWLIndividualExpression> classCIndividuals = ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:C")));
+        Assert.HasCount(2, classCIndividuals);
+        Assert.IsTrue(classCIndividuals.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:a"))));
+        Assert.IsTrue(classCIndividuals.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:b"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetIndividualsOfClassEquivalentToMinCardinalityOnItself()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLObjectPropertyAssertion(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:c"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:C")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:C")), new OWLNamedIndividual(new RDFResource("ex:c")))
+            ],
+            ClassAxioms = [
+                new OWLEquivalentClasses([
+                    new OWLClass(new RDFResource("ex:C")),
+                    new OWLObjectMinCardinality(new OWLObjectProperty(new RDFResource("ex:p")), 2, new OWLClass(new RDFResource("ex:C"))) ])
+            ]
+        };
+
+        List<OWLIndividualExpression> classCIndividuals = ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:C")));
+        Assert.HasCount(3, classCIndividuals);
+        Assert.IsTrue(classCIndividuals.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:a"))));
+    }
+
+    [TestMethod]
     public void ShouldCheckIsNegativeIndividualOf()
     {
         OWLOntology ontology = new OWLOntology
