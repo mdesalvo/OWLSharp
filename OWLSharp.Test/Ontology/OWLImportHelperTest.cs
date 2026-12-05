@@ -76,9 +76,9 @@ public class OWLImportHelperTest
         Assert.IsTrue(ontology.AnnotationAxioms.TrueForAll(ax => ax.IsImport));
         Assert.HasCount(86, ontology.ClassAxioms);
         Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
-        Assert.HasCount(237, ontology.DeclarationAxioms);
+        Assert.HasCount(238, ontology.DeclarationAxioms);
         Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));
-        Assert.HasCount(200, ontology.ObjectPropertyAxioms);
+        Assert.HasCount(202, ontology.ObjectPropertyAxioms);
         Assert.IsTrue(ontology.ObjectPropertyAxioms.TrueForAll(ax => ax.IsImport));
         Assert.HasCount(63, ontology.AssertionAxioms);
         Assert.IsTrue(ontology.AssertionAxioms.TrueForAll(ax => ax.IsImport));

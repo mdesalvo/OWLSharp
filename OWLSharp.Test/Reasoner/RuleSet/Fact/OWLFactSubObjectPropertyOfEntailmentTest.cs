@@ -111,5 +111,37 @@ public class OWLFactSubObjectPropertyOfEntailmentTest
                                           && string.Equals(inf2.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Olly")
                                           && string.Equals(inf2.TargetIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Jessie")));
     }
+
+    [TestMethod]
+    public void ShouldEntailSubObjectPropertyOfAssertionThroughAxiomOnInversesCase()
+    {
+        //SubObjectPropertyOf(inv(broader) inv(broaderTransitive)) is SubObjectPropertyOf(broader broaderTransitive) seen from the inverses
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:broader"))),
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:broaderTransitive")))
+            ],
+            ObjectPropertyAxioms = [
+                new OWLSubObjectPropertyOf(
+                    new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:broader"))),
+                    new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:broaderTransitive"))))
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:broader")),
+                    new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLNamedIndividual(new RDFResource("ex:b")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology);
+
+        //The pair keeps its direction: a is broader-transitively related to b
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Single().Axiom is OWLObjectPropertyAssertion inference
+                      && inference.ObjectPropertyExpression is OWLObjectProperty { IRI: "ex:broaderTransitive" }
+                      && string.Equals(inference.SourceIndividualExpression.GetIRI().ToString(), "ex:a")
+                      && string.Equals(inference.TargetIndividualExpression.GetIRI().ToString(), "ex:b"));
+    }
     #endregion
 }

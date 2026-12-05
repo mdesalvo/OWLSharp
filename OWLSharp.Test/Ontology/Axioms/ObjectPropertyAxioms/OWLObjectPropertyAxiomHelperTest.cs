@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -237,6 +238,36 @@ public class OWLObjectPropertyAxiomHelperTest
         Assert.HasCount(1, superObjectPropertiesOfHasFather);
         Assert.IsTrue(ontology.CheckIsSuperObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:hasParent")), new OWLObjectProperty(new RDFResource("ex:hasFather"))));
         Assert.IsFalse(ontology.CheckIsSuperObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:hasUncle")), new OWLObjectProperty(new RDFResource("ex:hasFather"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetSuperAndSubObjectPropertiesOfThroughAxiomsOnInverses()
+    {
+        //SubObjectPropertyOf(inv(broader) inv(broaderTransitive)) states SubObjectPropertyOf(broader broaderTransitive),
+        //while SubObjectPropertyOf(inv(broader) narrows) states SubObjectPropertyOf(broader inv(narrows))
+        OWLOntology ontology = new OWLOntology
+        {
+            ObjectPropertyAxioms = [
+                new OWLSubObjectPropertyOf(
+                    new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:broader"))),
+                    new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:broaderTransitive")))),
+                new OWLSubObjectPropertyOf(
+                    new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:broader"))),
+                    new OWLObjectProperty(new RDFResource("ex:narrows")))
+            ]
+        };
+
+        //The named property sees the first axiom as a plain super property and the second as the inverse of one
+        List<OWLObjectPropertyExpression> superObjectPropertiesOfBroader = ontology.GetSuperObjectPropertiesOf(new OWLObjectProperty(new RDFResource("ex:broader")));
+        Assert.HasCount(2, superObjectPropertiesOfBroader);
+        Assert.IsTrue(superObjectPropertiesOfBroader.Any(opex => opex is OWLObjectProperty { IRI: "ex:broaderTransitive" }));
+        Assert.IsTrue(superObjectPropertiesOfBroader.Any(opex => opex is OWLObjectInverseOf { ObjectProperty.IRI: "ex:narrows" }));
+        Assert.IsTrue(ontology.CheckIsSuperObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:broaderTransitive")), new OWLObjectProperty(new RDFResource("ex:broader"))));
+
+        //The same axiom read from the other end: broader is a sub property of broaderTransitive
+        List<OWLObjectPropertyExpression> subObjectPropertiesOfBroaderTransitive = ontology.GetSubObjectPropertiesOf(new OWLObjectProperty(new RDFResource("ex:broaderTransitive")));
+        Assert.HasCount(1, subObjectPropertiesOfBroaderTransitive);
+        Assert.IsTrue(subObjectPropertiesOfBroaderTransitive.Single() is OWLObjectProperty { IRI: "ex:broader" });
     }
 
     [TestMethod]

@@ -200,6 +200,22 @@ namespace OWLSharp.Ontology
                     #region Utilities
                     RDFGraph typeGraph = graph[p: RDFVocabulary.RDF.TYPE];
 
+                    //OWLSharp extension: a property typed only with a characteristic that OWL 2 gives to object properties alone (as FOAF types
+                    //foaf:isPrimaryTopicOf owl:InverseFunctionalProperty) is read as an object property instead of being lost with its axioms.
+                    //A graph of an OWL 2 DL ontology declares every property, so it is read exactly as the mapping says.
+                    RDFResource[] objectPropertyCharacteristics = {
+                        RDFVocabulary.OWL.INVERSE_FUNCTIONAL_PROPERTY, RDFVocabulary.OWL.TRANSITIVE_PROPERTY, RDFVocabulary.OWL.SYMMETRIC_PROPERTY,
+                        RDFVocabulary.OWL.ASYMMETRIC_PROPERTY, RDFVocabulary.OWL.REFLEXIVE_PROPERTY, RDFVocabulary.OWL.IRREFLEXIVE_PROPERTY };
+                    foreach (RDFResource objectPropertyCharacteristic in objectPropertyCharacteristics)
+                        foreach (RDFTriple characteristicTriple in typeGraph.SelectTriples(o: objectPropertyCharacteristic))
+                        {
+                            //The declaration goes into the loader's own view of the types, so the caller's graph is left as it was given;
+                            //a property already declared as data property keeps its own kind
+                            RDFResource characterizedProperty = (RDFResource)characteristicTriple.Subject;
+                            if (!characterizedProperty.IsBlank && typeGraph.SelectTriples(s: characterizedProperty, o: RDFVocabulary.OWL.DATATYPE_PROPERTY).Count == 0)
+                                typeGraph.AddTriple(new RDFTriple(characterizedProperty, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+                        }
+
                     //Ontology
                     void LoadOntology(out OWLOntology ont)
                     {
@@ -442,16 +458,12 @@ namespace OWLSharp.Ontology
                     {
                         RDFPatternGroup pgOO = new RDFPatternGroup()
                             .AddPattern(new RDFPattern(new RDFVariable("?OPL"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?OPR")))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPL"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPR"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPL"))))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPR"))))
                             .AddBind(new RDFBind(new RDFConstantExpression(new RDFPlainLiteral("OO")), new RDFVariable("?CASE")));
                         RDFPatternGroup pgIO = new RDFPatternGroup()
                             .AddPattern(new RDFPattern(new RDFVariable("?IOPL"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?OPL")))
                             .AddPattern(new RDFPattern(new RDFVariable("?IOPL"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?OPR")))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPL"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPR"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
                             .AddFilter(new RDFFilter(new RDFIsBlankExpression(new RDFVariable("?IOPL"))))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPL"))))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPR"))))
@@ -460,8 +472,6 @@ namespace OWLSharp.Ontology
                         RDFPatternGroup pgOI = new RDFPatternGroup()
                             .AddPattern(new RDFPattern(new RDFVariable("?OPL"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?IOPR")))
                             .AddPattern(new RDFPattern(new RDFVariable("?IOPR"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?OPR")))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPL"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPR"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
                             .AddFilter(new RDFFilter(new RDFIsBlankExpression(new RDFVariable("?IOPR"))))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPL"))))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPR"))))
@@ -471,8 +481,6 @@ namespace OWLSharp.Ontology
                             .AddPattern(new RDFPattern(new RDFVariable("?IOPL"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?OPL")))
                             .AddPattern(new RDFPattern(new RDFVariable("?IOPL"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?IOPR")))
                             .AddPattern(new RDFPattern(new RDFVariable("?IOPR"), RDFVocabulary.OWL.INVERSE_OF, new RDFVariable("?OPR")))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPL"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
-                            .AddPattern(new RDFPattern(new RDFVariable("?OPR"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
                             .AddFilter(new RDFFilter(new RDFIsBlankExpression(new RDFVariable("?IOPL"))))
                             .AddFilter(new RDFFilter(new RDFIsBlankExpression(new RDFVariable("?IOPR"))))
                             .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OPL"))))
@@ -493,6 +501,11 @@ namespace OWLSharp.Ontology
                         HashSet<long> ioplLookup = new HashSet<long>();
                         foreach (DataRow resultRow in result.SelectResults.Rows)
                         {
+                            //Both members must be object properties, as declared or recovered in the loader's view of the types
+                            if (!IsObjectProperty((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPL"].ToString()))
+                                 || !IsObjectProperty((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPR"].ToString())))
+                                continue;
+
                             OWLInverseObjectProperties inverseObjectProperties = new OWLInverseObjectProperties();
 
                             RDFResource IOPL/*InverseOfPropertyLeft*/, OPL/*ObjectPropertyLeft*/, IOPR/*InverseOfPropertyRight*/, OPR/*ObjectPropertyRight*/;
@@ -1125,11 +1138,14 @@ namespace OWLSharp.Ontology
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.SOURCE_INDIVIDUAL, new RDFVariable("?SIDV")))
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.ASSERTION_PROPERTY, new RDFVariable("?OBJP")))
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.TARGET_INDIVIDUAL, new RDFVariable("?TIDV")))
-                                .AddPattern(new RDFPattern(new RDFVariable("?OBJP"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY))
                                 .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OBJP")))));
                         RDFSelectQueryResult result = query.ApplyToGraph(graph);
                         foreach (DataRow resultRow in result.SelectResults.Rows)
                         {
+                            //The asserted property must be an object property, as declared or recovered in the loader's view of the types
+                            if (!IsObjectProperty((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OBJP"].ToString())))
+                                continue;
+
                             LoadIndividualExpression(ont, (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?SIDV"].ToString()), out OWLIndividualExpression leftIE);
                             LoadIndividualExpression(ont, (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?TIDV"].ToString()), out OWLIndividualExpression rightIE);
 
@@ -1864,12 +1880,14 @@ namespace OWLSharp.Ontology
                         if (typeGraph.SelectTriples(s: apIRI, o: RDFVocabulary.OWL.ANNOTATION_PROPERTY).Count > 0)
                             apex = apIRI.ToEntity<OWLAnnotationProperty>();
                     }
+                    bool IsObjectProperty(RDFResource propIRI)
+                        => typeGraph.SelectTriples(s: propIRI, o: RDFVocabulary.OWL.OBJECT_PROPERTY).Count > 0;
                     void LoadObjectPropertyExpression(OWLOntology ont, RDFResource opIRI, out OWLObjectPropertyExpression opex)
                     {
                         opex = null;
-                        if (graph.SelectTriples(s: opIRI, p: RDFVocabulary.OWL.INVERSE_OF).FirstOrDefault()?.Object is RDFResource objectProperty)
+                        if (opIRI.IsBlank && graph.SelectTriples(s: opIRI, p: RDFVocabulary.OWL.INVERSE_OF).FirstOrDefault()?.Object is RDFResource objectProperty)
                             opex = new OWLObjectInverseOf(objectProperty.ToEntity<OWLObjectProperty>());
-                        else if (typeGraph.SelectTriples(s: opIRI, o: RDFVocabulary.OWL.OBJECT_PROPERTY).Count > 0)
+                        else if (IsObjectProperty(opIRI))
                             opex = opIRI.ToEntity<OWLObjectProperty>();
                     }
                     void LoadDataPropertyExpression(OWLOntology ont, RDFResource dpIRI, out OWLDataPropertyExpression dpex)

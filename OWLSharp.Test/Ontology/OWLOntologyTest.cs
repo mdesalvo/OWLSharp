@@ -2811,6 +2811,54 @@ public class OWLOntologyTest
     }
 
     [TestMethod]
+    public async Task ShouldReadAxiomsOfNamedPropertiesWithInverseOfOnThePropertiesThemselvesFromGraphAsync()
+    {
+        //owl:inverseOf between named properties is an InverseObjectProperties axiom: it must not turn their other axioms into axioms on the inverses
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:ont"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:broader"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:broader"), RDFVocabulary.RDFS.SUB_PROPERTY_OF, new RDFResource("ex:broaderTransitive")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:broader"), RDFVocabulary.OWL.INVERSE_OF, new RDFResource("ex:narrower")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:narrower"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:narrower"), RDFVocabulary.OWL.INVERSE_OF, new RDFResource("ex:broader")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:broaderTransitive"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:broaderTransitive"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.TRANSITIVE_PROPERTY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:broaderTransitive"), RDFVocabulary.OWL.INVERSE_OF, new RDFResource("ex:narrowerTransitive")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:narrowerTransitive"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        //The sub property and the transitivity are read on the named properties, as the graph states them
+        OWLSubObjectPropertyOf subObjectPropertyOf = ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>().Single();
+        Assert.IsTrue(subObjectPropertyOf.SubObjectPropertyExpression is OWLObjectProperty { IRI: "ex:broader" });
+        Assert.IsTrue(subObjectPropertyOf.SuperObjectPropertyExpression is OWLObjectProperty { IRI: "ex:broaderTransitive" });
+        OWLTransitiveObjectProperty transitiveObjectProperty = ontology.GetObjectPropertyAxiomsOfType<OWLTransitiveObjectProperty>().Single();
+        Assert.IsTrue(transitiveObjectProperty.ObjectPropertyExpression is OWLObjectProperty { IRI: "ex:broaderTransitive" });
+        Assert.IsNotEmpty(ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>());
+    }
+
+    [TestMethod]
+    public async Task ShouldReadPropertyTypedOnlyWithObjectPropertyCharacteristicAsObjectPropertyFromGraphAsync()
+    {
+        //As FOAF types foaf:isPrimaryTopicOf: rdf:Property and owl:InverseFunctionalProperty, without owl:ObjectProperty
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:ont"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:isPrimaryTopicOf"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.PROPERTY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:isPrimaryTopicOf"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.INVERSE_FUNCTIONAL_PROPERTY));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:isPrimaryTopicOf"), RDFVocabulary.RDFS.SUB_PROPERTY_OF, new RDFResource("ex:page")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:page"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+        long triplesCount = graph.TriplesCount;
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        //Only object properties are inverse functional, so the property is declared as one and keeps its axioms
+        Assert.IsTrue(ontology.DeclarationAxioms.Any(ax => ax.Entity is OWLObjectProperty { IRI: "ex:isPrimaryTopicOf" }));
+        Assert.IsTrue(ontology.GetObjectPropertyAxiomsOfType<OWLInverseFunctionalObjectProperty>().Single().ObjectPropertyExpression is OWLObjectProperty { IRI: "ex:isPrimaryTopicOf" });
+        Assert.IsTrue(ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>().Single().SubObjectPropertyExpression is OWLObjectProperty { IRI: "ex:isPrimaryTopicOf" });
+
+        //The caller's graph is left as it was given
+        Assert.AreEqual(triplesCount, graph.TriplesCount);
+    }
+
+    [TestMethod]
     public async Task ShouldReadTransitiveObjectPropertyFromGraphAsync()
     {
         OWLOntology ontology = new OWLOntology(new Uri("ex:ont"), new Uri("ex:ont/v1"));
@@ -4988,7 +5036,7 @@ public class OWLOntologyTest
                       && string.Equals(negObjPropAsn.Annotations.Single().ValueIRI, "ex:title", StringComparison.Ordinal)
                       && negObjPropAsn.Annotations.Single().Annotation.AnnotationProperty.GetIRI().Equals(RDFVocabulary.DC.DCTERMS.TITLE)
                       && negObjPropAsn.Annotations.Single().Annotation.ValueLiteral.GetLiteral().Equals(new RDFTypedLiteral("titolo", RDFModelEnums.RDFDatatypes.XSD_STRING)));
-        Assert.IsTrue(ontology2.AssertionAxioms[1] is OWLNegativeObjectPropertyAssertion
+        Assert.IsTrue(ontology2.AssertionAxioms[2] is OWLNegativeObjectPropertyAssertion
                       {
                           ObjectPropertyExpression: OWLObjectProperty foafKnows2
                       } negObjPropAsn2
@@ -5006,7 +5054,7 @@ public class OWLOntologyTest
                       && string.Equals(negObjPropAsn2.Annotations[1].ValueIRI, "ex:comment2", StringComparison.Ordinal)
                       && negObjPropAsn2.Annotations[1].Annotation.AnnotationProperty.GetIRI().Equals(RDFVocabulary.RDFS.COMMENT)
                       && negObjPropAsn2.Annotations[1].Annotation.ValueLiteral.GetLiteral().Equals(new RDFPlainLiteral("comment", "en-US")));
-        Assert.IsTrue(ontology2.AssertionAxioms[2] is OWLNegativeObjectPropertyAssertion
+        Assert.IsTrue(ontology2.AssertionAxioms[3] is OWLNegativeObjectPropertyAssertion
                       {
                           ObjectPropertyExpression: OWLObjectProperty foafKnows3
                       } negObjPropAsn3
@@ -5024,7 +5072,7 @@ public class OWLOntologyTest
                       && string.Equals(negObjPropAsn3.Annotations[1].ValueIRI, "ex:comment2", StringComparison.Ordinal)
                       && negObjPropAsn3.Annotations[1].Annotation.AnnotationProperty.GetIRI().Equals(RDFVocabulary.RDFS.COMMENT)
                       && negObjPropAsn3.Annotations[1].Annotation.ValueLiteral.GetLiteral().Equals(new RDFPlainLiteral("comment", "en-US")));
-        Assert.IsTrue(ontology2.AssertionAxioms[3] is OWLNegativeObjectPropertyAssertion
+        Assert.IsTrue(ontology2.AssertionAxioms[1] is OWLNegativeObjectPropertyAssertion
                       {
                           ObjectPropertyExpression: OWLObjectProperty foafDepicts
                       } negObjPropAsn4

@@ -66,22 +66,29 @@ namespace OWLSharp.Ontology
         {
             #region Utilities
             //Facility for recursive traversal of the OWLSubObjectPropertyOf hierarchy
-            List<OWLObjectPropertyExpression> FindSubObjectPropertiesOf(RDFResource objPropExprIRI, List<OWLSubObjectPropertyOf> axioms, HashSet<long> visitContext)
+            List<OWLObjectPropertyExpression> FindSubObjectPropertiesOf(OWLObjectPropertyExpression visitingObjPropExpr, List<OWLSubObjectPropertyOf> axioms, HashSet<(long, bool)> visitContext)
             {
                 List<OWLObjectPropertyExpression> foundSubObjPropExprs = new List<OWLObjectPropertyExpression>();
+                (RDFResource visitingObjPropIRI, bool isVisitingInverse) = GetObjectPropertyIRIAndInversion(visitingObjPropExpr);
 
                 #region VisitContext
-                if (!visitContext.Add(objPropExprIRI.PatternMemberID))
+                if (!visitContext.Add((visitingObjPropIRI.PatternMemberID, isVisitingInverse)))
                     return foundSubObjPropExprs;
                 #endregion
 
                 #region Discovery
-                foreach (OWLSubObjectPropertyOf axiom in axioms.Where(ax => ax.SuperObjectPropertyExpression.GetIRI().Equals(objPropExprIRI) && ax.SubObjectPropertyExpression != null))
-                    foundSubObjPropExprs.Add(axiom.SubObjectPropertyExpression);
+                //SubObjectPropertyOf(ObjectInverseOf(P1),ObjectInverseOf(P2)) states SubObjectPropertyOf(P1,P2): an axiom written on the other
+                //side of the visiting property is read on its side by inverting both members (OWL 2 Direct Semantics 2.2.1, Table 2)
+                foreach (OWLSubObjectPropertyOf axiom in axioms.Where(ax => ax.SubObjectPropertyExpression != null))
+                {
+                    (RDFResource superObjPropIRI, bool isSuperInverse) = GetObjectPropertyIRIAndInversion(axiom.SuperObjectPropertyExpression);
+                    if (superObjPropIRI.Equals(visitingObjPropIRI))
+                        foundSubObjPropExprs.Add(isSuperInverse == isVisitingInverse ? axiom.SubObjectPropertyExpression : InvertObjectPropertyExpression(axiom.SubObjectPropertyExpression));
+                }
 
                 //SubObjectPropertyOf(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
                 foreach (OWLObjectPropertyExpression subObjPropExpr in foundSubObjPropExprs.ToList())
-                    foundSubObjPropExprs.AddRange(FindSubObjectPropertiesOf(subObjPropExpr.GetIRI(), axioms, visitContext));
+                    foundSubObjPropExprs.AddRange(FindSubObjectPropertiesOf(subObjPropExpr, axioms, visitContext));
                 #endregion
 
                 return foundSubObjPropExprs;
@@ -91,15 +98,15 @@ namespace OWLSharp.Ontology
             List<OWLObjectPropertyExpression> subObjPropExprs = new List<OWLObjectPropertyExpression>();
             if (ontology != null && objPropExpr != null)
             {
-                HashSet<long> visitContext = new HashSet<long>();
+                HashSet<(long, bool)> visitContext = new HashSet<(long, bool)>();
                 List<OWLSubObjectPropertyOf> subObjPropOfAxs = GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>(ontology);
 
                 //SubObjectPropertyOf(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
-                subObjPropExprs.AddRange(FindSubObjectPropertiesOf(objPropExpr.GetIRI(), subObjPropOfAxs, visitContext));
+                subObjPropExprs.AddRange(FindSubObjectPropertiesOf(objPropExpr, subObjPropOfAxs, visitContext));
 
                 //EquivalentObjectProperties(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
                 foreach (OWLObjectPropertyExpression equivObjPropExpr in GetEquivalentObjectProperties(ontology, objPropExpr))
-                    subObjPropExprs.AddRange(FindSubObjectPropertiesOf(equivObjPropExpr.GetIRI(), subObjPropOfAxs, visitContext));
+                    subObjPropExprs.AddRange(FindSubObjectPropertiesOf(equivObjPropExpr, subObjPropOfAxs, visitContext));
 
                 //SubObjectPropertyOf(P1,P2) ^ EquivalentObjectProperties(P2,P3) -> SubObjectPropertyOf(P1,P3)
                 foreach (OWLObjectPropertyExpression subObjPropExpr in subObjPropExprs.ToList())
@@ -123,23 +130,30 @@ namespace OWLSharp.Ontology
         {
             #region Utilities
             //Facility for recursive traversal of the OWLSubObjectPropertyOf hierarchy
-            List<OWLObjectPropertyExpression> FindSuperObjectPropertiesOf(RDFResource objPropExprIRI, List<OWLSubObjectPropertyOf> axioms, HashSet<long> visitContext)
+            List<OWLObjectPropertyExpression> FindSuperObjectPropertiesOf(OWLObjectPropertyExpression visitingObjPropExpr, List<OWLSubObjectPropertyOf> axioms, HashSet<(long, bool)> visitContext)
             {
                 List<OWLObjectPropertyExpression> foundSuperObjPropExprs = new List<OWLObjectPropertyExpression>();
+                (RDFResource visitingObjPropIRI, bool isVisitingInverse) = GetObjectPropertyIRIAndInversion(visitingObjPropExpr);
 
                 #region VisitContext
-                if (!visitContext.Add(objPropExprIRI.PatternMemberID))
+                if (!visitContext.Add((visitingObjPropIRI.PatternMemberID, isVisitingInverse)))
                     return foundSuperObjPropExprs;
                 #endregion
 
                 #region Discovery
-                //A property chain axiom has no single sub property, so it says nothing about the super properties of one property
-                foreach (OWLSubObjectPropertyOf axiom in axioms.Where(ax => ax.SubObjectPropertyExpression != null && ax.SubObjectPropertyExpression.GetIRI().Equals(objPropExprIRI)))
-                    foundSuperObjPropExprs.Add(axiom.SuperObjectPropertyExpression);
+                //A property chain axiom has no single sub property, so it says nothing about the super properties of one property.
+                //SubObjectPropertyOf(ObjectInverseOf(P1),ObjectInverseOf(P2)) states SubObjectPropertyOf(P1,P2): an axiom written on the other
+                //side of the visiting property is read on its side by inverting both members (OWL 2 Direct Semantics 2.2.1, Table 2)
+                foreach (OWLSubObjectPropertyOf axiom in axioms.Where(ax => ax.SubObjectPropertyExpression != null))
+                {
+                    (RDFResource subObjPropIRI, bool isSubInverse) = GetObjectPropertyIRIAndInversion(axiom.SubObjectPropertyExpression);
+                    if (subObjPropIRI.Equals(visitingObjPropIRI))
+                        foundSuperObjPropExprs.Add(isSubInverse == isVisitingInverse ? axiom.SuperObjectPropertyExpression : InvertObjectPropertyExpression(axiom.SuperObjectPropertyExpression));
+                }
 
                 //SubObjectPropertyOf(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
                 foreach (OWLObjectPropertyExpression superObjPropExpr in foundSuperObjPropExprs.ToList())
-                    foundSuperObjPropExprs.AddRange(FindSuperObjectPropertiesOf(superObjPropExpr.GetIRI(), axioms, visitContext));
+                    foundSuperObjPropExprs.AddRange(FindSuperObjectPropertiesOf(superObjPropExpr, axioms, visitContext));
                 #endregion
 
                 return foundSuperObjPropExprs;
@@ -149,15 +163,15 @@ namespace OWLSharp.Ontology
             List<OWLObjectPropertyExpression> superObjPropExprs = new List<OWLObjectPropertyExpression>();
             if (ontology != null && objPropExpr != null)
             {
-                HashSet<long> visitContext = new HashSet<long>();
+                HashSet<(long, bool)> visitContext = new HashSet<(long, bool)>();
                 List<OWLSubObjectPropertyOf> subObjPropOfAxs = GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>(ontology);
 
                 //SubObjectPropertyOf(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
-                superObjPropExprs.AddRange(FindSuperObjectPropertiesOf(objPropExpr.GetIRI(), subObjPropOfAxs, visitContext));
+                superObjPropExprs.AddRange(FindSuperObjectPropertiesOf(objPropExpr, subObjPropOfAxs, visitContext));
 
                 //EquivalentObjectProperties(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
                 foreach (OWLObjectPropertyExpression equivObjPropExpr in GetEquivalentObjectProperties(ontology, objPropExpr))
-                    superObjPropExprs.AddRange(FindSuperObjectPropertiesOf(equivObjPropExpr.GetIRI(), subObjPropOfAxs, visitContext));
+                    superObjPropExprs.AddRange(FindSuperObjectPropertiesOf(equivObjPropExpr, subObjPropOfAxs, visitContext));
 
                 //SubObjectPropertyOf(P1,P2) ^ EquivalentObjectProperties(P2,P3) -> SubObjectPropertyOf(P1,P3)
                 foreach (OWLObjectPropertyExpression superObjPropExpr in superObjPropExprs.ToList())
@@ -302,6 +316,20 @@ namespace OWLSharp.Ontology
                     .Concat(GetSubObjectPropertiesOf(ontology, namedObjPropExpr))
                     .Any(opex => CheckHasTransitiveObjectProperty(ontology, opex) || chainSuperPropertyIDs.Contains(opex.GetIRI().PatternMemberID));
         }
+
+        /// <summary>
+        /// Tells the named object property an expression is about and whether the expression is its inverse
+        /// </summary>
+        private static (RDFResource, bool) GetObjectPropertyIRIAndInversion(OWLObjectPropertyExpression objPropExpr)
+            //Every ObjectInverseOf instance has its own anonymous IRI, so two inverses of the same property can only be matched through it
+            => objPropExpr is OWLObjectInverseOf objInverseOf ? (objInverseOf.ObjectProperty.GetIRI(), true) : (objPropExpr.GetIRI(), false);
+
+        /// <summary>
+        /// Gives the inverse of the given object property expression, reading ObjectInverseOf(ObjectInverseOf(P)) as P
+        /// </summary>
+        private static OWLObjectPropertyExpression InvertObjectPropertyExpression(OWLObjectPropertyExpression objPropExpr)
+            //OWL 2 has no double inverse: the inverse of an inverse is the named property itself (Structural Specification 6.1.1)
+            => objPropExpr is OWLObjectInverseOf objInverseOf ? (OWLObjectPropertyExpression)objInverseOf.ObjectProperty : new OWLObjectInverseOf((OWLObjectProperty)objPropExpr);
         #endregion
     }
 }
