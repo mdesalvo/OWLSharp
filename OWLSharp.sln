@@ -12,6 +12,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		CLAUDE.md = CLAUDE.md
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OWLSharp.Test.W3C", "OWLSharp.Test.W3C\OWLSharp.Test.W3C.csproj", "{B362EBFC-1CD8-4BD6-8A50-E0E1B5ED159C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,6 +28,10 @@ Global
 		{BA5D3CC1-E769-413B-AEE7-05FF64598555}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BA5D3CC1-E769-413B-AEE7-05FF64598555}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BA5D3CC1-E769-413B-AEE7-05FF64598555}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B362EBFC-1CD8-4BD6-8A50-E0E1B5ED159C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B362EBFC-1CD8-4BD6-8A50-E0E1B5ED159C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B362EBFC-1CD8-4BD6-8A50-E0E1B5ED159C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B362EBFC-1CD8-4BD6-8A50-E0E1B5ED159C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

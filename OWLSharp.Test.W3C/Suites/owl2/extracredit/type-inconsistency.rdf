@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rdf:RDF[
+	<!ENTITY rdf 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'>
+	<!ENTITY rdfs 'http://www.w3.org/2000/01/rdf-schema#'>
+	<!ENTITY owl 'http://www.w3.org/2002/07/owl#'>
+	<!ENTITY test 'http://www.w3.org/2007/OWL/testOntology#'>
+]>
+
+<rdf:RDF
+	xmlns:rdf="&rdf;"
+	xmlns:rdfs="&rdfs;"
+	xmlns:owl ="&owl;"
+	xmlns:test="&test;">
+
+	<owl:Ontology>
+		<owl:imports rdf:resource="http://www.w3.org/2007/OWL/testOntology" />
+	</owl:Ontology>
+
+	<owl:AnnotationProperty rdf:about="&rdfs;comment" />
+
+
+<!-- Test case export for query [[Category:InconsistencyTest]] [[:+]] [[test case status::Test:Extracredit]] -->
+
+	<test:TestCase rdf:about="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D001">
+		<rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The version of this test approved by the WebOnt WG was incorrect. The input ontology present in that version of the test was marked as an OWL DL document, but was not OWL DL because it did not contain a triple of the form O rdf:type owl:Ontology. The ontology has been revised to contain the necessary triple.</rdfs:comment>
+		<rdf:type rdf:resource="&test;ProfileIdentificationTest" />
+		<rdf:type rdf:resource="&test;InconsistencyTest" />
+		<test:identifier rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WebOnt-I5.8-001</test:identifier>
+		<test:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Peter F. Patel-Schneider</test:creator>
+		<test:description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">There are only 256 different values for &lt;code&gt;xsd:byte&lt;/code&gt;.</test:description>
+		<test:normativeSyntax rdf:resource="&test;RDFXML" />
+		<test:status rdf:resource="&test;Extracredit" />
+		<test:semantics rdf:resource="&test;DIRECT" />
+		<test:semantics rdf:resource="&test;RDF-BASED" />
+		<test:species rdf:resource="&test;FULL" />
+		<test:species rdf:resource="&test;DL" />
+		<test:rdfXmlPremiseOntology rdf:datatype="http://www.w3.org/2001/XMLSchema#string">&lt;rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:first="http://www.w3.org/2002/03owlt/I5.8/inconsistent001#"
+    xml:base="http://www.w3.org/2002/03owlt/I5.8/inconsistent001" &gt;
+   &lt;owl:Ontology/&gt;
+   &lt;rdf:Description rdf:ID="john"&gt;
+       &lt;rdf:type&gt;
+          &lt;owl:Restriction&gt;
+             &lt;owl:onProperty&gt;
+               &lt;owl:DatatypeProperty rdf:ID="p"&gt;
+                 &lt;rdfs:range rdf:resource=
+  "http://www.w3.org/2001/XMLSchema#byte" /&gt;
+               &lt;/owl:DatatypeProperty&gt;
+              &lt;/owl:onProperty&gt;
+              &lt;owl:cardinality
+  rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"
+               &gt;257&lt;/owl:cardinality&gt;
+           &lt;/owl:Restriction&gt;
+       &lt;/rdf:type&gt;
+   &lt;/rdf:Description&gt;
+
+&lt;/rdf:RDF&gt;</test:rdfXmlPremiseOntology>
+	</test:TestCase>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D001" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;EL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D001" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;QL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D001" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;RL" />
+	</owl:NegativePropertyAssertion>
+
+
+	<test:TestCase rdf:about="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D003">
+		<rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The version of this test approved by the WebOnt WG was incorrect. The input ontology present in that version of the test was marked as an OWL DL document, but was not OWL DL because it did not contain a triple of the form O rdf:type owl:Ontology. The ontology has been revised to contain the necessary triple.</rdfs:comment>
+		<rdf:type rdf:resource="&test;ProfileIdentificationTest" />
+		<rdf:type rdf:resource="&test;InconsistencyTest" />
+		<test:identifier rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WebOnt-I5.8-003</test:identifier>
+		<test:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Peter F. Patel-Schneider</test:creator>
+		<test:description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">There are only 128 different values of &lt;code&gt;xsd:byte&lt;/code&gt;
+that are also &lt;code&gt;xsd:unsignedInt&lt;/code&gt;.</test:description>
+		<test:normativeSyntax rdf:resource="&test;RDFXML" />
+		<test:status rdf:resource="&test;Extracredit" />
+		<test:semantics rdf:resource="&test;DIRECT" />
+		<test:semantics rdf:resource="&test;RDF-BASED" />
+		<test:species rdf:resource="&test;FULL" />
+		<test:species rdf:resource="&test;DL" />
+		<test:rdfXmlPremiseOntology rdf:datatype="http://www.w3.org/2001/XMLSchema#string">&lt;rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xml:base="http://www.w3.org/2002/03owlt/I5.8/inconsistent003" &gt;
+   &lt;owl:Ontology/&gt;
+   &lt;rdf:Description rdf:ID="john"&gt;
+       &lt;rdf:type&gt;
+          &lt;owl:Restriction&gt;
+             &lt;owl:onProperty&gt;
+               &lt;owl:DatatypeProperty rdf:ID="p"&gt;
+                 &lt;rdfs:range rdf:resource=
+  "http://www.w3.org/2001/XMLSchema#byte" /&gt;
+                 &lt;rdfs:range rdf:resource=
+  "http://www.w3.org/2001/XMLSchema#unsignedInt" /&gt;
+               &lt;/owl:DatatypeProperty&gt;
+              &lt;/owl:onProperty&gt;
+              &lt;owl:cardinality
+  rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"
+               &gt;129&lt;/owl:cardinality&gt;
+           &lt;/owl:Restriction&gt;
+       &lt;/rdf:type&gt;
+   &lt;/rdf:Description&gt;
+
+&lt;/rdf:RDF&gt;</test:rdfXmlPremiseOntology>
+	</test:TestCase>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D003" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;EL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D003" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;QL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D003" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;RL" />
+	</owl:NegativePropertyAssertion>
+
+
+	<test:TestCase rdf:about="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D909">
+		<rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The version of this test approved by the WebOnt WG was incorrect. The input ontology present in that version of the test was marked as an OWL DL document, but was not OWL DL because it did not contain a triple of the form O rdf:type owl:Ontology. The ontology has been revised to contain the necessary triple.</rdfs:comment>
+		<rdf:type rdf:resource="&test;ProfileIdentificationTest" />
+		<rdf:type rdf:resource="&test;InconsistencyTest" />
+		<test:identifier rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WebOnt-description-logic-909</test:identifier>
+		<test:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Jeremy J. Carroll</test:creator>
+		<test:description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">This test shows integer multiplication in OWL DL.
+
+For some finite K,
+N times K is 2 times K. M times K is 3 times K.
+N times M times K is not 5 times K.</test:description>
+		<test:normativeSyntax rdf:resource="&test;RDFXML" />
+		<test:status rdf:resource="&test;Extracredit" />
+		<test:semantics rdf:resource="&test;DIRECT" />
+		<test:semantics rdf:resource="&test;RDF-BASED" />
+		<test:species rdf:resource="&test;FULL" />
+		<test:species rdf:resource="&test;DL" />
+		<test:rdfXmlPremiseOntology rdf:datatype="http://www.w3.org/2001/XMLSchema#string">&lt;rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs= "http://www.w3.org/2000/01/rdf-schema#"
+    xml:base="http://www.w3.org/2002/03owlt/description-logic/inconsistent909" &gt;
+   &lt;owl:Ontology/&gt;
+   &lt;owl:FunctionalProperty rdf:ID="p-N-to-1" &gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty rdf:ID="invP-1-to-N" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#cardinality-N" /&gt;
+     &lt;rdfs:range rdf:resource="#finite" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#p-N-to-1" /&gt;
+   &lt;owl:FunctionalProperty rdf:ID="q-M-to-1" &gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty  rdf:ID="invQ-1-to-M" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#cardinality-N-times-M" /&gt;
+     &lt;rdfs:range rdf:resource="#cardinality-N" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#q-M-to-1" /&gt;
+   &lt;owl:FunctionalProperty rdf:ID="r-N-times-M-to-1"&gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty  rdf:ID="invR-N-times-M-to-1" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#cardinality-N-times-M" /&gt;
+     &lt;rdfs:range rdf:resource="#finite" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#r-N-times-M-to-1"/&gt;
+   &lt;owl:FunctionalProperty rdf:ID="f-K-to-1" &gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty rdf:ID="invF-1-to-K" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#finite" /&gt;
+     &lt;rdfs:range rdf:resource="#only-d" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#f-K-to-1" /&gt;
+   &lt;owl:Class rdf:ID="only-d"&gt;
+      &lt;owl:oneOf rdf:parseType="Collection"&gt;
+         &lt;owl:Thing rdf:ID="d"/&gt;
+      &lt;/owl:oneOf&gt;
+      &lt;owl:equivalentClass&gt;
+        &lt;owl:Restriction&gt;
+          &lt;owl:onProperty rdf:resource="#invF-1-to-K"/&gt;
+          &lt;owl:maxCardinality rdf:datatype=
+            "http://www.w3.org/2001/XMLSchema#integer"
+           &gt;1000000000&lt;/owl:maxCardinality&gt;
+        &lt;/owl:Restriction&gt;
+      &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:ID="finite"&gt;
+      &lt;owl:equivalentClass&gt;
+        &lt;owl:Restriction&gt;
+          &lt;owl:onProperty rdf:resource="#invP-1-to-N"/&gt;
+          &lt;owl:cardinality rdf:datatype=
+            "http://www.w3.org/2001/XMLSchema#integer"
+           &gt;2&lt;/owl:cardinality&gt;
+        &lt;/owl:Restriction&gt;
+      &lt;/owl:equivalentClass&gt;
+      &lt;owl:equivalentClass&gt;
+         &lt;owl:Restriction&gt;
+           &lt;owl:onProperty rdf:resource="#invR-N-times-M-to-1"/&gt;
+          &lt;owl:cardinality rdf:datatype=
+            "http://www.w3.org/2001/XMLSchema#integer"
+           &gt;5&lt;/owl:cardinality&gt;
+       &lt;owl:equivalentClass&gt;
+          &lt;owl:Restriction&gt;
+            &lt;owl:onProperty rdf:resource="#f-K-to-1"/&gt;
+            &lt;owl:someValuesFrom rdf:resource="#only-d"/&gt;
+          &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+        &lt;/owl:Restriction&gt;
+      &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:ID="cardinality-N"&gt;
+       &lt;owl:equivalentClass&gt;
+         &lt;owl:Restriction&gt;
+           &lt;owl:onProperty rdf:resource="#p-N-to-1"/&gt;
+           &lt;owl:someValuesFrom rdf:resource="#finite"/&gt;
+         &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+       &lt;owl:equivalentClass&gt;
+         &lt;owl:Restriction&gt;
+             &lt;owl:onProperty rdf:resource="#invQ-1-to-M"/&gt;
+             &lt;owl:cardinality rdf:datatype=
+               "http://www.w3.org/2001/XMLSchema#integer"
+              &gt;3&lt;/owl:cardinality&gt;
+         &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:ID="cardinality-N-times-M"&gt;
+       &lt;owl:equivalentClass&gt;
+          &lt;owl:Restriction&gt;
+            &lt;owl:onProperty rdf:resource="#q-M-to-1"/&gt;
+            &lt;owl:someValuesFrom rdf:resource="#cardinality-N"/&gt;
+          &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:about="#cardinality-N-times-M"&gt;
+       &lt;owl:equivalentClass&gt;
+          &lt;owl:Restriction&gt;
+            &lt;owl:onProperty rdf:resource="#r-N-times-M-to-1"/&gt;
+            &lt;owl:someValuesFrom rdf:resource="#finite"/&gt;
+          &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+&lt;/rdf:RDF&gt;</test:rdfXmlPremiseOntology>
+	</test:TestCase>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D909" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;EL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D909" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;QL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D909" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;RL" />
+	</owl:NegativePropertyAssertion>
+
+
+	<test:TestCase rdf:about="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D910">
+		<rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The version of this test approved by the WebOnt WG was incorrect. The input ontology present in that version of the test was marked as an OWL DL document, but was not OWL DL because it did not contain a triple of the form O rdf:type owl:Ontology. The ontology has been revised to contain the necessary triple.</rdfs:comment>
+		<rdf:type rdf:resource="&test;ProfileIdentificationTest" />
+		<rdf:type rdf:resource="&test;InconsistencyTest" />
+		<test:identifier rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WebOnt-description-logic-910</test:identifier>
+		<test:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Jeremy J. Carroll</test:creator>
+		<test:description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">This test shows integer multiplication in OWL DL.
+
+N is 20. M is 30. N times M is not 601.</test:description>
+		<test:normativeSyntax rdf:resource="&test;RDFXML" />
+		<test:status rdf:resource="&test;Extracredit" />
+		<test:semantics rdf:resource="&test;DIRECT" />
+		<test:semantics rdf:resource="&test;RDF-BASED" />
+		<test:species rdf:resource="&test;FULL" />
+		<test:species rdf:resource="&test;DL" />
+		<test:rdfXmlPremiseOntology rdf:datatype="http://www.w3.org/2001/XMLSchema#string">&lt;rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs= "http://www.w3.org/2000/01/rdf-schema#"
+    xml:base="http://www.w3.org/2002/03owlt/description-logic/inconsistent910" &gt;
+   &lt;owl:Ontology/&gt;
+   &lt;owl:FunctionalProperty rdf:ID="p-N-to-1" &gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty rdf:ID="invP-1-to-N" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#cardinality-N" /&gt;
+     &lt;rdfs:range rdf:resource="#only-d" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#p-N-to-1" /&gt;
+   &lt;owl:FunctionalProperty rdf:ID="q-M-to-1" &gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty  rdf:ID="invQ-1-to-M" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#cardinality-N-times-M" /&gt;
+     &lt;rdfs:range rdf:resource="#cardinality-N" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#q-M-to-1" /&gt;
+   &lt;owl:FunctionalProperty rdf:ID="r-N-times-M-to-1"&gt;
+     &lt;owl:inverseOf&gt;
+        &lt;owl:ObjectProperty  rdf:ID="invR-N-times-M-to-1" /&gt;
+     &lt;/owl:inverseOf&gt;
+     &lt;rdfs:domain rdf:resource="#cardinality-N-times-M" /&gt;
+     &lt;rdfs:range rdf:resource="#only-d" /&gt;
+   &lt;/owl:FunctionalProperty&gt;
+   &lt;owl:ObjectProperty rdf:about="#r-N-times-M-to-1"/&gt;
+    &lt;owl:Class rdf:ID="only-d"&gt;
+      &lt;owl:oneOf rdf:parseType="Collection"&gt;
+         &lt;owl:Thing rdf:ID="d"/&gt;
+      &lt;/owl:oneOf&gt;
+      &lt;owl:equivalentClass&gt;
+        &lt;owl:Restriction&gt;
+          &lt;owl:onProperty rdf:resource="#invP-1-to-N"/&gt;
+          &lt;owl:cardinality rdf:datatype=
+            "http://www.w3.org/2001/XMLSchema#integer"
+           &gt;20&lt;/owl:cardinality&gt;
+        &lt;/owl:Restriction&gt;
+      &lt;/owl:equivalentClass&gt;
+      &lt;owl:equivalentClass&gt;
+         &lt;owl:Restriction&gt;
+           &lt;owl:onProperty rdf:resource="#invR-N-times-M-to-1"/&gt;
+          &lt;owl:cardinality rdf:datatype=
+            "http://www.w3.org/2001/XMLSchema#integer"
+           &gt;601&lt;/owl:cardinality&gt;
+        &lt;/owl:Restriction&gt;
+      &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:ID="cardinality-N"&gt;
+       &lt;owl:equivalentClass&gt;
+         &lt;owl:Restriction&gt;
+           &lt;owl:onProperty rdf:resource="#p-N-to-1"/&gt;
+           &lt;owl:someValuesFrom rdf:resource="#only-d"/&gt;
+         &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+       &lt;owl:equivalentClass&gt;
+         &lt;owl:Restriction&gt;
+             &lt;owl:onProperty rdf:resource="#invQ-1-to-M"/&gt;
+             &lt;owl:cardinality rdf:datatype=
+               "http://www.w3.org/2001/XMLSchema#integer"
+              &gt;30&lt;/owl:cardinality&gt;
+         &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:ID="cardinality-N-times-M"&gt;
+       &lt;owl:equivalentClass&gt;
+          &lt;owl:Restriction&gt;
+            &lt;owl:onProperty rdf:resource="#q-M-to-1"/&gt;
+            &lt;owl:someValuesFrom rdf:resource="#cardinality-N"/&gt;
+          &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+    &lt;owl:Class rdf:about="#cardinality-N-times-M"&gt;
+       &lt;owl:equivalentClass&gt;
+          &lt;owl:Restriction&gt;
+            &lt;owl:onProperty rdf:resource="#r-N-times-M-to-1"/&gt;
+            &lt;owl:someValuesFrom rdf:resource="#only-d"/&gt;
+          &lt;/owl:Restriction&gt;
+       &lt;/owl:equivalentClass&gt;
+    &lt;/owl:Class&gt;
+&lt;/rdf:RDF&gt;</test:rdfXmlPremiseOntology>
+	</test:TestCase>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D910" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;EL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D910" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;QL" />
+	</owl:NegativePropertyAssertion>
+	<owl:NegativePropertyAssertion>
+		<owl:sourceIndividual rdf:resource="http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D910" />
+		<owl:assertionProperty rdf:resource="&test;profile" />
+		<owl:targetIndividual rdf:resource="&test;RL" />
+	</owl:NegativePropertyAssertion>
+
+
+<!-- Processed 4 items. -->
+</rdf:RDF>
