@@ -196,6 +196,7 @@ namespace OWLSharp
             FactHasKeyEntailment = 25,
             /// <summary>
             /// SubClassOf(C,ObjectHasSelf(OP)) ^ ClassAssertion(C,I) -> ObjectPropertyAssertion(OP,I,I)<br/>
+            /// ClassAssertion(ObjectHasSelf(OP),I) -> ObjectPropertyAssertion(OP,I,I)<br/>
             /// ObjectPropertyAssertion(OP,I,I) ^ [ObjectHasSelf(OP) referenced] -> ClassAssertion(ObjectHasSelf(OP),I)
             /// <para>OWLSharp extension: ObjectHasSelf is excluded from the OWL2 RL class-expression grammar, so both the forward (SubClassOf-driven) and
             /// reverse (reflexive-assertion-driven) ObjectHasSelf entailment go beyond the RL/RDF ruleset</para><para>Tier: Fact</para>

@@ -91,6 +91,61 @@ public class OWLFactHasSelfEntailmentTest
                                           && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")));
     }
 
+    // ── Forward: ClassAssertion(ObjectHasSelf(OP),I) -> ObjectPropertyAssertion(OP,I,I) ──────
+
+    [TestMethod]
+    public void ShouldEntailObjectHasSelfFromClassAssertionOfRestrictionCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propHas"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLObjectHasSelf(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propHas"))),
+                    new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
+                                          && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://frede.gat/stuff#propHas")
+                                          && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")
+                                          && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")));
+    }
+
+    [TestMethod]
+    public void ShouldEntailObjectHasSelfFromClassAssertionOfInverseRestrictionCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propHas"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLObjectHasSelf(new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propHas")))),
+                    new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
+                                          && inf.ObjectPropertyExpression is OWLObjectProperty
+                                          && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://frede.gat/stuff#propHas")
+                                          && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")
+                                          && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")));
+    }
+
     // ── Reverse: ObjectPropertyAssertion(OP,I,I) ^ [ObjectHasSelf(OP) referenced] -> ClassAssertion(ObjectHasSelf(OP),I) ──────
 
     [TestMethod]

@@ -31,26 +31,32 @@ namespace OWLSharp.Reasoner
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
             List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
 
+            //Every individual bound by an ObjectHasSelf restriction, paired with the restriction binding it
+            List<(OWLObjectHasSelf HasSelf, OWLIndividualExpression Individual)> selfMembers = new List<(OWLObjectHasSelf, OWLIndividualExpression)>();
+
             #region Forward: SubClassOf(C,ObjectHasSelf(OP)) ^ ClassAssertion(C,I) -> ObjectPropertyAssertion(OP,I,I)
+            //SubClassOf(C,ObjectHasSelf(OP)) ^ ClassAssertion(C,I): the restriction binds every individual of C
             foreach (OWLSubClassOf subClassOfObjectHasSelf in scofAxms.Where(ax => ax.SuperClassExpression is OWLObjectHasSelf))
             {
                 OWLObjectHasSelf objHasSelf = (OWLObjectHasSelf)subClassOfObjectHasSelf.SuperClassExpression;
                 RDFResource subClassExpressionIRI = subClassOfObjectHasSelf.SubClassExpression.GetIRI();
                 foreach (OWLClassAssertion classAssertion in clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(subClassExpressionIRI)))
-                {
-                    if (objHasSelf.ObjectPropertyExpression is OWLObjectInverseOf objInvOfHasSelf)
-                    {
-                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(objInvOfHasSelf.ObjectProperty, classAssertion.IndividualExpression, classAssertion.IndividualExpression) { IsInference=true };
-                        inference.GetXML();
-                        inferences.Add(new OWLInference(rulename, inference));
-                    }
-                    else
-                    {
-                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(objHasSelf.ObjectPropertyExpression, classAssertion.IndividualExpression, classAssertion.IndividualExpression) { IsInference=true };
-                        inference.GetXML();
-                        inferences.Add(new OWLInference(rulename, inference));
-                    }
-                }
+                    selfMembers.Add((objHasSelf, classAssertion.IndividualExpression));
+            }
+
+            //ClassAssertion(ObjectHasSelf(OP),I): the restriction binds I itself, the base case SubClassOf(ObjectHasSelf(OP),ObjectHasSelf(OP)) of the rule
+            foreach (OWLClassAssertion classAssertion in clsAsns.Where(ax => ax.ClassExpression is OWLObjectHasSelf))
+                selfMembers.Add(((OWLObjectHasSelf)classAssertion.ClassExpression, classAssertion.IndividualExpression));
+
+            //Relate each bound individual to itself by the restricted property
+            foreach ((OWLObjectHasSelf hasSelf, OWLIndividualExpression individual) in selfMembers)
+            {
+                //ObjectInverseOf(OP) relates an individual to itself exactly as OP does, so the assertion names OP itself
+                OWLObjectPropertyExpression selfProperty = hasSelf.ObjectPropertyExpression is OWLObjectInverseOf objInvOfHasSelf
+                                                            ? objInvOfHasSelf.ObjectProperty : hasSelf.ObjectPropertyExpression;
+                OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(selfProperty, individual, individual) { IsInference=true };
+                inference.GetXML();
+                inferences.Add(new OWLInference(rulename, inference));
             }
             #endregion
 
