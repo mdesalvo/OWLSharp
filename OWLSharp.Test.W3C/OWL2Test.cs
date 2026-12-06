@@ -251,24 +251,7 @@ public class OWL2Test
         // An RDF/XML document becomes a graph first and then an ontology through the mapping of OWL 2 to RDF graphs
         RDFGraph documentGraph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.RdfXml, textStream);
 
-        // Until #141 is fixed the loader refuses a blank node individual whose generated label starts with a digit, which happens at random:
-        // every blank node gets a label that starts with a letter, so that the same test case gives the same outcome on every run
-        RDFGraph relabelledGraph = new RDFGraph();
-        foreach (RDFTriple documentTriple in documentGraph)
-        {
-            RDFResource subject = RelabelBlankNode((RDFResource)documentTriple.Subject);
-            RDFResource predicate = (RDFResource)documentTriple.Predicate;
-            relabelledGraph.AddTriple(documentTriple.Object is RDFLiteral objectLiteral
-                ? new RDFTriple(subject, predicate, objectLiteral)
-                : new RDFTriple(subject, predicate, RelabelBlankNode((RDFResource)documentTriple.Object)));
-        }
-        return await OWLOntology.FromRDFGraphAsync(relabelledGraph);
-
-        #region Utilities
-        // A blank node keeps its identity under the new label: the same generated label always maps to the same letter-prefixed one
-        static RDFResource RelabelBlankNode(RDFResource resource)
-            => resource.IsBlank ? new RDFResource("bnode:b" + resource.ToString().Substring(6)) : resource;
-        #endregion
+        return await OWLOntology.FromRDFGraphAsync(documentGraph);
     }
 
     /// <summary>

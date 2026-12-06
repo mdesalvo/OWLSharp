@@ -2439,6 +2439,47 @@ public class OWLOntologyTest
     }
 
     [TestMethod]
+    public async Task ShouldReadAnonymousIndividualWithBlankNodeLabelStartingWithDigitFromGraphAsync()
+    {
+        //A grape without an IRI whose blank node label starts with a digit, like the GUIDs given by RDFSharp to unlabelled blank nodes
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:Grape a owl:Class .
+            _:5g a vr:Grape ; rdfs:label "Unknown grape" .
+            """)));
+
+        //The label is not an xsd:NCName: the anonymous individual gets a prefixed node ID, which its annotation assertion follows
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        OWLAnonymousIndividual anonymousIndividual = (OWLAnonymousIndividual)ontology.AssertionAxioms.OfType<OWLClassAssertion>().Single().IndividualExpression;
+        Assert.AreEqual("ANON5g", anonymousIndividual.NodeID);
+        OWLAnnotationAssertion annotationAssertion = ontology.AnnotationAxioms.OfType<OWLAnnotationAssertion>().Single();
+        Assert.AreEqual(anonymousIndividual.GetIRI().ToString(), annotationAssertion.SubjectIRI);
+    }
+
+    [TestMethod]
+    public async Task ShouldReadAnonymousIndividualFromUnlabelledBlankNodeOfGraphAsync()
+    {
+        //The blank node of an untyped individual in RDF/XML has no label: RDFSharp names it with a GUID, which starts with a digit about 10 times out of 16
+        const string rdfXml = "<rdf:RDF xml:base=\"http://example.org/ont\" xmlns:owl=\"http://www.w3.org/2002/07/owl#\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">"
+                              + "<owl:Ontology rdf:about=\"\"/><owl:Class rdf:about=\"http://example.org/C\"/>"
+                              + "<owl:Thing><rdf:type rdf:resource=\"http://example.org/C\"/></owl:Thing></rdf:RDF>";
+
+        //Every run must load the anonymous individual, whatever label the blank node got
+        for (int i = 0; i < 32; i++)
+        {
+            RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.RdfXml, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(rdfXml)));
+            OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+            Assert.IsTrue(ontology.AssertionAxioms.OfType<OWLClassAssertion>().Any(asn => asn.IndividualExpression is OWLAnonymousIndividual));
+        }
+    }
+
+    [TestMethod]
     public async Task ShouldReadAnnotationAssertionOnAnonymousIndividualOfSameIndividualFromGraphAsync()
     {
         //A grape without an IRI that appears only as a member of an owl:sameAs

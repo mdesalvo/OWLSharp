@@ -1310,12 +1310,12 @@ namespace OWLSharp.Ontology
                             //Any IRI can be annotated whether it is declared or not (OWL2 Mapping to RDF Graphs, section 3.2.5):
                             //a blank subject is read only when it is an anonymous individual, since the others are axiom reifications or class expressions
                             foreach (RDFTriple annPropTriple in annPropGraph.SelectTriples()
-                                                                            .Where(triple => (!((RDFResource)triple.Subject).IsBlank || anonymousIndividualIRIs.Contains(triple.Subject.ToString()))
+                                                                            .Where(triple => (!((RDFResource)triple.Subject).IsBlank || anonymousIndividualIRIs.Contains(NormalizeBlankNode((RDFResource)triple.Subject).ToString()))
                                                                                                && !triple.Subject.Equals(ontologyIRI)))
                             {
-                                RDFResource subjectIRI = (RDFResource)annPropTriple.Subject;
+                                RDFResource subjectIRI = NormalizeBlankNode((RDFResource)annPropTriple.Subject);
                                 var annAsn = annPropTriple.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO
-                                    ? new OWLAnnotationAssertion(annProp, subjectIRI, (RDFResource)annPropTriple.Object)
+                                    ? new OWLAnnotationAssertion(annProp, subjectIRI, NormalizeBlankNode((RDFResource)annPropTriple.Object))
                                     : new OWLAnnotationAssertion(annProp, subjectIRI, new OWLLiteral((RDFLiteral)annPropTriple.Object));
 
                                 LoadAxiomAnnotations(ont, annPropTriple, annAsn, annAxiomsGraph);
@@ -1325,6 +1325,11 @@ namespace OWLSharp.Ontology
                                     ont.AnnotationAxioms.Add(annAsn);
                             }
                         });
+
+                        //A blank subject or value of an annotation assertion is an anonymous individual: it takes the IRI given to that individual
+                        //by its other assertions, otherwise a blank node label that is not an xsd:NCName would split it in two (other IRIs stay as they are)
+                        RDFResource NormalizeBlankNode(RDFResource resource)
+                            => resource.IsBlank ? new OWLAnonymousIndividual(resource.ToString().Substring(6)).GetIRI() : resource;
                     }
                     void LoadSubAnnotationProperties(OWLOntology ont, RDFGraph annAxiomsGraph)
                     {

@@ -49,6 +49,15 @@ public class OWLAnonymousIndividualTest
         => Assert.ThrowsExactly<OWLException>(() => _ = new OWLAnonymousIndividual(null));
 
     [TestMethod]
+    public void ShouldCreateAnonymousIndividualWithPrefixBecauseStartingWithDigit()
+    {
+        OWLAnonymousIndividual anonIdv = new OWLAnonymousIndividual("5affe0c1");
+
+        Assert.AreEqual("ANON5affe0c1", anonIdv.NodeID);
+        Assert.IsTrue(anonIdv.GetIRI().Equals(new RDFResource("bnode:ANON5affe0c1")));
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnCreatingAnonymousIndividualBecauseInvalidNCName()
         => Assert.ThrowsExactly<OWLException>(() => _ = new OWLAnonymousIndividual("ex:org/AnonIdv"));
 

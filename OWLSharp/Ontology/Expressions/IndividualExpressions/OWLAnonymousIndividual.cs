@@ -16,6 +16,7 @@
 
 using RDFSharp.Model;
 using System;
+using System.Xml;
 using System.Xml.Serialization;
 
 namespace OWLSharp.Ontology
@@ -44,11 +45,16 @@ namespace OWLSharp.Ontology
             => NodeID = $"ANON{Guid.NewGuid():N}";
 
         /// <summary>
-        /// Builds an anonymous individual with the given xsd:NCName (e.g: ANON2447)
+        /// Builds an anonymous individual with the given xsd:NCName, prefixed with ANON when it starts with a digit or another character that cannot start it
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public OWLAnonymousIndividual(string xsdNCName)
         {
+            //RDFSharp labels the blank nodes it creates with a GUID, which can start with a digit: such a label
+            //gets the same ANON prefix of the anonymous individuals built here, so that a blank node always becomes an xsd:NCName
+            if (!string.IsNullOrEmpty(xsdNCName) && !XmlConvert.IsStartNCNameChar(xsdNCName[0]))
+                xsdNCName = $"ANON{xsdNCName}";
+
             try
             {
                 RDFTypedLiteral xsdNCNameLiteral = new RDFTypedLiteral(xsdNCName, RDFModelEnums.RDFDatatypes.XSD_NCNAME);
