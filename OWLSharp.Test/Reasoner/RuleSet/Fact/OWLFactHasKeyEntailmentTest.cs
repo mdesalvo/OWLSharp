@@ -195,5 +195,35 @@ public class OWLFactHasKeyEntailmentTest
                                           && string.Equals(inf.IndividualExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Glen")
                                           && string.Equals(inf.IndividualExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Glener")));
     }
+
+    [TestMethod]
+    public void ShouldEntailDataHasKeyOnThingCase()
+    {
+        //The key is given to owl:Thing, so it binds the individuals even though no class assertion names them
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLDataProperty(new RDFResource("http://example.org/hasSSN"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/Peter"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")))
+            ],
+            KeyAxioms = [
+                new OWLHasKey(new OWLClass(RDFVocabulary.OWL.THING), [ new OWLDataProperty(new RDFResource("http://example.org/hasSSN")) ])
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("http://example.org/hasSSN")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/Peter")), new OWLLiteral(new RDFPlainLiteral("123-45-6789"))),
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("http://example.org/hasSSN")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")), new OWLLiteral(new RDFPlainLiteral("123-45-6789")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology);
+
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences[0].Axiom.IsInference);
+        Assert.IsTrue(inferences[0].Axiom is OWLSameIndividual inf
+                      && inf.IndividualExpressions.Any(iex => iex.GetIRI().Equals(new RDFResource("http://example.org/Peter")))
+                      && inf.IndividualExpressions.Any(iex => iex.GetIRI().Equals(new RDFResource("http://example.org/Peter_Griffin"))));
+    }
     #endregion
 }

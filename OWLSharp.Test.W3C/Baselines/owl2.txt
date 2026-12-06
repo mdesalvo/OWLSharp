@@ -16,7 +16,6 @@
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
 #   E1 cls-hv1 on a ClassAssertion of a HasValue restriction, #149
-#   E2 GetIndividualsOf(owl:Thing), #150
 #   E3 scm-eqc2, #151
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
@@ -138,7 +137,6 @@ consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogi
 inconsistency http://owl.semanticweb.org/id/Functionality-2Dclash E1 FactHasValueEntailment does not apply cls-hv1 to a ClassAssertion of the HasValue restriction (#149)
 inconsistency http://owl.semanticweb.org/id/Inconsistent-2Dinteger-2Dfiller E1 FactHasValueEntailment does not apply cls-hv1 to a ClassAssertion of the HasValue restriction (#149)
 inconsistency http://owl.semanticweb.org/id/String-2Dinteger-2Dclash E1 FactHasValueEntailment does not apply cls-hv1 to a ClassAssertion of the HasValue restriction (#149)
-inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D002 E2 GetIndividualsOf(owl:Thing) does not give every individual (#150)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DNothing-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
@@ -220,7 +218,6 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlo
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D001 E2 GetIndividualsOf(owl:Thing) does not give every individual (#150)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 E3 scm-eqc2 is claimed but never applied (#151)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)

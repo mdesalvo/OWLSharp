@@ -139,10 +139,24 @@ namespace OWLSharp.Ontology
             List<OWLObjectPropertyAssertion> objectPropertyAssertions = GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>(ontology);
             List<OWLDataPropertyAssertion> dataPropertyAssertions = GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(ontology);
 
+            //Every individual of the ontology, gathered at the first visit of owl:Thing: a query never reaching owl:Thing does not pay for it
+            List<OWLIndividualExpression> ontologyIndividuals = null;
+
             #region Utilities
             List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<long, List<OWLIndividualExpression>> visitContext)
             {
                 RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
+
+                //Direct Semantics 2.2: the extension of owl:Thing is the whole object domain, so every individual of the ontology
+                //is a member and no assertion, subclass or equivalent class can add to it. It answers ahead of the visit context:
+                //visiting nothing further, owl:Thing can close no cycle
+                if (visitingClsExprIRI.Equals(RDFVocabulary.OWL.THING))
+                {
+                    //owl:Thing can be reached from several branches of one query, the individuals are gathered at the first of them
+                    if (ontologyIndividuals == null)
+                        ontologyIndividuals = GetIndividuals(ontology);
+                    return ontologyIndividuals;
+                }
 
                 #region VisitContext
                 if (visitContext.TryGetValue(visitingClsExprIRI.PatternMemberID, out List<OWLIndividualExpression> visitingClsExprIndividuals))
@@ -162,8 +176,9 @@ namespace OWLSharp.Ontology
                 //(Profiles 4.3, Tables 6 and 7) derive the members of CE1 and then those of CE2.
                 foreach (OWLClassExpression subClsExpr in ontology.GetSubClassesOf(visitingClsExpr))
                 {
-                    //The anonymous subclass is visited like any other expression, which also includes the class assertions made on it
-                    if (!subClsExpr.IsClass)
+                    //The anonymous subclass is visited like any other expression, which also includes the class assertions made on it;
+                    //so is owl:Thing, whose members are every individual of the ontology and not only those asserted to it
+                    if (!subClsExpr.IsClass || subClsExpr.GetIRI().Equals(RDFVocabulary.OWL.THING))
                     {
                         foundVisitingClsExprIndividuals.AddRange(FindIndividualsOf(subClsExpr, visitContext));
                         continue;

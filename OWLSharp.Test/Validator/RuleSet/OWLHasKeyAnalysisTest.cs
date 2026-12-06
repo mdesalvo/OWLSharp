@@ -200,5 +200,34 @@ public class OWLHasKeyAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLHasKeyAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLHasKeyAnalysis.rulesugg)));
     }
+
+    [TestMethod]
+    public void ShouldAnalyzeDataHasKeyOnThingCase()
+    {
+        //The key is given to owl:Thing, so it binds the individuals even though no class assertion names them
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLDataProperty(new RDFResource("http://example.org/hasSSN"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/Peter"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")))
+            ],
+            KeyAxioms = [
+                new OWLHasKey(new OWLClass(RDFVocabulary.OWL.THING), [ new OWLDataProperty(new RDFResource("http://example.org/hasSSN")) ])
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("http://example.org/hasSSN")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/Peter")), new OWLLiteral(new RDFPlainLiteral("123-45-6789"))),
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("http://example.org/hasSSN")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")), new OWLLiteral(new RDFPlainLiteral("123-45-6789"))),
+                new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("http://example.org/Peter")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")) ])
+            ]
+        };
+        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology);
+
+        Assert.HasCount(1, issues);
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error));
+    }
     #endregion
 }

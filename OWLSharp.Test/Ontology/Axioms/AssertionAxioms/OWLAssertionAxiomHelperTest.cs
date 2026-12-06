@@ -1672,5 +1672,67 @@ public class OWLAssertionAxiomHelperTest
             Assert.IsTrue(individuals.Any(iex => iex is OWLNamedIndividual && iex.GetIRI().Equals(new RDFResource($"ex:{namedIndividual}"))), namedIndividual);
         Assert.IsTrue(individuals.Any(iex => iex is OWLAnonymousIndividual));
     }
+
+    [TestMethod]
+    public void ShouldGetIndividualsOfThingAsEveryIndividual()
+    {
+        //Neither individual has a class assertion: one is only declared, the other only has a data assertion
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/a")))
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("http://example.org/dp")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/b")), new OWLLiteral(new RDFPlainLiteral("1")))
+            ]
+        };
+
+        List<OWLIndividualExpression> individuals = ontology.GetIndividualsOf(new OWLClass(RDFVocabulary.OWL.THING));
+
+        Assert.HasCount(2, individuals);
+        Assert.IsTrue(individuals.Any(iex => iex.GetIRI().Equals(new RDFResource("http://example.org/a"))));
+        Assert.IsTrue(individuals.Any(iex => iex.GetIRI().Equals(new RDFResource("http://example.org/b"))));
+        Assert.IsTrue(ontology.CheckIsIndividualOf(new OWLClass(RDFVocabulary.OWL.THING), new OWLNamedIndividual(new RDFResource("http://example.org/a"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetIndividualsOfClassHavingThingAsSubclassOrEquivalent()
+    {
+        //owl:Thing below C and equivalent to D makes both of them hold every individual
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/a"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/b")))
+            ],
+            ClassAxioms = [
+                new OWLSubClassOf(new OWLClass(RDFVocabulary.OWL.THING), new OWLClass(new RDFResource("http://example.org/C"))),
+                new OWLEquivalentClasses([ new OWLClass(new RDFResource("http://example.org/D")), new OWLClass(RDFVocabulary.OWL.THING) ])
+            ]
+        };
+
+        Assert.HasCount(2, ontology.GetIndividualsOf(new OWLClass(new RDFResource("http://example.org/C"))));
+        Assert.HasCount(2, ontology.GetIndividualsOf(new OWLClass(new RDFResource("http://example.org/D"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetIndividualsOfSomeValuesFromThingWithUntypedFiller()
+    {
+        //The target of the assertion has no class assertion, yet as an individual it is a member of owl:Thing
+        OWLObjectProperty knows = new OWLObjectProperty(new RDFResource("http://example.org/knows"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(knows, new OWLNamedIndividual(new RDFResource("http://example.org/a")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/b")))
+            ]
+        };
+
+        List<OWLIndividualExpression> individuals = ontology.GetIndividualsOf(new OWLObjectSomeValuesFrom(knows, new OWLClass(RDFVocabulary.OWL.THING)));
+
+        Assert.HasCount(1, individuals);
+        Assert.IsTrue(individuals[0].GetIRI().Equals(new RDFResource("http://example.org/a")));
+    }
     #endregion
 }
