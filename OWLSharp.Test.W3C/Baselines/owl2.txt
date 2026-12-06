@@ -18,9 +18,10 @@
 #   E1 cls-hv1 on a ClassAssertion of a HasValue restriction, #149
 #   E2 GetIndividualsOf(owl:Thing), #150
 #   E3 scm-eqc2, #151
+#   E4 FactHasSelfEntailment on a ClassAssertion of an ObjectHasSelf restriction, #152
+#   E5 FactReflexiveObjectPropertyEntailment for every individual, #153
 #   S1 needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 #   S2 a form of conclusion that the reasoner does not materialize
-#   S3 an OWLSharp extension rule narrower than the semantics
 #   S4 scm-eqp2, not implemented and not claimed
 #   M1 the manifest contradicts the OWL 2 Profiles specification
 #   V1 a blank owl:oneOf without rdf:type owl:Class, to verify against Mapping Table 13
@@ -220,6 +221,8 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DmaxCardinality-2
 
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D001 E2 GetIndividualsOf(owl:Thing) does not give every individual (#150)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 E3 scm-eqc2 is claimed but never applied (#151)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D001 E4 FactHasSelfEntailment does not apply to a ClassAssertion of the ObjectHasSelf restriction (#152)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 E5 FactReflexiveObjectPropertyEntailment relates to itself only an individual asserted on the property (#153)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
@@ -261,8 +264,6 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinalit
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 S3 the OWLSharp extension rule is narrower than the semantics (FactHasSelfEntailment, FactReflexiveObjectPropertyEntailment)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D001 S3 the OWLSharp extension rule is narrower than the semantics (FactHasSelfEntailment, FactReflexiveObjectPropertyEntailment)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 S4 scm-eqp2 is not implemented (no rule claims it)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 T1 the check does not finish within the timeout
 positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
