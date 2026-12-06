@@ -2141,6 +2141,115 @@ public class OWLOntologyTest
     }
 
     [TestMethod]
+    public async Task ShouldNotReadObjectPropertyRangeOfUnionWithUnrecognisedMemberFromGraphAsync()
+    {
+        //Two properties ranging over a union: the second union lists vr:Cellar, which the graph never types as a class
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:Wine a owl:Class .
+            vr:Grape a owl:Class .
+            vr:madeFrom a owl:ObjectProperty ; rdfs:range [ a owl:Class ; owl:unionOf ( vr:Wine vr:Grape ) ] .
+            vr:storedIn a owl:ObjectProperty ; rdfs:range [ a owl:Class ; owl:unionOf ( vr:Wine vr:Cellar ) ] .
+            """)));
+
+        //The document loads: only the range over the union with the unrecognised member is left out
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        OWLObjectPropertyRange range = ontology.ObjectPropertyAxioms.OfType<OWLObjectPropertyRange>().Single();
+        Assert.IsTrue(range.ObjectPropertyExpression.GetIRI().Equals(new RDFResource("https://vallerosa.example/vocab#madeFrom"))
+                      && range.ClassExpression is OWLObjectUnionOf unionOf
+                      && unionOf.ClassExpressions.Count == 2);
+        Assert.HasCount(2, ontology.DeclarationAxioms.Where(declaration => declaration.Entity is OWLObjectProperty).ToList());
+    }
+
+    [TestMethod]
+    public async Task ShouldNotReadUnionWithFewerMembersThanTheDocumentListsFromGraphAsync()
+    {
+        //A union of 3 classes, one of which the graph never types as a class
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:Product a owl:Class ; rdfs:subClassOf [ a owl:Class ; owl:unionOf ( vr:Wine vr:Oil vr:Vinegar ) ] .
+            vr:Wine a owl:Class .
+            vr:Oil a owl:Class .
+            """)));
+
+        //A union of 2 classes would say something the document does not say: the axiom is left out
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsEmpty(ontology.ClassAxioms.OfType<OWLSubClassOf>().ToList());
+    }
+
+    [TestMethod]
+    public async Task ShouldNotReadIntersectionWithUnrecognisedMemberFromGraphAsync()
+    {
+        //An intersection of 2 classes, one of which the graph never types as a class
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:TuscanWine a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vr:Wine vr:TuscanProduct ) ] .
+            vr:Wine a owl:Class .
+            """)));
+
+        //The document loads without the equivalence
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsEmpty(ontology.ClassAxioms.OfType<OWLEquivalentClasses>().ToList());
+        Assert.HasCount(2, ontology.DeclarationAxioms.Where(declaration => declaration.Entity is OWLClass).ToList());
+    }
+
+    [TestMethod]
+    public async Task ShouldNotReadObjectOneOfWithLiteralMemberFromGraphAsync()
+    {
+        //An enumeration of individuals that lists a literal among them
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:Colour a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( vr:red "white" ) ] .
+            """)));
+
+        //The document loads without the equivalence
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsEmpty(ontology.ClassAxioms.OfType<OWLEquivalentClasses>().ToList());
+    }
+
+    [TestMethod]
+    public async Task ShouldNotReadDataRangesWithUnrecognisedMemberFromGraphAsync()
+    {
+        //A union listing xsd:gYear (outside the OWL2 datatype map) and an enumeration listing an IRI among its literals
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:vintage a owl:DatatypeProperty ; rdfs:range [ a owl:DataRange ; owl:unionOf ( xsd:integer xsd:gYear ) ] .
+            vr:colour a owl:DatatypeProperty ; rdfs:range [ a owl:DataRange ; owl:oneOf ( "red" vr:white ) ] .
+            vr:grade a owl:DatatypeProperty ; rdfs:range [ a owl:DataRange ; owl:intersectionOf ( xsd:integer vr:Grade ) ] .
+            """)));
+
+        //The document loads without the 3 ranges
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsEmpty(ontology.DataPropertyAxioms.OfType<OWLDataPropertyRange>().ToList());
+        Assert.HasCount(3, ontology.DeclarationAxioms.Where(declaration => declaration.Entity is OWLDataProperty).ToList());
+    }
+
+    [TestMethod]
     public async Task ShouldReadSameIndividualTowardsUntypedIRIFromGraphAsync()
     {
         //A grape linked to the DBpedia resource that describes it, which the local graph never types
