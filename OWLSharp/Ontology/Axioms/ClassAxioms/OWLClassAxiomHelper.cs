@@ -186,7 +186,7 @@ namespace OWLSharp.Ontology
         /// Checks for the existence of an OWLEquivalentClasses axiom directly or indirectly relating the given class expressions in the T-BOX of the given ontology
         /// </summary>
         public static bool CheckAreEquivalentClasses(this OWLOntology ontology, OWLClassExpression leftClassExpr, OWLClassExpression rightClassExpr)
-            => ontology != null && leftClassExpr != null && rightClassExpr != null && GetEquivalentClasses(ontology, leftClassExpr).Any(cex => cex.GetIRI().Equals(rightClassExpr.GetIRI()));
+            => ontology != null && leftClassExpr != null && rightClassExpr != null && GetEquivalentClasses(ontology, leftClassExpr).Any(cex => string.Equals(GetEquivalenceKey(cex), GetEquivalenceKey(rightClassExpr)));
 
         /// <summary>
         /// Enlists the class expressions which are directly or indirectly related as equivalent classes to the given class expression in the T-BOX of the given ontology
@@ -195,33 +195,44 @@ namespace OWLSharp.Ontology
         {
             #region Utilities
             //Facility for recursive traversal of the OWLEquivalentClasses relations
-            List<OWLClassExpression> FindEquivalentClasses(RDFResource classExprIRI, List<OWLEquivalentClasses> axioms, HashSet<long> visitContext)
+            List<OWLClassExpression> FindEquivalentClasses(string classExprKey, List<OWLEquivalentClasses> axioms, HashSet<string> visitContext)
             {
                 List<OWLClassExpression> foundEquivClassExprs = new List<OWLClassExpression>();
 
                 #region VisitContext
-                if (!visitContext.Add(classExprIRI.PatternMemberID))
+                if (!visitContext.Add(classExprKey))
                     return foundEquivClassExprs;
                 #endregion
 
                 #region Discovery
-                foreach (OWLEquivalentClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => cex.GetIRI().Equals(classExprIRI))))
+                foreach (OWLEquivalentClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), classExprKey))))
                     foundEquivClassExprs.AddRange(axiom.ClassExpressions);
 
                 //EquivalentClass(C1,C2) ^ EquivalentClass(C2,C3) -> EquivalentClass(C1,C3)
                 foreach (OWLClassExpression equivClassExpr in foundEquivClassExprs.ToList())
-                    foundEquivClassExprs.AddRange(FindEquivalentClasses(equivClassExpr.GetIRI(), axioms, visitContext));
+                    foundEquivClassExprs.AddRange(FindEquivalentClasses(GetEquivalenceKey(equivClassExpr), axioms, visitContext));
                 #endregion
 
-                foundEquivClassExprs.RemoveAll(res => res.GetIRI().Equals(classExprIRI));
-                return OWLExpressionHelper.RemoveDuplicates(foundEquivClassExprs);
+                //The given expression is not its own equivalent, while copies of one expression met through different axioms are the same equivalent
+                foundEquivClassExprs.RemoveAll(cex => string.Equals(GetEquivalenceKey(cex), classExprKey));
+                return foundEquivClassExprs.GroupBy(GetEquivalenceKey).Select(sameKeyExprs => sameKeyExprs.First()).ToList();
             }
             #endregion
 
             List<OWLClassExpression> equivClassExprs = new List<OWLClassExpression>();
             if (ontology != null && classExpr != null)
-                equivClassExprs.AddRange(FindEquivalentClasses(classExpr.GetIRI(), GetClassAxiomsOfType<OWLEquivalentClasses>(ontology), new HashSet<long>()));
+                equivClassExprs.AddRange(FindEquivalentClasses(GetEquivalenceKey(classExpr), GetClassAxiomsOfType<OWLEquivalentClasses>(ontology), new HashSet<string>()));
             return equivClassExprs;
+        }
+
+        /// <summary>
+        /// Gets the key under which equivalences meet the given class expression: its IRI if named, its structure if anonymous
+        /// </summary>
+        private static string GetEquivalenceKey(OWLClassExpression classExpr)
+        {
+            //An anonymous expression gets a fresh blank node every time it is read, so two equal restrictions are the same class only by structure (OWL2 Structural Specification, section 3.3)
+            RDFResource classExprIRI = classExpr.GetIRI();
+            return classExprIRI.IsBlank ? classExpr.GetXML() : classExprIRI.ToString();
         }
 
         /// <summary>

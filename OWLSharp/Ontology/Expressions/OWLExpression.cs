@@ -67,6 +67,12 @@ namespace OWLSharp.Ontology
         /// </summary>
         [XmlIgnore]
         internal RDFResource ExpressionIRI { get; set; }
+
+        /// <summary>
+        /// The OWL2/XML representation of the expression, which tells structurally equal expressions apart from different ones
+        /// </summary>
+        [XmlIgnore]
+        internal string ExpressionXML { get; set; }
         #endregion
 
         #region Ctors
@@ -80,6 +86,12 @@ namespace OWLSharp.Ontology
         /// </summary>
         public virtual RDFResource GetIRI()
             => ExpressionIRI;
+
+        /// <summary>
+        /// Gets the OWL2/XML representation of this expression, which identifies an anonymous expression by its structure instead of by its blank node
+        /// </summary>
+        public string GetXML()
+            => ExpressionXML ?? (ExpressionXML = OWLSerializer.SerializeObject(this));
 
         /// <summary>
         /// Gets the SWRL representation of this expression

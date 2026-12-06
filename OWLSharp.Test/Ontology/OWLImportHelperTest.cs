@@ -74,7 +74,8 @@ public class OWLImportHelperTest
         Assert.HasCount(3, ontology.Imports);
         Assert.HasCount(763, ontology.AnnotationAxioms);
         Assert.IsTrue(ontology.AnnotationAxioms.TrueForAll(ax => ax.IsImport));
-        Assert.HasCount(86, ontology.ClassAxioms);
+        //OWL-Time describes time:TemporalEntity directly with owl:unionOf, which is read as an equivalence of the class (OWL2 Mapping to RDF Graphs, Table 18)
+        Assert.HasCount(87, ontology.ClassAxioms);
         Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
         Assert.HasCount(238, ontology.DeclarationAxioms);
         Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));

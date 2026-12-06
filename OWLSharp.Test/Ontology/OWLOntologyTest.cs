@@ -4417,6 +4417,135 @@ public class OWLOntologyTest
     }
 
     [TestMethod]
+    public async Task ShouldReadNamedClassDescriptionsOfOWL1DLFromGraphAsync()
+    {
+        //An OWL 1 DL graph describes named classes directly with owl:oneOf, owl:unionOf, owl:intersectionOf and owl:complementOf
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix ex: <http://example.org/> .
+            <http://example.org/ontology> a owl:Ontology .
+            ex:A a owl:Class . ex:B a owl:Class . ex:Wine a owl:Class .
+            ex:Primary a owl:Class ; owl:oneOf ( ex:red ex:white ) .
+            ex:AorB a owl:Class ; owl:unionOf ( ex:A ex:B ) ; rdfs:subClassOf ex:Wine .
+            ex:AandB a owl:Class ; owl:intersectionOf ( ex:A ex:B ) .
+            ex:NotA a owl:Class ; owl:complementOf ex:A .
+            ex:wine1 a ex:AorB .
+            """)));
+
+        //Each description gives an equivalence, while the named class keeps standing for itself in the other axioms
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        List<OWLEquivalentClasses> equivalences = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
+        Assert.HasCount(4, equivalences);
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/Primary"))
+                                             && eq.ClassExpressions[1] is OWLObjectOneOf oneOf && oneOf.IndividualExpressions.Count == 2));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/AorB"))
+                                             && eq.ClassExpressions[1] is OWLObjectUnionOf unionOf && unionOf.ClassExpressions.Count == 2));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/AandB"))
+                                             && eq.ClassExpressions[1] is OWLObjectIntersectionOf intersectionOf && intersectionOf.ClassExpressions.Count == 2));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/NotA"))
+                                             && eq.ClassExpressions[1] is OWLObjectComplementOf complementOf
+                                             && complementOf.ClassExpression.GetIRI().Equals(new RDFResource("http://example.org/A"))));
+        Assert.IsTrue(ontology.GetClassAxiomsOfType<OWLSubClassOf>().Single().SubClassExpression is OWLClass subClass
+                      && subClass.GetIRI().Equals(new RDFResource("http://example.org/AorB")));
+        Assert.IsTrue(ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Single().ClassExpression is OWLClass assertedClass
+                      && assertedClass.GetIRI().Equals(new RDFResource("http://example.org/AorB")));
+    }
+
+    [TestMethod]
+    public async Task ShouldReadNamedClassDescriptionsOfOWL1DLWithEmptyAndSingletonListsFromGraphAsync()
+    {
+        //Empty and one-member lists, which an OWL 2 class expression cannot hold
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix ex: <http://example.org/> .
+            <http://example.org/ontology> a owl:Ontology .
+            ex:A a owl:Class .
+            ex:NoUnion a owl:Class ; owl:unionOf () .
+            ex:NoIntersection a owl:Class ; owl:intersectionOf () .
+            ex:NoOneOf a owl:Class ; owl:oneOf () .
+            ex:OnlyA a owl:Class ; owl:unionOf ( ex:A ) .
+            ex:AlsoA a owl:Class ; owl:intersectionOf ( ex:A ex:A ) .
+            """)));
+
+        //The empty union and enumeration are owl:Nothing, the empty intersection owl:Thing and a single member the class itself
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        List<OWLEquivalentClasses> equivalences = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
+        Assert.HasCount(5, equivalences);
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/NoUnion"))
+                                             && eq.ClassExpressions[1].GetIRI().Equals(RDFVocabulary.OWL.NOTHING)));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/NoIntersection"))
+                                             && eq.ClassExpressions[1].GetIRI().Equals(RDFVocabulary.OWL.THING)));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/NoOneOf"))
+                                             && eq.ClassExpressions[1].GetIRI().Equals(RDFVocabulary.OWL.NOTHING)));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/OnlyA"))
+                                             && eq.ClassExpressions[1].GetIRI().Equals(new RDFResource("http://example.org/A"))));
+        Assert.IsTrue(equivalences.Any(eq => eq.ClassExpressions[0].GetIRI().Equals(new RDFResource("http://example.org/AlsoA"))
+                                             && eq.ClassExpressions[1].GetIRI().Equals(new RDFResource("http://example.org/A"))));
+    }
+
+    [TestMethod]
+    public async Task ShouldReadAnonymousClassDescriptionsOfOWL1DLWithEmptyAndSingletonListsFromGraphAsync()
+    {
+        //Anonymous classes made of empty and one-member lists, which an OWL 2 class expression cannot hold
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix ex: <http://example.org/> .
+            <http://example.org/ontology> a owl:Ontology .
+            ex:A a owl:Class . ex:B a owl:Class . ex:C a owl:Class . ex:D a owl:Class . ex:E a owl:Class .
+            ex:A rdfs:subClassOf [ a owl:Class ; owl:intersectionOf ( ex:E ) ] .
+            ex:B rdfs:subClassOf [ a owl:Class ; owl:unionOf ( ex:E ) ] .
+            ex:C rdfs:subClassOf [ a owl:Class ; owl:unionOf () ] .
+            ex:D rdfs:subClassOf [ a owl:Class ; owl:intersectionOf () ] .
+            ex:E rdfs:subClassOf [ a owl:Class ; owl:oneOf () ] .
+            """)));
+
+        //A single member stands for itself, the empty union and enumeration for owl:Nothing and the empty intersection for owl:Thing
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        List<OWLSubClassOf> subClassOfs = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
+        Assert.HasCount(5, subClassOfs);
+        Assert.IsTrue(subClassOfs.Any(sc => sc.SubClassExpression.GetIRI().Equals(new RDFResource("http://example.org/A"))
+                                            && sc.SuperClassExpression.GetIRI().Equals(new RDFResource("http://example.org/E"))));
+        Assert.IsTrue(subClassOfs.Any(sc => sc.SubClassExpression.GetIRI().Equals(new RDFResource("http://example.org/B"))
+                                            && sc.SuperClassExpression.GetIRI().Equals(new RDFResource("http://example.org/E"))));
+        Assert.IsTrue(subClassOfs.Any(sc => sc.SubClassExpression.GetIRI().Equals(new RDFResource("http://example.org/C"))
+                                            && sc.SuperClassExpression.GetIRI().Equals(RDFVocabulary.OWL.NOTHING)));
+        Assert.IsTrue(subClassOfs.Any(sc => sc.SubClassExpression.GetIRI().Equals(new RDFResource("http://example.org/D"))
+                                            && sc.SuperClassExpression.GetIRI().Equals(RDFVocabulary.OWL.THING)));
+        Assert.IsTrue(subClassOfs.Any(sc => sc.SubClassExpression.GetIRI().Equals(new RDFResource("http://example.org/E"))
+                                            && sc.SuperClassExpression.GetIRI().Equals(RDFVocabulary.OWL.NOTHING)));
+    }
+
+    [TestMethod]
+    public async Task ShouldNotReadUnreadableNamedClassDescriptionsOfOWL1DLFromGraphAsync()
+    {
+        //A literal among the members, an undeclared operand and an undeclared described IRI
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix ex: <http://example.org/> .
+            <http://example.org/ontology> a owl:Ontology .
+            ex:A a owl:Class . ex:B a owl:Class .
+            ex:Mixed a owl:Class ; owl:unionOf ( ex:A "red" ) .
+            ex:Listed a owl:Class ; owl:oneOf ( ex:red "white" ) .
+            ex:NotUnknown a owl:Class ; owl:complementOf ex:Unknown .
+            ex:Undeclared owl:intersectionOf ( ex:A ex:B ) .
+            """)));
+
+        //None of them is a description the mapping can read, so none gives an axiom
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsEmpty(ontology.GetClassAxiomsOfType<OWLEquivalentClasses>());
+    }
+
+    [TestMethod]
     public async Task ShouldReadDisjointClassesFromGraphAsync()
     {
         OWLOntology ontology = new OWLOntology(new Uri("ex:ont"), new Uri("ex:ont/v1"));

@@ -18,6 +18,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OWLSharp.Test.Ontology;
 
@@ -313,6 +314,27 @@ public class OWLClassAxiomHelperTest
         Assert.IsEmpty(ontology.GetSuperClassesOf(new OWLClass(new RDFResource("ex:Cls7"))));
         Assert.IsEmpty(ontology.GetSuperClassesOf(null));
         Assert.IsEmpty((null as OWLOntology).GetSuperClassesOf(new OWLClass(new RDFResource("ex:Cls1"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetEquivalentClassesThroughStructurallyEqualAnonymousExpressions()
+    {
+        //Two classes made equivalent to two distinct copies of the same restriction, as a reader builds them from two blank nodes
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLEquivalentClasses([ new OWLClass(new RDFResource("ex:Cls1")), new OWLObjectExactCardinality(new OWLObjectProperty(new RDFResource("ex:p")), 1) ]),
+                new OWLEquivalentClasses([ new OWLClass(new RDFResource("ex:Cls2")), new OWLObjectExactCardinality(new OWLObjectProperty(new RDFResource("ex:p")), 1) ])
+            ]
+        };
+
+        //The copies are one class expression, so the two classes meet through it and the restriction counts once
+        List<OWLClassExpression> equivalentClassesOfCls1 = ontology.GetEquivalentClasses(new OWLClass(new RDFResource("ex:Cls1")));
+        Assert.HasCount(2, equivalentClassesOfCls1);
+        Assert.IsTrue(equivalentClassesOfCls1.Any(cex => cex is OWLObjectExactCardinality));
+        Assert.IsTrue(ontology.CheckAreEquivalentClasses(new OWLClass(new RDFResource("ex:Cls1")), new OWLClass(new RDFResource("ex:Cls2"))));
+        Assert.IsTrue(ontology.CheckAreEquivalentClasses(new OWLClass(new RDFResource("ex:Cls2")), new OWLObjectExactCardinality(new OWLObjectProperty(new RDFResource("ex:p")), 1)));
+        Assert.IsFalse(ontology.CheckAreEquivalentClasses(new OWLClass(new RDFResource("ex:Cls2")), new OWLObjectExactCardinality(new OWLObjectProperty(new RDFResource("ex:p")), 2)));
     }
 
     [TestMethod]

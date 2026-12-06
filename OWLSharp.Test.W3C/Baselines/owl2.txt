@@ -11,7 +11,6 @@
 #   R3 rdf:XMLLiteral with several elements, mdesalvo/RDFSharp#469
 #   R4 namespace prefix declared through a DTD entity, mdesalvo/RDFSharp#470
 #   L1 owl:Thing and owl:Nothing in the RDF import, #147
-#   L2 Mapping Table 18 in the RDF import, #148
 #   L3 no owl:Ontology header, by design
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
@@ -53,15 +52,6 @@ profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D0
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D204 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D302-2DDirect L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Dinvalid-2Doneof L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Dinvalid-2Dunionof L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D003 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D003 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 profile http://owl.semanticweb.org/id/Functionality-2Dclash M1 the manifest contradicts the OWL 2 Profiles specification
 profile http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 M1 the manifest contradicts the OWL 2 Profiles specification
@@ -215,7 +205,6 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlo
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 E3 scm-eqc2 is claimed but never applied (#151)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDataQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
@@ -228,6 +217,7 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitive
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
 positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Difp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
@@ -240,6 +230,8 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescriptio
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D667 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 S2 the reasoner does not materialize this form of conclusion

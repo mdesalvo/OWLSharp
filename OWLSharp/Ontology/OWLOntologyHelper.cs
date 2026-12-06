@@ -857,6 +857,7 @@ namespace OWLSharp.Ontology
                     }
                     void LoadEquivalentClasses(OWLOntology ont, RDFGraph annAxiomsGraph)
                     {
+                        //Load axioms built with owl:equivalentClass
                         foreach (RDFTriple equivClassTriple in graph.SelectTriples(p: RDFVocabulary.OWL.EQUIVALENT_CLASS))
                         {
                             LoadClassExpression(ont, (RDFResource)equivClassTriple.Subject, out OWLClassExpression leftCLex);
@@ -872,6 +873,86 @@ namespace OWLSharp.Ontology
                                 ont.ClassAxioms.Add(equivalentClasses);
                             }
                         }
+
+                        //Load axioms of OWL 1 DL graphs, which describe a named class directly with owl:unionOf, owl:intersectionOf, owl:complementOf
+                        //or owl:oneOf: the description is an equivalent of the class (OWL2 Mapping to RDF Graphs, Table 18)
+                        RDFResource[] descriptionPredicates = {
+                            RDFVocabulary.OWL.UNION_OF, RDFVocabulary.OWL.INTERSECTION_OF, RDFVocabulary.OWL.COMPLEMENT_OF, RDFVocabulary.OWL.ONE_OF };
+                        foreach (RDFResource descriptionPredicate in descriptionPredicates)
+                            foreach (RDFTriple descriptionTriple in graph[p: descriptionPredicate].Where(t => !((RDFResource)t.Subject).IsBlank && t.Object is RDFResource))
+                            {
+                                //Only a declared class has a description to read: the rows ask CE(*:x) to be defined, which leaves out named datatypes
+                                LoadClassExpression(ont, (RDFResource)descriptionTriple.Subject, out OWLClassExpression describedCLEX);
+                                if (!(describedCLEX is OWLClass))
+                                    continue;
+
+                                //The description stays null when it cannot be read, so that a half-read list gives no axiom instead of a weaker one
+                                OWLClassExpression descriptionCLEX = null;
+                                RDFResource descriptionObject = (RDFResource)descriptionTriple.Object;
+                                if (descriptionPredicate.Equals(RDFVocabulary.OWL.COMPLEMENT_OF))
+                                {
+                                    //The complement needs its operand to be a class expression
+                                    LoadClassExpression(ont, descriptionObject, out OWLClassExpression complementedCLEX);
+                                    if (complementedCLEX != null)
+                                        descriptionCLEX = new OWLObjectComplementOf(complementedCLEX);
+                                }
+                                else if (descriptionPredicate.Equals(RDFVocabulary.OWL.ONE_OF))
+                                {
+                                    //A literal is not an individual: it leaves the whole enumeration unread
+                                    List<RDFPatternMember> oneOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, descriptionObject, RDFModelEnums.RDFTripleFlavors.SPO).Items;
+                                    if (oneOfMembers.TrueForAll(oneOfMember => oneOfMember is RDFResource))
+                                    {
+                                        List<OWLIndividualExpression> oneOfIndividuals = new List<OWLIndividualExpression>();
+                                        foreach (RDFResource oneOfMember in oneOfMembers.Cast<RDFResource>())
+                                        {
+                                            LoadIndividualExpression(ont, oneOfMember, out OWLIndividualExpression idvExp);
+                                            oneOfIndividuals.Add(idvExp);
+                                        }
+                                        //An enumeration of no individuals is empty, so the class is owl:Nothing
+                                        descriptionCLEX = oneOfIndividuals.Count == 0 ? RDFVocabulary.OWL.NOTHING.ToEntity<OWLClass>()
+                                                                                      : (OWLClassExpression)new OWLObjectOneOf(oneOfIndividuals);
+                                    }
+                                }
+                                else
+                                {
+                                    //Every member must be a class expression, else the whole union or intersection is left unread
+                                    bool isUnion = descriptionPredicate.Equals(RDFVocabulary.OWL.UNION_OF);
+                                    List<OWLClassExpression> memberCLEXs = new List<OWLClassExpression>();
+                                    foreach (RDFPatternMember listMember in RDFModelUtilities.DeserializeCollectionFromGraph(graph, descriptionObject, RDFModelEnums.RDFTripleFlavors.SPO).Items)
+                                    {
+                                        OWLClassExpression memberCLEX = null;
+                                        if (listMember is RDFResource listMemberIRI)
+                                            LoadClassExpression(ont, listMemberIRI, out memberCLEX);
+                                        if (memberCLEX == null)
+                                        {
+                                            memberCLEXs = null;
+                                            break;
+                                        }
+                                        memberCLEXs.Add(memberCLEX);
+                                    }
+
+                                    //The empty union is owl:Nothing and the empty intersection owl:Thing; a single member is the class itself
+                                    //(the list is read without repetitions, so a member repeated alone counts once)
+                                    if (memberCLEXs?.Count == 0)
+                                        descriptionCLEX = (isUnion ? RDFVocabulary.OWL.NOTHING : RDFVocabulary.OWL.THING).ToEntity<OWLClass>();
+                                    else if (memberCLEXs?.Count == 1)
+                                        descriptionCLEX = memberCLEXs[0];
+                                    else if (memberCLEXs != null)
+                                        descriptionCLEX = isUnion ? new OWLObjectUnionOf(memberCLEXs)
+                                                                  : (OWLClassExpression)new OWLObjectIntersectionOf(memberCLEXs);
+                                }
+
+                                //The equivalence carries the annotations that an owl:Axiom gives to the description triple
+                                if (descriptionCLEX != null)
+                                {
+                                    OWLEquivalentClasses equivalentClasses = new OWLEquivalentClasses {
+                                        ClassExpressions = new List<OWLClassExpression> { describedCLEX, descriptionCLEX } };
+
+                                    LoadAxiomAnnotations(ont, descriptionTriple, equivalentClasses, annAxiomsGraph);
+
+                                    ont.ClassAxioms.Add(equivalentClasses);
+                                }
+                            }
                     }
                     void LoadDisjointClasses(OWLOntology ont, RDFGraph annAxiomsGraph)
                     {
@@ -2047,6 +2128,13 @@ namespace OWLSharp.Ontology
                             || clsGraph.SelectTriples(p: RDFVocabulary.RDF.TYPE, o: RDFVocabulary.RDFS.CLASS).Count > 0
                             || clsGraph.SelectTriples(p: RDFVocabulary.RDF.TYPE, o: RDFVocabulary.OWL.DEPRECATED_CLASS).Count > 0)
                         {
+                            //CLASS
+                            if (!clsIRI.IsBlank)
+                            {
+                                clex = clsIRI.ToEntity<OWLClass>();
+                                return;
+                            }
+
                             //COMPOSITE
                             if (clsGraph.SelectTriples(p: RDFVocabulary.OWL.UNION_OF).Count > 0
                                 || clsGraph.SelectTriples(p: RDFVocabulary.OWL.INTERSECTION_OF).Count > 0
@@ -2093,9 +2181,24 @@ namespace OWLSharp.Ontology
                                 #endregion
                             }
 
-                            //CLASS (FALLBACK)
-                            if (!clsIRI.IsBlank)
-                                clex = clsIRI.ToEntity<OWLClass>();
+                            //COMPATIBILITY WITH OWL 1 DL: an empty enumeration and a union or intersection of no member or of a single one have no
+                            //OWL 2 expression of their own, so they stand for owl:Nothing, owl:Thing or that member (OWL2 Mapping to RDF Graphs, Table 15)
+                            RDFTriple shortListTriple = clsGraph.SelectTriples(p: RDFVocabulary.OWL.UNION_OF).FirstOrDefault()
+                                                         ?? clsGraph.SelectTriples(p: RDFVocabulary.OWL.INTERSECTION_OF).FirstOrDefault()
+                                                         ?? clsGraph.SelectTriples(p: RDFVocabulary.OWL.ONE_OF).FirstOrDefault();
+                            if (shortListTriple?.Object is RDFResource shortList)
+                            {
+                                //The list is read without repetitions, so a member repeated alone counts once
+                                List<RDFPatternMember> shortListMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, shortList, RDFModelEnums.RDFTripleFlavors.SPO).Items;
+                                bool isIntersection = shortListTriple.Predicate.Equals(RDFVocabulary.OWL.INTERSECTION_OF);
+
+                                //The empty intersection holds every individual, the empty union and enumeration none
+                                if (shortListMembers.Count == 0)
+                                    clex = (isIntersection ? RDFVocabulary.OWL.THING : RDFVocabulary.OWL.NOTHING).ToEntity<OWLClass>();
+                                //A single member is the expression itself, while an enumeration of one individual is already an ObjectOneOf
+                                else if (shortListMembers.Count == 1 && !shortListTriple.Predicate.Equals(RDFVocabulary.OWL.ONE_OF) && shortListMembers[0] is RDFResource shortListMember)
+                                    LoadClassExpression(ont, shortListMember, out clex);
+                            }
                         }
                         #endregion
                     }
