@@ -168,14 +168,83 @@ public class OWL2Test
         // A positive test states its conclusion and a negative one the ontology that must not follow
         W3COntologyDocument conclusionDocument = SelectDocument(testCase, expectsEntailment ? testCase.Conclusions : testCase.NonConclusions);
         OWLOntology conclusion = await LoadOntologyAsync(conclusionDocument);
-        List<string> missingAxioms = LogicalAxioms(conclusion).Select(AxiomKey).Where(axiomKey => !premiseAxiomKeys.Contains(axiomKey)).ToList();
+        List<OWLAxiom> missingAxioms = LogicalAxioms(conclusion).Where(axiom => !premiseAxiomKeys.Contains(AxiomKey(axiom))).ToList();
+
+        // The reasoner writes only some forms of the axioms it knows to follow: an assertion it did not write is still entailed
+        // when the premise cannot hold together with its negation, which the validator finds as an inconsistency
+        if (isConsistent)
+        {
+            List<OWLAxiom> refutedAxioms = new List<OWLAxiom>();
+            foreach (OWLAxiom missingAxiom in missingAxioms)
+                if (await IsEntailedByRefutationAsync(testCase, missingAxiom))
+                    refutedAxioms.Add(missingAxiom);
+            missingAxioms.RemoveAll(refutedAxioms.Contains);
+        }
 
         // An inconsistent ontology entails every axiom: the conclusion follows when all of its axioms were found or when the premise has a contradiction
         bool isEntailed = missingAxioms.Count == 0 || !isConsistent;
         return isEntailed == expectsEntailment ? null
-            : expectsEntailment ? $"{missingAxioms.Count} axiom(s) of the conclusion not entailed: {missingAxioms.First()}"
+            : expectsEntailment ? $"{missingAxioms.Count} axiom(s) of the conclusion not entailed: {AxiomKey(missingAxioms.First())}"
             : isConsistent ? "Every axiom of the non-conclusion is entailed."
             : "The validator reports an inconsistency, so the non-conclusion would follow.";
+    }
+
+    /// <summary>
+    /// Tells whether the premise entails the given assertion because it becomes inconsistent with every negation of the assertion.
+    /// </summary>
+    private static async Task<bool> IsEntailedByRefutationAsync(W3CTestCase testCase, OWLAxiom assertion)
+    {
+        // Each group of axioms negates the assertion as a whole: an n-ary assertion holds when every pair of its members does
+        List<List<OWLAxiom>> negations = Negations(assertion);
+        if (negations == null)
+            return false;
+
+        // The assertion follows only when the premise refutes every negation, each tried on a fresh copy of the premise
+        foreach (List<OWLAxiom> negation in negations)
+        {
+            OWLOntology premise = await LoadPremiseAsync(testCase);
+            premise.AssertionAxioms.AddRange(negation.Cast<OWLAssertionAxiom>());
+            if (await ReasonAndValidateAsync(premise))
+                return false;
+        }
+        return true;
+
+        #region Utilities
+        // Gives the negations of an assertion on named individuals, null for any other axiom: an anonymous individual of a conclusion
+        // stands for some individual, so negating it as if it were a known one would refute the wrong statement
+        static List<List<OWLAxiom>> Negations(OWLAxiom axiom)
+        {
+            switch (axiom)
+            {
+                //A class assertion is negated by the complement of its class, a double complement being the class itself
+                case OWLClassAssertion { IndividualExpression: OWLNamedIndividual individual } classAssertion:
+                    return [[ new OWLClassAssertion(classAssertion.ClassExpression is OWLObjectComplementOf complementOf
+                                                        ? complementOf.ClassExpression : new OWLObjectComplementOf(classAssertion.ClassExpression), individual) ]];
+
+                //An object property assertion is negated by the negative assertion on the same individuals
+                case OWLObjectPropertyAssertion { SourceIndividualExpression: OWLNamedIndividual, TargetIndividualExpression: OWLNamedIndividual } objectAssertion:
+                    return [[ new OWLNegativeObjectPropertyAssertion(objectAssertion.ObjectPropertyExpression, objectAssertion.SourceIndividualExpression, objectAssertion.TargetIndividualExpression) ]];
+
+                //A data property assertion is negated by the negative assertion on the same individual and value
+                case OWLDataPropertyAssertion { IndividualExpression: OWLNamedIndividual individual } dataAssertion:
+                    return [[ new OWLNegativeDataPropertyAssertion(dataAssertion.DataProperty, individual, dataAssertion.Literal) ]];
+
+                //Sameness and difference negate each other: each pair of members is refuted on its own
+                case OWLSameIndividual sameIndividual when sameIndividual.IndividualExpressions.All(member => member is OWLNamedIndividual):
+                    return Pairs(sameIndividual.IndividualExpressions).Select(pair => new List<OWLAxiom> { new OWLDifferentIndividuals(pair) }).ToList();
+                case OWLDifferentIndividuals differentIndividuals when differentIndividuals.IndividualExpressions.All(member => member is OWLNamedIndividual):
+                    return Pairs(differentIndividuals.IndividualExpressions).Select(pair => new List<OWLAxiom> { new OWLSameIndividual(pair) }).ToList();
+
+                //A schema axiom has no assertion that negates it
+                default:
+                    return null;
+            }
+        }
+
+        // Gives every pair of distinct members of an n-ary assertion
+        static IEnumerable<List<OWLIndividualExpression>> Pairs(List<OWLIndividualExpression> members)
+            => members.SelectMany((first, firstIndex) => members.Skip(firstIndex + 1).Select(second => new List<OWLIndividualExpression> { first, second }));
+        #endregion
     }
     #endregion
 

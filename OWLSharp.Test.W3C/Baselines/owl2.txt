@@ -3,7 +3,7 @@
 # A line starting with "#" is a comment and blank lines are ignored.
 # A listed check that fails is reported as inconclusive; a listed check that passes fails the run until the line is removed; a line matching no check fails the run as stale.
 #
-# Codes: K checks are not run. R, L, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (L, P, E), with its issue.
+# Codes: K checks are not run. R, L, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (L, P, E), with its issue; N checks wait for an OWLSharp enhancement.
 # S checks are out of the reach of OWLSharp, M and V checks depend on the manifest, X and T checks on the runner.
 #   K2 the reasoner outlasts the timeout and can bring the test host down
 #   R1 relative IRIs of RDF/XML, mdesalvo/RDFSharp#467
@@ -20,9 +20,14 @@
 #   E3 scm-eqc2, #151
 #   E4 FactHasSelfEntailment on a ClassAssertion of an ObjectHasSelf restriction, #152
 #   E5 FactReflexiveObjectPropertyEntailment for every individual, #153
+#   E6 max cardinality on a ClassAssertion of the restriction itself, #154
+#   E7 SameIndividual and DifferentIndividuals rules on undeclared individuals, #160
+#   N1 scm-eqp2, #155
+#   N2 top and bottom properties inside asserted class expressions, #156
+#   N3 referenced min cardinalities from counted fillers, #157
+#   N4 equivalent forms of transitivity, symmetry, domain and range, #158
 #   S1 needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 #   S2 a form of conclusion that the reasoner does not materialize
-#   S4 scm-eqp2, not implemented and not claimed
 #   M1 the manifest contradicts the OWL 2 Profiles specification
 #   V1 a blank owl:oneOf without rdf:type owl:Class, to verify against Mapping Table 13
 #   X1 an anonymous individual of the conclusion is an existential variable
@@ -138,10 +143,14 @@ inconsistency http://owl.semanticweb.org/id/Functionality-2Dclash E1 FactHasValu
 inconsistency http://owl.semanticweb.org/id/Inconsistent-2Dinteger-2Dfiller E1 FactHasValueEntailment does not apply cls-hv1 to a ClassAssertion of the HasValue restriction (#149)
 inconsistency http://owl.semanticweb.org/id/String-2Dinteger-2Dclash E1 FactHasValueEntailment does not apply cls-hv1 to a ClassAssertion of the HasValue restriction (#149)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D002 E2 GetIndividualsOf(owl:Thing) does not give every individual (#150)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DmaxCardinality-2D001 E6 the max cardinality rules and checks ignore a ClassAssertion of the restriction itself (#154)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DNothing-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
+inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomDataProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
+inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
+inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D203 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
 inconsistency http://owl.semanticweb.org/id/Contradicting-2Ddatatype-2Drestrictions S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/Contradicting-2DdateTime-2Drestrictions S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
@@ -153,10 +162,7 @@ inconsistency http://owl.semanticweb.org/id/Inconsistent-2Dbyte-2Dfiller S1 beyo
 inconsistency http://owl.semanticweb.org/id/Inconsistent-2Ddisjoint-2Ddataproperties S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/Inconsistent_datatypes S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/Minus-2Dinf-2Dnot-2Dowlreal S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomDataProperty-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DRational-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/One_equals_two S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI4.5-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
@@ -217,23 +223,33 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlo
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D644 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DmaxCardinality-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D001 E2 GetIndividualsOf(owl:Thing) does not give every individual (#150)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 E3 scm-eqc2 is claimed but never applied (#151)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D001 E4 FactHasSelfEntailment does not apply to a ClassAssertion of the ObjectHasSelf restriction (#152)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 E5 FactReflexiveObjectPropertyEntailment relates to itself only an individual asserted on the property (#153)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D002 E6 the max cardinality rules and checks ignore a ClassAssertion of the restriction itself (#154)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointDataProperties-2D002 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointObjectProperties-2D001 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointObjectProperties-2D002 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDataQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
+positive-entailment http://owl.semanticweb.org/id/Chain2trans N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D003 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D004 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
 positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Difp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
 positive-entailment http://owl.semanticweb.org/id/Consistent-2Dbut-2Dall-2Dunsat S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDataQCR-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
@@ -242,29 +258,16 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescriptio
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/Chain2trans S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/DisjointClasses-2D001 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/DisjointClasses-2D003 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointDataProperties-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointObjectProperties-2D001 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointObjectProperties-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D003 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D004 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D009 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D006 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D008 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D009 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D001 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 S4 scm-eqp2 is not implemented (no rule claims it)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 T1 the check does not finish within the timeout
 positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
 
