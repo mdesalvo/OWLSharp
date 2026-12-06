@@ -69,12 +69,9 @@ namespace OWLSharp.Ontology
         /// </summary>
         public string Abbreviate(RDFResource iri)
         {
-            //The escaped form of the IRI is the one a Functional-Style document must carry: the default
-            //string form decodes sequences such as %20 into raw spaces that the lexer rejects on reading
-            //(a relative IRI has no absolute form to ask for, so it is taken as originally written)
-            string iriString = iri == null
-                ? string.Empty
-                : iri.URI.IsAbsoluteUri ? iri.URI.AbsoluteUri : iri.URI.OriginalString;
+            //The IRI is written exactly as it was created, so the document reads back into the same IRI:
+            //an escape such as %20 or a Unicode character stays as it is
+            string iriString = iri?.ToString() ?? string.Empty;
 
             //Among all the declared prefixes whose namespace is a prefix of the given IRI string,
             //pick the one with the longest namespace: this is the most specific match, and it is

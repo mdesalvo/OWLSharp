@@ -72,12 +72,11 @@ public class OWLFunctionalContextTest
     [TestMethod]
     public void ShouldFallBackToFullIRIWhenLocalNameIsNotLegal()
     {
-        //The remainder after the prefix match must be a legal PN_LOCAL: a slash is not, nor is a space
+        //The remainder after the prefix match must be a legal PN_LOCAL: a slash is not (a space cannot occur, since RDFSharp refuses it in an IRI)
         OWLFunctionalContext context = new OWLFunctionalContext(
             [ new OWLPrefix(new RDFNamespace("pz", "http://example.org/pz#")) ]);
 
         Assert.AreEqual("<http://example.org/pz#a/b>", context.Abbreviate(new RDFResource("http://example.org/pz#a/b")));
-        Assert.AreEqual("<http://example.org/pz#a%20b>", context.Abbreviate(new RDFResource("http://example.org/pz#a b")));
     }
 
     [TestMethod]

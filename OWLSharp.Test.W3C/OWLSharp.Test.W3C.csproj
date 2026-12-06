@@ -3,7 +3,7 @@
         <AssemblyTitle>OWLSharp.Test.W3C</AssemblyTitle>
         <AssemblyName>OWLSharp.Test.W3C</AssemblyName>
         <AssemblyVersion>$(Version)</AssemblyVersion>
-        <Version>5.0.2</Version>
+        <Version>5.0.3</Version>
         <Authors>Marco De Salvo</Authors>
         <Copyright>Marco De Salvo</Copyright>
         <TargetFramework>net10.0</TargetFramework>

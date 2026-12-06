@@ -151,9 +151,12 @@ public class SWRLUpperCaseBuiltInTest
 
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
-        Assert.HasCount(1, builtinResults.Rows);
+        Assert.HasCount(2, builtinResults.Rows);
         Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "HELLO"));
         Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "Hello"));
+        //An IRI keeps its case as written: the uppercase of "htTp://example.org/" is "HTTP://EXAMPLE.ORG/"
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "HTTP://EXAMPLE.ORG/"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "htTp://example.org/"));
 
         //Test with unexisting variables
 
@@ -285,10 +288,7 @@ public class SWRLUpperCaseBuiltInTest
         antecedentResults.AddColumn("?dummy");
         antecedentResults.AddRow(["dummy"]);
 
-        //RDFResource always normalizes the scheme/authority of a Uri to lowercase (standard .NET Uri behavior),
-        //so its ToString() is never fully uppercase even when constructed from an uppercase IRI: the left side
-        //keeps "http://example.org/HELLO", while ToUpper() on the right always yields "HTTP://EXAMPLE.ORG/HELLO",
-        //so they can never match when the resource has an alphabetic scheme
+        //RDFResource keeps an IRI as written, scheme and authority included: an IRI already in uppercase is its own uppercase
         SWRLBuiltIn builtin = SWRLBuiltIn.UpperCase(
             new SWRLIndividualArgument(new RDFResource("HTTP://EXAMPLE.ORG/HELLO")),
             new SWRLIndividualArgument(new RDFResource("HTTP://EXAMPLE.ORG/HELLO")));
@@ -296,7 +296,7 @@ public class SWRLUpperCaseBuiltInTest
         RDFTable builtinResults = builtin.EvaluateOnAntecedent(antecedentResults);
 
         Assert.IsNotNull(builtinResults);
-        Assert.IsEmpty(builtinResults.Rows);
+        Assert.HasCount(1, builtinResults.Rows);
     }
 
     [TestMethod]

@@ -75,11 +75,9 @@ namespace OWLSharp.Ontology
         /// </summary>
         public string Abbreviate(RDFResource iri)
         {
-            //The escaped form is required, since the unescaped one turns sequences such as "%20" into
-            //characters that are forbidden inside "<...>" and the written document would no longer read back
-            string iriString = iri == null
-                ? string.Empty
-                : iri.URI.IsAbsoluteUri ? iri.URI.AbsoluteUri : iri.URI.OriginalString;
+            //The IRI is written exactly as it was created, so the document reads back into the same IRI:
+            //an escape such as "%20" or a Unicode character stays as it is
+            string iriString = iri?.ToString() ?? string.Empty;
 
             //Search the declared prefix having the longest namespace matching the given IRI
             OWLPrefix bestPrefix = null;
