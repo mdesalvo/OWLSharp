@@ -73,6 +73,58 @@ public class OWLDataAllValuesFromTest
     }
 
     [TestMethod]
+    public void ShouldSerializeDataAllValuesFromWithDatatypeRestriction()
+    {
+        //A datatype restriction is a data range like the others: it must be written as its own OWL2/XML element
+        OWLDataAllValuesFrom dataAllValuesFrom = new OWLDataAllValuesFrom(
+            new OWLDataProperty(new RDFResource(RDFVocabulary.DC.CREATOR.ToString())),
+            new OWLDatatypeRestriction(
+                new OWLDatatype(RDFVocabulary.XSD.STRING),
+                [new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("6", RDFModelEnums.RDFDatatypes.XSD_INT)), RDFVocabulary.XSD.MIN_LENGTH)]));
+        string serializedXML = OWLSerializer.SerializeObject(dataAllValuesFrom);
+
+        Assert.IsTrue(string.Equals(serializedXML,
+            """<DataAllValuesFrom><DataProperty IRI="http://purl.org/dc/elements/1.1/creator" /><DatatypeRestriction><Datatype IRI="http://www.w3.org/2001/XMLSchema#string" /><FacetRestriction facet="http://www.w3.org/2001/XMLSchema#minLength"><Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#int">6</Literal></FacetRestriction></DatatypeRestriction></DataAllValuesFrom>"""));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeDataAllValuesFromWithDatatypeRestriction()
+    {
+        //The DatatypeRestriction element reads back into the restriction it was written from
+        OWLDataAllValuesFrom dataAllValuesFrom = OWLSerializer.DeserializeObject<OWLDataAllValuesFrom>(
+            """
+            <DataAllValuesFrom>
+              <DataProperty IRI="http://purl.org/dc/elements/1.1/creator" />
+              <DatatypeRestriction>
+                <Datatype IRI="http://www.w3.org/2001/XMLSchema#string" />
+                <FacetRestriction facet="http://www.w3.org/2001/XMLSchema#minLength">
+                  <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#int">6</Literal>
+                </FacetRestriction>
+              </DatatypeRestriction>
+            </DataAllValuesFrom>
+            """);
+
+        Assert.IsTrue(dataAllValuesFrom.DataRangeExpression is OWLDatatypeRestriction datatypeRestriction
+                      && string.Equals(datatypeRestriction.Datatype.IRI, RDFVocabulary.XSD.STRING.ToString())
+                      && datatypeRestriction.FacetRestrictions.Count == 1);
+    }
+
+    [TestMethod]
+    public void ShouldGetXMLOfAxiomWithDataAllValuesFromWithDatatypeRestriction()
+    {
+        //Profiler, reasoner and validator identify an axiom by its XML: a restriction under DataAllValuesFrom made them all fail
+        OWLSubClassOf subClassOf = new OWLSubClassOf(
+            new OWLClass(new RDFResource("http://example.org/Adult")),
+            new OWLDataAllValuesFrom(
+                new OWLDataProperty(new RDFResource("http://example.org/age")),
+                new OWLDatatypeRestriction(
+                    new OWLDatatype(RDFVocabulary.XSD.INTEGER),
+                    [new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("18", RDFModelEnums.RDFDatatypes.XSD_INTEGER)), RDFVocabulary.XSD.MIN_INCLUSIVE)])));
+
+        Assert.Contains("<DatatypeRestriction>", subClassOf.GetXML());
+    }
+
+    [TestMethod]
     public void ShouldDeserializeDataAllValuesFrom()
     {
         OWLDataAllValuesFrom dataAllValuesFrom = OWLSerializer.DeserializeObject<OWLDataAllValuesFrom>(
