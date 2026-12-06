@@ -128,6 +128,93 @@ public class OWLFactHasValueEntailmentTest
                                           && string.Equals(inf.Literal.GetLiteral().ToString(), "44^^http://www.w3.org/2001/XMLSchema#integer")));
     }
     [TestMethod]
+    public void ShouldEntailObjectHasValueFromClassAssertionOfRestrictionCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propObj"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLObjectHasValue(
+                        new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propObj")),
+                        new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny"))),
+                    new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
+                                          && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://frede.gat/stuff#propObj")
+                                          && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemDefinedByRestriction")
+                                          && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")));
+    }
+
+    [TestMethod]
+    public void ShouldEntailObjectHasValueFromClassAssertionOfInverseRestrictionCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propObj"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLObjectHasValue(
+                        new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("http://frede.gat/stuff#propObj"))),
+                        new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny"))),
+                    new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
+                                          && inf.ObjectPropertyExpression is OWLObjectProperty
+                                          && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://frede.gat/stuff#propObj")
+                                          && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")
+                                          && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemDefinedByRestriction")));
+    }
+
+    [TestMethod]
+    public void ShouldEntailDataHasValueFromClassAssertionOfRestrictionCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLDataProperty(new RDFResource("http://frede.gat/stuff#propData"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLDataHasValue(
+                        new OWLDataProperty(new RDFResource("http://frede.gat/stuff#propData")),
+                        new OWLLiteral(new RDFTypedLiteral("44", RDFModelEnums.RDFDatatypes.XSD_INTEGER))),
+                    new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLDataPropertyAssertion inf
+                                          && string.Equals(inf.DataProperty.GetIRI().ToString(), "http://frede.gat/stuff#propData")
+                                          && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemDefinedByRestriction")
+                                          && string.Equals(inf.Literal.GetLiteral().ToString(), "44^^http://www.w3.org/2001/XMLSchema#integer")));
+    }
+
+    [TestMethod]
     public void ShouldEntailObjectHasValueReverseCase()
     {
         //cls-hv2: ObjectPropertyAssertion(P,x,v) ^ ObjectHasValue(P,v) [referenced] -> ClassAssertion(ObjectHasValue(P,v), x)

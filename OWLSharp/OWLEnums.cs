@@ -205,6 +205,8 @@ namespace OWLSharp
             /// <summary>
             /// SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1) -> ObjectPropertyAssertion(OP,I1,I2)<br/>
             /// SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I) -> DataPropertyAssertion(DP,I,LIT)<br/>
+            /// ClassAssertion(ObjectHasValue(OP,I2),I1) -> ObjectPropertyAssertion(OP,I1,I2)<br/>
+            /// ClassAssertion(DataHasValue(DP,LIT),I) -> DataPropertyAssertion(DP,I,LIT)<br/>
             /// ObjectPropertyAssertion(OP,I1,V) ^ ObjectHasValue(OP,V) [referenced] -> ClassAssertion(ObjectHasValue(OP,V),I1)<br/>
             /// ObjectPropertyAssertion(OP,V,I1) ^ ObjectHasValue(ObjectInverseOf(OP),V) [referenced] -> ClassAssertion(ObjectHasValue(ObjectInverseOf(OP),V),I1)<br/>
             /// DataPropertyAssertion(DP,I,LIT) ^ DataHasValue(DP,LIT) [referenced] -> ClassAssertion(DataHasValue(DP,LIT),I)

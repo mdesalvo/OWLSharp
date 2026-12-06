@@ -33,39 +33,59 @@ namespace OWLSharp.Reasoner
             List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
             List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
 
-            //SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1) -> ObjectPropertyAssertion(OP,I1,I2)
+            //Every individual bound by an ObjectHasValue restriction, paired with the restriction binding it
+            List<(OWLObjectHasValue HasValue, OWLIndividualExpression Individual)> objValueMembers = new List<(OWLObjectHasValue, OWLIndividualExpression)>();
+            //Every individual bound by a DataHasValue restriction, paired with the restriction binding it
+            List<(OWLDataHasValue HasValue, OWLIndividualExpression Individual)> dataValueMembers = new List<(OWLDataHasValue, OWLIndividualExpression)>();
+
+            //SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1): the restriction binds every individual of C
             foreach (OWLSubClassOf subClassOfObjectHasValue in scofAxms.Where(ax => ax.SuperClassExpression is OWLObjectHasValue))
             {
                 OWLObjectHasValue objHasValue = (OWLObjectHasValue)subClassOfObjectHasValue.SuperClassExpression;
                 RDFResource subClassExpressionIRI = subClassOfObjectHasValue.SubClassExpression.GetIRI();
                 foreach (OWLClassAssertion classAssertion in clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(subClassExpressionIRI)))
-                {
-                    if (objHasValue.ObjectPropertyExpression is OWLObjectInverseOf objInvOfHasValue)
-                    {
-                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(objInvOfHasValue.ObjectProperty, objHasValue.IndividualExpression, classAssertion.IndividualExpression) { IsInference=true };
-                        inference.GetXML();
-                        inferences.Add(new OWLInference(rulename, inference));
-                    }
-                    else
-                    {
-                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(objHasValue.ObjectPropertyExpression, classAssertion.IndividualExpression, objHasValue.IndividualExpression) { IsInference=true };
-                        inference.GetXML();
-                        inferences.Add(new OWLInference(rulename, inference));
-                    }
-                }
+                    objValueMembers.Add((objHasValue, classAssertion.IndividualExpression));
             }
 
-            //SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I) -> DataPropertyAssertion(DP,I,LIT)
+            //SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I): the restriction binds every individual of C
             foreach (OWLSubClassOf subClassOfDataHasValue in scofAxms.Where(ax => ax.SuperClassExpression is OWLDataHasValue))
             {
                 OWLDataHasValue dtHasValue = (OWLDataHasValue)subClassOfDataHasValue.SuperClassExpression;
                 RDFResource subClassExpressionIRI = subClassOfDataHasValue.SubClassExpression.GetIRI();
                 foreach (OWLClassAssertion classAssertion in clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(subClassExpressionIRI)))
+                    dataValueMembers.Add((dtHasValue, classAssertion.IndividualExpression));
+            }
+
+            //ClassAssertion(ObjectHasValue(OP,I2),I1) and ClassAssertion(DataHasValue(DP,LIT),I): the restriction binds the asserted individual itself (cls-hv1)
+            foreach (OWLClassAssertion classAssertion in clsAsns)
+                switch (classAssertion.ClassExpression)
                 {
-                    OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(dtHasValue.DataProperty, dtHasValue.Literal) { IndividualExpression = classAssertion.IndividualExpression, IsInference=true };
-                    inference.GetXML();
-                    inferences.Add(new OWLInference(rulename, inference));
+                    case OWLObjectHasValue objHasValue:
+                        objValueMembers.Add((objHasValue, classAssertion.IndividualExpression));
+                        break;
+                    case OWLDataHasValue dtHasValue:
+                        dataValueMembers.Add((dtHasValue, classAssertion.IndividualExpression));
+                        break;
                 }
+
+            //Relate each bound individual to the value of its restriction: ObjectPropertyAssertion(OP,I1,I2)
+            foreach ((OWLObjectHasValue objHasValue, OWLIndividualExpression individual) in objValueMembers)
+            {
+                //ObjectHasValue(ObjectInverseOf(OP),I2) binds I1 as object of OP, so the assertion names OP itself with the roles swapped
+                OWLObjectPropertyAssertion inference = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf objInvOfHasValue
+                    ? new OWLObjectPropertyAssertion(objInvOfHasValue.ObjectProperty, objHasValue.IndividualExpression, individual) { IsInference=true }
+                    : new OWLObjectPropertyAssertion(objHasValue.ObjectPropertyExpression, individual, objHasValue.IndividualExpression) { IsInference=true };
+                inference.GetXML();
+                inferences.Add(new OWLInference(rulename, inference));
+            }
+
+            //Relate each bound individual to the value of its restriction: DataPropertyAssertion(DP,I,LIT)
+            foreach ((OWLDataHasValue dtHasValue, OWLIndividualExpression individual) in dataValueMembers)
+            {
+                //The literal of the restriction becomes the value of DP for the bound individual
+                OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(dtHasValue.DataProperty, dtHasValue.Literal) { IndividualExpression=individual, IsInference=true };
+                inference.GetXML();
+                inferences.Add(new OWLInference(rulename, inference));
             }
 
             //Collect all ObjectHasValue expressions referenced anywhere in the ontology (SubClassOf, EquivalentClasses)
