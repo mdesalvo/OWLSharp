@@ -275,5 +275,75 @@ public class OWLFactSameIndividualEntailmentTest
                                             && string.Equals(dpAsn.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Mark")
                                             && string.Equals(dpAsn.Literal.GetLiteral().ToString(), "32^^http://www.w3.org/2001/XMLSchema#integer")));
     }
+
+    [TestMethod]
+    public void ShouldEntailSameIndividualOnUndeclaredIndividualsCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://example.org/p1"))),
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://example.org/p2")))
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("http://example.org/p1")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/s")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/a"))),
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("http://example.org/p2")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/s")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/b"))),
+                new OWLSameIndividual([
+                    new OWLNamedIndividual(new RDFResource("http://example.org/a")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/b"))
+                ])
+            ]
+        };
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLSameIndividual sameIdv
+                                            && string.Equals(sameIdv.IndividualExpressions[0].GetIRI().ToString(), "http://example.org/b")
+                                            && string.Equals(sameIdv.IndividualExpressions[1].GetIRI().ToString(), "http://example.org/a")));
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLObjectPropertyAssertion opAsn
+                                            && string.Equals(opAsn.ObjectPropertyExpression.GetIRI().ToString(), "http://example.org/p1")
+                                            && string.Equals(opAsn.SourceIndividualExpression.GetIRI().ToString(), "http://example.org/s")
+                                            && string.Equals(opAsn.TargetIndividualExpression.GetIRI().ToString(), "http://example.org/b")));
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLObjectPropertyAssertion opAsn
+                                            && string.Equals(opAsn.ObjectPropertyExpression.GetIRI().ToString(), "http://example.org/p2")
+                                            && string.Equals(opAsn.SourceIndividualExpression.GetIRI().ToString(), "http://example.org/s")
+                                            && string.Equals(opAsn.TargetIndividualExpression.GetIRI().ToString(), "http://example.org/a")));
+    }
+
+    [TestMethod]
+    public void ShouldEntailSameIndividualOnAnonymousIndividualsCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLDataProperty(RDFVocabulary.FOAF.NAME))
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(
+                    new OWLDataProperty(RDFVocabulary.FOAF.NAME),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/a")),
+                    new OWLLiteral(new RDFPlainLiteral("Mark"))),
+                new OWLSameIndividual([
+                    new OWLAnonymousIndividual("x"),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/a"))
+                ])
+            ]
+        };
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLDataPropertyAssertion dpAsn
+                                            && dpAsn.IndividualExpression is OWLAnonymousIndividual
+                                            && string.Equals(dpAsn.IndividualExpression.GetIRI().ToString(), "bnode:x")
+                                            && string.Equals(dpAsn.Literal.Value, "Mark")));
+    }
     #endregion
 }

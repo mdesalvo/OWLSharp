@@ -33,19 +33,22 @@ namespace OWLSharp.Reasoner
             List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
 
-            foreach (OWLNamedIndividual declaredIdv in ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>()
-                                                               .Select(ax => (OWLNamedIndividual)ax.Entity))
+            //Only individuals occurring in a SameIndividual axiom can have same individuals: taking them from
+            //there, instead of from declarations, covers undeclared and anonymous individuals too (eq-sym, eq-trans, eq-rep)
+            List<OWLIndividualExpression> pivotIdvs = OWLExpressionHelper.RemoveDuplicates(
+                ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().SelectMany(ax => ax.IndividualExpressions).ToList());
+            foreach (OWLIndividualExpression pivotIdv in pivotIdvs)
             {
-                List<OWLIndividualExpression> sameIdvs = ontology.GetSameIndividuals(declaredIdv);
+                List<OWLIndividualExpression> sameIdvs = ontology.GetSameIndividuals(pivotIdv);
                 if (sameIdvs.Count == 0)
                     continue;
 
-                //Temporary working variables (declared individual)
-                RDFResource declaredIdvIRI = declaredIdv.GetIRI();
-                List<OWLObjectPropertyAssertion> declaredIdvSrcOpAsns = opAsns.Where(asn => asn.SourceIndividualExpression.GetIRI().Equals(declaredIdvIRI)).ToList();
-                List<OWLObjectPropertyAssertion> declaredIdvTgtOpAsns = opAsns.Where(asn => asn.TargetIndividualExpression.GetIRI().Equals(declaredIdvIRI)).ToList();
-                List<OWLDataPropertyAssertion> declaredIdvDpAsns = dpAsns.Where(asn => asn.IndividualExpression.GetIRI().Equals(declaredIdvIRI)).ToList();
-                List<OWLClassAssertion> declaredIdvClsAsns = clsAsns.Where(asn => asn.IndividualExpression.GetIRI().Equals(declaredIdvIRI)).ToList();
+                //Temporary working variables (pivot individual)
+                RDFResource pivotIdvIRI = pivotIdv.GetIRI();
+                List<OWLObjectPropertyAssertion> pivotIdvSrcOpAsns = opAsns.Where(asn => asn.SourceIndividualExpression.GetIRI().Equals(pivotIdvIRI)).ToList();
+                List<OWLObjectPropertyAssertion> pivotIdvTgtOpAsns = opAsns.Where(asn => asn.TargetIndividualExpression.GetIRI().Equals(pivotIdvIRI)).ToList();
+                List<OWLDataPropertyAssertion> pivotIdvDpAsns = dpAsns.Where(asn => asn.IndividualExpression.GetIRI().Equals(pivotIdvIRI)).ToList();
+                List<OWLClassAssertion> pivotIdvClsAsns = clsAsns.Where(asn => asn.IndividualExpression.GetIRI().Equals(pivotIdvIRI)).ToList();
 
                 foreach (OWLIndividualExpression sameIdv in sameIdvs)
                 {
@@ -58,17 +61,17 @@ namespace OWLSharp.Reasoner
 
                     /* SAMEAS TRANSITIVITY */
                     //SameIndividual(I1,I2) ^ SameIndividual(I2,I3) -> SameIndividual(I1,I3)
-                    OWLSameIndividual inferenceA = new OWLSameIndividual(new List<OWLIndividualExpression> { declaredIdv, sameIdv }) { IsInference=true };
+                    OWLSameIndividual inferenceA = new OWLSameIndividual(new List<OWLIndividualExpression> { pivotIdv, sameIdv }) { IsInference=true };
                     inferenceA.GetXML();
                     inferences.Add(new OWLInference(rulename, inferenceA));
-                    OWLSameIndividual inferenceB = new OWLSameIndividual(new List<OWLIndividualExpression> { sameIdv, declaredIdv }) { IsInference=true };
+                    OWLSameIndividual inferenceB = new OWLSameIndividual(new List<OWLIndividualExpression> { sameIdv, pivotIdv }) { IsInference=true };
                     inferenceB.GetXML();
                     inferences.Add(new OWLInference(rulename, inferenceB));
 
                     /* SAMEAS ENTAILMENTS */
                     //SameIndividual(I1,I2) ^ ObjectPropertyAssertion(OP,I1,I3) -> ObjectPropertyAssertion(OP,I2,I3)
                     //SameIndividual(I1,I2) ^ ObjectPropertyAssertion(OP,I2,I3) -> ObjectPropertyAssertion(OP,I1,I3)
-                    declaredIdvSrcOpAsns.ForEach(idvOpAsn =>
+                    pivotIdvSrcOpAsns.ForEach(idvOpAsn =>
                     {
                         OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(idvOpAsn.ObjectPropertyExpression, sameIdv, idvOpAsn.TargetIndividualExpression) { IsInference=true };
                         inference.GetXML();
@@ -76,13 +79,13 @@ namespace OWLSharp.Reasoner
                     });
                     sameIdvSrcOpAsns.ForEach(idvOpAsn =>
                     {
-                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(idvOpAsn.ObjectPropertyExpression, declaredIdv, idvOpAsn.TargetIndividualExpression) { IsInference=true };
+                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(idvOpAsn.ObjectPropertyExpression, pivotIdv, idvOpAsn.TargetIndividualExpression) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     });
                     //SameIndividual(I1,I2) ^ ObjectPropertyAssertion(OP,I3,I1) -> ObjectPropertyAssertion(OP,I3,I2)
                     //SameIndividual(I1,I2) ^ ObjectPropertyAssertion(OP,I3,I2) -> ObjectPropertyAssertion(OP,I3,I1)
-                    declaredIdvTgtOpAsns.ForEach(idvOpAsn =>
+                    pivotIdvTgtOpAsns.ForEach(idvOpAsn =>
                     {
                         OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(idvOpAsn.ObjectPropertyExpression, idvOpAsn.SourceIndividualExpression, sameIdv) { IsInference=true };
                         inference.GetXML();
@@ -90,34 +93,21 @@ namespace OWLSharp.Reasoner
                     });
                     sameIdvTgtOpAsns.ForEach(idvOpAsn =>
                     {
-                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(idvOpAsn.ObjectPropertyExpression, idvOpAsn.SourceIndividualExpression, declaredIdv) { IsInference=true };
+                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(idvOpAsn.ObjectPropertyExpression, idvOpAsn.SourceIndividualExpression, pivotIdv) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     });
-                    switch (sameIdv)
+                    //SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I1,LIT) -> DataPropertyAssertion(DP,I2,LIT)
+                    //SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I2,LIT) -> DataPropertyAssertion(DP,I1,LIT)
+                    pivotIdvDpAsns.ForEach(idvDpAsn =>
                     {
-                        //SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I1,LIT) -> DataPropertyAssertion(DP,I2,LIT)
-                        //SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I2,LIT) -> DataPropertyAssertion(DP,I1,LIT)
-                        case OWLNamedIndividual sameNamedIndividual:
-                            declaredIdvDpAsns.ForEach(idvDpAsn =>
-                            {
-                                OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(idvDpAsn.DataProperty, sameNamedIndividual, idvDpAsn.Literal) { IsInference=true };
-                                inference.GetXML();
-                                inferences.Add(new OWLInference(rulename, inference));
-                            });
-                            break;
-                        case OWLAnonymousIndividual sameAnonIndividual:
-                            declaredIdvDpAsns.ForEach(idvDpAsn =>
-                            {
-                                OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(idvDpAsn.DataProperty, sameAnonIndividual, idvDpAsn.Literal) { IsInference=true };
-                                inference.GetXML();
-                                inferences.Add(new OWLInference(rulename, inference));
-                            });
-                            break;
-                    }
+                        OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(idvDpAsn.DataProperty, idvDpAsn.Literal) { IndividualExpression=sameIdv, IsInference=true };
+                        inference.GetXML();
+                        inferences.Add(new OWLInference(rulename, inference));
+                    });
                     sameIdvDpAsns.ForEach(idvDpAsn =>
                     {
-                        OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(idvDpAsn.DataProperty, declaredIdv, idvDpAsn.Literal) { IsInference=true };
+                        OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(idvDpAsn.DataProperty, idvDpAsn.Literal) { IndividualExpression=pivotIdv, IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     });
@@ -125,7 +115,7 @@ namespace OWLSharp.Reasoner
                     /* SAMEAS CLASS ASSERTION PROPAGATION */
                     //SameIndividual(I1,I2) ^ ClassAssertion(C,I1) -> ClassAssertion(C,I2)
                     //SameIndividual(I1,I2) ^ ClassAssertion(C,I2) -> ClassAssertion(C,I1)
-                    declaredIdvClsAsns.ForEach(idvClsAsn =>
+                    pivotIdvClsAsns.ForEach(idvClsAsn =>
                     {
                         OWLClassAssertion inference = new OWLClassAssertion(idvClsAsn.ClassExpression) { IndividualExpression=sameIdv, IsInference=true };
                         inference.GetXML();
@@ -133,7 +123,7 @@ namespace OWLSharp.Reasoner
                     });
                     sameIdvClsAsns.ForEach(idvClsAsn =>
                     {
-                        OWLClassAssertion inference = new OWLClassAssertion(idvClsAsn.ClassExpression) { IndividualExpression=declaredIdv, IsInference=true };
+                        OWLClassAssertion inference = new OWLClassAssertion(idvClsAsn.ClassExpression) { IndividualExpression=pivotIdv, IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     });

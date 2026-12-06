@@ -50,6 +50,11 @@ public class OWL2Test
     // The approved test cases are the ones that the Working Group endorsed: the proposed and extracredit ones stay out of the conformance figure
     private static readonly List<W3CTestCase> ApprovedCases = W3CManifest.Load(Path.Combine(AppContext.BaseDirectory, "Suites", "owl2", "approved", "all.rdf"));
 
+    // Rerunning the few test cases that a fix concerns must not cost the whole suite: W3C_CASES (e.g. dotnet test -e W3C_CASES="id1 id2")
+    // restricts every area to the test cases it names by identifier, with an empty selection running them all
+    private static readonly HashSet<string> SelectedCases = (Environment.GetEnvironmentVariable("W3C_CASES") ?? string.Empty)
+        .Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+
     // Each area runs the test cases that carry its type in the manifest: a test case of several types is checked once in each of them
     private static readonly (string Area, string TestType)[] AreaTestTypes =
     {
@@ -108,7 +113,7 @@ public class OWL2Test
 
     [TestMethod]
     public void ShouldHaveNoStaleBaselineEntries()
-        => Baseline.AssertNoStaleEntries(AreaTestTypes.SelectMany(areaTestType => CasesOf(areaTestType.Area).Select(row => (areaTestType.Area, row.Value.Id))));
+        => Baseline.AssertNoStaleEntries(AreaTestTypes.SelectMany(areaTestType => CasesOf(areaTestType.Area, honourSelection: false).Select(row => (areaTestType.Area, row.Value.Id))));
     #endregion
 
     #region Checks
@@ -252,13 +257,16 @@ public class OWL2Test
     /// <summary>
     /// Gives the test cases of an area as data rows labelled with the identifier of the test case.
     /// </summary>
-    private static List<TestDataRow<W3CTestCase>> CasesOf(string area)
+    /// <remarks>The stale check ignores the selection, since a baseline entry is stale only if no test case of the whole suite matches it.</remarks>
+    private static List<TestDataRow<W3CTestCase>> CasesOf(string area, bool honourSelection=true)
     {
         // The area is one of the constants of this class: it always has its test type
         string testType = AreaTestTypes.Single(areaTestType => areaTestType.Area == area).TestType;
 
         // OWLSharp works on the structural model of OWL 2 DL under the Direct Semantics: OWL 2 Full documents and RDF-Based results are out of its scope
         return ApprovedCases.Where(testCase => testCase.Types.Contains(testType) && testCase.Species.Contains("DL") && testCase.Semantics.Contains("DIRECT"))
+                            // A selection keeps only the test cases it names, so that a fix is checked on the cases known to concern it
+                            .Where(testCase => !honourSelection || SelectedCases.Count == 0 || SelectedCases.Contains(testCase.Identifier))
                             .Select(testCase => new TestDataRow<W3CTestCase>(testCase) { DisplayName = testCase.DisplayName })
                             .ToList();
     }

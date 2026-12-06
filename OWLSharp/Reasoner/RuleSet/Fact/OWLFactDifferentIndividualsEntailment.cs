@@ -27,12 +27,16 @@ namespace OWLSharp.Reasoner
 
             if (ontology.AssertionAxioms.Any(asnAxm => asnAxm is OWLDifferentIndividuals))
             {
+                //Only individuals occurring in a DifferentIndividuals axiom can have different individuals: taking them
+                //from there, instead of from declarations, covers undeclared and anonymous individuals too
+                List<OWLIndividualExpression> pivotIdvs = OWLExpressionHelper.RemoveDuplicates(
+                    ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>().SelectMany(ax => ax.IndividualExpressions).ToList());
+
                 //AllDifferent(I1,I2,...IN) -> DifferentIndividuals(I1,I2) ^ DifferentIndividuals(I1,IN) ^ ...
-                foreach (OWLNamedIndividual declaredNamedIndividual in ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>()
-                                                                               .Select(ax => (OWLNamedIndividual)ax.Entity))
-                  foreach (OWLIndividualExpression differentIdvExpr in ontology.GetDifferentIndividuals(declaredNamedIndividual))
+                foreach (OWLIndividualExpression pivotIdv in pivotIdvs)
+                  foreach (OWLIndividualExpression differentIdvExpr in ontology.GetDifferentIndividuals(pivotIdv))
                   {
-                      OWLDifferentIndividuals inference = new OWLDifferentIndividuals(new List<OWLIndividualExpression> { declaredNamedIndividual, differentIdvExpr }) { IsInference=true };
+                      OWLDifferentIndividuals inference = new OWLDifferentIndividuals(new List<OWLIndividualExpression> { pivotIdv, differentIdvExpr }) { IsInference=true };
                       inference.GetXML();
                       inferences.Add(new OWLInference(rulename, inference));
                   }

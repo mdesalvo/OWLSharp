@@ -269,5 +269,31 @@ public class SWRLDifferentIndividualsAtomTest
         Assert.AreEqual(1, graph[new RDFResource("urn:swrl:var#P"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SWRL.VARIABLE, null].TriplesCount);
         Assert.AreEqual(0, graph[null, RDFVocabulary.RDF.TYPE, RDFVocabulary.SWRL.ATOMLIST, null].TriplesCount);
     }
+
+    [TestMethod]
+    public void ShouldEvaluateSWRLDifferentIndividualsAtomOnAntecedentWithUndeclaredIndividuals()
+    {
+        SWRLDifferentIndividualsAtom atom = new SWRLDifferentIndividualsAtom(
+            new SWRLVariableArgument(new RDFVariable("?P")),
+            new SWRLVariableArgument(new RDFVariable("?Q")));
+
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLDifferentIndividuals([
+                    new OWLNamedIndividual(new RDFResource("ex:Mark")),
+                    new OWLAnonymousIndividual("x")])
+            ]
+        };
+        RDFTable antecedentResult = atom.EvaluateOnAntecedent(ontology);
+
+        Assert.IsNotNull(antecedentResult);
+        Assert.HasCount(2, antecedentResult.Columns);
+        Assert.HasCount(2, antecedentResult.Rows);
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"] ?? string.Empty), "bnode:x"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?P"] ?? string.Empty), "bnode:x"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?Q"] ?? string.Empty), "ex:Mark"));
+    }
     #endregion
 }

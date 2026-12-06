@@ -16,6 +16,7 @@ using OWLSharp.Ontology;
 using OWLSharp.Reasoner;
 using RDFSharp.Model;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OWLSharp.Test.Reasoner;
 
@@ -46,6 +47,29 @@ public class OWLDifferentIndividualEntailmentTest
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+    }
+
+    [TestMethod]
+    public void ShouldEntailDifferentIndividualsOnUndeclaredIndividualsCase()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLDifferentIndividuals([
+                    new OWLNamedIndividual(new RDFResource("http://example.org/a")),
+                    new OWLNamedIndividual(new RDFResource("http://example.org/b")),
+                    new OWLAnonymousIndividual("x")
+                ])
+            ]
+        };
+        List<OWLInference> inferences = OWLFactDifferentIndividualsEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.HasCount(6, inferences);
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLDifferentIndividuals diffIdvs
+                                            && string.Equals(diffIdvs.IndividualExpressions[0].GetIRI().ToString(), "bnode:x")
+                                            && string.Equals(diffIdvs.IndividualExpressions[1].GetIRI().ToString(), "http://example.org/a")));
     }
     #endregion
 }

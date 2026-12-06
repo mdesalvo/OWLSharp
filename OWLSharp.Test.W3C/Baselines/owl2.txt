@@ -21,7 +21,6 @@
 #   E4 FactHasSelfEntailment on a ClassAssertion of an ObjectHasSelf restriction, #152
 #   E5 FactReflexiveObjectPropertyEntailment for every individual, #153
 #   E6 max cardinality on a ClassAssertion of the restriction itself, #154
-#   E7 SameIndividual and DifferentIndividuals rules on undeclared individuals, #160
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
@@ -229,10 +228,6 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dequivalent
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D001 E4 FactHasSelfEntailment does not apply to a ClassAssertion of the ObjectHasSelf restriction (#152)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 E5 FactReflexiveObjectPropertyEntailment relates to itself only an individual asserted on the property (#153)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D002 E6 the max cardinality rules and checks ignore a ClassAssertion of the restriction itself (#154)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointDataProperties-2D002 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointObjectProperties-2D001 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointObjectProperties-2D002 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 E7 the SameIndividual and DifferentIndividuals rules work only on declared individuals (#160)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)
@@ -244,6 +239,7 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D00
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)

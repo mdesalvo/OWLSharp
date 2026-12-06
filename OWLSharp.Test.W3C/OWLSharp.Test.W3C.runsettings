@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A W3C_CASES selection can leave an area without test cases: that area has nothing to check, so it is inconclusive rather than failed -->
+<RunSettings>
+  <MSTest>
+    <ConsiderEmptyDataSourceAsInconclusive>true</ConsiderEmptyDataSourceAsInconclusive>
+  </MSTest>
+</RunSettings>

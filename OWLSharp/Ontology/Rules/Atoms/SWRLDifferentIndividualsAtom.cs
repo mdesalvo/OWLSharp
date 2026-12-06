@@ -105,22 +105,23 @@ namespace OWLSharp.Ontology
                 }
             }
 
-            //In case the atom's right argument is a variable, iterate the set of declared individuals
-            //in order to enlist, foreach of them, their different individuals
+            //In case the atom's right argument is a variable, iterate the individuals occurring in DifferentIndividuals
+            //axioms in order to enlist, foreach of them, their different individuals: only those can have any, declared or not
             else
             {
-                foreach (OWLNamedIndividual declaredIdv in ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>()
-                                                                   .Select(ax => (OWLNamedIndividual)ax.Entity))
+                List<OWLIndividualExpression> pivotIdvs = OWLExpressionHelper.RemoveDuplicates(
+                    ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>().SelectMany(ax => ax.IndividualExpressions).ToList());
+                foreach (OWLIndividualExpression pivotIdv in pivotIdvs)
                 {
                     //Calculate different individuals of the current
-                    List<OWLIndividualExpression> differentIndividuals = ontology.GetDifferentIndividuals(declaredIdv);
+                    List<OWLIndividualExpression> differentIndividuals = ontology.GetDifferentIndividuals(pivotIdv);
 
                     //Save them into the atom result
-                    string declaredIdvIRI = declaredIdv.GetIRI().ToString();
+                    string pivotIdvIRI = pivotIdv.GetIRI().ToString();
                     Dictionary<string, string> atomResultBindings = new Dictionary<string, string>();
                     foreach (OWLIndividualExpression differentIndividual in differentIndividuals)
                     {
-                        atomResultBindings.Add(leftArgumentString, declaredIdvIRI);
+                        atomResultBindings.Add(leftArgumentString, pivotIdvIRI);
                         atomResultBindings.Add(rightArgumentString, differentIndividual.GetIRI().ToString());
 
                         atomResult.AddRow(atomResultBindings);
