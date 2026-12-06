@@ -231,7 +231,8 @@ namespace OWLSharp
             /// <summary>
             /// SubClassOf(D,ObjectMaxCardinality(1,OP)) ^ ClassAssertion(D,I) ^ ObjectPropertyAssertion(OP,I,I1) ^ ObjectPropertyAssertion(OP,I,I2) -> SameIndividual(I1,I2)<br/>
             /// SubClassOf(D,ObjectMaxCardinality(1,OP,C)) ^ ClassAssertion(D,I) ^ ObjectPropertyAssertion(OP,I,I1) ^ ClassAssertion(C,I1) ^ ObjectPropertyAssertion(OP,I,I2) ^ ClassAssertion(C,I2) -> SameIndividual(I1,I2)<br/>
-            /// SubClassOf(D,ObjectExactCardinality(1,OP[,C])) is handled as SubClassOf(D,ObjectMaxCardinality(1,OP[,C]))
+            /// SubClassOf(D,ObjectExactCardinality(1,OP[,C])) is handled as SubClassOf(D,ObjectMaxCardinality(1,OP[,C]))<br/>
+            /// ClassAssertion(Object[Exact|Max]Cardinality(1,OP[,C]),I) is handled as SubClassOf(D,Object[Exact|Max]Cardinality(1,OP[,C])) ^ ClassAssertion(D,I)
             /// <para>W3C OWL2 RL/RDF: cls-maxc2, cls-maxqc3, cls-maxqc4 (a qualifying owl:Thing excludes no filler, so it falls back to cls-maxc2). Fillers outside
             /// the qualifying class are never merged. The ObjectExactCardinality(1) case is an OWLSharp extension: its upper bound is the same as a max of 1</para><para>Tier: Fact</para>
             /// </summary>
@@ -492,6 +493,7 @@ namespace OWLSharp
             /// SubClassOf(C,Data[Exact|Max]Cardinality(DP,N)) ^ ClassAssertion(C,I) ^ more than N distinct DataPropertyAssertion(DP,I,LIT) -> ERROR<br/>
             /// SubClassOf(C,Object[Exact|Max]Cardinality(OP,N[,D])) ^ ClassAssertion(C,I) ^ N+1 pairwise DifferentIndividuals fillers of OP -> ERROR<br/>
             /// SubClassOf(C,Object[Exact|Max]Cardinality(OP,N[,D])) ^ ClassAssertion(C,I) ^ more than N distinct fillers of OP but not N+1 pairwise DifferentIndividuals -> WARNING<br/>
+            /// ClassAssertion([Object|Data][Exact|Max]Cardinality(...),I) is checked as SubClassOf(C,[Object|Data][Exact|Max]Cardinality(...)) ^ ClassAssertion(C,I)<br/>
             /// SubClassOf(C,ObjectMinCardinality|ObjectMaxCardinality|ObjectExactCardinality(OP[,D])) ^ OP non-simple -> ERROR
             /// <para>W3C OWL2 RL/RDF: cls-maxc1, cls-maxc2, cls-maxqc1, cls-maxqc2, cls-maxqc3, cls-maxqc4 (cardinality-violation checks, qualified and
             /// unqualified). Data values beyond the bound are an Error (distinct literals are distinct values). Object fillers are an Error only when N+1 of them

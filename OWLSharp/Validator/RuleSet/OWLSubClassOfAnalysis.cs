@@ -31,8 +31,9 @@ namespace OWLSharp.Validator
         internal const string rulesugg3 = "There should not be individuals violating DataExactCardinality or DataMaxCardinality constraints!";
         internal const string rulesugg4 = "Individuals having more object fillers than allowed by ObjectExactCardinality or ObjectMaxCardinality constraints should declare them as DifferentIndividuals if they are meant to be distinct: otherwise the Reasoner will unify them!";
         internal const string rulesugg5 = "There should not be ObjectMinCardinality, ObjectMaxCardinality or ObjectExactCardinality constraints on non-simple object properties (transitive ones or ones having transitive or chain-defined sub properties)!";
+
         //Exhaustive search of pairwise different fillers explores subsets of N+1 elements: beyond this bound it would grow too much
-        internal const int maxCardinalityExactSearchLimit = 3;
+        private const int maxCardinalityExactSearchLimit = 3;
 
         internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
         {
@@ -47,11 +48,7 @@ namespace OWLSharp.Validator
             foreach (OWLSubClassOf subClassOf in ontology.GetClassAxiomsOfType<OWLSubClassOf>())
             {
                 //SubClassOf(CLS1,CLS2) ^ DisjointClasses(CLS1,CLS2) -> WARNING
-                //NOTE: SubClassOf(CLS1,CLS2) combined with the mutual SubClassOf(CLS2,CLS1) or with EquivalentClasses(CLS1,CLS2) is NOT
-                //flagged: both are just redundant (not contradictory) restatements of CLS1=CLS2, and mutual SubClassOf in particular is a
-                //common, deliberate idiom for expressing class equivalence without an explicit EquivalentClasses axiom
-                //owl:Nothing is the bottom class: it is a subclass of every class and disjoint with every class
-                //(the Reasoner entails both), so for it the overlap is the normal state and not a modeling smell
+                //(owl:Nothing is subclass of and disjoint with every class, so for it the overlap is normal)
                 if (!(subClassOf.SubClassExpression is OWLClass subClassAsNamedClass && subClassAsNamedClass.GetIRI().Equals(RDFVocabulary.OWL.NOTHING))
                      && ontology.CheckAreDisjointClasses(subClassOf.SubClassExpression, subClassOf.SuperClassExpression))
                 {
@@ -100,115 +97,139 @@ namespace OWLSharp.Validator
                      || subClassOf.SuperClassExpression is OWLDataMaxCardinality)
                 {
                     //Materialize individuals of the subclass (cached because the same class can recur as subclass across
-                    //several SubClassOf axioms, and computing its individuals is expensive)
+                    //several SubClassOf axioms and computing its individuals is expensive)
                     string subClassIRI = subClassOf.SubClassExpression.GetIRI().ToString();
                     if (!individualsCache.ContainsKey(subClassIRI))
                         individualsCache.Add(subClassIRI, ontology.GetIndividualsOf(subClassOf.SubClassExpression, clsAsns, false));
 
-                    //Filter assertions of the current individual, depending on the nature of the superclass
+                    //Check the restriction on every individual of the subclass
                     foreach (OWLIndividualExpression individual in individualsCache[subClassIRI])
                     {
-                        RDFResource individualIRI = individual.GetIRI();
-                        switch (subClassOf.SuperClassExpression)
-                        {
-                            //Exact cardinality bounds the fillers from above just like a maximum does: its lower bound is out of scope here
-                            case OWLObjectExactCardinality objExactCardinality:
-                            {
-                                OWLIssue objExactCardinalityIssue = AnalyzeObjectCardinality(ontology, subClassOf, objExactCardinality.ObjectPropertyExpression,
-                                    objExactCardinality.ClassExpression, objExactCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsCache);
-                                if (objExactCardinalityIssue != null)
-                                    issues.Add(objExactCardinalityIssue);
-                                break;
-                            }
-                            //Maximum cardinality bounds the (qualified) fillers of the property for the individuals of the subclass
-                            case OWLObjectMaxCardinality objMaxCardinality:
-                            {
-                                OWLIssue objMaxCardinalityIssue = AnalyzeObjectCardinality(ontology, subClassOf, objMaxCardinality.ObjectPropertyExpression,
-                                    objMaxCardinality.ClassExpression, objMaxCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsCache);
-                                if (objMaxCardinalityIssue != null)
-                                    issues.Add(objMaxCardinalityIssue);
-                                break;
-                            }
-                            //Exact cardinality bounds the values from above just like a maximum does: its lower bound is out of scope here
-                            case OWLDataExactCardinality dtExactCardinality:
-                            {
-                                #region Qualified
-                                string qDataRangeIRI = dtExactCardinality.DataRangeExpression?.GetIRI().ToString();
-                                bool isQualified = !string.IsNullOrEmpty(qDataRangeIRI);
-                                #endregion
-
-                                RDFResource dtExactCardinalityIRI = dtExactCardinality.DataProperty.GetIRI();
-
-                                //Distinct literals are distinct values (no unique name assumption applies to data), so only their number matters:
-                                //the same literal asserted twice is one value and the string form keeps lexical form, language and datatype apart
-                                HashSet<string> distinctLiterals = new HashSet<string>(StringComparer.Ordinal);
-                                foreach (OWLDataPropertyAssertion dpAsn in dpAsns)
-                                {
-                                    if (dpAsn.IndividualExpression.GetIRI().Equals(individualIRI)
-                                         && dpAsn.DataProperty.GetIRI().Equals(dtExactCardinalityIRI)
-                                         && (!isQualified || ontology.CheckIsLiteralOf(dtExactCardinality.DataRangeExpression, dpAsn.Literal)))
-                                    {
-                                        distinctLiterals.Add(dpAsn.Literal.GetLiteral().ToString());
-                                    }
-                                }
-
-                                //More distinct values than the upper bound allows can never be reconciled: inconsistency
-                                if (distinctLiterals.Count > int.Parse(dtExactCardinality.Cardinality, CultureInfo.InvariantCulture))
-                                {
-                                    issues.Add(new OWLIssue(
-                                        OWLEnums.OWLIssueSeverity.Error,
-                                        rulename,
-                                        $"Violated SubClassOf axiom with signature: '{subClassOf.GetXML()}'",
-                                        rulesugg3));
-                                }
-                                break;
-                            }
-                            //Maximum cardinality bounds the (qualified) values of the data property for the individuals of the subclass
-                            case OWLDataMaxCardinality dtMaxCardinality:
-                            {
-                                #region Qualified
-                                string qDataRangeIRI = dtMaxCardinality.DataRangeExpression?.GetIRI().ToString();
-                                bool isQualified = !string.IsNullOrEmpty(qDataRangeIRI);
-                                #endregion
-
-                                RDFResource dtMaxCardinalityIRI = dtMaxCardinality.DataProperty.GetIRI();
-
-                                //Distinct literals are distinct values (no unique name assumption applies to data), so only their number matters:
-                                //the same literal asserted twice is one value and the string form keeps lexical form, language and datatype apart
-                                HashSet<string> distinctLiterals = new HashSet<string>(StringComparer.Ordinal);
-                                foreach (OWLDataPropertyAssertion dpAsn in dpAsns)
-                                {
-                                    if (dpAsn.IndividualExpression.GetIRI().Equals(individualIRI)
-                                         && dpAsn.DataProperty.GetIRI().Equals(dtMaxCardinalityIRI)
-                                         && (!isQualified || ontology.CheckIsLiteralOf(dtMaxCardinality.DataRangeExpression, dpAsn.Literal)))
-                                    {
-                                        distinctLiterals.Add(dpAsn.Literal.GetLiteral().ToString());
-                                    }
-                                }
-
-                                //More distinct values than the upper bound allows can never be reconciled: inconsistency
-                                if (distinctLiterals.Count > int.Parse(dtMaxCardinality.Cardinality, CultureInfo.InvariantCulture))
-                                {
-                                    issues.Add(new OWLIssue(
-                                        OWLEnums.OWLIssueSeverity.Error,
-                                        rulename,
-                                        $"Violated SubClassOf axiom with signature: '{subClassOf.GetXML()}'",
-                                        rulesugg3));
-                                }
-                                break;
-                            }
-                        }
+                        OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, subClassOf, subClassOf.SuperClassExpression, individual, dpAsns, opAsns, clsAsns, individualsCache);
+                        if (cardinalityIssue != null)
+                            issues.Add(cardinalityIssue);
                     }
                 }
+            }
+
+            //ClassAssertion([Object|Data][Exact|Max]Cardinality(P,N),IDV)
+            foreach (OWLClassAssertion clsAsn in clsAsns)
+            {
+                //The restriction asserted on the individual is checked on that individual alone
+                OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, clsAsn, clsAsn.ClassExpression, clsAsn.IndividualExpression, dpAsns, opAsns, clsAsns, individualsCache);
+                if (cardinalityIssue != null)
+                    issues.Add(cardinalityIssue);
             }
 
             return issues;
         }
 
         /// <summary>
+        /// Builds the issue (if any) for an individual exceeding the upper bound of the given [Object|Data][Exact|Max]Cardinality restriction
+        /// </summary>
+        private static OWLIssue AnalyzeCardinality(OWLOntology ontology, OWLAxiom boundingAxiom, OWLClassExpression restriction, OWLIndividualExpression individual,
+            List<OWLDataPropertyAssertion> dpAsns, List<OWLObjectPropertyAssertion> opAsns, List<OWLClassAssertion> clsAsns,
+            Dictionary<string, List<OWLIndividualExpression>> individualsCache)
+        {
+            //The issues name the violated axiom by its kind
+            string boundingAxiomKind = boundingAxiom is OWLSubClassOf ? "SubClassOf" : "ClassAssertion";
+
+            //The assertions of the individual are recognized by its IRI
+            RDFResource individualIRI = individual.GetIRI();
+
+            //Filter assertions of the individual, depending on the nature of the restriction
+            switch (restriction)
+            {
+                //Exact cardinality bounds the fillers from above just like a maximum does: its lower bound is out of scope here
+                case OWLObjectExactCardinality objExactCardinality:
+                {
+                    return AnalyzeObjectCardinality(ontology, boundingAxiom, boundingAxiomKind, objExactCardinality.ObjectPropertyExpression,
+                        objExactCardinality.ClassExpression, objExactCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsCache);
+                }
+                //Maximum cardinality bounds the (qualified) fillers of the property for the individual
+                case OWLObjectMaxCardinality objMaxCardinality:
+                {
+                    return AnalyzeObjectCardinality(ontology, boundingAxiom, boundingAxiomKind, objMaxCardinality.ObjectPropertyExpression,
+                        objMaxCardinality.ClassExpression, objMaxCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsCache);
+                }
+                //Exact cardinality bounds the values from above just like a maximum does: its lower bound is out of scope here
+                case OWLDataExactCardinality dtExactCardinality:
+                {
+                    #region Qualified
+                    string qDataRangeIRI = dtExactCardinality.DataRangeExpression?.GetIRI().ToString();
+                    bool isQualified = !string.IsNullOrEmpty(qDataRangeIRI);
+                    #endregion
+
+                    RDFResource dtExactCardinalityIRI = dtExactCardinality.DataProperty.GetIRI();
+
+                    //Distinct literals are distinct values (no unique name assumption applies to data), so only their number matters:
+                    //the same literal asserted twice is one value and the string form keeps lexical form, language and datatype apart
+                    HashSet<string> distinctLiterals = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (OWLDataPropertyAssertion dpAsn in dpAsns)
+                    {
+                        if (dpAsn.IndividualExpression.GetIRI().Equals(individualIRI)
+                             && dpAsn.DataProperty.GetIRI().Equals(dtExactCardinalityIRI)
+                             && (!isQualified || ontology.CheckIsLiteralOf(dtExactCardinality.DataRangeExpression, dpAsn.Literal)))
+                        {
+                            distinctLiterals.Add(dpAsn.Literal.GetLiteral().ToString());
+                        }
+                    }
+
+                    //More distinct values than the upper bound allows can never be reconciled: inconsistency
+                    if (distinctLiterals.Count > int.Parse(dtExactCardinality.Cardinality, CultureInfo.InvariantCulture))
+                    {
+                        return new OWLIssue(
+                            OWLEnums.OWLIssueSeverity.Error,
+                            rulename,
+                            $"Violated {boundingAxiomKind} axiom with signature: '{boundingAxiom.GetXML()}'",
+                            rulesugg3);
+                    }
+                    return null;
+                }
+                //Maximum cardinality bounds the (qualified) values of the data property for the individual
+                case OWLDataMaxCardinality dtMaxCardinality:
+                {
+                    #region Qualified
+                    string qDataRangeIRI = dtMaxCardinality.DataRangeExpression?.GetIRI().ToString();
+                    bool isQualified = !string.IsNullOrEmpty(qDataRangeIRI);
+                    #endregion
+
+                    RDFResource dtMaxCardinalityIRI = dtMaxCardinality.DataProperty.GetIRI();
+
+                    //Distinct literals are distinct values (no unique name assumption applies to data), so only their number matters:
+                    //the same literal asserted twice is one value and the string form keeps lexical form, language and datatype apart
+                    HashSet<string> distinctLiterals = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (OWLDataPropertyAssertion dpAsn in dpAsns)
+                    {
+                        if (dpAsn.IndividualExpression.GetIRI().Equals(individualIRI)
+                             && dpAsn.DataProperty.GetIRI().Equals(dtMaxCardinalityIRI)
+                             && (!isQualified || ontology.CheckIsLiteralOf(dtMaxCardinality.DataRangeExpression, dpAsn.Literal)))
+                        {
+                            distinctLiterals.Add(dpAsn.Literal.GetLiteral().ToString());
+                        }
+                    }
+
+                    //More distinct values than the upper bound allows can never be reconciled: inconsistency
+                    if (distinctLiterals.Count > int.Parse(dtMaxCardinality.Cardinality, CultureInfo.InvariantCulture))
+                    {
+                        return new OWLIssue(
+                            OWLEnums.OWLIssueSeverity.Error,
+                            rulename,
+                            $"Violated {boundingAxiomKind} axiom with signature: '{boundingAxiom.GetXML()}'",
+                            rulesugg3);
+                    }
+                    return null;
+                }
+                //Any other class expression sets no upper bound to check
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>
         /// Builds the issue (if any) for an individual having more distinct fillers of the given object property expression than the given upper bound allows
         /// </summary>
-        private static OWLIssue AnalyzeObjectCardinality(OWLOntology ontology, OWLSubClassOf subClassOf, OWLObjectPropertyExpression objectPropertyExpression,
+        private static OWLIssue AnalyzeObjectCardinality(OWLOntology ontology, OWLAxiom boundingAxiom, string boundingAxiomKind, OWLObjectPropertyExpression objectPropertyExpression,
             OWLClassExpression qualifierExpression, string cardinality, RDFResource individualIRI, List<OWLObjectPropertyAssertion> opAsns,
             List<OWLClassAssertion> clsAsns, Dictionary<string, List<OWLIndividualExpression>> individualsCache)
         {
@@ -266,7 +287,7 @@ namespace OWLSharp.Validator
                 return new OWLIssue(
                     OWLEnums.OWLIssueSeverity.Error,
                     rulename,
-                    $"Violated SubClassOf axiom with signature: '{subClassOf.GetXML()}'",
+                    $"Violated {boundingAxiomKind} axiom with signature: '{boundingAxiom.GetXML()}'",
                     rulesugg2);
             }
 
@@ -274,7 +295,7 @@ namespace OWLSharp.Validator
             return new OWLIssue(
                 OWLEnums.OWLIssueSeverity.Warning,
                 rulename,
-                $"Unifiable fillers under SubClassOf axiom with signature: '{subClassOf.GetXML()}' (the Reasoner will unify them unless they are declared as DifferentIndividuals)",
+                $"Unifiable fillers under {boundingAxiomKind} axiom with signature: '{boundingAxiom.GetXML()}' (the Reasoner will unify them unless they are declared as DifferentIndividuals)",
                 rulesugg4);
         }
 

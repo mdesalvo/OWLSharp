@@ -1050,5 +1050,68 @@ public class OWLSubClassOfAnalysisTest
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
     }
+
+    [TestMethod]
+    public void ShouldAnalyzeClassAssertionMaxObjectCardinalityCase()
+    {
+        //ClassAssertion(ObjectMaxCardinality(1,OP),IDV1) ^ OP(IDV1,IDV2) ^ OP(IDV1,IDV3) ^ DifferentIndividuals(IDV2,IDV3) -> ERROR
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLObjectMaxCardinality(
+                        new OWLObjectProperty(new RDFResource("ex:OP")), 1),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV1"))), //violated by the assertions
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:OP")),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV1")),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV2"))),
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:OP")),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV1")),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV3"))),
+                new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")) ])
+            ]
+        };
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+
+        Assert.IsNotNull(issues);
+        Assert.HasCount(1, issues);
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error));
+        Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLSubClassOfAnalysis.rulename)));
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Description.StartsWith("Violated ClassAssertion axiom", System.StringComparison.Ordinal)));
+        Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLSubClassOfAnalysis.rulesugg2)));
+    }
+
+    [TestMethod]
+    public void ShouldAnalyzeClassAssertionMaxDataCardinalityCase()
+    {
+        //ClassAssertion(DataMaxCardinality(1,DP),IDV1) ^ DP(IDV1,"value1") ^ DP(IDV1,"value2") -> ERROR
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLDataMaxCardinality(
+                        new OWLDataProperty(new RDFResource("ex:DP")), 1),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV1"))), //violated by the assertions
+                new OWLDataPropertyAssertion(
+                    new OWLDataProperty(new RDFResource("ex:DP")),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV1")),
+                    new OWLLiteral(new RDFPlainLiteral("value1"))),
+                new OWLDataPropertyAssertion(
+                    new OWLDataProperty(new RDFResource("ex:DP")),
+                    new OWLNamedIndividual(new RDFResource("ex:IDV1")),
+                    new OWLLiteral(new RDFPlainLiteral("value2")))
+            ]
+        };
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+
+        Assert.IsNotNull(issues);
+        Assert.HasCount(1, issues);
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error));
+        Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLSubClassOfAnalysis.rulename)));
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Description.StartsWith("Violated ClassAssertion axiom", System.StringComparison.Ordinal)));
+        Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLSubClassOfAnalysis.rulesugg3)));
+    }
     #endregion
 }

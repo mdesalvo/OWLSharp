@@ -69,6 +69,37 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
     }
 
     [TestMethod]
+    public void ShouldEntailSameIndividualFromMaxCardinalityOneAssertedOnIndividualCase()
+    {
+        //ClassAssertion(ObjectMaxCardinality(1, propObj), x)
+        //^ ObjectPropertyAssertion(propObj, x, y1) ^ ObjectPropertyAssertion(propObj, x, y2)
+        //  -> SameIndividual(y1, y2)
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(
+                    new OWLObjectMaxCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 1),
+                    new OWLNamedIndividual(new RDFResource("ex:x"))),
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:propObj")),
+                    new OWLNamedIndividual(new RDFResource("ex:x")),
+                    new OWLNamedIndividual(new RDFResource("ex:y1"))),
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:propObj")),
+                    new OWLNamedIndividual(new RDFResource("ex:x")),
+                    new OWLNamedIndividual(new RDFResource("ex:y2")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences[0].Axiom is OWLSameIndividual sameIdv
+                       && sameIdv.IndividualExpressions.Any(ie => string.Equals(ie.GetIRI().ToString(), "ex:y1"))
+                       && sameIdv.IndividualExpressions.Any(ie => string.Equals(ie.GetIRI().ToString(), "ex:y2")));
+    }
+
+    [TestMethod]
     public void ShouldNotEntailSameIndividualFromMaxCardinalityOneWhenOnlyOneFiller()
     {
         //Only one filler -> MaxCardinality(1) is satisfied, no SameIndividual inference
