@@ -65,15 +65,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         [XmlIgnore]
         internal bool IsCustom => !string.IsNullOrEmpty(IRI)
-                                    && !IRI.StartsWith(RDFVocabulary.SWRL.SWRLB.BASE_URI, StringComparison.Ordinal)
-                                    && !IRI.StartsWith("https://github.com/mdesalvo/OWLSharp#", StringComparison.Ordinal);
-
-        /// <summary>
-        /// Indicates that this built-in is an extension internally developed
-        /// </summary>
-        [XmlIgnore]
-        internal bool IsExtension => !string.IsNullOrEmpty(IRI)
-                                       && IRI.StartsWith("https://github.com/mdesalvo/OWLSharp#", StringComparison.Ordinal);
+                                    && !IRI.StartsWith(RDFVocabulary.SWRL.SWRLB.BASE_URI, StringComparison.Ordinal);
         #endregion
 
         #region Ctors
@@ -331,21 +323,6 @@ namespace OWLSharp.Ontology
                 {
                     IRI = "http://www.w3.org/2003/11/swrlb#integerDivide",
                     Arguments = new List<SWRLArgument> { leftArg ?? throw new SWRLException("Cannot create swrlb:integerDivide builtIn because: left argument is null") }.Concat(rightArgs?.ToList() ?? throw new SWRLException("Cannot create swrlb:integerDivide builtIn because: right arguments are null")).ToList()
-                };
-
-        /// <summary>
-        /// Builds an extension https://github.com/mdesalvo/OWLSharp#langMatches built-in, checking whether the language tag of the first argument matches the language range given by the second
-        /// </summary>
-        /// <exception cref="SWRLException"></exception>
-        public static SWRLBuiltIn LangMatches(SWRLArgument leftArg, SWRLArgument rightArg)
-            =>  new SWRLBuiltIn
-                {
-                    IRI = "https://github.com/mdesalvo/OWLSharp#langMatches",
-                    Arguments = new List<SWRLArgument>
-                        {
-                            leftArg ?? throw new SWRLException("Cannot create owlsharp:langMatches builtIn because: left argument is null"),
-                            rightArg ?? throw new SWRLException("Cannot create owlsharp:langMatches builtIn because: right argument is null")
-                        }
                 };
 
         /// <summary>
@@ -745,7 +722,7 @@ namespace OWLSharp.Ontology
             }
             else
             {
-                sb.Append(IsExtension ? "owlsharp:" : "swrlb:");
+                sb.Append("swrlb:");
                 sb.Append(new Uri(IRI).GetShortUri());
             }
             sb.Append('(');
@@ -920,9 +897,6 @@ namespace OWLSharp.Ontology
                     break;
                 case "http://www.w3.org/2003/11/swrlb#yearMonthDuration":
                     rowEvaluator = SWRLYearMonthDurationBuiltIn.EvaluateOnAntecedent;
-                    break;
-                case "https://github.com/mdesalvo/OWLSharp#langMatches":
-                    rowEvaluator = SWRLLangMatchesBuiltIn.EvaluateOnAntecedent;
                     break;
             }
 

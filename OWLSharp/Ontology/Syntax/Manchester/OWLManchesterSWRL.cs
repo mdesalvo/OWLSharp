@@ -31,20 +31,14 @@ namespace OWLSharp.Ontology
         /// The IRI namespace under which SWRL variables are stored in the object model
         /// </summary>
         internal const string VariableIRIPrefix = "urn:swrl:var#";
-
-        /// <summary>
-        /// The IRI namespace of the SWRL built-ins that OWLSharp offers on top of the standard swrlb ones
-        /// </summary>
-        private const string ExtensionBuiltInIRIPrefix = "https://github.com/mdesalvo/OWLSharp#";
         #endregion
 
         #region Methods
         /// <summary>
-        /// Tells if the given IRI denotes a SWRL built-in (standard swrlb one, OWLSharp extension or custom registered one)
+        /// Tells if the given IRI denotes a SWRL built-in (standard swrlb one or custom registered one)
         /// </summary>
         internal static bool IsBuiltInIRI(string iri)
             => iri.StartsWith(RDFVocabulary.SWRL.SWRLB.BASE_URI, StringComparison.Ordinal)
-                || iri.StartsWith(ExtensionBuiltInIRIPrefix, StringComparison.Ordinal)
                 || SWRLBuiltInRegister.GetBuiltIn(iri) != null;
 
         /// <summary>
