@@ -2089,7 +2089,8 @@ namespace OWLSharp.Ontology
                             }
 
                             //CLASS (FALLBACK)
-                            clex = clsIRI.ToEntity<OWLClass>();
+                            if (!clsIRI.IsBlank)
+                                clex = clsIRI.ToEntity<OWLClass>();
                         }
                         #endregion
                     }
@@ -2423,13 +2424,20 @@ namespace OWLSharp.Ontology
                         {
                             List<OWLClassExpression> objectUnionOfMembers = new List<OWLClassExpression>();
                             RDFCollection unionOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, unionOf, RDFModelEnums.RDFTripleFlavors.SPO);
-                            foreach (RDFResource unionOfMember in unionOfMembers.Items.Cast<RDFResource>())
+                            foreach (RDFPatternMember unionOfMember in unionOfMembers.Items)
                             {
-                                LoadClassExpression(ont, unionOfMember, out OWLClassExpression clsExp);
-                                if (clsExp != null)
-                                    objectUnionOfMembers.Add(clsExp);
+                                //A member that is not a class expression leaves the whole union unparsed, rather than read with fewer members (OWL2 Mapping to RDF Graphs, section 3.2.4)
+                                if (!(unionOfMember is RDFResource unionOfMemberIRI))
+                                    return;
+
+                                LoadClassExpression(ont, unionOfMemberIRI, out OWLClassExpression clsExp);
+                                if (clsExp == null)
+                                    return;
+                                objectUnionOfMembers.Add(clsExp);
                             }
-                            objUNOF = new OWLObjectUnionOf(objectUnionOfMembers);
+                            //A list of fewer than 2 distinct members is no union: it is left unparsed instead of refusing the whole document
+                            if (objectUnionOfMembers.Count >= 2)
+                                objUNOF = new OWLObjectUnionOf(objectUnionOfMembers);
                         }
                     }
                     void LoadObjectIntersectionOf(OWLOntology ont, RDFResource clsIRI, out OWLObjectIntersectionOf objINTOF)
@@ -2441,13 +2449,20 @@ namespace OWLSharp.Ontology
                         {
                             List<OWLClassExpression> objectIntersectionOfMembers = new List<OWLClassExpression>();
                             RDFCollection intersectionOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, intersectionOf, RDFModelEnums.RDFTripleFlavors.SPO);
-                            foreach (RDFResource intersectionOfMember in intersectionOfMembers.Items.Cast<RDFResource>())
+                            foreach (RDFPatternMember intersectionOfMember in intersectionOfMembers.Items)
                             {
-                                LoadClassExpression(ont, intersectionOfMember, out OWLClassExpression clsExp);
-                                if (clsExp != null)
-                                    objectIntersectionOfMembers.Add(clsExp);
+                                //A member that is not a class expression leaves the whole intersection unparsed, rather than read with fewer members (OWL2 Mapping to RDF Graphs, section 3.2.4)
+                                if (!(intersectionOfMember is RDFResource intersectionOfMemberIRI))
+                                    return;
+
+                                LoadClassExpression(ont, intersectionOfMemberIRI, out OWLClassExpression clsExp);
+                                if (clsExp == null)
+                                    return;
+                                objectIntersectionOfMembers.Add(clsExp);
                             }
-                            objINTOF = new OWLObjectIntersectionOf(objectIntersectionOfMembers);
+                            //A list of fewer than 2 distinct members is no intersection: it is left unparsed instead of refusing the whole document
+                            if (objectIntersectionOfMembers.Count >= 2)
+                                objINTOF = new OWLObjectIntersectionOf(objectIntersectionOfMembers);
                         }
                     }
                     void LoadObjectComplementOf(OWLOntology ont, RDFResource clsIRI, out OWLObjectComplementOf objCMPOF)
@@ -2471,13 +2486,18 @@ namespace OWLSharp.Ontology
                         {
                             List<OWLIndividualExpression> objectOneOfMembers = new List<OWLIndividualExpression>();
                             RDFCollection oneOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, oneOf, RDFModelEnums.RDFTripleFlavors.SPO);
-                            foreach (RDFResource oneOfMember in oneOfMembers.Items.Cast<RDFResource>())
+                            foreach (RDFPatternMember oneOfMember in oneOfMembers.Items)
                             {
-                                LoadIndividualExpression(ont, oneOfMember, out OWLIndividualExpression idvExp);
-                                if (idvExp != null)
-                                    objectOneOfMembers.Add(idvExp);
+                                //A literal is not an individual: it leaves the whole enumeration unparsed, rather than read with fewer members (OWL2 Mapping to RDF Graphs, section 3.2.4)
+                                if (!(oneOfMember is RDFResource oneOfMemberIRI))
+                                    return;
+
+                                LoadIndividualExpression(ont, oneOfMemberIRI, out OWLIndividualExpression idvExp);
+                                objectOneOfMembers.Add(idvExp);
                             }
-                            objONEOF = new OWLObjectOneOf(objectOneOfMembers);
+                            //An empty list is no enumeration: it is left unparsed instead of refusing the whole document
+                            if (objectOneOfMembers.Count >= 1)
+                                objONEOF = new OWLObjectOneOf(objectOneOfMembers);
                         }
                     }
                     void LoadDataRangeExpression(OWLOntology ont, RDFResource drIRI, out OWLDataRangeExpression drex)
@@ -2580,13 +2600,19 @@ namespace OWLSharp.Ontology
                         {
                             List<OWLDataRangeExpression> dtUnionOfMembers = new List<OWLDataRangeExpression>();
                             RDFCollection unionOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, unionOf, RDFModelEnums.RDFTripleFlavors.SPO);
-                            foreach (RDFResource unionOfMember in unionOfMembers.Items.Cast<RDFResource>())
+                            foreach (RDFPatternMember unionOfMember in unionOfMembers.Items)
                             {
-                                LoadDataRangeExpression(ont, unionOfMember, out OWLDataRangeExpression dtExp);
-                                if (dtExp != null)
-                                    dtUnionOfMembers.Add(dtExp);
+                                //A member that is not a data range leaves the whole union unparsed, rather than read with fewer members (OWL2 Mapping to RDF Graphs, section 3.2.4)
+                                if (!(unionOfMember is RDFResource unionOfMemberIRI))
+                                    return;
+                                LoadDataRangeExpression(ont, unionOfMemberIRI, out OWLDataRangeExpression dtExp);
+                                if (dtExp == null)
+                                    return;
+                                dtUnionOfMembers.Add(dtExp);
                             }
-                            dtUNOF = new OWLDataUnionOf(dtUnionOfMembers);
+                            //A list of fewer than 2 distinct members is no union: it is left unparsed instead of refusing the whole document
+                            if (dtUnionOfMembers.Count >= 2)
+                                dtUNOF = new OWLDataUnionOf(dtUnionOfMembers);
                         }
                     }
                     void LoadDataIntersectionOf(OWLOntology ont, RDFResource dtIRI, out OWLDataIntersectionOf dtINTOF)
@@ -2598,13 +2624,19 @@ namespace OWLSharp.Ontology
                         {
                             List<OWLDataRangeExpression> dtIntersectionOfMembers = new List<OWLDataRangeExpression>();
                             RDFCollection intersectionOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, intersectionOf, RDFModelEnums.RDFTripleFlavors.SPO);
-                            foreach (RDFResource intersectionOfMember in intersectionOfMembers.Items.Cast<RDFResource>())
+                            foreach (RDFPatternMember intersectionOfMember in intersectionOfMembers.Items)
                             {
-                                LoadDataRangeExpression(ont, intersectionOfMember, out OWLDataRangeExpression dtExp);
-                                if (dtExp != null)
-                                    dtIntersectionOfMembers.Add(dtExp);
+                                //A member that is not a data range leaves the whole intersection unparsed, rather than read with fewer members (OWL2 Mapping to RDF Graphs, section 3.2.4)
+                                if (!(intersectionOfMember is RDFResource intersectionOfMemberIRI))
+                                    return;
+                                LoadDataRangeExpression(ont, intersectionOfMemberIRI, out OWLDataRangeExpression dtExp);
+                                if (dtExp == null)
+                                    return;
+                                dtIntersectionOfMembers.Add(dtExp);
                             }
-                            dtINTOF = new OWLDataIntersectionOf(dtIntersectionOfMembers);
+                            //A list of fewer than 2 distinct members is no intersection: it is left unparsed instead of refusing the whole document
+                            if (dtIntersectionOfMembers.Count >= 2)
+                                dtINTOF = new OWLDataIntersectionOf(dtIntersectionOfMembers);
                         }
                     }
                     void LoadDataComplementOf(OWLOntology ont, RDFResource dtIRI, out OWLDataComplementOf dtCMPOF)
@@ -2628,9 +2660,16 @@ namespace OWLSharp.Ontology
                         {
                             List<OWLLiteral> dataOneOfMembers = new List<OWLLiteral>();
                             RDFCollection oneOfMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, oneOf, RDFModelEnums.RDFTripleFlavors.SPL);
-                            foreach (RDFLiteral oneOfMember in oneOfMembers.Items.Cast<RDFLiteral>())
-                                dataOneOfMembers.Add(new OWLLiteral(oneOfMember));
-                            dtONEOF = new OWLDataOneOf(dataOneOfMembers);
+                            foreach (RDFPatternMember oneOfMember in oneOfMembers.Items)
+                            {
+                                //A member that is not a literal leaves the whole enumeration unparsed, rather than read with fewer members (OWL2 Mapping to RDF Graphs, section 3.2.4)
+                                if (!(oneOfMember is RDFLiteral oneOfMemberLiteral))
+                                    return;
+                                dataOneOfMembers.Add(new OWLLiteral(oneOfMemberLiteral));
+                            }
+                            //An empty list is no enumeration: it is left unparsed instead of refusing the whole document
+                            if (dataOneOfMembers.Count >= 1)
+                                dtONEOF = new OWLDataOneOf(dataOneOfMembers);
                         }
                     }
                     void LoadDatatypeRestriction(OWLOntology ont, RDFResource drIRI, RDFResource onDatatype, RDFResource withRestrictions, out OWLDatatypeRestriction dtRST)
