@@ -147,17 +147,6 @@ namespace OWLSharp.Ontology
             {
                 RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
 
-                //Direct Semantics 2.2: the extension of owl:Thing is the whole object domain, so every individual of the ontology
-                //is a member and no assertion, subclass or equivalent class can add to it. It answers ahead of the visit context:
-                //visiting nothing further, owl:Thing can close no cycle
-                if (visitingClsExprIRI.Equals(RDFVocabulary.OWL.THING))
-                {
-                    //owl:Thing can be reached from several branches of one query, the individuals are gathered at the first of them
-                    if (ontologyIndividuals == null)
-                        ontologyIndividuals = GetIndividuals(ontology);
-                    return ontologyIndividuals;
-                }
-
                 #region VisitContext
                 if (visitContext.TryGetValue(visitingClsExprIRI.PatternMemberID, out List<OWLIndividualExpression> visitingClsExprIndividuals))
                     return visitingClsExprIndividuals;
@@ -166,6 +155,20 @@ namespace OWLSharp.Ontology
                 #endregion
 
                 #region Discovery
+                //Direct Semantics 2.2: the extension of owl:Thing is the whole object domain, so every individual of the ontology
+                //is a member and no assertion, subclass or equivalent class can add to it
+                if (visitingClsExprIRI.Equals(RDFVocabulary.OWL.THING))
+                {
+                    //owl:Thing can be reached from several branches of one query, the individuals are gathered at the first of them
+                    if (ontologyIndividuals == null)
+                        ontologyIndividuals = GetIndividuals(ontology);
+                    foundVisitingClsExprIndividuals.AddRange(ontologyIndividuals);
+
+                    //owl:Thing leaves the path of the visit as soon as it is answered, like any other expression below
+                    visitContext.Remove(visitingClsExprIRI.PatternMemberID);
+                    return foundVisitingClsExprIndividuals;
+                }
+
                 foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(visitingClsExprIRI))
                                                                 .Select(ax => ax.IndividualExpression));
 
