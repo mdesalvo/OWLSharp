@@ -14,8 +14,8 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace OWLSharp.Ontology
 {
@@ -39,239 +39,96 @@ namespace OWLSharp.Ontology
         internal static List<OWLFunctionalToken> Tokenize(string funDocument)
         {
             List<OWLFunctionalToken> tokens = new List<OWLFunctionalToken>();
-            string doc = funDocument ?? string.Empty;
-            int pos = 0, line = 1, col = 1;
+            OWLSyntaxScanner scanner = new OWLSyntaxScanner(funDocument, "OWL2/Functional");
 
-            #region Utilities
-            //Advances the cursor by the given number of characters, tracking line/column for error reporting
-            void Move(int chars=1)
+            while (scanner.HasCharactersLeft)
             {
-                for (int i = 0; i < chars; i++)
-                {
-                    if (doc[pos] == '\n')
-                    {
-                        line++;
-                        col = 1;
-                    }
-                    else
-                    {
-                        col++;
-                    }
-                    pos++;
-                }
-            }
-
-            //Appends a token to the result sequence, anchored at the given (pre-Move) position
-            void EmitToken(OWLFunctionalTokenType type, string value, int tokLine, int tokCol)
-                => tokens.Add(new OWLFunctionalToken { Type = type, Value = value, Line = tokLine, Column = tokCol });
-
-            //Tells if the given character can start a bare word, prefix name or local name
-            bool IsNameStartChar(char c)
-                => char.IsLetterOrDigit(c) || c == '_';
-
-            //Tells if the given character can continue a bare word, prefix name or local name
-            //(wider than IsNameStartChar: local names may contain '-' and '.' after the first character,
-            //mirroring the conservative PN_LOCAL subset already assumed by OWLFunctionalContext.LocalNameRegex)
-            bool IsNameChar(char c)
-                => char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.';
-            #endregion
-
-            while (pos < doc.Length)
-            {
-                char c = doc[pos];
-                int tokLine = line, tokCol = col;
-
-                //Whitespaces (skipped): the Functional-Style grammar is entirely delimiter-driven
-                //(parentheses and mandatory whitespace between arguments), never indentation-sensitive
-                if (char.IsWhiteSpace(c))
-                {
-                    Move();
+                //Whitespaces and comments separate tokens without being part of any
+                if (scanner.SkipWhitespaceOrComment())
                     continue;
-                }
 
-                //Comments (skipped until end of line): not part of the normative grammar, but accepted
-                //as a pragmatic convenience for hand-authored documents, mirroring OWLManchesterLexer
-                if (c == '#')
-                {
-                    while (pos < doc.Length && doc[pos] != '\n')
-                        Move();
-                    continue;
-                }
+                //Every token reports the position of its first character
+                scanner.MarkTokenStart();
+                char currentCharacter = scanner.CurrentCharacter;
 
-                switch (c)
+                //A character opening none of the cases below is read by the checks that follow the switch
+                switch (currentCharacter)
                 {
                     //Punctuation: the Functional-Style grammar only ever nests via parentheses
-                    case '(': EmitToken(OWLFunctionalTokenType.OpenParenthesis, "(", tokLine, tokCol); Move(); continue;
-                    case ')': EmitToken(OWLFunctionalTokenType.CloseParenthesis, ")", tokLine, tokCol); Move(); continue;
+                    case '(': EmitToken(OWLFunctionalTokenType.OpenParenthesis, "("); scanner.AdvanceCharacters(); continue;
+                    case ')': EmitToken(OWLFunctionalTokenType.CloseParenthesis, ")"); scanner.AdvanceCharacters(); continue;
 
                     //Separator between prefixName and fullIRI in the prefixDeclaration production
                     //(the only place '=' appears in the whole grammar: 'Prefix' '(' prefixName '=' fullIRI ')')
-                    case '=': EmitToken(OWLFunctionalTokenType.Equals, "=", tokLine, tokCol); Move(); continue;
+                    case '=': EmitToken(OWLFunctionalTokenType.Equals, "="); scanner.AdvanceCharacters(); continue;
 
-                    //Full IRI, enclosed in angle brackets (fullIRI production)
+                    //Full IRI, enclosed in angle brackets (fullIRI production): a '<' has no other meaning in this grammar
                     case '<':
-                    {
-                        int scan = pos + 1;
-                        while (scan < doc.Length && doc[scan] != '>' && doc[scan] != '<' && doc[scan] != '"' && !char.IsWhiteSpace(doc[scan]))
-                            scan++;
-                        if (scan >= doc.Length || doc[scan] != '>')
-                            throw new OWLException($"Cannot tokenize OWL2/Functional document: unterminated full IRI at line {tokLine}, column {tokCol}");
-
-                        EmitToken(OWLFunctionalTokenType.FullIRI, doc.Substring(pos + 1, scan - pos - 1), tokLine, tokCol);
-                        Move(scan - pos + 1);
+                        if (!scanner.TryReadFullIRI(out string fullIRI))
+                            throw scanner.BuildTokenizationError("unterminated full IRI");
+                        EmitToken(OWLFunctionalTokenType.FullIRI, fullIRI);
                         continue;
-                    }
 
-                    //Quoted string (lexicalForm/quotedString production, with \" and \\ escapes)
+                    //Quoted string (lexicalForm/quotedString production)
                     case '"':
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        Move();
-                        bool closed = false;
-                        while (pos < doc.Length)
-                        {
-                            if (doc[pos] == '\\' && pos + 1 < doc.Length && (doc[pos + 1] == '"' || doc[pos + 1] == '\\'))
-                            {
-                                sb.Append(doc[pos + 1]);
-                                Move(2);
-                            }
-                            else if (doc[pos] == '"')
-                            {
-                                Move();
-                                closed = true;
-                                break;
-                            }
-                            else
-                            {
-                                sb.Append(doc[pos]);
-                                Move();
-                            }
-                        }
-                        if (!closed)
-                            throw new OWLException($"Cannot tokenize OWL2/Functional document: unterminated string literal at line {tokLine}, column {tokCol}");
-                        EmitToken(OWLFunctionalTokenType.QuotedString, sb.ToString(), tokLine, tokCol);
+                        EmitToken(OWLFunctionalTokenType.QuotedString, scanner.ReadQuotedString());
                         continue;
-                    }
 
-                    //Datatype suffix separator (typedLiteral production: lexicalForm '^^' Datatype)
+                    //Datatype suffix separator (typedLiteral production: lexicalForm '^^' Datatype): a single '^' means nothing
                     case '^':
-                        if (pos + 1 < doc.Length && doc[pos + 1] == '^')
-                        {
-                            EmitToken(OWLFunctionalTokenType.DoubleCaret, "^^", tokLine, tokCol);
-                            Move(2);
-                            continue;
-                        }
-                        throw new OWLException($"Cannot tokenize OWL2/Functional document: unexpected character '^' at line {tokLine}, column {tokCol}");
+                        if (scanner.CharacterAhead(1) != '^')
+                            throw scanner.BuildTokenizationError("unexpected character '^'");
+                        EmitToken(OWLFunctionalTokenType.DoubleCaret, "^^");
+                        scanner.AdvanceCharacters(2);
+                        continue;
 
-                    //Language tag (languageTag production: '@' followed by a BCP 47 langtag; we accept
-                    //the pragmatic letters/digits/hyphen subset actually produced by real language tags)
+                    //Language tag (languageTag production)
                     case '@':
-                    {
-                        Move();
-                        StringBuilder sb = new StringBuilder();
-                        while (pos < doc.Length && (char.IsLetterOrDigit(doc[pos]) || doc[pos] == '-'))
-                        {
-                            sb.Append(doc[pos]);
-                            Move();
-                        }
-                        if (sb.Length == 0)
-                            throw new OWLException($"Cannot tokenize OWL2/Functional document: empty language tag at line {tokLine}, column {tokCol}");
-                        EmitToken(OWLFunctionalTokenType.LanguageTag, sb.ToString(), tokLine, tokCol);
+                        EmitToken(OWLFunctionalTokenType.LanguageTag, scanner.ReadLanguageTag());
                         continue;
-                    }
-
-                    //Prefixed name with empty/default prefix (":Person"), or bare namespace prefix
-                    //used only inside a prefixDeclaration ("Prefix(:=<...>)" - the ':' alone, before '=')
-                    case ':':
-                    {
-                        Move();
-                        if (pos < doc.Length && IsNameStartChar(doc[pos]))
-                        {
-                            StringBuilder sb = new StringBuilder(":");
-                            while (pos < doc.Length && IsNameChar(doc[pos]))
-                            {
-                                sb.Append(doc[pos]);
-                                Move();
-                            }
-                            EmitToken(OWLFunctionalTokenType.PrefixedName, sb.ToString(), tokLine, tokCol);
-                        }
-                        else
-                            EmitToken(OWLFunctionalTokenType.PrefixNamespace, ":", tokLine, tokCol);
-                        continue;
-                    }
                 }
 
                 //Anonymous individual (AnonymousIndividual := nodeID production, e.g: "_:idv1")
-                if (c == '_' && pos + 1 < doc.Length && doc[pos + 1] == ':')
+                if (currentCharacter == '_' && scanner.CharacterAhead(1) == ':')
                 {
-                    Move(2);
-                    StringBuilder sb = new StringBuilder();
-                    while (pos < doc.Length && IsNameChar(doc[pos]))
-                    {
-                        sb.Append(doc[pos]);
-                        Move();
-                    }
-                    if (sb.Length == 0)
-                        throw new OWLException($"Cannot tokenize OWL2/Functional document: empty anonymous individual at line {tokLine}, column {tokCol}");
-                    EmitToken(OWLFunctionalTokenType.NodeID, sb.ToString(), tokLine, tokCol);
+                    EmitToken(OWLFunctionalTokenType.NodeID, scanner.ReadNodeID());
                     continue;
                 }
 
                 //Non-negative integer (nonNegativeInteger production: used exclusively as the cardinality
                 //argument of Object/DataMin/Max/ExactCardinality - every other numeric value in the grammar
                 //is a quoted, datatype-tagged Literal, e.g: "5"^^xsd:integer, never a bare digit sequence)
-                if (char.IsDigit(c))
+                if (char.IsDigit(currentCharacter))
                 {
-                    StringBuilder sb = new StringBuilder();
-                    while (pos < doc.Length && char.IsDigit(doc[pos]))
-                    {
-                        sb.Append(doc[pos]);
-                        Move();
-                    }
-                    EmitToken(OWLFunctionalTokenType.NonNegativeInteger, sb.ToString(), tokLine, tokCol);
+                    EmitToken(OWLFunctionalTokenType.NonNegativeInteger, scanner.ReadDigits());
                     continue;
                 }
 
-                //Word: either a bare keyword/name (e.g: "SubClassOf", "Prefix", "Class") or, if immediately
-                //followed by ':' and a further name-start character, a prefixed name (abbreviatedIRI, e.g: "a:Person")
-                if (IsNameStartChar(c))
+                //Word: a bare keyword or name ("SubClassOf", "Prefix"), a prefixed name ("a:Person", ":Person") or a prefix
+                //followed by its colon ("owl:", ":"), which is legal only as the prefixName argument of a prefixDeclaration
+                if (currentCharacter == ':' || OWLSyntaxScanner.CanStartName(currentCharacter))
                 {
-                    StringBuilder sb = new StringBuilder();
-                    while (pos < doc.Length && IsNameChar(doc[pos]))
-                    {
-                        sb.Append(doc[pos]);
-                        Move();
-                    }
-                    if (pos < doc.Length && doc[pos] == ':')
-                    {
-                        Move();
-                        if (pos < doc.Length && IsNameStartChar(doc[pos]))
-                        {
-                            sb.Append(':');
-                            while (pos < doc.Length && IsNameChar(doc[pos]))
-                            {
-                                sb.Append(doc[pos]);
-                                Move();
-                            }
-                            EmitToken(OWLFunctionalTokenType.PrefixedName, sb.ToString(), tokLine, tokCol);
-                        }
-                        else
-                        {
-                            //A named prefix immediately followed by ':' with nothing name-like after it:
-                            //only legal as the prefixName argument of a prefixDeclaration ("Prefix(owl:=<...>)")
-                            EmitToken(OWLFunctionalTokenType.PrefixNamespace, $"{sb}:", tokLine, tokCol);
-                        }
-                    }
-                    else
-                        EmitToken(OWLFunctionalTokenType.Name, sb.ToString(), tokLine, tokCol);
+                    string word = scanner.ReadWordOrPrefixedName();
+                    EmitToken(word.EndsWith(":", StringComparison.Ordinal) ? OWLFunctionalTokenType.PrefixNamespace
+                                : word.IndexOf(':') >= 0 ? OWLFunctionalTokenType.PrefixedName
+                                    : OWLFunctionalTokenType.Name, word);
                     continue;
                 }
 
-                throw new OWLException($"Cannot tokenize OWL2/Functional document: unexpected character '{c}' at line {tokLine}, column {tokCol}");
+                //No token of the grammar starts with this character
+                throw scanner.BuildTokenizationError($"unexpected character '{currentCharacter}'");
             }
 
-            EmitToken(OWLFunctionalTokenType.EndOfDocument, string.Empty, line, col);
+            //The parser stops on the end of the document instead of checking the length of the sequence
+            scanner.MarkTokenStart();
+            EmitToken(OWLFunctionalTokenType.EndOfDocument, string.Empty);
             return tokens;
+
+            #region Utilities
+            //Appends a token to the result sequence, anchored at the start of the token being read
+            void EmitToken(OWLFunctionalTokenType tokenType, string tokenValue)
+                => tokens.Add(new OWLFunctionalToken { Type = tokenType, Value = tokenValue, Line = scanner.TokenStartLine, Column = scanner.TokenStartColumn });
+            #endregion
         }
         #endregion
     }
@@ -310,37 +167,6 @@ namespace OWLSharp.Ontology
     /// <summary>
     /// OWLFunctionalToken is a lexical unit of an OWL2/Functional-Style document, carrying its position for error reporting
     /// </summary>
-    internal sealed class OWLFunctionalToken
-    {
-        #region Properties
-        /// <summary>
-        /// Kind of this token
-        /// </summary>
-        internal OWLFunctionalTokenType Type { get; set; }
-
-        /// <summary>
-        /// Textual payload of this token (meaning depends on <see cref="Type"/>: see OWLFunctionalTokenType members)
-        /// </summary>
-        internal string Value { get; set; }
-
-        /// <summary>
-        /// 1-based line where this token starts in the source document
-        /// </summary>
-        internal int Line { get; set; }
-
-        /// <summary>
-        /// 1-based column where this token starts in the source document
-        /// </summary>
-        internal int Column { get; set; }
-        #endregion
-
-        #region Methods
-        /// <summary>
-        /// Builds a diagnostic representation of this token, used in parser error messages
-        /// </summary>
-        public override string ToString()
-            => $"'{Value}' ({Type}) at line {Line}, column {Column}";
-        #endregion
-    }
+    internal sealed class OWLFunctionalToken : OWLSyntaxToken<OWLFunctionalTokenType> { }
     #endregion
 }

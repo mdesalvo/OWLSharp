@@ -19,7 +19,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace OWLSharp.Ontology
 {
@@ -40,16 +39,6 @@ namespace OWLSharp.Ontology
         /// The set of prefixes usable for abbreviating IRIs during Functional-Style rendering
         /// </summary>
         internal List<OWLPrefix> Prefixes { get; }
-
-        /// <summary>
-        /// Regex validating that the local part of an abbreviated IRI is a legal PN_LOCAL production
-        /// (SPARQL/Turtle grammar, conservative subset: the full production also allows escaped reserved
-        /// characters and a wide range of Unicode code points, which we deliberately do not attempt to
-        /// recognize here - an IRI whose local part relies on those exotic characters simply falls back
-        /// to the always-legal full IRI form below, so under-recognizing is safe, over-recognizing is not;
-        /// a local part may contain dots but must not end with one, as PN_LOCAL forbids a trailing dot)
-        /// </summary>
-        internal static readonly Regex LocalNameRegex = new Regex(@"^[a-zA-Z0-9_]([a-zA-Z0-9_\-.]*[a-zA-Z0-9_\-])?$", RegexOptions.Compiled);
         #endregion
 
         #region Ctors
@@ -68,36 +57,7 @@ namespace OWLSharp.Ontology
         /// (fullIRI production, enclosed in angle brackets as mandated by the grammar)
         /// </summary>
         public string Abbreviate(RDFResource iri)
-        {
-            //The IRI is written exactly as it was created, so the document reads back into the same IRI:
-            //an escape such as %20 or a Unicode character stays as it is
-            string iriString = iri?.ToString() ?? string.Empty;
-
-            //Among all the declared prefixes whose namespace is a prefix of the given IRI string,
-            //pick the one with the longest namespace: this is the most specific match, and it is
-            //the one that minimizes the risk of an accidental, unintended abbreviation collision
-            OWLPrefix bestPrefix = null;
-            foreach (OWLPrefix prefix in Prefixes)
-            {
-                //Only a prefix whose namespace opens the IRI can abbreviate it: the scan runs for every rendered IRI,
-                //so the test stays inline instead of building a filtered sequence each time
-                if (iriString.StartsWith(prefix.IRI, StringComparison.Ordinal)
-                     && (bestPrefix == null || prefix.IRI.Length > bestPrefix.IRI.Length))
-                    bestPrefix = prefix;
-            }
-
-            //The remainder after stripping the namespace must still be a legal PN_LOCAL, otherwise
-            //abbreviating would produce a token the Functional-Style lexer could not re-tokenize back
-            //into the same IRI on a subsequent parse - in that case we fall back to the full IRI form
-            if (bestPrefix != null)
-            {
-                string localName = iriString.Substring(bestPrefix.IRI.Length);
-                if (localName.Length > 0 && LocalNameRegex.IsMatch(localName))
-                    return $"{bestPrefix.Name}:{localName}";
-            }
-
-            return $"<{iriString}>";
-        }
+            => OWLSyntaxHelper.Abbreviate(Prefixes, iri);
 
         /// <summary>
         /// Renders the given resource as an anonymous individual (_:x) when it is a blank node with the bnode: scheme

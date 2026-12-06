@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -33,320 +34,186 @@ namespace OWLSharp.Ontology
         internal static List<OWLManchesterToken> Tokenize(string manDocument)
         {
             List<OWLManchesterToken> tokens = new List<OWLManchesterToken>();
-            string doc = manDocument ?? string.Empty;
-            int pos = 0, line = 1, col = 1;
+            OWLSyntaxScanner scanner = new OWLSyntaxScanner(manDocument, "OWL2/Manchester");
 
-            #region Utilities
-            //Advances the cursor by the given number of characters, tracking line/column for error reporting
-            void Move(int chars=1)
+            while (scanner.HasCharactersLeft)
             {
-                for (int i = 0; i < chars; i++)
-                {
-                    if (doc[pos] == '\n')
-                    {
-                        line++;
-                        col = 1;
-                    }
-                    else
-                    {
-                        col++;
-                    }
-                    pos++;
-                }
-            }
-
-            //Appends a token to the result sequence, anchored at the given (pre-Move) position
-            void EmitToken(OWLManchesterTokenType type, string value, int tokLine, int tokCol)
-                => tokens.Add(new OWLManchesterToken { Type = type, Value = value, Line = tokLine, Column = tokCol });
-
-            //Tells if the given character can start a bare word, prefix name or local name
-            bool IsNameStartChar(char c)
-                => char.IsLetterOrDigit(c) || c == '_';
-
-            //Tells if the given character can continue a bare word, prefix name or local name
-            //(wider than IsNameStartChar: local names may contain '-' and '.' after the first character)
-            bool IsNameChar(char c)
-                => char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.';
-            #endregion
-
-            while (pos < doc.Length)
-            {
-                char c = doc[pos];
-                int tokLine = line, tokCol = col;
-
-                //Whitespaces (skipped)
-                if (char.IsWhiteSpace(c))
-                {
-                    Move();
+                //Whitespaces and comments separate tokens without being part of any
+                if (scanner.SkipWhitespaceOrComment())
                     continue;
-                }
 
-                //Comments (skipped until end of line)
-                if (c == '#')
-                {
-                    while (pos < doc.Length && doc[pos] != '\n')
-                        Move();
-                    continue;
-                }
+                //Every token reports the position of its first character
+                scanner.MarkTokenStart();
+                char currentCharacter = scanner.CurrentCharacter;
 
-                switch (c)
+                //A character opening none of the cases below is read by the checks that follow the switch
+                switch (currentCharacter)
                 {
-                    //Punctuation
-                    case ',': EmitToken(OWLManchesterTokenType.Comma, ",", tokLine, tokCol); Move(); continue;
-                    case '(': EmitToken(OWLManchesterTokenType.OpenParenthesis, "(", tokLine, tokCol); Move(); continue;
-                    case ')': EmitToken(OWLManchesterTokenType.CloseParenthesis, ")", tokLine, tokCol); Move(); continue;
-                    case '{': EmitToken(OWLManchesterTokenType.OpenBrace, "{", tokLine, tokCol); Move(); continue;
-                    case '}': EmitToken(OWLManchesterTokenType.CloseBrace, "}", tokLine, tokCol); Move(); continue;
-                    case '[': EmitToken(OWLManchesterTokenType.OpenBracket, "[", tokLine, tokCol); Move(); continue;
-                    case ']': EmitToken(OWLManchesterTokenType.CloseBracket, "]", tokLine, tokCol); Move(); continue;
+                    //Punctuation of lists, nested expressions, enumerations and facet restrictions
+                    case ',': EmitToken(OWLManchesterTokenType.Comma, ","); scanner.AdvanceCharacters(); continue;
+                    case '(': EmitToken(OWLManchesterTokenType.OpenParenthesis, "("); scanner.AdvanceCharacters(); continue;
+                    case ')': EmitToken(OWLManchesterTokenType.CloseParenthesis, ")"); scanner.AdvanceCharacters(); continue;
+                    case '{': EmitToken(OWLManchesterTokenType.OpenBrace, "{"); scanner.AdvanceCharacters(); continue;
+                    case '}': EmitToken(OWLManchesterTokenType.CloseBrace, "}"); scanner.AdvanceCharacters(); continue;
+                    case '[': EmitToken(OWLManchesterTokenType.OpenBracket, "["); scanner.AdvanceCharacters(); continue;
+                    case ']': EmitToken(OWLManchesterTokenType.CloseBracket, "]"); scanner.AdvanceCharacters(); continue;
 
                     //Rule arrow "->" separating the body from the head of a SWRL rule; a lone "-" is left
                     //to the numeric literal handling below, so that negative numbers keep working
                     case '-':
-                        if (pos + 1 < doc.Length && doc[pos + 1] == '>')
+                        if (scanner.CharacterAhead(1) == '>')
                         {
-                            EmitToken(OWLManchesterTokenType.Arrow, "->", tokLine, tokCol);
-                            Move(2);
+                            EmitToken(OWLManchesterTokenType.Arrow, "->");
+                            scanner.AdvanceCharacters(2);
                             continue;
                         }
                         break;
 
                     //SWRL variable "?name" (the token value carries the name without the question mark)
                     case '?':
-                    {
-                        Move();
-                        StringBuilder sb = new StringBuilder();
-                        while (pos < doc.Length && IsNameChar(doc[pos]))
-                        {
-                            sb.Append(doc[pos]);
-                            Move();
-                        }
+                        scanner.AdvanceCharacters();
+                        string variableName = scanner.ReadNameCharacters();
+
                         //A variable without a name cannot be bound by any atom of the rule
-                        if (sb.Length == 0)
-                            throw new OWLException($"Cannot tokenize OWL2/Manchester document: empty variable name at line {tokLine}, column {tokCol}");
-                        EmitToken(OWLManchesterTokenType.Variable, sb.ToString(), tokLine, tokCol);
+                        if (variableName.Length == 0)
+                            throw scanner.BuildTokenizationError("empty variable name");
+                        EmitToken(OWLManchesterTokenType.Variable, variableName);
                         continue;
-                    }
 
-                    //Full IRI or facet comparator "<="/"<"
+                    //Full IRI or, when no '>' closes it, facet comparator "<=" or "<"
                     case '<':
-                    {
-                        int scan = pos + 1;
-                        while (scan < doc.Length && doc[scan] != '>' && doc[scan] != '<' && doc[scan] != '"' && !char.IsWhiteSpace(doc[scan]))
-                            scan++;
-                        if (scan < doc.Length && doc[scan] == '>')
+                        if (scanner.TryReadFullIRI(out string fullIRI))
+                            EmitToken(OWLManchesterTokenType.FullIRI, fullIRI);
+                        else if (scanner.CharacterAhead(1) == '=')
                         {
-                            EmitToken(OWLManchesterTokenType.FullIRI, doc.Substring(pos + 1, scan - pos - 1), tokLine, tokCol);
-                            Move(scan - pos + 1);
-                        }
-                        else if (pos + 1 < doc.Length && doc[pos + 1] == '=')
-                        {
-                            EmitToken(OWLManchesterTokenType.LessOrEqual, "<=", tokLine, tokCol);
-                            Move(2);
+                            EmitToken(OWLManchesterTokenType.LessOrEqual, "<=");
+                            scanner.AdvanceCharacters(2);
                         }
                         else
                         {
-                            EmitToken(OWLManchesterTokenType.LessThan, "<", tokLine, tokCol);
-                            Move();
+                            EmitToken(OWLManchesterTokenType.LessThan, "<");
+                            scanner.AdvanceCharacters();
                         }
                         continue;
-                    }
 
-                    //Facet comparator ">="/">"
+                    //Facet comparator ">=" or ">"
                     case '>':
-                        if (pos + 1 < doc.Length && doc[pos + 1] == '=')
+                        if (scanner.CharacterAhead(1) == '=')
                         {
-                            EmitToken(OWLManchesterTokenType.GreaterOrEqual, ">=", tokLine, tokCol);
-                            Move(2);
+                            EmitToken(OWLManchesterTokenType.GreaterOrEqual, ">=");
+                            scanner.AdvanceCharacters(2);
                         }
                         else
                         {
-                            EmitToken(OWLManchesterTokenType.GreaterThan, ">", tokLine, tokCol);
-                            Move();
+                            EmitToken(OWLManchesterTokenType.GreaterThan, ">");
+                            scanner.AdvanceCharacters();
                         }
                         continue;
 
-                    //Quoted string (with \" and \\ escapes)
+                    //Quoted string
                     case '"':
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        Move();
-                        bool closed = false;
-                        while (pos < doc.Length)
-                        {
-                            if (doc[pos] == '\\' && pos + 1 < doc.Length && (doc[pos + 1] == '"' || doc[pos + 1] == '\\'))
-                            {
-                                sb.Append(doc[pos + 1]);
-                                Move(2);
-                            }
-                            else if (doc[pos] == '"')
-                            {
-                                Move();
-                                closed = true;
-                                break;
-                            }
-                            else
-                            {
-                                sb.Append(doc[pos]);
-                                Move();
-                            }
-                        }
-                        if (!closed)
-                            throw new OWLException($"Cannot tokenize OWL2/Manchester document: unterminated string literal at line {tokLine}, column {tokCol}");
-                        EmitToken(OWLManchesterTokenType.QuotedString, sb.ToString(), tokLine, tokCol);
+                        EmitToken(OWLManchesterTokenType.QuotedString, scanner.ReadQuotedString());
                         continue;
-                    }
 
-                    //Datatype suffix separator
+                    //Datatype suffix separator: a single '^' means nothing
                     case '^':
-                        if (pos + 1 < doc.Length && doc[pos + 1] == '^')
-                        {
-                            EmitToken(OWLManchesterTokenType.DoubleCaret, "^^", tokLine, tokCol);
-                            Move(2);
-                            continue;
-                        }
-                        throw new OWLException($"Cannot tokenize OWL2/Manchester document: unexpected character '^' at line {tokLine}, column {tokCol}");
+                        if (scanner.CharacterAhead(1) != '^')
+                            throw scanner.BuildTokenizationError("unexpected character '^'");
+                        EmitToken(OWLManchesterTokenType.DoubleCaret, "^^");
+                        scanner.AdvanceCharacters(2);
+                        continue;
 
                     //Language tag
                     case '@':
-                    {
-                        Move();
-                        StringBuilder sb = new StringBuilder();
-                        while (pos < doc.Length && (char.IsLetterOrDigit(doc[pos]) || doc[pos] == '-'))
-                        {
-                            sb.Append(doc[pos]);
-                            Move();
-                        }
-                        if (sb.Length == 0)
-                            throw new OWLException($"Cannot tokenize OWL2/Manchester document: empty language tag at line {tokLine}, column {tokCol}");
-                        EmitToken(OWLManchesterTokenType.LanguageTag, sb.ToString(), tokLine, tokCol);
+                        EmitToken(OWLManchesterTokenType.LanguageTag, scanner.ReadLanguageTag());
                         continue;
-                    }
-
-                    //Prefixed name with empty prefix (":Pizza"), or empty-prefix declaration keyword (":")
-                    case ':':
-                    {
-                        Move();
-                        if (pos < doc.Length && IsNameStartChar(doc[pos]))
-                        {
-                            StringBuilder sb = new StringBuilder(":");
-                            while (pos < doc.Length && IsNameChar(doc[pos]))
-                            {
-                                sb.Append(doc[pos]);
-                                Move();
-                            }
-                            EmitToken(OWLManchesterTokenType.PrefixedName, sb.ToString(), tokLine, tokCol);
-                        }
-                        else
-                            EmitToken(OWLManchesterTokenType.SectionKeyword, ":", tokLine, tokCol);
-                        continue;
-                    }
                 }
 
                 //Anonymous individual ("_:idv1")
-                if (c == '_' && pos + 1 < doc.Length && doc[pos + 1] == ':')
+                if (currentCharacter == '_' && scanner.CharacterAhead(1) == ':')
                 {
-                    Move(2);
-                    StringBuilder sb = new StringBuilder();
-                    while (pos < doc.Length && IsNameChar(doc[pos]))
-                    {
-                        sb.Append(doc[pos]);
-                        Move();
-                    }
-                    if (sb.Length == 0)
-                        throw new OWLException($"Cannot tokenize OWL2/Manchester document: empty anonymous individual at line {tokLine}, column {tokCol}");
-                    EmitToken(OWLManchesterTokenType.NodeID, sb.ToString(), tokLine, tokCol);
+                    EmitToken(OWLManchesterTokenType.NodeID, scanner.ReadNodeID());
                     continue;
                 }
 
-                //Numeric literal (integer, decimal, float)
-                if (char.IsDigit(c) || ((c == '+' || c == '-') && pos + 1 < doc.Length && char.IsDigit(doc[pos + 1])))
+                //Numeric literal (integer, decimal, float), with an optional sign right before its digits
+                if (char.IsDigit(currentCharacter) || ((currentCharacter == '+' || currentCharacter == '-') && char.IsDigit(scanner.CharacterAhead(1))))
                 {
-                    StringBuilder sb = new StringBuilder();
-                    bool hasDot = false, hasExponent = false, hasFloatSuffix = false;
-                    if (c == '+' || c == '-')
-                    {
-                        sb.Append(c);
-                        Move();
-                    }
-                    while (pos < doc.Length && char.IsDigit(doc[pos]))
-                    {
-                        sb.Append(doc[pos]);
-                        Move();
-                    }
-                    if (pos + 1 < doc.Length && doc[pos] == '.' && char.IsDigit(doc[pos + 1]))
-                    {
-                        hasDot = true;
-                        sb.Append('.');
-                        Move();
-                        while (pos < doc.Length && char.IsDigit(doc[pos]))
-                        {
-                            sb.Append(doc[pos]);
-                            Move();
-                        }
-                    }
-                    if (pos < doc.Length && (doc[pos] == 'e' || doc[pos] == 'E'))
-                    {
-                        hasExponent = true;
-                        sb.Append(doc[pos]);
-                        Move();
-                        if (pos < doc.Length && (doc[pos] == '+' || doc[pos] == '-'))
-                        {
-                            sb.Append(doc[pos]);
-                            Move();
-                        }
-                        while (pos < doc.Length && char.IsDigit(doc[pos]))
-                        {
-                            sb.Append(doc[pos]);
-                            Move();
-                        }
-                    }
-                    if (pos < doc.Length && (doc[pos] == 'f' || doc[pos] == 'F'))
-                    {
-                        hasFloatSuffix = true;
-                        Move();
-                    }
-                    EmitToken(hasExponent || hasFloatSuffix ? OWLManchesterTokenType.FloatNumber
-                                                            : hasDot ? OWLManchesterTokenType.DecimalNumber
-                                                                     : OWLManchesterTokenType.IntegerNumber, sb.ToString(), tokLine, tokCol);
+                    EmitToken(ReadNumber(out string number), number);
                     continue;
                 }
 
-                //Word: bare name, section keyword ("word:") or prefixed name ("word:local")
-                if (IsNameStartChar(c))
+                //Word: a bare name ("some", "Functional"), a prefixed name ("pz:Pizza", ":Pizza") or a section keyword
+                //("Class:", "SubClassOf:"), the colon alone being the keyword that declares the empty prefix
+                if (currentCharacter == ':' || OWLSyntaxScanner.CanStartName(currentCharacter))
                 {
-                    StringBuilder sb = new StringBuilder();
-                    while (pos < doc.Length && IsNameChar(doc[pos]))
-                    {
-                        sb.Append(doc[pos]);
-                        Move();
-                    }
-                    if (pos < doc.Length && doc[pos] == ':')
-                    {
-                        Move();
-                        if (pos < doc.Length && IsNameStartChar(doc[pos]))
-                        {
-                            sb.Append(':');
-                            while (pos < doc.Length && IsNameChar(doc[pos]))
-                            {
-                                sb.Append(doc[pos]);
-                                Move();
-                            }
-                            EmitToken(OWLManchesterTokenType.PrefixedName, sb.ToString(), tokLine, tokCol);
-                        }
-                        else
-                            EmitToken(OWLManchesterTokenType.SectionKeyword, $"{sb}:", tokLine, tokCol);
-                    }
-                    else
-                        EmitToken(OWLManchesterTokenType.Name, sb.ToString(), tokLine, tokCol);
+                    string word = scanner.ReadWordOrPrefixedName();
+                    EmitToken(word.EndsWith(":", StringComparison.Ordinal) ? OWLManchesterTokenType.SectionKeyword
+                                : word.IndexOf(':') >= 0 ? OWLManchesterTokenType.PrefixedName
+                                    : OWLManchesterTokenType.Name, word);
                     continue;
                 }
 
-                throw new OWLException($"Cannot tokenize OWL2/Manchester document: unexpected character '{c}' at line {tokLine}, column {tokCol}");
+                //No token of the grammar starts with this character
+                throw scanner.BuildTokenizationError($"unexpected character '{currentCharacter}'");
             }
 
-            EmitToken(OWLManchesterTokenType.EndOfDocument, string.Empty, line, col);
+            //The parser stops on the end of the document instead of checking the length of the sequence
+            scanner.MarkTokenStart();
+            EmitToken(OWLManchesterTokenType.EndOfDocument, string.Empty);
             return tokens;
+
+            #region Utilities
+            //Appends a token to the result sequence, anchored at the start of the token being read
+            void EmitToken(OWLManchesterTokenType tokenType, string tokenValue)
+                => tokens.Add(new OWLManchesterToken { Type = tokenType, Value = tokenValue, Line = scanner.TokenStartLine, Column = scanner.TokenStartColumn });
+
+            //Reads a numeric literal from its sign or first digit, telling from its shape whether it is an integer, a decimal or a float
+            OWLManchesterTokenType ReadNumber(out string number)
+            {
+                //The sign belongs to the number it precedes
+                StringBuilder numberText = new StringBuilder();
+                if (scanner.CurrentCharacter == '+' || scanner.CurrentCharacter == '-')
+                {
+                    numberText.Append(scanner.CurrentCharacter);
+                    scanner.AdvanceCharacters();
+                }
+                numberText.Append(scanner.ReadDigits());
+
+                //A dot followed by digits makes a decimal: a dot without them ends the number
+                bool hasFraction = scanner.CharacterAhead(0) == '.' && char.IsDigit(scanner.CharacterAhead(1));
+                if (hasFraction)
+                {
+                    scanner.AdvanceCharacters();
+                    numberText.Append('.').Append(scanner.ReadDigits());
+                }
+
+                //An exponent, with its optional sign, makes a float
+                bool hasExponent = scanner.CharacterAhead(0) == 'e' || scanner.CharacterAhead(0) == 'E';
+                if (hasExponent)
+                {
+                    numberText.Append(scanner.CurrentCharacter);
+                    scanner.AdvanceCharacters();
+                    if (scanner.CharacterAhead(0) == '+' || scanner.CharacterAhead(0) == '-')
+                    {
+                        numberText.Append(scanner.CurrentCharacter);
+                        scanner.AdvanceCharacters();
+                    }
+                    numberText.Append(scanner.ReadDigits());
+                }
+
+                //The 'f' suffix makes a float too, without being part of its lexical form
+                bool hasFloatSuffix = scanner.CharacterAhead(0) == 'f' || scanner.CharacterAhead(0) == 'F';
+                if (hasFloatSuffix)
+                    scanner.AdvanceCharacters();
+
+                //The shape of the number decides its datatype
+                number = numberText.ToString();
+                return hasExponent || hasFloatSuffix ? OWLManchesterTokenType.FloatNumber
+                        : hasFraction ? OWLManchesterTokenType.DecimalNumber
+                            : OWLManchesterTokenType.IntegerNumber;
+            }
+            #endregion
         }
         #endregion
     }
@@ -398,37 +265,6 @@ namespace OWLSharp.Ontology
     /// <summary>
     /// OWLManchesterToken is a lexical unit of an OWL2/Manchester document, carrying its position for error reporting
     /// </summary>
-    internal sealed class OWLManchesterToken
-    {
-        #region Properties
-        /// <summary>
-        /// Kind of this token
-        /// </summary>
-        internal OWLManchesterTokenType Type { get; set; }
-
-        /// <summary>
-        /// Textual payload of this token (meaning depends on <see cref="Type"/>: see OWLManchesterTokenType members)
-        /// </summary>
-        internal string Value { get; set; }
-
-        /// <summary>
-        /// 1-based line where this token starts in the source document
-        /// </summary>
-        internal int Line { get; set; }
-
-        /// <summary>
-        /// 1-based column where this token starts in the source document
-        /// </summary>
-        internal int Column { get; set; }
-        #endregion
-
-        #region Methods
-        /// <summary>
-        /// Builds a diagnostic representation of this token, used in parser error messages
-        /// </summary>
-        public override string ToString()
-            => $"'{Value}' ({Type}) at line {Line}, column {Column}";
-        #endregion
-    }
+    internal sealed class OWLManchesterToken : OWLSyntaxToken<OWLManchesterTokenType> { }
     #endregion
 }

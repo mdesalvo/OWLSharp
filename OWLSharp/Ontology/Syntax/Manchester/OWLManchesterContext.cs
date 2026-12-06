@@ -19,7 +19,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace OWLSharp.Ontology
 {
@@ -35,11 +34,6 @@ namespace OWLSharp.Ontology
         /// The set of prefixes usable for abbreviating IRIs during Manchester rendering
         /// </summary>
         internal List<OWLPrefix> Prefixes { get; }
-
-        /// <summary>
-        /// Regex validating that the local part of an abbreviated IRI is a legal Manchester simple name
-        /// </summary>
-        internal static readonly Regex LocalNameRegex = new Regex(@"^[a-zA-Z0-9_]([a-zA-Z0-9_\-.]*[a-zA-Z0-9_\-])?$", RegexOptions.Compiled);
 
         /// <summary>
         /// Bidirectional mapping between OWL2 facet IRIs and their Manchester keywords/symbols
@@ -74,32 +68,7 @@ namespace OWLSharp.Ontology
         /// otherwise emits the full IRI form &lt;iri&gt;
         /// </summary>
         public string Abbreviate(RDFResource iri)
-        {
-            //The IRI is written exactly as it was created, so the document reads back into the same IRI:
-            //an escape such as "%20" or a Unicode character stays as it is
-            string iriString = iri?.ToString() ?? string.Empty;
-
-            //Search the declared prefix having the longest namespace matching the given IRI
-            OWLPrefix bestPrefix = null;
-            foreach (OWLPrefix prefix in Prefixes)
-            {
-                //Only a prefix whose namespace opens the IRI can abbreviate it: the scan runs for every rendered IRI,
-                //so the test stays inline instead of building a filtered sequence each time
-                if (iriString.StartsWith(prefix.IRI, StringComparison.Ordinal)
-                     && (bestPrefix == null || prefix.IRI.Length > bestPrefix.IRI.Length))
-                    bestPrefix = prefix;
-            }
-
-            //The remainder must be a legal Manchester simple name, otherwise fallback to full IRI form
-            if (bestPrefix != null)
-            {
-                string localName = iriString.Substring(bestPrefix.IRI.Length);
-                if (localName.Length > 0 && LocalNameRegex.IsMatch(localName))
-                    return $"{bestPrefix.Name}:{localName}";
-            }
-
-            return $"<{iriString}>";
-        }
+            => OWLSyntaxHelper.Abbreviate(Prefixes, iri);
 
         /// <summary>
         /// Gets the named object property on which the given property expression is built, whether plain or inverse (null if there is none)
