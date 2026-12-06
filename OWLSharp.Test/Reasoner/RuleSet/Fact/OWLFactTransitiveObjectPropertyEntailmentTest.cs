@@ -223,5 +223,38 @@ public class OWLFactTransitiveObjectPropertyEntailmentTest
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
     }
+
+    [TestMethod]
+    public void ShouldEntailTransitiveObjectPropertyWithSourceIndividualOfManyAssertionsCase()
+    {
+        //Mark is the source of 2 assertions, each with its own instance of the individual (#139)
+        OWLOntology ontology = new OWLOntology
+        {
+            ObjectPropertyAxioms = [
+                new OWLTransitiveObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/knows")))
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/knows")),
+                    new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")),
+                    new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/John"))),
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/knows")),
+                    new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")),
+                    new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv"))),
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/knows")),
+                    new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/John")),
+                    new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Helen")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+
+        Assert.IsNotNull(inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
+        Assert.IsTrue(inferences.Exists(inf => inf.Axiom is OWLObjectPropertyAssertion asn
+                                                && asn.SourceIndividualExpression.GetIRI().Equals(new RDFResource("http://xmlns.com/foaf/0.1/Mark"))
+                                                && asn.TargetIndividualExpression.GetIRI().Equals(new RDFResource("http://xmlns.com/foaf/0.1/Helen"))));
+    }
     #endregion
 }

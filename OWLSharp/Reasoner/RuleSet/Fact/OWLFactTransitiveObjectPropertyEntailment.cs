@@ -12,7 +12,6 @@
 */
 
 using OWLSharp.Ontology;
-using RDFSharp.Model;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -32,7 +31,7 @@ namespace OWLSharp.Reasoner
             {
                 //Temporary working variables
                 List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-                HashSet<long> visitContext = new HashSet<long>();
+                HashSet<string> visitContext = new HashSet<string>();
 
                 //TransitiveObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyAssertion(OP,IDV2,IDV3) -> ObjectPropertyAssertion(OP,IDV1,IDV3)
                 foreach (OWLTransitiveObjectProperty transitiveObjProp in transitiveObjProps)
@@ -55,13 +54,13 @@ namespace OWLSharp.Reasoner
 
                     #region Analysis
                     //Iterate object assertions to find inference opportunities (transitive closure)
-                    List<IGrouping<OWLIndividualExpression, OWLObjectPropertyAssertion>> trnObjPropAsnGroups = transitiveObjPropAsns.GroupBy(asn => asn.SourceIndividualExpression).ToList();
-                    foreach (IGrouping<OWLIndividualExpression, OWLObjectPropertyAssertion> trnObjPropAsnGroup in trnObjPropAsnGroups)
+                    List<IGrouping<string, OWLObjectPropertyAssertion>> trnObjPropAsnGroups = transitiveObjPropAsns.GroupBy(asn => asn.SourceIndividualExpression.GetIRI().ToString()).ToList();
+                    foreach (IGrouping<string, OWLObjectPropertyAssertion> trnObjPropAsnGroup in trnObjPropAsnGroups)
                     {
-                        RDFResource trnObjPropAsnGroupKeyIRI = trnObjPropAsnGroup.Key.GetIRI();
-                        foreach (OWLIndividualExpression transitiveRelatedIdvExpr in FindTransitiveRelatedIndividuals(trnObjPropAsnGroupKeyIRI, trnObjPropAsnGroups, visitContext))
+                        OWLIndividualExpression trnObjPropAsnGroupIdvExpr = trnObjPropAsnGroup.First().SourceIndividualExpression;
+                        foreach (OWLIndividualExpression transitiveRelatedIdvExpr in FindTransitiveRelatedIndividuals(trnObjPropAsnGroup.Key, trnObjPropAsnGroups, visitContext))
                         {
-                            OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(trnObjPropInvOfValue ?? transitiveObjProp.ObjectPropertyExpression, trnObjPropAsnGroup.Key, transitiveRelatedIdvExpr) { IsInference=true };
+                            OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(trnObjPropInvOfValue ?? transitiveObjProp.ObjectPropertyExpression, trnObjPropAsnGroupIdvExpr, transitiveRelatedIdvExpr) { IsInference=true };
                             inference.GetXML();
                             inferences.Add(new OWLInference(rulename, inference));
                         }
@@ -74,23 +73,23 @@ namespace OWLSharp.Reasoner
             return inferences;
         }
 
-        private static List<OWLIndividualExpression> FindTransitiveRelatedIndividuals(RDFResource trnObjPropAsnGroupKeyIRI,
-            List<IGrouping<OWLIndividualExpression, OWLObjectPropertyAssertion>> trnObjPropAsnGroups, HashSet<long> visitContext)
+        private static List<OWLIndividualExpression> FindTransitiveRelatedIndividuals(string trnObjPropAsnGroupKey,
+            List<IGrouping<string, OWLObjectPropertyAssertion>> trnObjPropAsnGroups, HashSet<string> visitContext)
         {
             List<OWLIndividualExpression> transitiveRelatedIdvExprs = new List<OWLIndividualExpression>();
 
             #region VisitContext
-            if (!visitContext.Add(trnObjPropAsnGroupKeyIRI.PatternMemberID))
+            if (!visitContext.Add(trnObjPropAsnGroupKey))
                 return transitiveRelatedIdvExprs;
             #endregion
 
             //DIRECT
-            transitiveRelatedIdvExprs.AddRange(trnObjPropAsnGroups.SingleOrDefault(grp => grp.Key.GetIRI().Equals(trnObjPropAsnGroupKeyIRI))
+            transitiveRelatedIdvExprs.AddRange(trnObjPropAsnGroups.SingleOrDefault(grp => grp.Key.Equals(trnObjPropAsnGroupKey))
                                                                  ?.Select(asn => asn.TargetIndividualExpression) ?? EmptyIdvExprList);
 
             //INDIRECT (TRANSITIVE CLOSURE)
             foreach (OWLIndividualExpression transitiveRelatedIdvExpr in transitiveRelatedIdvExprs.ToList())
-                transitiveRelatedIdvExprs.AddRange(FindTransitiveRelatedIndividuals(transitiveRelatedIdvExpr.GetIRI(), trnObjPropAsnGroups, visitContext));
+                transitiveRelatedIdvExprs.AddRange(FindTransitiveRelatedIndividuals(transitiveRelatedIdvExpr.GetIRI().ToString(), trnObjPropAsnGroups, visitContext));
 
             return transitiveRelatedIdvExprs;
         }
