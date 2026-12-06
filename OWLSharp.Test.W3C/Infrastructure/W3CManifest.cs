@@ -28,6 +28,7 @@ internal static class W3CManifest
 {
     private static readonly XNamespace RdfNamespace = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
     private static readonly XNamespace TestNamespace = "http://www.w3.org/2007/OWL/testOntology#";
+    private static readonly XNamespace OwlNamespace = "http://www.w3.org/2002/07/owl#";
 
     // The manifest properties that carry an ontology as text: the prefix names the syntax and the suffix its role in the test case
     private static readonly (string Prefix, string Syntax)[] SyntaxPrefixes = { ("rdfXml", "RDFXML"), ("fs", "FUNCTIONAL") };
@@ -48,6 +49,13 @@ internal static class W3CManifest
                                                       .GroupBy(node => node.Attribute(RdfNamespace + "about").Value)
                                                       .ToDictionary(group => group.Key, group => group.First());
 
+        // A test case denies a profile with a negative property assertion on test:profile, a node apart from the test case (Conformance 3.2.6):
+        // a profile that the test case neither asserts nor denies is left unspecified
+        ILookup<string, string> deniedProfilesByTestIri = root.Elements(OwlNamespace + "NegativePropertyAssertion")
+                                                              .Where(assertionNode => assertionNode.Element(OwlNamespace + "assertionProperty")?.Attribute(RdfNamespace + "resource")?.Value == TestNamespace.NamespaceName + "profile")
+                                                              .ToLookup(assertionNode => assertionNode.Element(OwlNamespace + "sourceIndividual").Attribute(RdfNamespace + "resource").Value,
+                                                                        assertionNode => LocalName(assertionNode.Element(OwlNamespace + "targetIndividual").Attribute(RdfNamespace + "resource").Value));
+
         // Only the test:TestCase nodes are tests: the other nodes of the file are the ontologies they import and the vocabulary header
         return root.Elements(TestNamespace + "TestCase").Select(testNode => new W3CTestCase(
             testNode.Attribute(RdfNamespace + "about").Value,
@@ -56,6 +64,7 @@ internal static class W3CManifest
             ResourceNames(testNode, RdfNamespace + "type"),
             ResourceNames(testNode, TestNamespace + "species"),
             ResourceNames(testNode, TestNamespace + "profile"),
+            deniedProfilesByTestIri[testNode.Attribute(RdfNamespace + "about").Value].ToHashSet(),
             ResourceNames(testNode, TestNamespace + "semantics"),
             ResourceNames(testNode, TestNamespace + "normativeSyntax"),
             Documents(testNode, "PremiseOntology"),

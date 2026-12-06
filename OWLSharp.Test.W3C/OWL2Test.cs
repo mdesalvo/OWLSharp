@@ -113,18 +113,30 @@ public class OWL2Test
 
     #region Checks
     /// <summary>
-    /// Compares the OWL 2 profiles that OWLSharp finds for the premise ontology with the ones that the test case declares.
+    /// Compares the OWL 2 profiles that OWLSharp finds for the ontologies of the test case with the ones that the test case asserts or denies.
     /// </summary>
     private static async Task<string> CheckProfiles(W3CTestCase testCase)
     {
-        // Profiling is syntactic: the premise is checked as written, before any reasoning could add axioms to it
-        OWLOntology premise = await LoadPremiseAsync(testCase);
-        Dictionary<OWLEnums.OWLProfiles, OWLProfileReport> profileReports = await premise.CheckProfilesAsync();
+        // A profile describes all the input ontologies of the test case (Conformance 3.1.1.1): the premise with its imports and the
+        // ontologies that must or must not follow, each checked as written since profiling is syntactic
+        List<OWLOntology> inputOntologies = [ await LoadPremiseAsync(testCase) ];
+        if (testCase.Conclusions.Count > 0)
+            inputOntologies.Add(await LoadOntologyAsync(SelectDocument(testCase, testCase.Conclusions)));
+        if (testCase.NonConclusions.Count > 0)
+            inputOntologies.Add(await LoadOntologyAsync(SelectDocument(testCase, testCase.NonConclusions)));
 
-        // A profile disagrees when OWLSharp finds the premise compliant but the test case does not list it: the opposite case disagrees too
-        List<string> disagreements = profileReports.Where(profileReport => profileReport.Value.IsCompliant != testCase.Profiles.Contains(profileReport.Key.ToString()))
-                                                   .Select(profileReport => profileReport.Value.IsCompliant ? $"{profileReport.Key} found but not declared" : $"{profileReport.Key} declared but not found")
-                                                   .ToList();
+        // The test case falls in a profile only when every one of its ontologies does
+        HashSet<string> foundProfiles = Enum.GetValues<OWLEnums.OWLProfiles>().Select(profile => profile.ToString()).ToHashSet();
+        foreach (OWLOntology inputOntology in inputOntologies)
+            foreach (KeyValuePair<OWLEnums.OWLProfiles, OWLProfileReport> profileReport in await inputOntology.CheckProfilesAsync())
+                if (!profileReport.Value.IsCompliant)
+                    foundProfiles.Remove(profileReport.Key.ToString());
+
+        // A profile disagrees when OWLSharp finds one that the test case denies or misses one that it asserts:
+        // a profile that the test case neither asserts nor denies is unspecified and cannot disagree
+        List<string> disagreements = testCase.DeniedProfiles.Where(foundProfiles.Contains).Select(profile => $"{profile} found but denied")
+                                             .Concat(testCase.Profiles.Where(profile => !foundProfiles.Contains(profile)).Select(profile => $"{profile} declared but not found"))
+                                             .ToList();
         return disagreements.Count == 0 ? null : string.Join("; ", disagreements) + ".";
     }
 
@@ -293,6 +305,14 @@ public class OWL2Test
         // Annotations on an axiom do not change what it means: a conclusion axiom is found even when the premise annotates it differently
         XElement axiomElement = XElement.Parse(axiom.GetXML());
         axiomElement.Elements().Where(element => element.Name.LocalName == "Annotation").Remove();
+
+        // The members of an n-ary axiom form a set: DifferentIndividuals(b a) is the same axiom as DifferentIndividuals(a b)
+        if (axiom is OWLEquivalentClasses or OWLDisjointClasses or OWLSameIndividual or OWLDifferentIndividuals
+                  or OWLEquivalentObjectProperties or OWLDisjointObjectProperties or OWLEquivalentDataProperties or OWLDisjointDataProperties)
+        {
+            List<XElement> memberElements = axiomElement.Elements().OrderBy(element => element.ToString(SaveOptions.DisableFormatting), StringComparer.Ordinal).ToList();
+            axiomElement.ReplaceNodes(memberElements);
+        }
         return axiomElement.ToString(SaveOptions.DisableFormatting);
     }
     #endregion

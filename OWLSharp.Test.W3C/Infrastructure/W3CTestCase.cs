@@ -21,9 +21,9 @@ namespace OWLSharp.Test.W3C;
 /// <summary>
 /// One test case of the OWL 2 Test Case Repository, with its annotations and the ontologies that the manifest carries for it.
 /// </summary>
-/// <remarks>Types, Species, Profiles, Semantics and NormativeSyntaxes hold local names of the test ontology (ConsistencyTest, DL, RL, DIRECT, RDFXML...).</remarks>
+/// <remarks>Types, Species, Profiles, DeniedProfiles, Semantics and NormativeSyntaxes hold local names of the test ontology (ConsistencyTest, DL, RL, DIRECT, RDFXML...).</remarks>
 public sealed record W3CTestCase(string Id, string Identifier, string Status,
-                                 IReadOnlySet<string> Types, IReadOnlySet<string> Species, IReadOnlySet<string> Profiles,
+                                 IReadOnlySet<string> Types, IReadOnlySet<string> Species, IReadOnlySet<string> Profiles, IReadOnlySet<string> DeniedProfiles,
                                  IReadOnlySet<string> Semantics, IReadOnlySet<string> NormativeSyntaxes,
                                  IReadOnlyList<W3COntologyDocument> Premises, IReadOnlyList<W3COntologyDocument> Conclusions,
                                  IReadOnlyList<W3COntologyDocument> NonConclusions, IReadOnlyList<W3COntologyDocument> Imports)
