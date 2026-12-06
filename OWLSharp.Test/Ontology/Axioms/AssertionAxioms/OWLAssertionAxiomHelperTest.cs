@@ -1615,5 +1615,62 @@ public class OWLAssertionAxiomHelperTest
         Assert.IsFalse(ontology.CheckIsLiteralOf(Restriction("-1", RDFVocabulary.XSD.MIN_INCLUSIVE), Decimal("-5")));
         Assert.IsTrue(ontology.CheckIsLiteralOf(Restriction("-1", RDFVocabulary.XSD.MIN_INCLUSIVE), Decimal("-0.5")));
     }
+
+    [TestMethod]
+    public void ShouldGetIndividualsFromEveryAxiomNamingThem()
+    {
+        OWLNamedIndividual Idv(string name) => new OWLNamedIndividual(new RDFResource($"ex:{name}"));
+        OWLClassExpression OneOf(string name) => new OWLObjectOneOf([ Idv(name) ]);
+        OWLObjectProperty op = new OWLObjectProperty(new RDFResource("ex:op"));
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLClass cls = new OWLClass(new RDFResource("ex:C"));
+        OWLClass otherCls = new OWLClass(new RDFResource("ex:D"));
+        OWLLiteral literal = new OWLLiteral(new RDFPlainLiteral("lit"));
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(Idv("Declared"))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectHasValue(op, Idv("HasValueInClassAssertion")), Idv("ClassAsserted")),
+                //The target is the declared individual, which must be enlisted once
+                new OWLObjectPropertyAssertion(op, Idv("Source"), Idv("Declared")),
+                new OWLNegativeObjectPropertyAssertion(op, Idv("NegSource"), Idv("NegTarget")),
+                new OWLDataPropertyAssertion(dp, Idv("DataSubject"), literal),
+                new OWLNegativeDataPropertyAssertion(dp, new OWLAnonymousIndividual("NegDataSubject"), literal),
+                new OWLSameIndividual([ Idv("Same1"), Idv("Same2") ]),
+                new OWLDifferentIndividuals([ Idv("Different1"), Idv("Different2") ])
+            ],
+            ClassAxioms = [
+                new OWLSubClassOf(new OWLObjectSomeValuesFrom(op, OneOf("OneOfInSomeValuesFrom")),
+                    new OWLObjectAllValuesFrom(op, new OWLObjectHasValue(op, Idv("HasValueInAllValuesFrom")))),
+                //The unqualified cardinality names no individual
+                new OWLEquivalentClasses([ cls, new OWLObjectIntersectionOf([ cls, new OWLObjectHasValue(op, Idv("HasValueInIntersection")) ]),
+                    new OWLObjectMaxCardinality(op, 2) ]),
+                new OWLDisjointClasses([ cls, new OWLObjectComplementOf(OneOf("OneOfInComplement")) ]),
+                new OWLDisjointUnion(cls, [ new OWLObjectUnionOf([ otherCls, new OWLObjectHasValue(op, Idv("HasValueInUnion")) ]), otherCls ])
+            ],
+            ObjectPropertyAxioms = [
+                new OWLObjectPropertyDomain(op, new OWLObjectMinCardinality(op, 1, OneOf("OneOfInMinCardinality"))),
+                new OWLObjectPropertyRange(op, new OWLObjectMaxCardinality(op, 1, OneOf("OneOfInMaxCardinality")))
+            ],
+            DataPropertyAxioms = [
+                new OWLDataPropertyDomain(dp, new OWLObjectExactCardinality(op, 1, OneOf("OneOfInExactCardinality")))
+            ],
+            KeyAxioms = [
+                new OWLHasKey(new OWLObjectHasValue(op, Idv("HasValueInKey")), [ dp ])
+            ]
+        };
+
+        List<OWLIndividualExpression> individuals = OWLAssertionAxiomHelper.GetIndividuals(ontology);
+
+        string[] namedIndividuals = [ "Declared", "HasValueInClassAssertion", "ClassAsserted", "Source", "NegSource", "NegTarget", "DataSubject",
+            "Same1", "Same2", "Different1", "Different2", "OneOfInSomeValuesFrom", "HasValueInAllValuesFrom", "HasValueInIntersection",
+            "OneOfInComplement", "HasValueInUnion", "OneOfInMinCardinality", "OneOfInMaxCardinality", "OneOfInExactCardinality", "HasValueInKey" ];
+        Assert.HasCount(namedIndividuals.Length + 1, individuals);
+        foreach (string namedIndividual in namedIndividuals)
+            Assert.IsTrue(individuals.Any(iex => iex is OWLNamedIndividual && iex.GetIRI().Equals(new RDFResource($"ex:{namedIndividual}"))), namedIndividual);
+        Assert.IsTrue(individuals.Any(iex => iex is OWLAnonymousIndividual));
+    }
     #endregion
 }

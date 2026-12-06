@@ -1048,7 +1048,7 @@ public class OWLReasonerTest
         OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactReflexiveObjectPropertyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
-        Assert.HasCount(2, inferences);
+        Assert.HasCount(3, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
         Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactReflexiveObjectPropertyEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
@@ -1059,6 +1059,10 @@ public class OWLReasonerTest
                                           && string.Equals(inf1.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")
                                           && string.Equals(inf1.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/John")
                                           && string.Equals(inf1.TargetIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/John")));
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf2
+                                          && string.Equals(inf2.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")
+                                          && string.Equals(inf2.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Stiv")
+                                          && string.Equals(inf2.TargetIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Stiv")));
     }
 
     [TestMethod]

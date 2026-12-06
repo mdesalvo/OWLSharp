@@ -739,6 +739,142 @@ namespace OWLSharp.Ontology
             }
             return OWLAxiomHelper.RemoveDuplicates(negObjPropAsns);
         }
+
+        /// <summary>
+        /// Enlists every individual expression of the given ontology: declared, asserted in an assertion axiom or appearing in a class expression of its axioms
+        /// </summary>
+        internal static List<OWLIndividualExpression> GetIndividuals(OWLOntology ontology)
+        {
+            //Under the Direct Semantics every individual of the ontology is an element of the domain, whichever axiom names it
+            List<OWLIndividualExpression> individuals = new List<OWLIndividualExpression>();
+
+            //A declared named individual belongs to the ontology even when no other axiom uses it
+            individuals.AddRange(ontology.GetDeclaredEntitiesOfType<OWLNamedIndividual>());
+
+            //Every assertion names its individuals; an assertion kind not listed here names none
+            foreach (OWLAssertionAxiom asnAxiom in ontology.AssertionAxioms)
+                switch (asnAxiom)
+                {
+                    //The asserted individual and those named by the class expression it is asserted to
+                    case OWLClassAssertion clsAsn:
+                        individuals.Add(clsAsn.IndividualExpression);
+                        CollectIndividualsOf(clsAsn.ClassExpression);
+                        break;
+                    //Both ends of the object assertion
+                    case OWLObjectPropertyAssertion objPropAsn:
+                        individuals.Add(objPropAsn.SourceIndividualExpression);
+                        individuals.Add(objPropAsn.TargetIndividualExpression);
+                        break;
+                    //Both ends of the negative object assertion
+                    case OWLNegativeObjectPropertyAssertion negObjPropAsn:
+                        individuals.Add(negObjPropAsn.SourceIndividualExpression);
+                        individuals.Add(negObjPropAsn.TargetIndividualExpression);
+                        break;
+                    //The subject of the data assertion, its object being a literal
+                    case OWLDataPropertyAssertion dtPropAsn:
+                        individuals.Add(dtPropAsn.IndividualExpression);
+                        break;
+                    //The subject of the negative data assertion, its object being a literal
+                    case OWLNegativeDataPropertyAssertion negDtPropAsn:
+                        individuals.Add(negDtPropAsn.IndividualExpression);
+                        break;
+                    //Every individual equated by the axiom
+                    case OWLSameIndividual sameIndividual:
+                        individuals.AddRange(sameIndividual.IndividualExpressions);
+                        break;
+                    //Every individual told apart by the axiom
+                    case OWLDifferentIndividuals differentIndividuals:
+                        individuals.AddRange(differentIndividuals.IndividualExpressions);
+                        break;
+                }
+
+            //A class axiom names individuals only inside its class expressions; a class axiom kind not listed here has none
+            foreach (OWLClassAxiom clsAxiom in ontology.ClassAxioms)
+                switch (clsAxiom)
+                {
+                    //Both sides of the inclusion
+                    case OWLSubClassOf subClassOf:
+                        CollectIndividualsOf(subClassOf.SubClassExpression);
+                        CollectIndividualsOf(subClassOf.SuperClassExpression);
+                        break;
+                    //Every expression made equivalent
+                    case OWLEquivalentClasses equivalentClasses:
+                        equivalentClasses.ClassExpressions.ForEach(CollectIndividualsOf);
+                        break;
+                    //Every expression made disjoint
+                    case OWLDisjointClasses disjointClasses:
+                        disjointClasses.ClassExpressions.ForEach(CollectIndividualsOf);
+                        break;
+                    //Every operand of the union, the class it defines being a named one
+                    case OWLDisjointUnion disjointUnion:
+                        disjointUnion.ClassExpressions.ForEach(CollectIndividualsOf);
+                        break;
+                }
+
+            //The domains and ranges of the properties, then the classes given a key, may name individuals as well
+            foreach (OWLObjectPropertyDomain objPropDomain in ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>())
+                CollectIndividualsOf(objPropDomain.ClassExpression);
+            foreach (OWLObjectPropertyRange objPropRange in ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>())
+                CollectIndividualsOf(objPropRange.ClassExpression);
+            foreach (OWLDataPropertyDomain dtPropDomain in ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>())
+                CollectIndividualsOf(dtPropDomain.ClassExpression);
+            foreach (OWLHasKey hasKey in ontology.KeyAxioms)
+                CollectIndividualsOf(hasKey.ClassExpression);
+
+            //An individual named by several axioms is enlisted once
+            return OWLExpressionHelper.RemoveDuplicates(individuals);
+
+            #region Utilities
+            //An individual can sit at any depth of a class expression, as the value of ObjectHasValue or a member of ObjectOneOf;
+            //an expression kind not listed here (a class, a data restriction, ObjectHasSelf, an unqualified cardinality) names none
+            void CollectIndividualsOf(OWLClassExpression clsExpr)
+            {
+                switch (clsExpr)
+                {
+                    //The value of the restriction is an individual of the ontology
+                    case OWLObjectHasValue objHasValue:
+                        individuals.Add(objHasValue.IndividualExpression);
+                        break;
+                    //Every member of the enumeration is an individual of the ontology
+                    case OWLObjectOneOf objOneOf:
+                        individuals.AddRange(objOneOf.IndividualExpressions);
+                        break;
+                    //The operands of an intersection may name individuals in turn
+                    case OWLObjectIntersectionOf objIntersectionOf:
+                        objIntersectionOf.ClassExpressions.ForEach(CollectIndividualsOf);
+                        break;
+                    //The operands of a union may name individuals in turn
+                    case OWLObjectUnionOf objUnionOf:
+                        objUnionOf.ClassExpressions.ForEach(CollectIndividualsOf);
+                        break;
+                    //The complemented expression may name individuals in turn
+                    case OWLObjectComplementOf objComplementOf:
+                        CollectIndividualsOf(objComplementOf.ClassExpression);
+                        break;
+                    //The filler of an existential restriction may name individuals in turn
+                    case OWLObjectSomeValuesFrom objSomeValuesFrom:
+                        CollectIndividualsOf(objSomeValuesFrom.ClassExpression);
+                        break;
+                    //The filler of a universal restriction may name individuals in turn
+                    case OWLObjectAllValuesFrom objAllValuesFrom:
+                        CollectIndividualsOf(objAllValuesFrom.ClassExpression);
+                        break;
+                    //The filler of a qualified minimum cardinality may name individuals in turn
+                    case OWLObjectMinCardinality objMinCardinality:
+                        CollectIndividualsOf(objMinCardinality.ClassExpression);
+                        break;
+                    //The filler of a qualified maximum cardinality may name individuals in turn
+                    case OWLObjectMaxCardinality objMaxCardinality:
+                        CollectIndividualsOf(objMaxCardinality.ClassExpression);
+                        break;
+                    //The filler of a qualified exact cardinality may name individuals in turn
+                    case OWLObjectExactCardinality objExactCardinality:
+                        CollectIndividualsOf(objExactCardinality.ClassExpression);
+                        break;
+                }
+            }
+            #endregion
+        }
         #endregion
     }
 }

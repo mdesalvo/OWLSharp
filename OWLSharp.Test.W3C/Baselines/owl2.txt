@@ -18,7 +18,6 @@
 #   E1 cls-hv1 on a ClassAssertion of a HasValue restriction, #149
 #   E2 GetIndividualsOf(owl:Thing), #150
 #   E3 scm-eqc2, #151
-#   E5 FactReflexiveObjectPropertyEntailment for every individual, #153
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
@@ -223,7 +222,6 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlo
 
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D001 E2 GetIndividualsOf(owl:Thing) does not give every individual (#150)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 E3 scm-eqc2 is claimed but never applied (#151)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 E5 FactReflexiveObjectPropertyEntailment relates to itself only an individual asserted on the property (#153)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 L2 the RDF import does not read named classes described with owl:oneOf/unionOf/intersectionOf/complementOf, Mapping Table 18 (#148)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)

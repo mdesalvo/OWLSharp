@@ -176,5 +176,29 @@ public class OWLFactReflexiveObjectPropertyEntailmentTest
                                           && string.Equals(inf1.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Stiv")
                                           && string.Equals(inf1.TargetIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Stiv")));
     }
+
+    [TestMethod]
+    public void ShouldEntailReflexiveObjectPropertyOnIndividualNotAssertedOnItCase()
+    {
+        //A reflexive property relates to itself also an individual which has no assertion on it, here a declared one
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://example.org/knows"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://example.org/Peter")))
+            ],
+            ObjectPropertyAxioms = [
+                new OWLReflexiveObjectProperty(new OWLObjectProperty(new RDFResource("http://example.org/knows")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences[0].Axiom.IsInference);
+        Assert.IsTrue(inferences[0].Axiom is OWLObjectPropertyAssertion inf
+                      && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://example.org/knows")
+                      && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://example.org/Peter")
+                      && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "http://example.org/Peter"));
+    }
     #endregion
 }

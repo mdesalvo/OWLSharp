@@ -268,7 +268,7 @@ namespace OWLSharp
             /// </summary>
             FactObjectSomeValuesFromEntailment = 36,
             /// <summary>
-            /// ReflexiveObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) -> ObjectPropertyAssertion(OP,IDV1,IDV1)
+            /// ReflexiveObjectProperty(OP) ^ [I individual of the ontology] -> ObjectPropertyAssertion(OP,I,I)
             /// <para>OWLSharp extension: ReflexiveObjectProperty assertion-materialization is not part of the RL/RDF entailment table (reflexivity is used there only for consistency checking, not production)</para><para>Tier: Fact</para>
             /// </summary>
             FactReflexiveObjectPropertyEntailment = 37,

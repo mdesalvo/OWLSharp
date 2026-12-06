@@ -27,28 +27,23 @@ namespace OWLSharp.Reasoner
             List<OWLReflexiveObjectProperty> reflexiveObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLReflexiveObjectProperty>();
             if (reflexiveObjProps.Count > 0)
             {
-                //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
+                //Under the Direct Semantics (2.3.2) a reflexive property relates every individual of the domain to itself,
+                //not only one already asserted on the property
+                List<OWLIndividualExpression> individuals = OWLAssertionAxiomHelper.GetIndividuals(ontology);
 
-                //ReflexiveObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) -> ObjectPropertyAssertion(OP,IDV1,IDV1)
+                //ReflexiveObjectProperty(OP) ^ [I individual of the ontology] -> ObjectPropertyAssertion(OP,I,I)
                 foreach (OWLReflexiveObjectProperty refObjProp in reflexiveObjProps)
                 {
-                    //Extract object assertions of the current reflexive property
-                    foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, refObjProp.ObjectPropertyExpression))
+                    //ObjectInverseOf(OP) relates an individual to itself exactly as OP does, so the assertion names OP itself
+                    OWLObjectPropertyExpression selfProperty = refObjProp.ObjectPropertyExpression is OWLObjectInverseOf refObjInvOf
+                                                                ? refObjInvOf.ObjectProperty : refObjProp.ObjectPropertyExpression;
+
+                    //Relate each individual of the ontology to itself by the reflexive property
+                    foreach (OWLIndividualExpression individual in individuals)
                     {
-                        //Exploit the reflexive object property to emit the "selfswapped-assertion" inference
-                        if (refObjProp.ObjectPropertyExpression is OWLObjectInverseOf refObjInvOf)
-                        {
-                            OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(refObjInvOf.ObjectProperty, opAsn.TargetIndividualExpression, opAsn.TargetIndividualExpression) { IsInference=true };
-                            inference.GetXML();
-                            inferences.Add(new OWLInference(rulename, inference));
-                        }
-                        else
-                        {
-                            OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(refObjProp.ObjectPropertyExpression, opAsn.SourceIndividualExpression, opAsn.SourceIndividualExpression) { IsInference=true };
-                            inference.GetXML();
-                            inferences.Add(new OWLInference(rulename, inference));
-                        }
+                        OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(selfProperty, individual, individual) { IsInference=true };
+                        inference.GetXML();
+                        inferences.Add(new OWLInference(rulename, inference));
                     }
                 }
             }
