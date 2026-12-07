@@ -14,7 +14,6 @@
 #   L3 no owl:Ontology header, by design
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
-#   E3 scm-eqc2, #151
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
@@ -181,7 +180,6 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlo
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 E3 scm-eqc2 is claimed but never applied (#151)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDataQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
@@ -194,6 +192,7 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitive
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)

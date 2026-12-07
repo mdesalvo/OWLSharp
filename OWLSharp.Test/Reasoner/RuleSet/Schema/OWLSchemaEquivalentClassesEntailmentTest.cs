@@ -60,5 +60,63 @@ public class OWLSchemaEquivalentClassesEntailmentTest
                                           && string.Equals(inf3.ClassExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/EarthMan")
                                           && string.Equals(inf3.ClassExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Mankind")));
     }
+
+    [TestMethod]
+    public void ShouldEntailEquivalentClassesFromMutualSubClassOfCase()
+    {
+        //Car, Automobile and Motorcar include each other through a cycle of inclusions, while Vehicle only includes Car
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLClass(new RDFResource("http://example.org/Car"))),
+                new OWLDeclaration(new OWLClass(new RDFResource("http://example.org/Automobile"))),
+                new OWLDeclaration(new OWLClass(new RDFResource("http://example.org/Motorcar"))),
+                new OWLDeclaration(new OWLClass(new RDFResource("http://example.org/Vehicle")))
+            ],
+            ClassAxioms = [
+                new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Car")), new OWLClass(new RDFResource("http://example.org/Automobile"))),
+                new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Automobile")), new OWLClass(new RDFResource("http://example.org/Motorcar"))),
+                new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Motorcar")), new OWLClass(new RDFResource("http://example.org/Car"))),
+                new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Car")), new OWLClass(new RDFResource("http://example.org/Vehicle")))
+            ]
+        };
+        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology);
+
+        //Every ordered pair of the cycle is equivalent, Vehicle with none of them
+        Assert.HasCount(6, inferences);
+        Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference && inf.Axiom is OWLEquivalentClasses));
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLEquivalentClasses inf
+                                          && string.Equals(inf.ClassExpressions[0].GetIRI().ToString(), "http://example.org/Car")
+                                          && string.Equals(inf.ClassExpressions[1].GetIRI().ToString(), "http://example.org/Automobile")));
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLEquivalentClasses inf
+                                          && string.Equals(inf.ClassExpressions[0].GetIRI().ToString(), "http://example.org/Car")
+                                          && string.Equals(inf.ClassExpressions[1].GetIRI().ToString(), "http://example.org/Motorcar")));
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLEquivalentClasses inf
+                                          && string.Equals(inf.ClassExpressions[0].GetIRI().ToString(), "http://example.org/Automobile")
+                                          && string.Equals(inf.ClassExpressions[1].GetIRI().ToString(), "http://example.org/Motorcar")));
+        Assert.IsFalse(inferences.Any(i => i.Axiom is OWLEquivalentClasses inf
+                                           && inf.ClassExpressions.Any(cex => string.Equals(cex.GetIRI().ToString(), "http://example.org/Vehicle"))));
+    }
+
+    [TestMethod]
+    public void ShouldNotEntailEquivalentClassesFromOneWaySubClassOfCase()
+    {
+        //Car is included in Vehicle, which is not included in Car
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLClass(new RDFResource("http://example.org/Car"))),
+                new OWLDeclaration(new OWLClass(new RDFResource("http://example.org/Vehicle")))
+            ],
+            ClassAxioms = [
+                new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Car")), new OWLClass(new RDFResource("http://example.org/Vehicle"))),
+                new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Car")), new OWLClass(new RDFResource("http://example.org/Car")))
+            ]
+        };
+        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology);
+
+        //Neither the one-way inclusion nor the reflexive one makes an equivalence
+        Assert.IsEmpty(inferences);
+    }
     #endregion
 }

@@ -70,8 +70,9 @@ namespace OWLSharp
             /// </summary>
             SchemaDisjointObjectPropertiesEntailment = 4,
             /// <summary>
-            /// EquivalentClasses(C1,C2) ^ EquivalentClasses(C2,C3) -> EquivalentClasses(C1,C3)
-            /// <para>W3C OWL2 RL/RDF: scm-eqc1, scm-eqc2</para><para>Tier: Schema</para>
+            /// EquivalentClasses(C1,C2) ^ EquivalentClasses(C2,C3) -> EquivalentClasses(C1,C3)<br/>
+            /// SubClassOf(C1,C2) ^ SubClassOf(C2,C1) -> EquivalentClasses(C1,C2)
+            /// <para>W3C OWL2 RL/RDF: scm-eqc2 (pairs of named classes). Direct materialization of EquivalentClasses transitivity is an OWLSharp extension (derivable via scm-eqc1+scm-sco+scm-eqc2 composition, not itself a table rule)</para><para>Tier: Schema</para>
             /// </summary>
             SchemaEquivalentClassesEntailment = 5,
             /// <summary>
@@ -142,7 +143,7 @@ namespace OWLSharp
             /// EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)<br/>
             /// DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)<br/>
             /// SubClassOf(C1,ObjectIntersectionOf(C2,C3)) -> SubClassOf(C1,C2) ^ SubClassOf(C1,C3)
-            /// <para>W3C OWL2 RL/RDF: scm-sco, scm-eqc1, scm-eqc2, scm-int</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-sco, scm-eqc1, scm-int</para><para>Tier: Schema</para>
             /// </summary>
             SchemaSubClassOfEntailment = 16,
             /// <summary>
