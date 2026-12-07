@@ -234,7 +234,10 @@ namespace OWLSharp.Validator
                                 && !(qualifierExpression is OWLClass qualifierClass && qualifierClass.GetIRI().Equals(RDFVocabulary.OWL.THING));
 
             //Under a qualified restriction only the fillers belonging to the qualifying class are bounded
-            List<OWLIndividualExpression> qualifierMembers = isQualified ? ontology.GetIndividualsOf(qualifierExpression, clsAsns, false, individualsOfCache) : null;
+            //They are looked up for every filler, so they are kept as a set
+            HashSet<long> qualifierMemberIDs = isQualified
+                ? new HashSet<long>(ontology.GetIndividualsOf(qualifierExpression, clsAsns, false, individualsOfCache).Select(qualifierMember => qualifierMember.GetIRI().PatternMemberID))
+                : null;
 
             //ObjectInverseOf(OP) bounds the individuals pointing to the constrained one, not those it points to
             bool isInverse = objectPropertyExpression is OWLObjectInverseOf;
@@ -254,15 +257,14 @@ namespace OWLSharp.Validator
 
                 //A filler outside the qualifying class is not bounded by the restriction
                 RDFResource fillerIRI = fillerIndividual.GetIRI();
-                if (isQualified && !qualifierMembers.Any(qualifierMember => qualifierMember.GetIRI().Equals(fillerIRI)))
+                if (isQualified && !qualifierMemberIDs.Contains(fillerIRI.PatternMemberID))
                     continue;
 
-                //The smallest IRI among the filler and its same individuals names the equality class: it is the same for every member of the class
-                string equalityClassKey = ontology.GetSameIndividuals(fillerIndividual)
-                                                  .Select(sameIndividual => sameIndividual.GetIRI().ToString())
-                                                  .Append(fillerIRI.ToString())
-                                                  .OrderBy(iri => iri, StringComparer.Ordinal)
-                                                  .First();
+                //The smallest IRI of the equality class of the filler (itself and its same individuals) names it: it is the same for every member of the class
+                string equalityClassKey = individualsOfCache.GetEqualityClass(ontology, fillerIndividual)
+                                                            .Select(sameIndividual => sameIndividual.GetIRI().ToString())
+                                                            .OrderBy(iri => iri, StringComparer.Ordinal)
+                                                            .First();
                 if (!equalityClasses.ContainsKey(equalityClassKey))
                     equalityClasses.Add(equalityClassKey, new List<OWLIndividualExpression>());
                 equalityClasses[equalityClassKey].Add(fillerIndividual);

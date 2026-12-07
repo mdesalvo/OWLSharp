@@ -111,10 +111,16 @@ namespace OWLSharp.Ontology
             {
                 List<OWLIndividualExpression> pivotIdvs = OWLExpressionHelper.RemoveDuplicates(
                     ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().SelectMany(ax => ax.IndividualExpressions).ToList());
+
+                //Every pivot asks for its same individuals: the equality classes are drawn once for all of them
+                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
                 foreach (OWLIndividualExpression pivotIdv in pivotIdvs)
                 {
-                    //Calculate same individuals of the current
-                    List<OWLIndividualExpression> sameIndividuals = ontology.GetSameIndividuals(pivotIdv);
+                    //Calculate same individuals of the current, the pivot itself left out of its own class
+                    RDFResource pivotIdvResource = pivotIdv.GetIRI();
+                    List<OWLIndividualExpression> sameIndividuals = individualsOfCache.GetEqualityClass(ontology, pivotIdv)
+                                                                                      .Where(sameIdv => !sameIdv.GetIRI().Equals(pivotIdvResource))
+                                                                                      .ToList();
 
                     //Save them into the atom result
                     string pivotIdvIRI = pivotIdv.GetIRI().ToString();

@@ -38,12 +38,14 @@ namespace OWLSharp.Validator
             List<OWLDifferentIndividuals> diffIdvsAxioms = ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>();
             if (diffIdvsAxioms.Count > 0)
             {
+                //Every pair of every axiom asks whether its individuals are the same: the equality classes are drawn once for all of them
+                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
                 foreach (OWLDifferentIndividuals diffIdvsAxiom in diffIdvsAxioms)
                 {
                     //DifferentIndividuals(IDV1,IDV2) ^ SameIndividual(IDV2,IDV1) -> ERROR
                     if (diffIdvsAxiom.IndividualExpressions.Any(outerIdv =>
                             diffIdvsAxiom.IndividualExpressions.Any(innerIdv => !outerIdv.GetIRI().Equals(innerIdv.GetIRI())
-                                                                                  && ontology.CheckIsSameIndividual(outerIdv, innerIdv))))
+                                                                                  && individualsOfCache.GetEqualityClass(ontology, outerIdv).Any(sameIdv => sameIdv.GetIRI().Equals(innerIdv.GetIRI())))))
                     {
                         issues.Add(new OWLIssue(
                             OWLEnums.OWLIssueSeverity.Error,

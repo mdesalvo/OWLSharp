@@ -57,6 +57,11 @@ namespace OWLSharp.Ontology
             private readonly Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> tboxViews
                 = new Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
 
+            //The equality classes that the SameIndividual axioms draw among the individuals, each member keyed to the one list of its class:
+            //a query meets many individuals the same as one another (the reasoner materializes their equalities pairwise), while walking
+            //the axioms for each of them would cost far more than reading them once
+            private Dictionary<long, List<OWLIndividualExpression>> equalityClasses;
+
             //Every individual of the ontology, the members of owl:Thing, gathered at its first visit: a query never reaching owl:Thing does not pay for it
             internal List<OWLIndividualExpression> OntologyIndividuals { get; set; }
 
@@ -79,6 +84,52 @@ namespace OWLSharp.Ontology
                     tboxViews.Add(clsExprKey, tboxView);
                 }
                 return tboxView;
+            }
+
+            /// <summary>
+            /// Gives the equality class of the given individual: itself and every individual the same as it, or nothing when no SameIndividual axiom names it.
+            /// </summary>
+            internal List<OWLIndividualExpression> GetEqualityClass(OWLOntology ontology, OWLIndividualExpression idvExpr)
+            {
+                //The classes are drawn at the first request, the A-Box not changing while the cache is in use
+                if (equalityClasses == null)
+                {
+                    equalityClasses = new Dictionary<long, List<OWLIndividualExpression>>();
+                    foreach (OWLSameIndividual sameIdvAxiom in GetAssertionAxiomsOfType<OWLSameIndividual>(ontology))
+                    {
+                        //The individuals of one axiom end up in one class, which absorbs the classes some of them already belong to
+                        List<OWLIndividualExpression> joinedClass = null;
+                        foreach (OWLIndividualExpression sameIdvExpr in sameIdvAxiom.IndividualExpressions)
+                        {
+                            //An individual met for the first time starts a class of its own
+                            long sameIdvExprID = sameIdvExpr.GetIRI().PatternMemberID;
+                            if (!equalityClasses.TryGetValue(sameIdvExprID, out List<OWLIndividualExpression> sameIdvExprClass))
+                            {
+                                sameIdvExprClass = new List<OWLIndividualExpression> { sameIdvExpr };
+                                equalityClasses.Add(sameIdvExprID, sameIdvExprClass);
+                            }
+
+                            //The first individual gives the class that the others join, unless they are already in it
+                            if (joinedClass == null || sameIdvExprClass == joinedClass)
+                            {
+                                joinedClass = sameIdvExprClass;
+                                continue;
+                            }
+
+                            //The smaller class moves into the larger one, so that an individual changes class only a few times in all
+                            (List<OWLIndividualExpression> largerClass, List<OWLIndividualExpression> smallerClass) =
+                                joinedClass.Count >= sameIdvExprClass.Count ? (joinedClass, sameIdvExprClass) : (sameIdvExprClass, joinedClass);
+                            largerClass.AddRange(smallerClass);
+                            foreach (OWLIndividualExpression movedIdvExpr in smallerClass)
+                                equalityClasses[movedIdvExpr.GetIRI().PatternMemberID] = largerClass;
+                            joinedClass = largerClass;
+                        }
+                    }
+                }
+
+                //An individual named by no SameIndividual axiom is the same only as itself
+                return equalityClasses.TryGetValue(idvExpr.GetIRI().PatternMemberID, out List<OWLIndividualExpression> equalityClass)
+                    ? equalityClass : new List<OWLIndividualExpression> { idvExpr };
             }
         }
         #endregion
@@ -395,10 +446,9 @@ namespace OWLSharp.Ontology
                         {
                             case OWLObjectHasValue objHasValue:
                             {
-                                RDFResource objHasValueIdvExprIRI = objHasValue.IndividualExpression.GetIRI();
-
-                                //Compute same individuals of OHV restriction value
-                                List<OWLIndividualExpression> sameIndividuals = ontology.GetSameIndividuals(objHasValue.IndividualExpression);
+                                //The value of the restriction is reached also through the individuals the same as it, looked up for every assertion
+                                HashSet<long> objHasValueIdvIDs = new HashSet<long>(individualsOfCache.GetEqualityClass(ontology, objHasValue.IndividualExpression)
+                                                                                                      .Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
 
                                 //Compute object property assertions in scope of OHV restriction
                                 bool shouldSwitchObjPropIdvs = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf;
@@ -416,12 +466,12 @@ namespace OWLSharp.Ontology
 
                                     if (shouldSwitchObjPropIdvs)
                                     {
-                                        if (inScopeObjPropAsnSourceIdvExpr.GetIRI().Equals(objHasValueIdvExprIRI) || sameIndividuals.Any(idv => idv.GetIRI().Equals(inScopeObjPropAsnSourceIdvExpr.GetIRI())))
+                                        if (objHasValueIdvIDs.Contains(inScopeObjPropAsnSourceIdvExpr.GetIRI().PatternMemberID))
                                             foundVisitingClsExprIndividuals.Add(inScopeObjPropAsnTargetIdvExpr);
                                     }
                                     else
                                     {
-                                        if (inScopeObjPropAsnTargetIdvExpr.GetIRI().Equals(objHasValueIdvExprIRI) || sameIndividuals.Any(idv => idv.GetIRI().Equals(inScopeObjPropAsnTargetIdvExpr.GetIRI())))
+                                        if (objHasValueIdvIDs.Contains(inScopeObjPropAsnTargetIdvExpr.GetIRI().PatternMemberID))
                                             foundVisitingClsExprIndividuals.Add(inScopeObjPropAsnSourceIdvExpr);
                                     }
                                 }
@@ -462,14 +512,14 @@ namespace OWLSharp.Ontology
                                 //Compute qualified individuals eventually in scope of OMNC/OSVF restriction: the filler is visited within the same
                                 //visit context, so that a class defined through a restriction on itself stops at the cycle (#140)
                                 bool isQualified = onClassExpr != null;
-                                List<OWLIndividualExpression> qualifiedIdvExprs = new List<OWLIndividualExpression>();
+                                HashSet<long> qualifiedIdvIDs = new HashSet<long>();
                                 if (isQualified)
                                 {
-                                    qualifiedIdvExprs.AddRange(FindIndividualsOf(onClassExpr, visitContext));
-
-                                    //A filler member is also known by the individuals declared the same as it
-                                    foreach (OWLIndividualExpression qualifiedIdvExpr in qualifiedIdvExprs.ToList())
-                                        qualifiedIdvExprs.AddRange(ontology.GetSameIndividuals(qualifiedIdvExpr));
+                                    //A filler member is also known by the individuals the same as it; looked up for every assertion, they are kept as a set.
+                                    //A member already in the set came with its whole equality class, which needs no second pass
+                                    foreach (OWLIndividualExpression qualifiedIdvExpr in FindIndividualsOf(onClassExpr, visitContext))
+                                        if (qualifiedIdvIDs.Add(qualifiedIdvExpr.GetIRI().PatternMemberID))
+                                            qualifiedIdvIDs.UnionWith(individualsOfCache.GetEqualityClass(ontology, qualifiedIdvExpr).Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
                                 }
 
                                 //Compute individuals participating to OMNC/OSVF restriction
@@ -493,7 +543,7 @@ namespace OWLSharp.Ontology
                                     long occurrencyCounter = occurrenceRegistry[inScopeObjPropAsnSourceIdvExprIRI.PatternMemberID].Item2;
 
                                     //Collect occurrence of individual
-                                    if (!isQualified  || qualifiedIdvExprs.Any(qiex => qiex.GetIRI().Equals(inScopeObjPropAsnTargetIdvExpr.GetIRI())))
+                                    if (!isQualified || qualifiedIdvIDs.Contains(inScopeObjPropAsnTargetIdvExpr.GetIRI().PatternMemberID))
                                         occurrenceRegistry[inScopeObjPropAsnSourceIdvExprIRI.PatternMemberID] = (inScopeObjPropAsnSourceIdvExpr, occurrencyCounter + 1);
                                 }
 
@@ -628,9 +678,14 @@ namespace OWLSharp.Ontology
 
                 if (enableSameAsEntailment)
                 {
-                    //ClassAssertion(C,I1) ^ SameIndividual(I1,I2) -> ClassAssertion(C,I2)
+                    //ClassAssertion(C,I1) ^ SameIndividual(I1,I2) -> ClassAssertion(C,I2): the equality class of each member joins the answer once,
+                    //a member already met having brought its whole class with it
+                    HashSet<long> expandedIdvIDs = new HashSet<long>();
                     foreach (OWLIndividualExpression classIndividual in classIndividuals.ToList())
-                        classIndividuals.AddRange(ontology.GetSameIndividuals(classIndividual));
+                        if (expandedIdvIDs.Add(classIndividual.GetIRI().PatternMemberID))
+                            foreach (OWLIndividualExpression sameIdvExpr in individualsOfCache.GetEqualityClass(ontology, classIndividual))
+                                if (expandedIdvIDs.Add(sameIdvExpr.GetIRI().PatternMemberID))
+                                    classIndividuals.Add(sameIdvExpr);
                 }
                 return OWLExpressionHelper.RemoveDuplicates(classIndividuals);
             }
