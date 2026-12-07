@@ -10,7 +10,6 @@
 #   R2 namespace prefix with a dot, mdesalvo/RDFSharp#468
 #   R3 rdf:XMLLiteral with several elements, mdesalvo/RDFSharp#469
 #   R4 namespace prefix declared through a DTD entity, mdesalvo/RDFSharp#470
-#   L1 owl:Thing and owl:Nothing in the RDF import, #147
 #   L3 no owl:Ontology header, by design
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
