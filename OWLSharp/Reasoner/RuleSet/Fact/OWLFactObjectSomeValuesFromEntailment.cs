@@ -29,6 +29,9 @@ namespace OWLSharp.Reasoner
             //Temporary working variables
             List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+            //The fillers of the restrictions recur across them and share subclasses with one another: their queries share what they learn,
+            //the ontology not changing while the rule runs
+            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
             List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
 
@@ -43,7 +46,7 @@ namespace OWLSharp.Reasoner
             foreach (OWLObjectSomeValuesFrom svf in OWLExpressionHelper.RemoveDuplicates(referencedSVFs))
             {
                 //Find all individuals of the filler class C
-                List<OWLIndividualExpression> fillerIndividuals = ontology.GetIndividualsOf(svf.ClassExpression, clsAsns, false);
+                List<OWLIndividualExpression> fillerIndividuals = ontology.GetIndividualsOf(svf.ClassExpression, clsAsns, false, individualsOfCache);
                 if (fillerIndividuals.Count == 0)
                     continue;
 

@@ -39,14 +39,12 @@ namespace OWLSharp.Validator
             {
                 //Temporary working variables
                 List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-                //idvsCache memoizes GetIndividualsOf(classExpr) across DisjointClasses axioms sharing the same class expression
-                //(expensive per-class scan of clsAsns), keyed by RDFResource.PatternMemberID for O(1) lookup instead of IRI string compare
-                Dictionary<long, List<OWLIndividualExpression>> idvsCache = new Dictionary<long, List<OWLIndividualExpression>>();
+                //The individuals and the subclasses of a class expression recur across the DisjointClasses axioms sharing it: their queries share
+                //what they learn, the ontology not changing while the rule runs
+                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
                 //idvsCounter tallies, within the current DisjointClasses axiom only, how many of its member classes each individual
                 //belongs to: a count > 1 means the same individual was asserted into two classes stated disjoint -> A-Box contradiction
                 Dictionary<long, long> idvsCounter = new Dictionary<long, long>();
-                //subClassesCache memoizes GetSubClassesOf(classExpr) across DisjointClasses axioms sharing the same class expression
-                Dictionary<long, List<OWLClassExpression>> subClassesCache = new Dictionary<long, List<OWLClassExpression>>();
 
                 foreach (OWLDisjointClasses disjClasses in ontology.GetClassAxiomsOfType<OWLDisjointClasses>())
                 {
@@ -94,23 +92,21 @@ namespace OWLSharp.Validator
                     {
                         OWLClassExpression outerClass = classExpressions[i];
                         RDFResource outerClassIRI = outerClass.GetIRI();
-                        if (!subClassesCache.ContainsKey(outerClassIRI.PatternMemberID))
-                            subClassesCache.Add(outerClassIRI.PatternMemberID, ontology.GetSubClassesOf(outerClass));
+                        List<OWLClassExpression> outerSubClasses = individualsOfCache.GetTBoxView(ontology, outerClass).SubClsExprs;
 
                         for (int j = i + 1; j < classExpressions.Count; j++)
                         {
                             OWLClassExpression innerClass = classExpressions[j];
                             RDFResource innerClassIRI = innerClass.GetIRI();
-                            if (!subClassesCache.ContainsKey(innerClassIRI.PatternMemberID))
-                                subClassesCache.Add(innerClassIRI.PatternMemberID, ontology.GetSubClassesOf(innerClass));
+                            List<OWLClassExpression> innerSubClasses = individualsOfCache.GetTBoxView(ontology, innerClass).SubClsExprs;
 
                             //A class below both members of the pair (and being none of them) can have no individuals;
                             //owl:Nothing is below every class once the schema is reasoned and being empty is its very definition
-                            foreach (OWLClassExpression commonSubClass in subClassesCache[outerClassIRI.PatternMemberID]
+                            foreach (OWLClassExpression commonSubClass in outerSubClasses
                                                                            .Where(outerSubClass => !outerSubClass.GetIRI().Equals(outerClassIRI)
                                                                                                     && !outerSubClass.GetIRI().Equals(innerClassIRI)
                                                                                                     && !outerSubClass.GetIRI().Equals(RDFVocabulary.OWL.NOTHING)
-                                                                                                    && subClassesCache[innerClassIRI.PatternMemberID].Any(innerSubClass => innerSubClass.GetIRI().Equals(outerSubClass.GetIRI()))))
+                                                                                                    && innerSubClasses.Any(innerSubClass => innerSubClass.GetIRI().Equals(outerSubClass.GetIRI()))))
                             {
                                 if (unsatisfiableClassIDs.Add(commonSubClass.GetIRI().PatternMemberID))
                                 {
@@ -131,10 +127,7 @@ namespace OWLSharp.Validator
                     for (int i = 0; i < classExpressions.Count && !violatesABox; i++)
                     {
                         OWLClassExpression classExpr = classExpressions[i];
-                        RDFResource classExprIRI = classExpr.GetIRI();
-                        if (!idvsCache.ContainsKey(classExprIRI.PatternMemberID))
-                            idvsCache.Add(classExprIRI.PatternMemberID, ontology.GetIndividualsOf(classExpr, clsAsns));
-                        foreach (OWLIndividualExpression idvExpr in idvsCache[classExprIRI.PatternMemberID])
+                        foreach (OWLIndividualExpression idvExpr in ontology.GetIndividualsOf(classExpr, clsAsns, true, individualsOfCache))
                         {
                             RDFResource idvExprIRI = idvExpr.GetIRI();
                             if (!idvsCounter.ContainsKey(idvExprIRI.PatternMemberID))

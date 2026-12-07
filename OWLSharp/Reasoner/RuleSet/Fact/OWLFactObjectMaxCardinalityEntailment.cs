@@ -31,8 +31,9 @@ namespace OWLSharp.Reasoner
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
 
-            //A qualifying class is usually shared by several restrictions: its members are materialized once per class
-            Dictionary<string, HashSet<string>> qualifyingMembersCache = new Dictionary<string, HashSet<string>>();
+            //Constraining and qualifying classes are usually shared by several restrictions: their queries share what they learn,
+            //the ontology not changing while the rule runs
+            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
 
             #region cls-maxc2, cls-maxqc3, cls-maxqc4
             //SubClassOf(D,ObjectMaxCardinality(1,P[,C])) ^ ClassAssertion(D,I): the restriction caps the fillers of every individual of D
@@ -43,10 +44,10 @@ namespace OWLSharp.Reasoner
                     continue;
 
                 //Find all individuals of the constraining class D
-                List<OWLIndividualExpression> domainIndividuals = ontology.GetIndividualsOf(scofAxm.SubClassExpression, clsAsns, false);
+                List<OWLIndividualExpression> domainIndividuals = ontology.GetIndividualsOf(scofAxm.SubClassExpression, clsAsns, false, individualsOfCache);
 
                 //Merge the fillers that the restriction caps at one for each of them;
-                inferences.AddRange(EntailSameFillers(ontology, scofAxm.SuperClassExpression, domainIndividuals, opAsns, clsAsns, qualifyingMembersCache));
+                inferences.AddRange(EntailSameFillers(ontology, scofAxm.SuperClassExpression, domainIndividuals, opAsns, clsAsns, individualsOfCache));
             }
 
             //ClassAssertion(ObjectMaxCardinality(1,P[,C]),I): the restriction caps the fillers of I
@@ -60,7 +61,7 @@ namespace OWLSharp.Reasoner
                 List<OWLIndividualExpression> domainIndividuals = new List<OWLIndividualExpression> { clsAsn.IndividualExpression };
 
                 //Merge the fillers that the restriction caps at one for it
-                inferences.AddRange(EntailSameFillers(ontology, clsAsn.ClassExpression, domainIndividuals, opAsns, clsAsns, qualifyingMembersCache));
+                inferences.AddRange(EntailSameFillers(ontology, clsAsn.ClassExpression, domainIndividuals, opAsns, clsAsns, individualsOfCache));
             }
             #endregion
 
@@ -71,7 +72,7 @@ namespace OWLSharp.Reasoner
         /// Entails SameIndividual among the fillers that the given restriction caps at one, for each of the given individuals
         /// </summary>
         private static List<OWLInference> EntailSameFillers(OWLOntology ontology, OWLClassExpression restriction, List<OWLIndividualExpression> domainIndividuals,
-            List<OWLObjectPropertyAssertion> opAsns, List<OWLClassAssertion> clsAsns, Dictionary<string, HashSet<string>> qualifyingMembersCache)
+            List<OWLObjectPropertyAssertion> opAsns, List<OWLClassAssertion> clsAsns, OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -107,18 +108,11 @@ namespace OWLSharp.Reasoner
             bool isQualified = maxCardQualifier != null
                                 && !(maxCardQualifier is OWLClass qualifierClass && qualifierClass.GetIRI().Equals(RDFVocabulary.OWL.THING));
 
-            //Under a qualified restriction only the members of C are capped (cls-maxqc3): fillers outside C are free to differ
-            HashSet<string> qualifyingMembers = null;
-            if (isQualified)
-            {
-                //A named qualifier is shared across restrictions by its IRI; an anonymous one is unique to its restriction
-                string qualifierKey = maxCardQualifier.GetIRI().ToString();
-                if (!qualifyingMembersCache.TryGetValue(qualifierKey, out qualifyingMembers))
-                {
-                    qualifyingMembers = new HashSet<string>(ontology.GetIndividualsOf(maxCardQualifier, clsAsns, false).Select(idv => idv.GetIRI().ToString()));
-                    qualifyingMembersCache.Add(qualifierKey, qualifyingMembers);
-                }
-            }
+            //Under a qualified restriction only the members of C are capped (cls-maxqc3): fillers outside C are free to differ.
+            //They are looked up by IRI for every filler of every individual, so they are indexed once for the restriction
+            HashSet<string> qualifyingMembers = isQualified
+                ? new HashSet<string>(ontology.GetIndividualsOf(maxCardQualifier, clsAsns, false, individualsOfCache).Select(idv => idv.GetIRI().ToString()))
+                : null;
 
             //The cap holds per individual: fillers of different individuals are never merged with each other
             foreach (OWLIndividualExpression domainIdv in domainIndividuals)

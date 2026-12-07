@@ -54,7 +54,7 @@ namespace OWLSharp.Ontology
 
             //What the T-Box says of each expression met, its equivalent classes and its subclasses: a visit asks it of the same expressions
             //over and over, while each answer means a walk over all the class axioms
-            internal Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> TBoxViews { get; }
+            private readonly Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> tboxViews
                 = new Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
 
             //Every individual of the ontology, the members of owl:Thing, gathered at its first visit: a query never reaching owl:Thing does not pay for it
@@ -63,6 +63,23 @@ namespace OWLSharp.Ontology
             //The object and data property assertions of the ontology, from which the restrictions met by the queries find their members
             internal List<OWLObjectPropertyAssertion> ObjectPropertyAssertions { get; set; }
             internal List<OWLDataPropertyAssertion> DataPropertyAssertions { get; set; }
+
+            /// <summary>
+            /// Gives what the T-Box says of the given class expression, its equivalent classes and its subclasses, read at the first request only.
+            /// </summary>
+            internal (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) GetTBoxView(OWLOntology ontology, OWLClassExpression clsExpr)
+            {
+                //An expression is known by the key equivalences use, so that the copies of an anonymous expression share one view
+                string clsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(clsExpr);
+
+                //The T-Box does not change while the cache is in use, so the view read once answers every later request
+                if (!tboxViews.TryGetValue(clsExprKey, out (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) tboxView))
+                {
+                    tboxView = (ontology.GetEquivalentClasses(clsExpr), ontology.GetSubClassesOf(clsExpr));
+                    tboxViews.Add(clsExprKey, tboxView);
+                }
+                return tboxView;
+            }
         }
         #endregion
 
@@ -245,11 +262,7 @@ namespace OWLSharp.Ontology
                                                                 .Select(ax => ax.IndividualExpression));
 
                 //The T-Box view of the expression is read once, at its first visit
-                if (!individualsOfCache.TBoxViews.TryGetValue(visitingClsExprKey, out (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) visitingTBoxView))
-                {
-                    visitingTBoxView = (ontology.GetEquivalentClasses(visitingClsExpr), ontology.GetSubClassesOf(visitingClsExpr));
-                    individualsOfCache.TBoxViews.Add(visitingClsExprKey, visitingTBoxView);
-                }
+                (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) visitingTBoxView = individualsOfCache.GetTBoxView(ontology, visitingClsExpr);
                 List<OWLClassExpression> visitingEquivClsExprs = visitingTBoxView.EquivClsExprs;
 
                 //An anonymous expression (an operand of an intersection or union, a restriction asked directly) is evaluated by its own kind

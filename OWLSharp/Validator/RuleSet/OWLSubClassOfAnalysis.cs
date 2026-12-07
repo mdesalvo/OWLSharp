@@ -43,7 +43,9 @@ namespace OWLSharp.Validator
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
             List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
             List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-            Dictionary<string, List<OWLIndividualExpression>> individualsCache = new Dictionary<string, List<OWLIndividualExpression>>();
+            //The individuals of subclasses and qualifiers recur across axioms and individuals: their queries share what they learn,
+            //the ontology not changing while the rule runs
+            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
 
             foreach (OWLSubClassOf subClassOf in ontology.GetClassAxiomsOfType<OWLSubClassOf>())
             {
@@ -96,16 +98,10 @@ namespace OWLSharp.Validator
                      || subClassOf.SuperClassExpression is OWLDataExactCardinality
                      || subClassOf.SuperClassExpression is OWLDataMaxCardinality)
                 {
-                    //Materialize individuals of the subclass (cached because the same class can recur as subclass across
-                    //several SubClassOf axioms and computing its individuals is expensive)
-                    string subClassIRI = subClassOf.SubClassExpression.GetIRI().ToString();
-                    if (!individualsCache.ContainsKey(subClassIRI))
-                        individualsCache.Add(subClassIRI, ontology.GetIndividualsOf(subClassOf.SubClassExpression, clsAsns, false));
-
-                    //Check the restriction on every individual of the subclass
-                    foreach (OWLIndividualExpression individual in individualsCache[subClassIRI])
+                    //Check the restriction on every individual of the subclass, which can recur as subclass across several SubClassOf axioms
+                    foreach (OWLIndividualExpression individual in ontology.GetIndividualsOf(subClassOf.SubClassExpression, clsAsns, false, individualsOfCache))
                     {
-                        OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, subClassOf, subClassOf.SuperClassExpression, individual, dpAsns, opAsns, clsAsns, individualsCache);
+                        OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, subClassOf, subClassOf.SuperClassExpression, individual, dpAsns, opAsns, clsAsns, individualsOfCache);
                         if (cardinalityIssue != null)
                             issues.Add(cardinalityIssue);
                     }
@@ -116,7 +112,7 @@ namespace OWLSharp.Validator
             foreach (OWLClassAssertion clsAsn in clsAsns)
             {
                 //The restriction asserted on the individual is checked on that individual alone
-                OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, clsAsn, clsAsn.ClassExpression, clsAsn.IndividualExpression, dpAsns, opAsns, clsAsns, individualsCache);
+                OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, clsAsn, clsAsn.ClassExpression, clsAsn.IndividualExpression, dpAsns, opAsns, clsAsns, individualsOfCache);
                 if (cardinalityIssue != null)
                     issues.Add(cardinalityIssue);
             }
@@ -129,7 +125,7 @@ namespace OWLSharp.Validator
         /// </summary>
         private static OWLIssue AnalyzeCardinality(OWLOntology ontology, OWLAxiom boundingAxiom, OWLClassExpression restriction, OWLIndividualExpression individual,
             List<OWLDataPropertyAssertion> dpAsns, List<OWLObjectPropertyAssertion> opAsns, List<OWLClassAssertion> clsAsns,
-            Dictionary<string, List<OWLIndividualExpression>> individualsCache)
+            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache)
         {
             //The issues name the violated axiom by its kind
             string boundingAxiomKind = boundingAxiom is OWLSubClassOf ? "SubClassOf" : "ClassAssertion";
@@ -144,13 +140,13 @@ namespace OWLSharp.Validator
                 case OWLObjectExactCardinality objExactCardinality:
                 {
                     return AnalyzeObjectCardinality(ontology, boundingAxiom, boundingAxiomKind, objExactCardinality.ObjectPropertyExpression,
-                        objExactCardinality.ClassExpression, objExactCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsCache);
+                        objExactCardinality.ClassExpression, objExactCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsOfCache);
                 }
                 //Maximum cardinality bounds the (qualified) fillers of the property for the individual
                 case OWLObjectMaxCardinality objMaxCardinality:
                 {
                     return AnalyzeObjectCardinality(ontology, boundingAxiom, boundingAxiomKind, objMaxCardinality.ObjectPropertyExpression,
-                        objMaxCardinality.ClassExpression, objMaxCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsCache);
+                        objMaxCardinality.ClassExpression, objMaxCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsOfCache);
                 }
                 //Exact cardinality bounds the values from above just like a maximum does: its lower bound is out of scope here
                 case OWLDataExactCardinality dtExactCardinality:
@@ -231,16 +227,14 @@ namespace OWLSharp.Validator
         /// </summary>
         private static OWLIssue AnalyzeObjectCardinality(OWLOntology ontology, OWLAxiom boundingAxiom, string boundingAxiomKind, OWLObjectPropertyExpression objectPropertyExpression,
             OWLClassExpression qualifierExpression, string cardinality, RDFResource individualIRI, List<OWLObjectPropertyAssertion> opAsns,
-            List<OWLClassAssertion> clsAsns, Dictionary<string, List<OWLIndividualExpression>> individualsCache)
+            List<OWLClassAssertion> clsAsns, OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache)
         {
             //An owl:Thing qualifier excludes no filler, so it is handled as the unqualified restriction
             bool isQualified = qualifierExpression != null
                                 && !(qualifierExpression is OWLClass qualifierClass && qualifierClass.GetIRI().Equals(RDFVocabulary.OWL.THING));
 
             //Under a qualified restriction only the fillers belonging to the qualifying class are bounded
-            string qualifierIRI = isQualified ? qualifierExpression.GetIRI().ToString() : null;
-            if (isQualified && !individualsCache.ContainsKey(qualifierIRI))
-                individualsCache.Add(qualifierIRI, ontology.GetIndividualsOf(qualifierExpression, clsAsns, false));
+            List<OWLIndividualExpression> qualifierMembers = isQualified ? ontology.GetIndividualsOf(qualifierExpression, clsAsns, false, individualsOfCache) : null;
 
             //ObjectInverseOf(OP) bounds the individuals pointing to the constrained one, not those it points to
             bool isInverse = objectPropertyExpression is OWLObjectInverseOf;
@@ -260,7 +254,7 @@ namespace OWLSharp.Validator
 
                 //A filler outside the qualifying class is not bounded by the restriction
                 RDFResource fillerIRI = fillerIndividual.GetIRI();
-                if (isQualified && !individualsCache[qualifierIRI].Any(qualifierMember => qualifierMember.GetIRI().Equals(fillerIRI)))
+                if (isQualified && !qualifierMembers.Any(qualifierMember => qualifierMember.GetIRI().Equals(fillerIRI)))
                     continue;
 
                 //The smallest IRI among the filler and its same individuals names the equality class: it is the same for every member of the class

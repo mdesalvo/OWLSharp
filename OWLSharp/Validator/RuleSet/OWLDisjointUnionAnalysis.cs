@@ -35,6 +35,9 @@ namespace OWLSharp.Validator
             {
                 //Temporary working variables
                 List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+                //The members of the disjoint unions share subclasses and individuals with one another: their queries share what they learn,
+                //the ontology not changing while the rule runs
+                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
                 //Keyed by individual PatternMemberID -> set of DisjointUnion member-class PatternMemberIDs the individual belongs to;
                 //a set with more than one entry means the same individual was found in >=2 of the (supposedly disjoint) union members
                 Dictionary<long, HashSet<long>> idvsCache = new Dictionary<long, HashSet<long>>();
@@ -44,7 +47,7 @@ namespace OWLSharp.Validator
                 {
                     //Materialize individuals of each class expression member of the DisjointUnion
                     foreach (OWLClassExpression disjUnionMember in disjUnion.ClassExpressions)
-                        foreach (OWLIndividualExpression disjUnionMemberIdv in ontology.GetIndividualsOf(disjUnionMember, clsAsns))
+                        foreach (OWLIndividualExpression disjUnionMemberIdv in ontology.GetIndividualsOf(disjUnionMember, clsAsns, true, individualsOfCache))
                         {
                             RDFResource disjUnionMemberIdvIRI = disjUnionMemberIdv.GetIRI();
                             if (!idvsCache.ContainsKey(disjUnionMemberIdvIRI.PatternMemberID))
