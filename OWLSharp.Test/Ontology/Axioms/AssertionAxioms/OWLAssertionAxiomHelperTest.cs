@@ -1327,6 +1327,61 @@ public class OWLAssertionAxiomHelperTest
     }
 
     [TestMethod]
+    [Timeout(10000)]
+    public void ShouldGetIndividualsOfClassEquivalentToManyEnumerationsWithoutWalkingEveryPath()
+    {
+        //The shape of W3C WebOnt-description-logic-501 once the Schema phase has closed it: a class equivalent to 10 enumerations,
+        //subclass of each of them through axioms holding fresh copies (scm-eqc1) and of itself (scm-cls)
+        OWLClass classTorF = new OWLClass(new RDFResource("ex:TorF"));
+        OWLObjectOneOf Enumeration(int index)
+            => new OWLObjectOneOf([ new OWLNamedIndividual(new RDFResource($"ex:plus{index}")), new OWLNamedIndividual(new RDFResource($"ex:minus{index}")) ]);
+        List<int> indexes = Enumerable.Range(1, 10).ToList();
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                .. indexes.Select(index => new OWLEquivalentClasses([ classTorF, Enumeration(index) ])),
+                .. indexes.Select(index => new OWLSubClassOf(classTorF, Enumeration(index))),
+                new OWLEquivalentClasses([ classTorF, classTorF ]),
+                new OWLSubClassOf(classTorF, classTorF),
+                new OWLSubClassOf(classTorF, new OWLClass(RDFVocabulary.OWL.THING)),
+                new OWLSubClassOf(new OWLClass(RDFVocabulary.OWL.NOTHING), classTorF)
+            ]
+        };
+
+        //Every enumerated individual is a member, each counted once: crossing the enumerations along every path among them would not end in time
+        List<OWLIndividualExpression> classTorFIndividuals = ontology.GetIndividualsOf(classTorF);
+        Assert.HasCount(20, classTorFIndividuals);
+    }
+
+    [TestMethod]
+    [Timeout(10000)]
+    public void ShouldGetIndividualsOfClassesEquivalentThroughAnEnumerationWithoutDoublingThem()
+    {
+        //The shape of W3C WebOnt-equivalentClass-009 once the Schema phase has closed it: B, C and the complement of D are equivalent
+        //through the enumeration of A, so that a visit meets each of them again on its own path
+        OWLObjectOneOf EnumerationOfA() => new OWLObjectOneOf([ new OWLNamedIndividual(new RDFResource("ex:A")) ]);
+        List<OWLClassExpression> ClassExpressions() => [ EnumerationOfA(), new OWLClass(new RDFResource("ex:B")), new OWLClass(new RDFResource("ex:C")),
+                                                         new OWLObjectComplementOf(new OWLClass(new RDFResource("ex:D"))) ];
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLClass(RDFVocabulary.OWL.THING), new OWLNamedIndividual(new RDFResource("ex:A")))
+            ],
+            ClassAxioms = [
+                .. ClassExpressions().SelectMany((left, leftIndex) => ClassExpressions().Where((_, rightIndex) => rightIndex != leftIndex)
+                                                                                       .Select(right => new OWLEquivalentClasses([ left, right ]))),
+                .. ClassExpressions().SelectMany((left, leftIndex) => ClassExpressions().Where((_, rightIndex) => rightIndex != leftIndex)
+                                                                                       .Select(right => new OWLSubClassOf(left, right)))
+            ]
+        };
+
+        //A is the only member of each class: the members met again on a path must not be added back to themselves at every return
+        List<OWLIndividualExpression> classBIndividuals = ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:B")));
+        Assert.HasCount(1, classBIndividuals);
+        Assert.IsTrue(classBIndividuals[0].GetIRI().Equals(new RDFResource("ex:A")));
+    }
+
+    [TestMethod]
     public void ShouldCheckIsNegativeIndividualOf()
     {
         OWLOntology ontology = new OWLOntology

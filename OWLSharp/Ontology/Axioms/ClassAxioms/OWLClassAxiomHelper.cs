@@ -228,7 +228,7 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Gets the key under which equivalences meet the given class expression: its IRI if named, its structure if anonymous
         /// </summary>
-        private static string GetEquivalenceKey(OWLClassExpression classExpr)
+        internal static string GetEquivalenceKey(OWLClassExpression classExpr)
         {
             //An anonymous expression gets a fresh blank node every time it is read, so two equal restrictions are the same class only by structure (OWL2 Structural Specification, section 3.3)
             RDFResource classExprIRI = classExpr.GetIRI();

@@ -143,15 +143,21 @@ namespace OWLSharp.Ontology
             List<OWLIndividualExpression> ontologyIndividuals = null;
 
             #region Utilities
-            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<long, List<OWLIndividualExpression>> visitContext)
+            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<string, List<OWLIndividualExpression>> visitContext)
             {
                 RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
 
+                //The visit knows an expression by the key equivalences use: a copy of an anonymous expression (the reasoner derives axioms
+                //holding fresh copies) is the same class and must close the same cycles, which its own blank node would hide
+                string visitingClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingClsExpr);
+
                 #region VisitContext
-                if (visitContext.TryGetValue(visitingClsExprIRI.PatternMemberID, out List<OWLIndividualExpression> visitingClsExprIndividuals))
+                //An expression met again on the path answers with the members it has collected so far, which a class defined through a restriction
+                //on itself needs (#140); the callers only read them and the duplicates they gather are dropped when each expression is answered
+                if (visitContext.TryGetValue(visitingClsExprKey, out List<OWLIndividualExpression> visitingClsExprIndividuals))
                     return visitingClsExprIndividuals;
                 List<OWLIndividualExpression> foundVisitingClsExprIndividuals = new List<OWLIndividualExpression>();
-                visitContext.Add(visitingClsExprIRI.PatternMemberID, foundVisitingClsExprIndividuals);
+                visitContext.Add(visitingClsExprKey, foundVisitingClsExprIndividuals);
                 #endregion
 
                 #region Discovery
@@ -165,12 +171,35 @@ namespace OWLSharp.Ontology
                     foundVisitingClsExprIndividuals.AddRange(ontologyIndividuals);
 
                     //owl:Thing leaves the path of the visit as soon as it is answered, like any other expression below
-                    visitContext.Remove(visitingClsExprIRI.PatternMemberID);
+                    visitContext.Remove(visitingClsExprKey);
                     return foundVisitingClsExprIndividuals;
                 }
 
                 foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(visitingClsExprIRI))
                                                                 .Select(ax => ax.IndividualExpression));
+
+                //An anonymous expression (an operand of an intersection or union, a restriction asked directly) is evaluated by its own kind
+                //before its equivalent classes: OWL 2 Direct Semantics 2.2.3 (Table 4) interprets intersections and unions from the extensions
+                //of their operands, whatever their kind. A named class is left out, since the class assertions on it and on its subclasses answer for it.
+                List<OWLClassExpression> visitingEquivClsExprs = ontology.GetEquivalentClasses(visitingClsExpr);
+                IEnumerable<OWLClassExpression> equivClsExprs = visitingClsExpr.IsClass
+                    ? visitingEquivClsExprs
+                    : new[] { visitingClsExpr }.Concat(visitingEquivClsExprs);
+
+                //Equivalent expressions share one extension, so the visit enters them together, collecting into one list: met deeper (as subclasses,
+                //which the reasoner derives between equivalents, fillers or operands) they answer with what it has collected so far, as a cycle does,
+                //instead of opening the equivalence set once more along every path among its members. owl:Thing stays out, answered in full wherever met.
+                List<string> visitingEquivClsExprKeys = new List<string>();
+                foreach (OWLClassExpression visitingEquivClsExpr in visitingEquivClsExprs.Where(equivClsExpr => !equivClsExpr.GetIRI().Equals(RDFVocabulary.OWL.THING)))
+                {
+                    //Only the keys entering the path now leave it with this expression
+                    string visitingEquivClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingEquivClsExpr);
+                    if (!visitContext.ContainsKey(visitingEquivClsExprKey))
+                    {
+                        visitContext.Add(visitingEquivClsExprKey, foundVisitingClsExprIndividuals);
+                        visitingEquivClsExprKeys.Add(visitingEquivClsExprKey);
+                    }
+                }
 
                 //ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)
                 //A named subclass is answered by the class assertions made on it. An anonymous subclass (a general class inclusion such as
@@ -193,13 +222,6 @@ namespace OWLSharp.Ontology
                                                                     .Select(ax => ax.IndividualExpression));
                 }
 
-                //An anonymous expression (an operand of an intersection or union, a restriction asked directly) is evaluated by its own kind
-                //before its equivalent classes: OWL 2 Direct Semantics 2.2.3 (Table 4) interprets intersections and unions from the extensions
-                //of their operands, whatever their kind. A named class is left out, since the class assertions on it and on its subclasses answer for it.
-                IEnumerable<OWLClassExpression> equivClsExprs = visitingClsExpr.IsClass
-                    ? ontology.GetEquivalentClasses(visitingClsExpr)
-                    : new[] { visitingClsExpr }.Concat(ontology.GetEquivalentClasses(visitingClsExpr));
-
                 //ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)
                 foreach (OWLClassExpression equivClsExpr in equivClsExprs)
                 {
@@ -208,7 +230,17 @@ namespace OWLSharp.Ontology
                     #region Class
                     if (equivClsExpr.IsClass)
                     {
-                        foundVisitingClsExprIndividuals.AddRange(FindIndividualsOf(equivClsExpr, visitContext));
+                        //owl:Thing as an equivalent makes every individual of the ontology a member
+                        if (equivClsExprIRI.Equals(RDFVocabulary.OWL.THING))
+                        {
+                            foundVisitingClsExprIndividuals.AddRange(FindIndividualsOf(equivClsExpr, visitContext));
+                            continue;
+                        }
+
+                        //A named equivalent contributes the individuals asserted to it: its subclasses are among those of the visiting expression
+                        //and its equivalents are the set being visited
+                        foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(equivClsExprIRI))
+                                                                        .Select(ax => ax.IndividualExpression));
                         continue;
                     }
                     #endregion
@@ -482,16 +514,21 @@ namespace OWLSharp.Ontology
 
                 //The visit context only stops cycles, which live on the current path of the visit: once this
                 //expression is answered it is released, so another branch of the same query (an operand shared by two intersections) can visit it again.
-                visitContext.Remove(visitingClsExprIRI.PatternMemberID);
+                visitContext.Remove(visitingClsExprKey);
 
-                return foundVisitingClsExprIndividuals;
+                //Its equivalents leave the path along with it, so that another branch of the query visits them in full
+                foreach (string visitingEquivClsExprKey in visitingEquivClsExprKeys)
+                    visitContext.Remove(visitingEquivClsExprKey);
+
+                //A member reached through several branches counts once: the answer never outgrows the individuals of the ontology
+                return OWLExpressionHelper.RemoveDuplicates(foundVisitingClsExprIndividuals);
             }
             #endregion
 
             List<OWLIndividualExpression> classIndividuals = new List<OWLIndividualExpression>();
             if (ontology != null && clsExpr != null)
             {
-                classIndividuals.AddRange(FindIndividualsOf(clsExpr, new Dictionary<long, List<OWLIndividualExpression>>()));
+                classIndividuals.AddRange(FindIndividualsOf(clsExpr, new Dictionary<string, List<OWLIndividualExpression>>()));
 
                 if (enableSameAsEntailment)
                 {

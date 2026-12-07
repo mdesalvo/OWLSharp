@@ -5,7 +5,6 @@
 #
 # Codes: K checks are not run. R, L, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (L, P, E), with its issue; N checks wait for an OWLSharp enhancement.
 # S checks are out of the reach of OWLSharp, M and V checks depend on the manifest, X and T checks on the runner.
-#   K1 the reasoner runs out of memory and brings the test host down
 #   K2 the reasoner outlasts the timeout and can bring the test host down
 #   R1 relative IRIs of RDF/XML, mdesalvo/RDFSharp#467
 #   R2 namespace prefix with a dot, mdesalvo/RDFSharp#468
@@ -26,14 +25,10 @@
 #   X1 an anonymous individual of the conclusion is an existential variable
 #   T1 the check does not finish within the timeout
 
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D501 K1 the reasoner runs out of memory and brings the test host down
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D009 K1 the reasoner runs out of memory and brings the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D665 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D905 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 negative-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
@@ -221,7 +216,6 @@ positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-
 positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D665 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
