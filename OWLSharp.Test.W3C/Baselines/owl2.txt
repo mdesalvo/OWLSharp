@@ -5,6 +5,7 @@
 #
 # Codes: K checks are not run. R, L, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (L, P, E), with its issue; N checks wait for an OWLSharp enhancement.
 # S checks are out of the reach of OWLSharp, M and V checks depend on the manifest, X and T checks on the runner.
+#   K1 the reasoner runs out of memory and brings the test host down
 #   K2 the reasoner outlasts the timeout and can bring the test host down
 #   R1 relative IRIs of RDF/XML, mdesalvo/RDFSharp#467
 #   R2 namespace prefix with a dot, mdesalvo/RDFSharp#468
@@ -13,6 +14,7 @@
 #   L3 no owl:Ontology header, by design
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
+#   P3 anonymous individuals in the EL and QL profilers, #162
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
@@ -24,9 +26,14 @@
 #   X1 an anonymous individual of the conclusion is an existential variable
 #   T1 the check does not finish within the timeout
 
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D501 K1 the reasoner runs out of memory and brings the test host down
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D009 K1 the reasoner runs out of memory and brings the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D665 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D905 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 negative-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
@@ -35,6 +42,7 @@ profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF 
 profile http://owl.semanticweb.org/id/Functionality-2Dclash M1 the manifest contradicts the OWL 2 Profiles specification
 profile http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 M1 the manifest contradicts the OWL 2 Profiles specification
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI4.6-2D004 M1 the manifest contradicts the OWL 2 Profiles specification
+profile http://owl.semanticweb.org/id/Bnode2somevaluesfrom P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/Consistent-2Dinteger-2Dfiller P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/Datatype-2DFloat-2DDiscrete-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/DisjointClasses-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
@@ -53,32 +61,40 @@ profile http://owl.semanticweb.org/id/New-2DFeature-2DRational-2D003 P1 the EL a
 profile http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/Somevaluesfrom2bnode P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D010 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D004 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D501 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D502 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DOntology-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DallValuesFrom-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DallValuesFrom-2D002 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DmaxCardinality-2D001 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D102 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D103 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D302-2DDirect P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DoneOf-2D004 P1 the EL and RL profilers do not check the class expression of a ClassAssertion (#145)
 profile http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D001 P2 the RL profiler does not check HasKey axioms (#146)
 profile http://owl.semanticweb.org/id/New-2DFeature-2DKeys-2D002 P2 the RL profiler does not check HasKey axioms (#146)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D006 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D008 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D010 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D011 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D204 P3 the EL and QL profilers accept anonymous individuals (#162)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D601 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D603 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D604 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D605 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D608 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D609 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D611 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D612 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D616 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D617 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D641 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D642 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D643 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D644 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D665 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D667 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
@@ -100,11 +116,12 @@ consistency http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Difp-2DdifferentFro
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D202 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D001 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D002 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 T1 the check does not finish within the timeout
 
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomDataProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DmaxCardinality-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D203 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
 inconsistency http://owl.semanticweb.org/id/Contradicting-2Ddatatype-2Drestrictions S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
@@ -119,7 +136,7 @@ inconsistency http://owl.semanticweb.org/id/Inconsistent_datatypes S1 beyond a r
 inconsistency http://owl.semanticweb.org/id/Minus-2Dinf-2Dnot-2Dowlreal S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DRational-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/One_equals_two S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI4.5-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
@@ -188,6 +205,9 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D00
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D004 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D010 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
@@ -202,12 +222,12 @@ positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dbool
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D665 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D667 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/Bnode2somevaluesfrom S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D009 S2 the reasoner does not materialize this form of conclusion
@@ -217,8 +237,9 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D009
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D001 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D002 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 S2 the reasoner does not materialize this form of conclusion
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D004 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 T1 the check does not finish within the timeout
 positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
-
-negative-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DallValuesFrom-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
