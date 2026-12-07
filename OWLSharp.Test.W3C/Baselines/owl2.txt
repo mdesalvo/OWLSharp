@@ -33,25 +33,6 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescriptio
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 negative-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 
-profile http://owl.semanticweb.org/id/Bnode2somevaluesfrom L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/Somevaluesfrom2bnode L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D006 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D008 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D010 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D011 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DOntology-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DallValuesFrom-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DallValuesFrom-2D002 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D204 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D302-2DDirect L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 profile http://owl.semanticweb.org/id/Functionality-2Dclash M1 the manifest contradicts the OWL 2 Profiles specification
 profile http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 M1 the manifest contradicts the OWL 2 Profiles specification
@@ -123,10 +104,6 @@ consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D00
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D002 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 T1 the check does not finish within the timeout
 
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DNothing-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 L1 the RDF import does not take owl:Thing and owl:Nothing for classes (#147)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomDataProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)

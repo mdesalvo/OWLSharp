@@ -2141,6 +2141,62 @@ public class OWLOntologyTest
     }
 
     [TestMethod]
+    public async Task ShouldReadBuiltInClassesWithoutDeclarationFromGraphAsync()
+    {
+        //owl:Thing as filler of a restriction and as type of individuals, owl:Nothing as type of another one: the graph types neither as a class
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:madeFrom a owl:ObjectProperty .
+            vr:barolo a owl:Thing , [ a owl:Restriction ; owl:onProperty vr:madeFrom ; owl:someValuesFrom owl:Thing ] .
+            vr:barbaresco a owl:Thing .
+            vr:phantom a owl:Nothing .
+            """)));
+
+        //owl:Thing and owl:Nothing are implicitly declared: restriction and class assertions are read, the individuals are declared, the two classes are not
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        List<OWLClassAssertion> classAssertions = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+        Assert.HasCount(4, classAssertions);
+        Assert.IsTrue(classAssertions.Any(asn => asn.IndividualExpression.GetIRI().Equals(new RDFResource("https://vallerosa.example/vocab#barolo"))
+                                                 && asn.ClassExpression is OWLObjectSomeValuesFrom someValuesFrom
+                                                 && someValuesFrom.ClassExpression is OWLClass filler
+                                                 && filler.GetIRI().Equals(RDFVocabulary.OWL.THING)));
+        Assert.IsTrue(classAssertions.Any(asn => asn.IndividualExpression.GetIRI().Equals(new RDFResource("https://vallerosa.example/vocab#barolo"))
+                                                 && asn.ClassExpression is OWLClass cls && cls.GetIRI().Equals(RDFVocabulary.OWL.THING)));
+        Assert.IsTrue(classAssertions.Any(asn => asn.IndividualExpression.GetIRI().Equals(new RDFResource("https://vallerosa.example/vocab#barbaresco"))
+                                                 && asn.ClassExpression is OWLClass cls && cls.GetIRI().Equals(RDFVocabulary.OWL.THING)));
+        Assert.IsTrue(classAssertions.Any(asn => asn.IndividualExpression.GetIRI().Equals(new RDFResource("https://vallerosa.example/vocab#phantom"))
+                                                 && asn.ClassExpression is OWLClass cls && cls.GetIRI().Equals(RDFVocabulary.OWL.NOTHING)));
+        Assert.HasCount(3, ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>());
+        Assert.IsEmpty(ontology.GetDeclarationAxiomsOfType<OWLClass>());
+    }
+
+    [TestMethod]
+    public async Task ShouldKeepDeclaredBuiltInClassFromGraphAsync()
+    {
+        //A graph declaring owl:Thing explicitly, as many vocabularies do, with an individual typed by it
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            owl:Thing a owl:Class .
+            vr:barolo a owl:Thing .
+            """)));
+
+        //The declaration is kept as written and the class assertion is read once
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.IsTrue(ontology.GetDeclarationAxiomsOfType<OWLClass>().Single().Entity.GetIRI().Equals(RDFVocabulary.OWL.THING));
+        Assert.IsTrue(ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Single() is { } classAssertion
+                      && classAssertion.ClassExpression is OWLClass cls && cls.GetIRI().Equals(RDFVocabulary.OWL.THING)
+                      && classAssertion.IndividualExpression.GetIRI().Equals(new RDFResource("https://vallerosa.example/vocab#barolo")));
+    }
+
+    [TestMethod]
     public async Task ShouldNotReadObjectPropertyRangeOfUnionWithUnrecognisedMemberFromGraphAsync()
     {
         //Two properties ranging over a union: the second union lists vr:Cellar, which the graph never types as a class

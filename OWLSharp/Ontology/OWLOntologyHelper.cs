@@ -88,6 +88,15 @@ namespace OWLSharp.Ontology
             RDFVocabulary.XSD.DATETIME,
             RDFVocabulary.XSD.DATETIMESTAMP
         };
+
+        /// <summary>
+        /// The classes built into OWL2, which every ontology declares implicitly
+        /// </summary>
+        /// <remarks>OWL2 Structural Specification, section 5.8 (Table 5) declares owl:Thing and owl:Nothing in every ontology.</remarks>
+        internal static readonly RDFResource[] BuiltInClasses = {
+            RDFVocabulary.OWL.THING,
+            RDFVocabulary.OWL.NOTHING
+        };
         #endregion
 
         #region Methods
@@ -216,6 +225,15 @@ namespace OWLSharp.Ontology
                                 typeGraph.AddTriple(new RDFTriple(characterizedProperty, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
                         }
 
+                    //The built-in classes are classes in every graph (OWL2 Structural Specification, section 5.8), even when the graph does not type them:
+                    //those left untyped are remembered, so that they get typed below but no declaration axiom of their own
+                    List<RDFResource> implicitBuiltInClasses = BuiltInClasses.Where(builtInClass => typeGraph.SelectTriples(s: builtInClass, o: RDFVocabulary.OWL.CLASS).Count == 0
+                                                                                                     && typeGraph.SelectTriples(s: builtInClass, o: RDFVocabulary.RDFS.CLASS).Count == 0)
+                                                                             .ToList();
+                    //Typed in the loader's own view of the types, the caller's graph untouched: members and class assertions of owl:Thing and owl:Nothing are read like those of any class
+                    foreach (RDFResource implicitBuiltInClass in implicitBuiltInClasses)
+                        typeGraph.AddTriple(new RDFTriple(implicitBuiltInClass, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.CLASS));
+
                     //Ontology
                     void LoadOntology(out OWLOntology ont)
                     {
@@ -247,6 +265,10 @@ namespace OWLSharp.Ontology
                                  || typeTriple.Object.Equals(RDFVocabulary.OWL.DEPRECATED_CLASS)
                                  || typeTriple.Object.Equals(RDFVocabulary.RDFS.CLASS))
                             {
+                                //A built-in class typed only by the loader keeps its implicit declaration, while one the graph types is declared as written
+                                if (implicitBuiltInClasses.Any(implicitBuiltInClass => implicitBuiltInClass.Equals(typeTriple.Subject)))
+                                    continue;
+
                                 ont.DeclarationAxioms.Add(new OWLDeclaration(((RDFResource)typeTriple.Subject).ToEntity<OWLClass>()));
                                 if (typeTriple.Object.Equals(RDFVocabulary.OWL.DEPRECATED_CLASS))
                                     ont.AnnotationAxioms.Add(new OWLAnnotationAssertion(RDFVocabulary.OWL.DEPRECATED.ToEntity<OWLAnnotationProperty>(), (RDFResource)typeTriple.Subject, new OWLLiteral(RDFTypedLiteral.True)));
@@ -2200,6 +2222,13 @@ namespace OWLSharp.Ontology
                                     LoadClassExpression(ont, shortListMember, out clex);
                             }
                         }
+                        #endregion
+
+                        #region BuiltInClass
+                        //owl:Thing and owl:Nothing are declared implicitly in every ontology (OWL2 Structural Specification, section 5.8): as filler of a
+                        //restriction or operand of an axiom they are classes even if no triple of the caller's graph types them
+                        if (clex == null && BuiltInClasses.Any(builtInClass => builtInClass.Equals(clsIRI)))
+                            clex = clsIRI.ToEntity<OWLClass>();
                         #endregion
                     }
                     void LoadObjectAllValuesFrom(OWLOntology ont, RDFResource clsIRI, RDFResource allValuesFrom, out OWLObjectAllValuesFrom objAVF)

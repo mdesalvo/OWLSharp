@@ -74,16 +74,19 @@ public class OWLImportHelperTest
         Assert.HasCount(3, ontology.Imports);
         Assert.HasCount(763, ontology.AnnotationAxioms);
         Assert.IsTrue(ontology.AnnotationAxioms.TrueForAll(ax => ax.IsImport));
-        //OWL-Time describes time:TemporalEntity directly with owl:unionOf, which is read as an equivalence of the class (OWL2 Mapping to RDF Graphs, Table 18)
-        Assert.HasCount(87, ontology.ClassAxioms);
+        //OWL-Time describes time:TemporalEntity directly with owl:unionOf, which is read as an equivalence of the class (OWL2 Mapping to RDF Graphs, Table 18);
+        //time:DayOfWeek, time:TemporalEntity and foaf:OnlineAccount are subclasses of owl:Thing, which neither vocabulary declares
+        Assert.HasCount(90, ontology.ClassAxioms);
         Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
         Assert.HasCount(238, ontology.DeclarationAxioms);
         Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));
-        Assert.HasCount(202, ontology.ObjectPropertyAxioms);
+        //FOAF gives owl:Thing, which it does not declare, as domain or range of 20 object properties
+        Assert.HasCount(222, ontology.ObjectPropertyAxioms);
         Assert.IsTrue(ontology.ObjectPropertyAxioms.TrueForAll(ax => ax.IsImport));
         Assert.HasCount(63, ontology.AssertionAxioms);
         Assert.IsTrue(ontology.AssertionAxioms.TrueForAll(ax => ax.IsImport));
-        Assert.HasCount(94, ontology.DataPropertyAxioms);
+        //FOAF gives owl:Thing as domain of foaf:name too
+        Assert.HasCount(95, ontology.DataPropertyAxioms);
         Assert.IsEmpty(ontology.DatatypeDefinitionAxioms);
         Assert.IsEmpty(ontology.KeyAxioms);
         Assert.HasCount(5, ontology.Prefixes);
