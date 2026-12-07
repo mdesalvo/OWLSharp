@@ -54,8 +54,11 @@ namespace OWLSharp.Reasoner
             //ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)
             //Final dedup: the widening step above can have added the same class multiple times (e.g. reached both as a
             //direct seed and as someone else's superclass), and GetIndividualsOf() would otherwise be run redundantly for it
+            //The queries share what they learn: the ontology does not change while the rule runs, so an expression answered in full for
+            //one class (an operand or filler shared by many definitions) and the T-Box views are not computed again for the next ones
+            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
             foreach (OWLClassExpression inScopeClsExpr in OWLExpressionHelper.RemoveDuplicates(inScopeClsExprs))
-                foreach (OWLIndividualExpression idvExprOfInScopeClsExpr in ontology.GetIndividualsOf(inScopeClsExpr, clsAsns, false))
+                foreach (OWLIndividualExpression idvExprOfInScopeClsExpr in ontology.GetIndividualsOf(inScopeClsExpr, clsAsns, false, individualsOfCache))
                 {
                     OWLClassAssertion inference = new OWLClassAssertion(inScopeClsExpr) { IndividualExpression=idvExprOfInScopeClsExpr, IsInference=true };
                     inference.GetXML();

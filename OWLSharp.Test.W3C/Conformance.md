@@ -5,11 +5,11 @@ Run of December 7, 2026 on branch `main` with `OWLSharp.Test.W3C`, against the a
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 197 | 69 | 74.1% |
-| Reasoner | Positive entailment, Negative entailment | 84 | 35 | 49 | 41.7% |
-| Validator | Consistency, Inconsistency | 266 | 176 | 90 | 66.2% |
-| **All** | | **616** | **408** | **208** | **66.2%** |
+| Reasoner | Positive entailment, Negative entailment | 84 | 37 | 47 | 44.0% |
+| Validator | Consistency, Inconsistency | 266 | 180 | 86 | 67.7% |
+| **All** | | **616** | **414** | **202** | **67.2%** |
 
-A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X and T on the runner, K checks are not run.
+A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
 ## Profiler
 
@@ -305,33 +305,29 @@ OWLSharp passes 197 of the 266 checks of the profiler (74.1%).
 
 ## Reasoner
 
-OWLSharp passes 35 of the 84 checks of the reasoner (41.7%).
+OWLSharp passes 37 of the 84 checks of the reasoner (44.0%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Positive entailment | 75 | 27 | 48 |
-| Negative entailment | 9 | 8 | 1 |
+| Positive entailment | 75 | 28 | 47 |
+| Negative entailment | 9 | 9 | 0 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| K2 | the reasoner outlasts the timeout and can bring the test host down | 3 |
 | R1 | relative IRIs of RDF/XML, mdesalvo/RDFSharp#467 | 9 |
 | R2 | namespace prefix with a dot, mdesalvo/RDFSharp#468 | 2 |
 | L3 | no owl:Ontology header, by design | 1 |
 | N1 | scm-eqp2, #155 | 1 |
 | N3 | referenced min cardinalities from counted fillers, #157 | 2 |
 | N4 | equivalent forms of transitivity, symmetry, domain and range, #158 | 5 |
-| S1 | needs case reasoning, new individuals, cardinality counting, nominals or data value spaces | 10 |
+| S1 | needs case reasoning, new individuals, cardinality counting, nominals or data value spaces | 12 |
 | S2 | a form of conclusion that the reasoner does not materialize | 12 |
 | X1 | an anonymous individual of the conclusion is an existential variable | 3 |
-| T1 | the check does not finish within the timeout | 1 |
 
 ### Positive entailment
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| WebOnt-description-logic-201 | Baselined | K2 |
-| WebOnt-description-logic-208 | Baselined | K2 |
 | WebOnt-I5.5-005 | Baselined | L3 |
 | WebOnt-equivalentProperty-003 | Baselined | N1 |
 | New-Feature-DataQCR-001 | Baselined | N3 |
@@ -355,7 +351,9 @@ OWLSharp passes 35 of the 84 checks of the reasoner (41.7%).
 | Consistent-but-all-unsat | Baselined | S1 |
 | New-Feature-DisjointUnion-001 | Baselined | S1 |
 | Qualified-cardinality-boolean | Baselined | S1 |
-| WebOnt-description-logic-661 | Baselined | S1 |
+| WebOnt-description-logic-201 | Baselined | S1 |
+| WebOnt-description-logic-205 | Baselined | S1 |
+| WebOnt-description-logic-208 | Baselined | S1 |
 | WebOnt-description-logic-901 | Baselined | S1 |
 | WebOnt-equivalentClass-006 | Baselined | S1 |
 | WebOnt-I5.2-002 | Baselined | S1 |
@@ -374,7 +372,6 @@ OWLSharp passes 35 of the 84 checks of the reasoner (41.7%).
 | WebOnt-I5.8-006 | Baselined | S2 |
 | WebOnt-I5.8-008 | Baselined | S2 |
 | WebOnt-I5.8-009 | Baselined | S2 |
-| WebOnt-description-logic-205 | Baselined | T1 |
 | somevaluesfrom2bnode | Baselined | X1 |
 | WebOnt-AnnotationProperty-002 | Baselined | X1 |
 | WebOnt-someValuesFrom-003 | Baselined | X1 |
@@ -392,6 +389,7 @@ OWLSharp passes 35 of the 84 checks of the reasoner (41.7%).
 | New-Feature-SelfRestriction-001 | Pass |  |
 | WebOnt-allValuesFrom-001 | Pass |  |
 | WebOnt-description-logic-207 | Pass |  |
+| WebOnt-description-logic-661 | Pass |  |
 | WebOnt-description-logic-665 | Pass |  |
 | WebOnt-description-logic-667 | Pass |  |
 | WebOnt-equivalentClass-001 | Pass |  |
@@ -410,11 +408,11 @@ OWLSharp passes 35 of the 84 checks of the reasoner (41.7%).
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| WebOnt-description-logic-209 | Baselined | K2 |
 | New-Feature-Keys-004 | Pass |  |
 | New-Feature-Keys-007 | Pass |  |
 | New-Feature-ObjectPropertyChain-BJP-004 | Pass |  |
 | WebOnt-allValuesFrom-002 | Pass |  |
+| WebOnt-description-logic-209 | Pass |  |
 | WebOnt-description-logic-902 | Pass |  |
 | WebOnt-equivalentClass-005 | Pass |  |
 | WebOnt-I4.6-004 | Pass |  |
@@ -422,16 +420,15 @@ OWLSharp passes 35 of the 84 checks of the reasoner (41.7%).
 
 ## Validator
 
-OWLSharp passes 176 of the 266 checks of the validator (66.2%).
+OWLSharp passes 180 of the 266 checks of the validator (67.7%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Consistency | 169 | 157 | 12 |
+| Consistency | 169 | 161 | 8 |
 | Inconsistency | 97 | 19 | 78 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| K2 | the reasoner outlasts the timeout and can bring the test host down | 4 |
 | R1 | relative IRIs of RDF/XML, mdesalvo/RDFSharp#467 | 1 |
 | R2 | namespace prefix with a dot, mdesalvo/RDFSharp#468 | 4 |
 | R3 | rdf:XMLLiteral with several elements, mdesalvo/RDFSharp#469 | 2 |
@@ -444,10 +441,6 @@ OWLSharp passes 176 of the 266 checks of the validator (66.2%).
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| WebOnt-description-logic-201 | Baselined | K2 |
-| WebOnt-description-logic-208 | Baselined | K2 |
-| WebOnt-description-logic-209 | Baselined | K2 |
-| WebOnt-description-logic-661 | Baselined | K2 |
 | WebOnt-I5.5-005 | Baselined | L3 |
 | owl2-rl-anonymous-individual | Baselined | R2 |
 | owl2-rl-rules-fp-differentFrom | Baselined | R2 |
@@ -527,8 +520,11 @@ OWLSharp passes 176 of the 266 checks of the validator (66.2%).
 | WebOnt-description-logic-028 | Pass |  |
 | WebOnt-description-logic-031 | Pass |  |
 | WebOnt-description-logic-034 | Pass |  |
+| WebOnt-description-logic-201 | Pass |  |
 | WebOnt-description-logic-205 | Pass |  |
 | WebOnt-description-logic-207 | Pass |  |
+| WebOnt-description-logic-208 | Pass |  |
+| WebOnt-description-logic-209 | Pass |  |
 | WebOnt-description-logic-501 | Pass |  |
 | WebOnt-description-logic-503 | Pass |  |
 | WebOnt-description-logic-605 | Pass |  |
@@ -540,6 +536,7 @@ OWLSharp passes 176 of the 266 checks of the validator (66.2%).
 | WebOnt-description-logic-628 | Pass |  |
 | WebOnt-description-logic-631 | Pass |  |
 | WebOnt-description-logic-634 | Pass |  |
+| WebOnt-description-logic-661 | Pass |  |
 | WebOnt-description-logic-665 | Pass |  |
 | WebOnt-description-logic-667 | Pass |  |
 | WebOnt-description-logic-901 | Pass |  |

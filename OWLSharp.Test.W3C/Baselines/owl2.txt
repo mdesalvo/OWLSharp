@@ -4,8 +4,7 @@
 # A listed check that fails is reported as inconclusive; a listed check that passes fails the run until the line is removed; a line matching no check fails the run as stale.
 #
 # Codes: K checks are not run. R, L, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (L, P, E), with its issue; N checks wait for an OWLSharp enhancement.
-# S checks are out of the reach of OWLSharp, M and V checks depend on the manifest, X and T checks on the runner.
-#   K2 the reasoner outlasts the timeout and can bring the test host down
+# S checks are out of the reach of OWLSharp, M and V checks depend on the manifest, X checks on the runner.
 #   R1 relative IRIs of RDF/XML, mdesalvo/RDFSharp#467
 #   R2 namespace prefix with a dot, mdesalvo/RDFSharp#468
 #   R3 rdf:XMLLiteral with several elements, mdesalvo/RDFSharp#469
@@ -23,15 +22,6 @@
 #   M1 the manifest contradicts the OWL 2 Profiles specification
 #   V1 a blank owl:oneOf without rdf:type owl:Class, to verify against Mapping Table 13
 #   X1 an anonymous individual of the conclusion is an existential variable
-#   T1 the check does not finish within the timeout
-
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
-negative-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D209 K2 the reasoner does not finish within the timeout and keeps running after the check, where it can bring the test host down
 
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
 profile http://owl.semanticweb.org/id/Functionality-2Dclash M1 the manifest contradicts the OWL 2 Profiles specification
@@ -215,7 +205,9 @@ positive-entailment http://owl.semanticweb.org/id/Consistent-2Dbut-2Dall-2Dunsat
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
@@ -233,7 +225,6 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinalit
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D004 S2 the reasoner does not materialize this form of conclusion
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 T1 the check does not finish within the timeout
 positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match

@@ -27,6 +27,45 @@ namespace OWLSharp.Ontology
     /// </summary>
     public static class OWLAssertionAxiomHelper
     {
+        #region Types
+        /// <summary>
+        /// An expression met by a query of GetIndividualsOf: open while it is on the path of the visit, answered once its members are all found.
+        /// </summary>
+        internal sealed class IndividualsOfVisit
+        {
+            //The members collected so far while open, all of them once answered: the equivalents of the expression share the visit and so the list
+            internal List<OWLIndividualExpression> Individuals { get; set; }
+
+            //How deep the expression entered the path of the visit, against which the cycles reaching it from below are measured
+            internal int Depth { get; set; }
+
+            //Whether the expression is still on the path of the visit: met again, it closes a cycle instead of giving a full answer
+            internal bool IsOpen { get; set; }
+        }
+
+        /// <summary>
+        /// What the queries of GetIndividualsOf on one ontology learn and share: full answers, T-Box views, property assertions and the members of owl:Thing.
+        /// </summary>
+        /// <remarks>It holds only while neither the ontology nor the class assertions given to the queries change, as during the execution of a rule.</remarks>
+        internal sealed class IndividualsOfCache
+        {
+            //The visit context of the queries: between two of them it holds only the expressions answered in full, true for every later query
+            internal Dictionary<string, IndividualsOfVisit> Visits { get; } = new Dictionary<string, IndividualsOfVisit>();
+
+            //What the T-Box says of each expression met, its equivalent classes and its subclasses: a visit asks it of the same expressions
+            //over and over, while each answer means a walk over all the class axioms
+            internal Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> TBoxViews { get; }
+                = new Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
+
+            //Every individual of the ontology, the members of owl:Thing, gathered at its first visit: a query never reaching owl:Thing does not pay for it
+            internal List<OWLIndividualExpression> OntologyIndividuals { get; set; }
+
+            //The object and data property assertions of the ontology, from which the restrictions met by the queries find their members
+            internal List<OWLObjectPropertyAssertion> ObjectPropertyAssertions { get; set; }
+            internal List<OWLDataPropertyAssertion> DataPropertyAssertions { get; set; }
+        }
+        #endregion
+
         #region Methods
         /// <summary>
         /// Enlists the given type of assertion axiom from the A-BOX of the given ontology
@@ -134,16 +173,27 @@ namespace OWLSharp.Ontology
         /// </summary>
         public static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, bool enableSameAsEntailment=true)
             => GetIndividualsOf(ontology, clsExpr, GetAssertionAxiomsOfType<OWLClassAssertion>(ontology), enableSameAsEntailment);
-        internal static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, List<OWLClassAssertion> clsAsns, bool enableSameAsEntailment=true)
+        internal static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, List<OWLClassAssertion> clsAsns, bool enableSameAsEntailment=true, IndividualsOfCache individualsOfCache=null)
         {
-            List<OWLObjectPropertyAssertion> objectPropertyAssertions = GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>(ontology);
-            List<OWLDataPropertyAssertion> dataPropertyAssertions = GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(ontology);
+            //A query asked alone learns only for itself; a rule asking many of them on the same ontology hands over one cache for all
+            if (individualsOfCache == null)
+                individualsOfCache = new IndividualsOfCache();
 
-            //Every individual of the ontology, gathered at the first visit of owl:Thing: a query never reaching owl:Thing does not pay for it
-            List<OWLIndividualExpression> ontologyIndividuals = null;
+            //The property assertions that restrictions are answered from, gathered once for all the queries sharing the cache
+            if (individualsOfCache.ObjectPropertyAssertions == null)
+                individualsOfCache.ObjectPropertyAssertions = GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>(ontology);
+            if (individualsOfCache.DataPropertyAssertions == null)
+                individualsOfCache.DataPropertyAssertions = GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(ontology);
+            List<OWLObjectPropertyAssertion> objectPropertyAssertions = individualsOfCache.ObjectPropertyAssertions;
+            List<OWLDataPropertyAssertion> dataPropertyAssertions = individualsOfCache.DataPropertyAssertions;
+
+            //The depth of the expression being visited and the shallowest open expression that a cycle reached from the subgraph being visited:
+            //an answer is full only if no cycle of its subgraph went above it
+            int visitDepth = 0;
+            int cycleFloor = int.MaxValue;
 
             #region Utilities
-            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<string, List<OWLIndividualExpression>> visitContext)
+            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<string, IndividualsOfVisit> visitContext)
             {
                 RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
 
@@ -152,12 +202,25 @@ namespace OWLSharp.Ontology
                 string visitingClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingClsExpr);
 
                 #region VisitContext
-                //An expression met again on the path answers with the members it has collected so far, which a class defined through a restriction
-                //on itself needs (#140); the callers only read them and the duplicates they gather are dropped when each expression is answered
-                if (visitContext.TryGetValue(visitingClsExprKey, out List<OWLIndividualExpression> visitingClsExprIndividuals))
-                    return visitingClsExprIndividuals;
-                List<OWLIndividualExpression> foundVisitingClsExprIndividuals = new List<OWLIndividualExpression>();
-                visitContext.Add(visitingClsExprKey, foundVisitingClsExprIndividuals);
+                if (visitContext.TryGetValue(visitingClsExprKey, out IndividualsOfVisit metVisit))
+                {
+                    //An expression met again on the path answers with the members it has collected so far, which a class defined through a restriction
+                    //on itself needs (#140); the callers only read them and the duplicates they gather are dropped when each expression is answered.
+                    //Every expression visited since it opened now depends on it, so none of them is answered in full before it is.
+                    if (metVisit.IsOpen)
+                        cycleFloor = Math.Min(cycleFloor, metVisit.Depth);
+
+                    //An expression answered in full, by this query or by an earlier one sharing the cache, has its members whatever path reaches it again:
+                    //a branch sharing it (an operand or filler of several definitions) does not visit its whole subgraph once more
+                    return metVisit.Individuals;
+                }
+
+                //The expression opens one level deeper than its caller; the cycles of its own subgraph are counted apart from those of the caller's
+                IndividualsOfVisit visitingClsExprVisit = new IndividualsOfVisit { Individuals = new List<OWLIndividualExpression>(), Depth = ++visitDepth, IsOpen = true };
+                List<OWLIndividualExpression> foundVisitingClsExprIndividuals = visitingClsExprVisit.Individuals;
+                visitContext.Add(visitingClsExprKey, visitingClsExprVisit);
+                int enclosingCycleFloor = cycleFloor;
+                cycleFloor = int.MaxValue;
                 #endregion
 
                 #region Discovery
@@ -165,23 +228,33 @@ namespace OWLSharp.Ontology
                 //is a member and no assertion, subclass or equivalent class can add to it
                 if (visitingClsExprIRI.Equals(RDFVocabulary.OWL.THING))
                 {
-                    //owl:Thing can be reached from several branches of one query, the individuals are gathered at the first of them
-                    if (ontologyIndividuals == null)
-                        ontologyIndividuals = GetIndividuals(ontology);
-                    foundVisitingClsExprIndividuals.AddRange(ontologyIndividuals);
+                    //owl:Thing can be reached from several branches and queries, the individuals are gathered at the first of them
+                    if (individualsOfCache.OntologyIndividuals == null)
+                        individualsOfCache.OntologyIndividuals = GetIndividuals(ontology);
+                    foundVisitingClsExprIndividuals.AddRange(individualsOfCache.OntologyIndividuals);
 
-                    //owl:Thing leaves the path of the visit as soon as it is answered, like any other expression below
+                    //owl:Thing leaves the path of the visit as soon as it is answered, like any other expression below: visiting nothing
+                    //further it closes no cycle, so its caller's cycles are those it had before
                     visitContext.Remove(visitingClsExprKey);
+                    visitDepth--;
+                    cycleFloor = enclosingCycleFloor;
                     return foundVisitingClsExprIndividuals;
                 }
 
                 foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(visitingClsExprIRI))
                                                                 .Select(ax => ax.IndividualExpression));
 
+                //The T-Box view of the expression is read once, at its first visit
+                if (!individualsOfCache.TBoxViews.TryGetValue(visitingClsExprKey, out (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) visitingTBoxView))
+                {
+                    visitingTBoxView = (ontology.GetEquivalentClasses(visitingClsExpr), ontology.GetSubClassesOf(visitingClsExpr));
+                    individualsOfCache.TBoxViews.Add(visitingClsExprKey, visitingTBoxView);
+                }
+                List<OWLClassExpression> visitingEquivClsExprs = visitingTBoxView.EquivClsExprs;
+
                 //An anonymous expression (an operand of an intersection or union, a restriction asked directly) is evaluated by its own kind
                 //before its equivalent classes: OWL 2 Direct Semantics 2.2.3 (Table 4) interprets intersections and unions from the extensions
                 //of their operands, whatever their kind. A named class is left out, since the class assertions on it and on its subclasses answer for it.
-                List<OWLClassExpression> visitingEquivClsExprs = ontology.GetEquivalentClasses(visitingClsExpr);
                 IEnumerable<OWLClassExpression> equivClsExprs = visitingClsExpr.IsClass
                     ? visitingEquivClsExprs
                     : new[] { visitingClsExpr }.Concat(visitingEquivClsExprs);
@@ -192,11 +265,11 @@ namespace OWLSharp.Ontology
                 List<string> visitingEquivClsExprKeys = new List<string>();
                 foreach (OWLClassExpression visitingEquivClsExpr in visitingEquivClsExprs.Where(equivClsExpr => !equivClsExpr.GetIRI().Equals(RDFVocabulary.OWL.THING)))
                 {
-                    //Only the keys entering the path now leave it with this expression
+                    //Only the keys entering the path now leave it with this expression, sharing its visit
                     string visitingEquivClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingEquivClsExpr);
                     if (!visitContext.ContainsKey(visitingEquivClsExprKey))
                     {
-                        visitContext.Add(visitingEquivClsExprKey, foundVisitingClsExprIndividuals);
+                        visitContext.Add(visitingEquivClsExprKey, visitingClsExprVisit);
                         visitingEquivClsExprKeys.Add(visitingEquivClsExprKey);
                     }
                 }
@@ -206,7 +279,7 @@ namespace OWLSharp.Ontology
                 //an intersection on the left of SubClassOf) is evaluated by its own kind: OWL 2 Direct Semantics 2.3.1 (Table 5) satisfies
                 //SubClassOf(CE1 CE2) when the extension of CE1 is contained in that of CE2, as OWL 2 RL rules cls-int1 and cax-sco
                 //(Profiles 4.3, Tables 6 and 7) derive the members of CE1 and then those of CE2.
-                foreach (OWLClassExpression subClsExpr in ontology.GetSubClassesOf(visitingClsExpr))
+                foreach (OWLClassExpression subClsExpr in visitingTBoxView.SubClsExprs)
                 {
                     //The anonymous subclass is visited like any other expression, which also includes the class assertions made on it;
                     //so is owl:Thing, whose members are every individual of the ontology and not only those asserted to it
@@ -512,23 +585,33 @@ namespace OWLSharp.Ontology
                 }
                 #endregion
 
-                //The visit context only stops cycles, which live on the current path of the visit: once this
-                //expression is answered it is released, so another branch of the same query (an operand shared by two intersections) can visit it again.
-                visitContext.Remove(visitingClsExprKey);
-
-                //Its equivalents leave the path along with it, so that another branch of the query visits them in full
-                foreach (string visitingEquivClsExprKey in visitingEquivClsExprKeys)
-                    visitContext.Remove(visitingEquivClsExprKey);
-
                 //A member reached through several branches counts once: the answer never outgrows the individuals of the ontology
-                return OWLExpressionHelper.RemoveDuplicates(foundVisitingClsExprIndividuals);
+                visitingClsExprVisit.Individuals = OWLExpressionHelper.RemoveDuplicates(foundVisitingClsExprIndividuals);
+                visitingClsExprVisit.IsOpen = false;
+
+                //The answer is full when no cycle of its subgraph went above this expression (those reaching it or its equivalents are closed by now):
+                //it then stays in the visit context for the expression and its equivalents until the end of the query, while an answer cut short
+                //by a cycle leaves it with them, so that another branch of the query (an operand shared by two intersections) visits them anew
+                bool isFullAnswer = cycleFloor >= visitingClsExprVisit.Depth;
+                if (!isFullAnswer)
+                {
+                    visitContext.Remove(visitingClsExprKey);
+                    foreach (string visitingEquivClsExprKey in visitingEquivClsExprKeys)
+                        visitContext.Remove(visitingEquivClsExprKey);
+                }
+
+                //The caller inherits the cycles that went above this expression, which make its own answer partial as well
+                cycleFloor = Math.Min(enclosingCycleFloor, isFullAnswer ? int.MaxValue : cycleFloor);
+                visitDepth--;
+
+                return visitingClsExprVisit.Individuals;
             }
             #endregion
 
             List<OWLIndividualExpression> classIndividuals = new List<OWLIndividualExpression>();
             if (ontology != null && clsExpr != null)
             {
-                classIndividuals.AddRange(FindIndividualsOf(clsExpr, new Dictionary<string, List<OWLIndividualExpression>>()));
+                classIndividuals.AddRange(FindIndividualsOf(clsExpr, individualsOfCache.Visits));
 
                 if (enableSameAsEntailment)
                 {
