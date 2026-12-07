@@ -33,6 +33,16 @@ namespace OWLSharp.Ontology
     internal static class OWLSerializer
     {
         #region Statics
+        /// <summary>
+        /// Holds the one serializer of the given ontology element type, built at its first use.
+        /// </summary>
+        private static class XmlSerializerOf<T>
+        {
+            //Building a serializer maps the whole type by reflection (for an axiom or an expression, every subtype it includes), which costs far
+            //more than serializing: the reasoner serializes every inference it derives, so one serializer per type answers all of them
+            internal static readonly XmlSerializer Instance = new XmlSerializer(typeof(T));
+        }
+
         private static readonly XmlWriterSettings DefaultXmlWriterSettings = new XmlWriterSettings
         {
             Encoding = Encoding.UTF8,
@@ -136,7 +146,7 @@ namespace OWLSharp.Ontology
             exportOntology.Rules.RemoveAll(rl => rl.IsImport);
             #endregion
 
-            XmlSerializer xmlSerializer = new XmlSerializer(typeof(OWLOntology));
+            XmlSerializer xmlSerializer = XmlSerializerOf<OWLOntology>.Instance;
             using (UTF8StringWriter utf8StringWriter = new UTF8StringWriter())
             {
                 using (XmlWriter xmlWriter = XmlWriter.Create(utf8StringWriter, DefaultXmlWriterSettings))
@@ -152,7 +162,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         internal static OWLOntology DeserializeOntology(string ontology)
         {
-            XmlSerializer xmlSerializer = new XmlSerializer(typeof(OWLOntology));
+            XmlSerializer xmlSerializer = XmlSerializerOf<OWLOntology>.Instance;
             using (StringReader stringReader = new StringReader(ontology))
             {
                 using (XmlReader reader = XmlReader.Create(stringReader, DefaultXmlReaderSettings))
@@ -387,7 +397,7 @@ namespace OWLSharp.Ontology
             //Hide hard-coded .NET prefixes (e.g: xsi)
             (xmlSerializerNamespaces ?? (xmlSerializerNamespaces = new XmlSerializerNamespaces())).Add(string.Empty, string.Empty);
 
-            XmlSerializer xmlSerializer = new XmlSerializer(typeof(T));
+            XmlSerializer xmlSerializer = XmlSerializerOf<T>.Instance;
             using (UTF8StringWriter utf8StringWriter = new UTF8StringWriter())
             {
                 using (XmlWriter xmlWriter = XmlWriter.Create(utf8StringWriter, CompactXmlWriterSettings))
@@ -403,7 +413,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         internal static T DeserializeObject<T>(string objectToDeserialize) where T : class
         {
-            XmlSerializer xmlSerializer = new XmlSerializer(typeof(T));
+            XmlSerializer xmlSerializer = XmlSerializerOf<T>.Instance;
             using (StringReader stringReader = new StringReader(objectToDeserialize))
             {
                 using (XmlReader reader = XmlReader.Create(stringReader, DefaultXmlReaderSettings))
