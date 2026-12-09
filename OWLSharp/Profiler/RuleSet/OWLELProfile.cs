@@ -41,7 +41,7 @@ namespace OWLSharp.Profiler
             RDFVocabulary.RDF.XML_LITERAL.ToString(),
             RDFVocabulary.RDFS.LITERAL.ToString(),
             RDFVocabulary.OWL.REAL.ToString(),
-            $"{RDFVocabulary.OWL.BASE_URI}rational",
+            RDFVocabulary.OWL.RATIONAL.ToString(),
             RDFVocabulary.XSD.DECIMAL.ToString(),
             RDFVocabulary.XSD.INTEGER.ToString(),
             RDFVocabulary.XSD.NON_NEGATIVE_INTEGER.ToString(),

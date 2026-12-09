@@ -50,7 +50,7 @@ namespace OWLSharp.Profiler
             OWLELProfile.AllowedDatatypeIRIs
                 .Except(new[] {
                     RDFVocabulary.OWL.REAL.ToString(),
-                    $"{RDFVocabulary.OWL.BASE_URI}rational"
+                    RDFVocabulary.OWL.RATIONAL.ToString()
                 })
                 .Concat(new[] {
                     RDFVocabulary.XSD.NON_POSITIVE_INTEGER.ToString(),

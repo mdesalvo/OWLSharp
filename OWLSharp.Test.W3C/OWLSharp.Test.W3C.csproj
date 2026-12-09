@@ -3,7 +3,7 @@
         <AssemblyTitle>OWLSharp.Test.W3C</AssemblyTitle>
         <AssemblyName>OWLSharp.Test.W3C</AssemblyName>
         <AssemblyVersion>$(Version)</AssemblyVersion>
-        <Version>5.0.3</Version>
+        <Version>5.1.0</Version>
         <Authors>Marco De Salvo</Authors>
         <Copyright>Marco De Salvo</Copyright>
         <TargetFramework>net10.0</TargetFramework>
@@ -15,7 +15,7 @@
         <RunSettingsFilePath>$(MSBuildProjectDirectory)/OWLSharp.Test.W3C.runsettings</RunSettingsFilePath>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
         <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
         <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
     </ItemGroup>

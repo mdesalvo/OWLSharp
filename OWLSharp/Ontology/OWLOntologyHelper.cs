@@ -55,7 +55,7 @@ namespace OWLSharp.Ontology
         internal static readonly RDFResource[] BuiltInDatatypes = {
             RDFVocabulary.RDFS.LITERAL,
             RDFVocabulary.OWL.REAL,
-            new RDFResource($"{RDFVocabulary.OWL.BASE_URI}rational"),
+            RDFVocabulary.OWL.RATIONAL,
             RDFVocabulary.RDF.PLAIN_LITERAL,
             RDFVocabulary.RDF.XML_LITERAL,
             RDFVocabulary.XSD.DECIMAL,
