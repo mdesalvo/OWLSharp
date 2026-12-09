@@ -464,7 +464,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public static Task<OWLOntology> FromRDFGraphAsync(RDFGraph graph)
-            => OWLOntologyHelper.FromRDFGraphAsync(graph);
+            => OWLOntologyLoader.LoadAsync(graph);
 
         /// <summary>
         /// Imports the given file serialized in the given format into an OWLOntology object
@@ -541,7 +541,7 @@ namespace OWLSharp.Ontology
             try
             {
                 //An RDF document is translated to OWL2 on its own: the declarations of other documents are not available here
-                return await FromRDFGraphAsync(documentGraph);
+                return await OWLOntologyLoader.LoadAsync(documentGraph);
             }
             catch (Exception ex)
             {

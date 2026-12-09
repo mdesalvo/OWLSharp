@@ -228,7 +228,7 @@ namespace OWLSharp.Ontology
 
                                     //An RDF document is translated once on its own: its own declarations, the ones the other documents are parsed against,
                                     //come from its own typing triples only and so need nothing from the closure
-                                    documentOntology = owl2Ontology ?? await OWLOntology.FromRDFGraphAsync(rdfGraph);
+                                    documentOntology = owl2Ontology ?? await OWLOntologyLoader.LoadAsync(rdfGraph);
 
                                     //The document is marked as downloaded (with its graph when it is RDF), so that it is parsed again against its imports and then cached
                                     downloadedGraphs[documentIRI] = rdfGraph;
@@ -313,7 +313,7 @@ namespace OWLSharp.Ontology
                                 return acceptedOntologies[documentIRI];
 
                             //The declarations born from the imported ones belong to the imported documents: they are removed, so that the cache keeps each document as it is
-                            OWLOntology documentOntology = await OWLOntology.FromRDFGraphAsync(await rdfGraph.UnionWithAsync(importedDeclarationsGraph));
+                            OWLOntology documentOntology = await OWLOntologyLoader.LoadAsync(await rdfGraph.UnionWithAsync(importedDeclarationsGraph));
 
                             //A declaration comes from the imports when its typing triple (the only triple of an entity) is one of the imported ones
                             List<OWLDeclaration> importedOnlyDeclarations = new List<OWLDeclaration>();
