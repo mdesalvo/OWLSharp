@@ -3,27 +3,27 @@
 # A line starting with "#" is a comment and blank lines are ignored.
 # A listed check that fails is reported as inconclusive; a listed check that passes fails the run until the line is removed; a line matching no check fails the run as stale.
 #
-# Codes: K checks are not run. R, L, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (L, P, E), with its issue; N checks wait for an OWLSharp enhancement.
-# S checks are out of the reach of OWLSharp, M and V checks depend on the manifest, X checks on the runner.
-#   R1 relative IRIs of RDF/XML, mdesalvo/RDFSharp#467
-#   R2 namespace prefix with a dot, mdesalvo/RDFSharp#468
-#   R3 rdf:XMLLiteral with several elements, mdesalvo/RDFSharp#469
-#   R4 namespace prefix declared through a DTD entity, mdesalvo/RDFSharp#470
-#   L3 no owl:Ontology header, by design
+# Codes: K checks are not run. R, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (P, E); N checks wait for an OWLSharp enhancement.
+# S checks need reasoning beyond the rules, M checks depend on the manifest. Every code but M1 cites its issue.
+#   R5 rdf:XMLLiteral not canonicalized, mdesalvo/RDFSharp#519
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
 #   P3 anonymous individuals in the EL and QL profilers, #162
+#   E8 restrictions nested in another class expression get no members, #163
+#   E9 about 90 seconds of reasoning on the Wine ontology, #170
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
 #   N4 equivalent forms of transitivity, symmetry, domain and range, #158
-#   S1 needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-#   S2 a form of conclusion that the reasoner does not materialize
+#   N5 data ranges combined on one individual, #164
+#   N6 entailment of class and property axioms by refutation, #165
+#   N7 anonymous individuals of the conclusion as existential variables, #166
+#   N8 RDF import without owl:Ontology header, #167
+#   N9 blank node class expressions without rdf:type owl:Class, #168
+#   S1 case reasoning, new individuals, cardinality counting or nominals, #169
 #   M1 the manifest contradicts the OWL 2 Profiles specification
-#   V1 a blank owl:oneOf without rdf:type owl:Class, to verify against Mapping Table 13
-#   X1 an anonymous individual of the conclusion is an existential variable
 
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 N8 the RDF import requires an owl:Ontology header (#167)
 profile http://owl.semanticweb.org/id/Functionality-2Dclash M1 the manifest contradicts the OWL 2 Profiles specification
 profile http://owl.semanticweb.org/id/New-2DFeature-2DReflexiveProperty-2D001 M1 the manifest contradicts the OWL 2 Profiles specification
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI4.6-2D004 M1 the manifest contradicts the OWL 2 Profiles specification
@@ -70,118 +70,94 @@ profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D008 P3 the EL a
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D010 P3 the EL and QL profilers accept anonymous individuals (#162)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.3-2D011 P3 the EL and QL profilers accept anonymous individuals (#162)
 profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D204 P3 the EL and QL profilers accept anonymous individuals (#162)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D601 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D603 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D604 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D605 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D616 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D617 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D641 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D643 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D644 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D661 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D665 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D667 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Danonymous-2Dindividual R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Dinvalid-2Dmincard R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Difp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D202 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D203 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D001 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
-profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D002 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
-profile http://owl.semanticweb.org/id/Owl2-2Drl-2Dvalid-2Doneof V1 a blank node with owl:oneOf but no rdf:type owl:Class is not read (Mapping Table 13 wants the type): to verify
+profile http://owl.semanticweb.org/id/Owl2-2Drl-2Danonymous-2Dindividual P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D202 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D203 P3 the EL and QL profilers accept anonymous individuals (#162)
+profile http://owl.semanticweb.org/id/Owl2-2Drl-2Dvalid-2Doneof N9 a blank node with owl:oneOf but no rdf:type owl:Class is not read (#168)
 
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
-consistency http://owl.semanticweb.org/id/Owl2-2Drl-2Danonymous-2Dindividual R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-consistency http://owl.semanticweb.org/id/Owl2-2Drl-2Dinvalid-2Dmincard R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-consistency http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-consistency http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Difp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D202 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D001 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D002 R4 RDFSharp fails on a namespace prefix declared through a DTD entity (mdesalvo/RDFSharp#470)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 N8 the RDF import requires an owl:Ontology header (#167)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D202 R5 RDFSharp does not canonicalize an rdf:XMLLiteral (mdesalvo/RDFSharp#519)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D001 E9 the reasoner takes about 90 seconds on the Wine ontology (#170)
+consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D002 E9 the reasoner takes about 90 seconds on the Wine ontology (#170)
 
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomDataProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DmaxCardinality-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D203 R3 RDFSharp refuses an rdf:XMLLiteral made of several elements (mdesalvo/RDFSharp#469)
-inconsistency http://owl.semanticweb.org/id/Contradicting-2Ddatatype-2Drestrictions S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Contradicting-2DdateTime-2Drestrictions S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Datacomplement-2Dplus-2Drestrictions S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Datatype-2DFloat-2DDiscrete-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Datatype-2Drestriction-2Dmin-2Dmax-2Dinconsistency S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Different-2Dtypes-2Dplus-2Dcomplement S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Inconsistent-2Dbyte-2Dfiller S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Inconsistent-2Ddisjoint-2Ddataproperties S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Inconsistent_datatypes S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/Minus-2Dinf-2Dnot-2Dowlreal S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DRational-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/One_equals_two S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D007 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D008 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D010 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D012 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D013 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D014 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D015 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D017 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D019 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D022 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D023 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D026 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D027 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D029 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D030 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D032 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D033 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D035 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D040 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D102 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D105 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D106 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D107 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D108 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D109 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D110 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D111 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D502 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D504 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D601 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D602 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D603 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D604 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D608 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D610 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D611 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D612 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D613 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D614 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D615 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D617 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D623 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D626 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D627 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D629 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D630 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D632 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D633 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D641 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D642 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D643 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D644 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
+inconsistency http://owl.semanticweb.org/id/Contradicting-2Ddatatype-2Drestrictions N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Contradicting-2DdateTime-2Drestrictions N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Datacomplement-2Dplus-2Drestrictions N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Datatype-2DFloat-2DDiscrete-2D001 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Datatype-2Drestriction-2Dmin-2Dmax-2Dinconsistency N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Different-2Dtypes-2Dplus-2Dcomplement N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Inconsistent-2Dbyte-2Dfiller N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Inconsistent-2Ddisjoint-2Ddataproperties N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Inconsistent_datatypes N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Minus-2Dinf-2Dnot-2Dowlreal N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DRational-2D002 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/One_equals_two S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D007 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D008 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D010 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D012 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D013 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D014 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D015 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D017 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D019 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D022 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D023 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D026 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D027 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D029 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D030 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D032 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D033 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D035 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D040 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D102 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D105 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D106 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D107 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D108 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D109 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D110 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D111 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D502 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D504 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D601 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D602 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D603 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D604 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D608 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D610 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D611 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D612 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D613 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D614 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D615 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D617 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D623 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D626 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D627 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D629 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D630 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D632 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D633 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D641 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D642 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D643 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D644 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D646 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 L3 the RDF import requires an owl:Ontology header (by design)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 N8 the RDF import requires an owl:Ontology header (#167)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDataQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
@@ -190,41 +166,34 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D00
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D004 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D010 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdifferentFrom-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DdisjointWith-2D001 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D003 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D004 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D002 R1 RDFSharp resolves relative IRIs of RDF/XML by concatenation, not by RFC 3986 (mdesalvo/RDFSharp#467)
-positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Dfp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-positive-entailment http://owl.semanticweb.org/id/Owl2-2Drl-2Drules-2Difp-2DdifferentFrom R2 RDFSharp refuses a namespace prefix with a dot such as j.0 (mdesalvo/RDFSharp#468)
-positive-entailment http://owl.semanticweb.org/id/Consistent-2Dbut-2Dall-2Dunsat S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting, nominals or data value spaces
-positive-entailment http://owl.semanticweb.org/id/Bnode2somevaluesfrom S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D009 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D006 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D008 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D009 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D001 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D002 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D004 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 S2 the reasoner does not materialize this form of conclusion
-positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 X1 an anonymous individual of the conclusion is an existential variable, which the runner cannot match
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D010 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DoneOf-2D004 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+positive-entailment http://owl.semanticweb.org/id/Consistent-2Dbut-2Dall-2Dunsat S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D901 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentClass-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/Bnode2somevaluesfrom E8 a restriction nested in another class expression gets no members (#163)
+positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 E8 a restriction nested in another class expression gets no members (#163)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D009 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D006 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D008 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D009 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D001 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D002 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D004 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 N6 the reasoner does not check class and property axioms by refutation (#165)
+positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode N7 an anonymous individual of the conclusion is an existential variable, which the runner cannot match (#166)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 N7 an anonymous individual of the conclusion is an existential variable, which the runner cannot match (#166)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 N7 an anonymous individual of the conclusion is an existential variable, which the runner cannot match (#166)
