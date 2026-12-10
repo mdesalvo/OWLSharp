@@ -123,7 +123,7 @@ public class OWLKnowledgeContextTest
         OWLKnowledgeContext ruleContext = knowledgeContext.ForRule();
 
         Assert.AreSame(knowledgeContext.ObjectPropertyAssertions, ruleContext.ObjectPropertyAssertions);
-        Assert.AreNotSame(knowledgeContext.IndividualsOfVisits, ruleContext.IndividualsOfVisits);
+        Assert.AreNotSame(knowledgeContext.IndividualsOfNodes, ruleContext.IndividualsOfNodes);
         Assert.AreSame(ontology, ruleContext.Ontology);
     }
 

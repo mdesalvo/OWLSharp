@@ -1,13 +1,13 @@
 # OWLSharp conformance to the W3C test suite
 
-Run of December 9, 2026 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of December 10, 2026 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 215 | 51 | 80.8% |
 | Reasoner | Positive entailment, Negative entailment | 84 | 44 | 40 | 52.4% |
-| Validator | Consistency, Inconsistency | 266 | 186 | 80 | 69.9% |
-| **All** | | **616** | **445** | **171** | **72.2%** |
+| Validator | Consistency, Inconsistency | 266 | 188 | 78 | 70.7% |
+| **All** | | **616** | **447** | **169** | **72.6%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
@@ -416,17 +416,16 @@ OWLSharp passes 44 of the 84 checks of the reasoner (52.4%).
 
 ## Validator
 
-OWLSharp passes 186 of the 266 checks of the validator (69.9%).
+OWLSharp passes 188 of the 266 checks of the validator (70.7%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Consistency | 169 | 165 | 4 |
+| Consistency | 169 | 167 | 2 |
 | Inconsistency | 97 | 21 | 76 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
 | R5 | rdf:XMLLiteral not canonicalized, mdesalvo/RDFSharp#519 | 1 |
-| E9 | about 90 seconds of reasoning on the Wine ontology, #170 | 2 |
 | N2 | top and bottom properties inside asserted class expressions, #156 | 5 |
 | N5 | data ranges combined on one individual, #164 | 11 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
@@ -436,8 +435,6 @@ OWLSharp passes 186 of the 266 checks of the validator (69.9%).
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| WebOnt-miscellaneous-001 | Baselined | E9 |
-| WebOnt-miscellaneous-002 | Baselined | E9 |
 | WebOnt-I5.5-005 | Baselined | N8 |
 | WebOnt-miscellaneous-202 | Baselined | R5 |
 | bnode2somevaluesfrom | Pass |  |
@@ -589,6 +586,8 @@ OWLSharp passes 186 of the 266 checks of the validator (69.9%).
 | WebOnt-I5.8-010 | Pass |  |
 | WebOnt-I5.8-011 | Pass |  |
 | WebOnt-imports-011 | Pass |  |
+| WebOnt-miscellaneous-001 | Pass |  |
+| WebOnt-miscellaneous-002 | Pass |  |
 | WebOnt-miscellaneous-102 | Pass |  |
 | WebOnt-miscellaneous-103 | Pass |  |
 | WebOnt-miscellaneous-302-Direct | Pass |  |

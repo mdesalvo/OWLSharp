@@ -10,7 +10,6 @@
 #   P2 HasKey in the RL profiler, #146
 #   P3 anonymous individuals in the EL and QL profilers, #162
 #   E8 restrictions nested in another class expression get no members, #163
-#   E9 about 90 seconds of reasoning on the Wine ontology, #170
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
@@ -77,8 +76,6 @@ profile http://owl.semanticweb.org/id/Owl2-2Drl-2Dvalid-2Doneof N9 a blank node 
 
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 N8 the RDF import requires an owl:Ontology header (#167)
 consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D202 R5 RDFSharp does not canonicalize an rdf:XMLLiteral (mdesalvo/RDFSharp#519)
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D001 E9 the reasoner takes about 90 seconds on the Wine ontology (#170)
-consistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dmiscellaneous-2D002 E9 the reasoner takes about 90 seconds on the Wine ontology (#170)
 
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomDataProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)

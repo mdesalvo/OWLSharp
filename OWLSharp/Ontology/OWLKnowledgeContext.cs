@@ -31,18 +31,28 @@ namespace OWLSharp.Ontology
     {
         #region Types
         /// <summary>
-        /// An expression met by a query of GetIndividualsOf: open while it is on the path of the visit, answered once its members are all found.
+        /// An expression met by a query of GetIndividualsOf, with its equivalent classes: its members grow while its group is worked out, then hold.
         /// </summary>
-        internal sealed class IndividualsOfVisit
+        internal sealed class IndividualsOfNode
         {
-            //The members collected so far while open, all of them once answered: the equivalents of the expression share the visit and so the list
-            internal List<OWLIndividualExpression> Individuals { get; set; }
+            //The expression whose kind, assertions and T-Box view give the members: its equivalents share the node and so the answer
+            internal OWLClassExpression ClassExpression { get; set; }
 
-            //How deep the expression entered the path of the visit, against which the cycles reaching it from below are measured
-            internal int Depth { get; set; }
+            //The members found so far, all of them once answered, with their identities: a member reached again by any branch counts once
+            internal List<OWLIndividualExpression> Individuals { get; } = new List<OWLIndividualExpression>();
+            internal HashSet<long> IndividualIDs { get; } = new HashSet<long>();
 
-            //Whether the expression is still on the path of the visit: met again, it closes a cycle instead of giving a full answer
-            internal bool IsOpen { get; set; }
+            //The order in which the visit entered the node and the earliest entry still open that the node leads back to through its dependencies:
+            //equal, the node is the first of a group of expressions depending on each other (a strongly connected component of the T-Box, Tarjan)
+            internal int VisitIndex { get; set; } = -1;
+            internal int LowestReachedIndex { get; set; }
+
+            //Whether the node read the members of a dependency still being worked out: only then its own may be incomplete, to be worked out
+            //again with its group until no node of the group gains a member
+            internal bool DependsOnOpenNode { get; set; }
+
+            //Whether the members are all found: the node then answers any later query of the rule at no cost
+            internal bool IsAnswered { get; set; }
         }
         #endregion
 
@@ -53,10 +63,10 @@ namespace OWLSharp.Ontology
         internal OWLOntology Ontology { get; }
 
         /// <summary>
-        /// The visit context of the queries of GetIndividualsOf: between two of them it holds only the expressions answered in full.
+        /// The expressions met by the queries of GetIndividualsOf, under the key equivalences use: between two queries they are all answered.
         /// </summary>
         /// <remarks>Each rule gets its own (see ForRule), since a visit in progress changes it: the answers depend on the A-Box and go at each Refresh.</remarks>
-        internal Dictionary<string, IndividualsOfVisit> IndividualsOfVisits { get; private set; } = new Dictionary<string, IndividualsOfVisit>();
+        internal Dictionary<string, IndividualsOfNode> IndividualsOfNodes { get; private set; } = new Dictionary<string, IndividualsOfNode>();
 
         /// <summary>
         /// The object property assertions of the ontology with their inverse ones turned on the named property, on copies.
@@ -131,14 +141,14 @@ namespace OWLSharp.Ontology
 
         #region Methods
         /// <summary>
-        /// Gives the context that a rule works with: the knowledge of this context, with visits of GetIndividualsOf of its own.
+        /// Gives the context that a rule works with: the knowledge of this context, with nodes of GetIndividualsOf of its own.
         /// </summary>
         internal OWLKnowledgeContext ForRule()
         {
-            //The knowledge stands still while the rules of a round run side by side, so they share it; a visit in progress changes its
-            //visit context, so each rule keeps its own, starting empty and gone with the rule
+            //The knowledge stands still while the rules of a round run side by side, so they share it; a visit in progress changes the nodes
+            //of GetIndividualsOf, so each rule keeps its own, starting empty and gone with the rule
             OWLKnowledgeContext ruleContext = (OWLKnowledgeContext)MemberwiseClone();
-            ruleContext.IndividualsOfVisits = new Dictionary<string, IndividualsOfVisit>();
+            ruleContext.IndividualsOfNodes = new Dictionary<string, IndividualsOfNode>();
             return ruleContext;
         }
 
@@ -156,7 +166,7 @@ namespace OWLSharp.Ontology
             }
 
             //Every answer of GetIndividualsOf and every A-Box view may change with the merged assertions: they are worked out anew when asked
-            IndividualsOfVisits = new Dictionary<string, IndividualsOfVisit>();
+            IndividualsOfNodes = new Dictionary<string, IndividualsOfNode>();
             ResetABox();
         }
 
@@ -231,7 +241,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         private void ResetABox()
         {
-            //Each class expression collects the individuals of its assertions, with the duplicates a query drops at the end of its visits
+            //Each class expression collects the individuals of its assertions, with the duplicates a query drops as it gathers the members
             //Rules racing for an unread view both read it and one of the results is kept, which spares any waiting
             classMembers = new Lazy<Dictionary<long, List<OWLIndividualExpression>>>(() =>
             {

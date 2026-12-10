@@ -137,85 +137,149 @@ namespace OWLSharp.Ontology
             => ontology == null || clsExpr == null ? new List<OWLIndividualExpression>() : GetIndividualsOf(ontology, clsExpr, enableSameAsEntailment, new OWLKnowledgeContext(ontology));
         internal static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, bool enableSameAsEntailment, OWLKnowledgeContext knowledgeContext)
         {
-            //The depth of the expression being visited and the shallowest open expression that a cycle reached from the subgraph being visited:
-            //an answer is full only if no cycle of its subgraph went above it
-            int visitDepth = 0;
-            int cycleFloor = int.MaxValue;
+            //An expression is answered from those it depends on (subclasses, operands, fillers), which may depend back on it: C ≡ ObjectSomeValuesFrom(p,C)
+            //depends on itself. Expressions depending on each other form a group (a strongly connected component of the T-Box) that is answered
+            //as a whole, after every group it depends on (Tarjan): visitIndex numbers the expressions in the order the visit enters them,
+            //openNodes holds those entered and not yet answered.
+            int visitIndex = 0;
+            Stack<OWLKnowledgeContext.IndividualsOfNode> openNodes = new Stack<OWLKnowledgeContext.IndividualsOfNode>();
 
             #region Utilities
-            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<string, OWLKnowledgeContext.IndividualsOfVisit> visitContext)
+            //Gives the node holding the members of the given expression. Equivalent expressions have the same members, so a new expression brings
+            //its equivalent classes into its node: reached through any of them (the reasoner derives SubClassOf between equivalents, which then
+            //meet as subclasses, fillers or operands of each other), the members are worked out once
+            OWLKnowledgeContext.IndividualsOfNode NodeOf(OWLClassExpression nodeClsExpr)
             {
-                RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
+                //The node is known by the key equivalences use: a copy of an anonymous expression (the reasoner derives axioms holding
+                //fresh copies) is the same class and must join the same group, which its own blank node would hide
+                string nodeClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(nodeClsExpr);
+                if (knowledgeContext.IndividualsOfNodes.TryGetValue(nodeClsExprKey, out OWLKnowledgeContext.IndividualsOfNode metNode))
+                    return metNode;
 
-                //The visit knows an expression by the key equivalences use: a copy of an anonymous expression (the reasoner derives axioms
-                //holding fresh copies) is the same class and must close the same cycles, which its own blank node would hide
-                string visitingClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingClsExpr);
-
-                #region VisitContext
-                if (visitContext.TryGetValue(visitingClsExprKey, out OWLKnowledgeContext.IndividualsOfVisit metVisit))
+                //A new expression gets its node, which its equivalent classes join unless already met on their own; owl:Thing stays apart,
+                //answered by every individual wherever met
+                OWLKnowledgeContext.IndividualsOfNode clsExprNode = new OWLKnowledgeContext.IndividualsOfNode { ClassExpression = nodeClsExpr };
+                knowledgeContext.IndividualsOfNodes.Add(nodeClsExprKey, clsExprNode);
+                foreach (OWLClassExpression equivClsExpr in knowledgeContext.GetTBoxView(nodeClsExpr).EquivClsExprs.Where(equivClsExpr => !equivClsExpr.GetIRI().Equals(RDFVocabulary.OWL.THING)))
                 {
-                    //An expression met again on the path answers with the members it has collected so far, which a class defined through a restriction
-                    //on itself needs (#140); the callers only read them and the duplicates they gather are dropped when each expression is answered.
-                    //Every expression visited since it opened now depends on it, so none of them is answered in full before it is.
-                    if (metVisit.IsOpen)
-                        cycleFloor = Math.Min(cycleFloor, metVisit.Depth);
+                    //An equivalent already holding a node of its own keeps it: its answer is the same extension, reached through it
+                    string equivClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(equivClsExpr);
+                    if (!knowledgeContext.IndividualsOfNodes.ContainsKey(equivClsExprKey))
+                        knowledgeContext.IndividualsOfNodes.Add(equivClsExprKey, clsExprNode);
+                }
+                return clsExprNode;
+            }
 
-                    //An expression answered in full, by this query or by an earlier one sharing the cache, has its members whatever path reaches it again:
-                    //a branch sharing it (an operand or filler of several definitions) does not visit its whole subgraph once more
-                    return metVisit.Individuals;
+            //Gives the members of the given expression, which the visiting node needs to work out its own: all of them if the expression is answered,
+            //else those found so far, telling the visiting node whether they may be incomplete and whether it belongs to a group still open
+            List<OWLIndividualExpression> AnswerOf(OWLClassExpression depClsExpr, OWLKnowledgeContext.IndividualsOfNode visitingNode)
+            {
+                //An expression answered by this query or by an earlier one of the rule gives its final members, read without any visit
+                OWLKnowledgeContext.IndividualsOfNode depNode = NodeOf(depClsExpr);
+                if (depNode.IsAnswered)
+                    return depNode.Individuals;
+
+                //An expression never entered is visited now. If it led back to a node still open (one entered before it and not yet answered),
+                //it stays open in that node's group and so does the visiting node, which reaches that node through it: the members it gives
+                //are then only those found so far, which the visiting node marks as possibly incomplete
+                if (depNode.VisitIndex < 0)
+                {
+                    Visit(depNode);
+                    visitingNode.LowestReachedIndex = Math.Min(visitingNode.LowestReachedIndex, depNode.LowestReachedIndex);
+                    visitingNode.DependsOnOpenNode |= !depNode.IsAnswered;
+                    return depNode.Individuals;
                 }
 
-                //The expression opens one level deeper than its caller; the cycles of its own subgraph are counted apart from those of the caller's
-                OWLKnowledgeContext.IndividualsOfVisit visitingClsExprVisit = new OWLKnowledgeContext.IndividualsOfVisit { Individuals = new List<OWLIndividualExpression>(), Depth = ++visitDepth, IsOpen = true };
-                List<OWLIndividualExpression> foundVisitingClsExprIndividuals = visitingClsExprVisit.Individuals;
-                visitContext.Add(visitingClsExprKey, visitingClsExprVisit);
-                int enclosingCycleFloor = cycleFloor;
-                cycleFloor = int.MaxValue;
-                #endregion
+                //An expression entered and not yet answered is being worked out higher on the path of the visit, so it depends on the visiting node
+                //and the visiting node on it: they are one group. It gives the members found so far (for C ≡ ObjectSomeValuesFrom(p,C), C reads
+                //itself while being worked out, #140), which the visiting node marks as possibly incomplete
+                visitingNode.LowestReachedIndex = Math.Min(visitingNode.LowestReachedIndex, depNode.VisitIndex);
+                visitingNode.DependsOnOpenNode = true;
+                return depNode.Individuals;
+            }
+
+            //Gives the identities of the members of the given expression, for an intersection to look up its operands after asking their members
+            HashSet<long> AnswerIDsOf(OWLClassExpression depClsExpr)
+                //The identities are kept along with the members, so they are the same members the operand gave a moment before
+                => NodeOf(depClsExpr).IndividualIDs;
+
+            //Enters the given node, works out its members and, if it turns out to be the first node of its group, answers the whole group
+            void Visit(OWLKnowledgeContext.IndividualsOfNode visitingNode)
+            {
+                //The node is numbered in the order of entry and joins the open ones: until a dependency leads back to an earlier open node,
+                //it is the first of a group of its own
+                visitingNode.VisitIndex = visitIndex;
+                visitingNode.LowestReachedIndex = visitIndex;
+                visitIndex++;
+                openNodes.Push(visitingNode);
+
+                //The first evaluation finds the members it can with what is known now, visiting the dependencies never entered
+                Evaluate(visitingNode);
+
+                //No dependency led back to a node entered before this one: it is the first of its group, which holds every node entered after it
+                //and still open (they lead back to it). Nothing outside the group can add to them any more, so the group is answered now
+                if (visitingNode.LowestReachedIndex == visitingNode.VisitIndex)
+                {
+                    //The group is taken off the open nodes, where it lies on top, down to this node
+                    List<OWLKnowledgeContext.IndividualsOfNode> groupNodes = new List<OWLKnowledgeContext.IndividualsOfNode>();
+                    OWLKnowledgeContext.IndividualsOfNode groupNode;
+                    do
+                    {
+                        groupNode = openNodes.Pop();
+                        groupNodes.Add(groupNode);
+                    } while (groupNode != visitingNode);
+
+                    //The first evaluations read members of the group while they were still being found, so they may have missed some: with
+                    //ObjectPropertyAssertion(p,a1,a2), ObjectPropertyAssertion(p,a2,a3), ClassAssertion(C,a3) and C ≡ ObjectSomeValuesFrom(p,C),
+                    //the first evaluation of C reads C still empty and finds only a3. A group whose nodes read no open node has nothing to recover.
+                    if (groupNodes.Exists(node => node.DependsOnOpenNode))
+                    {
+                        //Each round evaluates every node of the group again, reading the members its group mates hold now: in the example the
+                        //first round adds a2 (p toward a3), the second a1 (p toward a2), the third nothing, which ends the rounds. They always end:
+                        //no evaluation loses a member (ObjectComplementOf is not evaluated) and no node holds more than the individuals of the ontology.
+                        //Every member found follows from the assertions through the definitions, so it is a member in every model of the ontology
+                        bool isGroupGrowing;
+                        do
+                        {
+                            isGroupGrowing = false;
+                            foreach (OWLKnowledgeContext.IndividualsOfNode node in groupNodes)
+                                isGroupGrowing |= Evaluate(node);
+                        } while (isGroupGrowing);
+                    }
+
+                    //The members of the group are final: later queries of the rule read them without visiting
+                    groupNodes.ForEach(node => node.IsAnswered = true);
+                }
+            }
+
+            //Works out the members of the given node (those asserted to it, those of its subclasses, those satisfying its equivalent definitions
+            //read by their kind) from the members its dependencies hold now, telling whether it found new ones
+            bool Evaluate(OWLKnowledgeContext.IndividualsOfNode visitingNode)
+            {
+                //The members are worked out from the expression the node was entered with, gathered apart and then joined to the node,
+                //so that a round over its group tells whether it found any member the node did not hold
+                OWLClassExpression visitingClsExpr = visitingNode.ClassExpression;
+                RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
+                List<OWLIndividualExpression> foundVisitingClsExprIndividuals = new List<OWLIndividualExpression>();
 
                 #region Discovery
                 //Direct Semantics 2.2: the extension of owl:Thing is the whole object domain, so every individual of the ontology
                 //is a member and no assertion, subclass or equivalent class can add to it
                 if (visitingClsExprIRI.Equals(RDFVocabulary.OWL.THING))
-                {
-                    //owl:Thing can be reached from several branches and queries, which the context answers with the individuals gathered once
-                    foundVisitingClsExprIndividuals.AddRange(knowledgeContext.Individuals);
+                    return AddMembers(visitingNode, knowledgeContext.Individuals);
 
-                    //owl:Thing leaves the path of the visit as soon as it is answered, like any other expression below: visiting nothing
-                    //further it closes no cycle, so its caller's cycles are those it had before
-                    visitContext.Remove(visitingClsExprKey);
-                    visitDepth--;
-                    cycleFloor = enclosingCycleFloor;
-                    return foundVisitingClsExprIndividuals;
-                }
-
+                //ClassAssertion(C,I): the individuals asserted to the expression itself
                 foundVisitingClsExprIndividuals.AddRange(knowledgeContext.GetClassMembers(visitingClsExprIRI));
 
-                //The T-Box view of the expression is read once, at its first visit
+                //The T-Box view of the expression, worked out once for the whole rule
                 (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) visitingTBoxView = knowledgeContext.GetTBoxView(visitingClsExpr);
-                List<OWLClassExpression> visitingEquivClsExprs = visitingTBoxView.EquivClsExprs;
 
                 //An anonymous expression (an operand of an intersection or union, a restriction asked directly) is evaluated by its own kind
                 //before its equivalent classes: OWL 2 Direct Semantics 2.2.3 (Table 4) interprets intersections and unions from the extensions
                 //of their operands, whatever their kind. A named class is left out, since the class assertions on it and on its subclasses answer for it.
                 IEnumerable<OWLClassExpression> equivClsExprs = visitingClsExpr.IsClass
-                    ? visitingEquivClsExprs
-                    : new[] { visitingClsExpr }.Concat(visitingEquivClsExprs);
-
-                //Equivalent expressions share one extension, so the visit enters them together, collecting into one list: met deeper (as subclasses,
-                //which the reasoner derives between equivalents, fillers or operands) they answer with what it has collected so far, as a cycle does,
-                //instead of opening the equivalence set once more along every path among its members. owl:Thing stays out, answered in full wherever met.
-                List<string> visitingEquivClsExprKeys = new List<string>();
-                foreach (OWLClassExpression visitingEquivClsExpr in visitingEquivClsExprs.Where(equivClsExpr => !equivClsExpr.GetIRI().Equals(RDFVocabulary.OWL.THING)))
-                {
-                    //Only the keys entering the path now leave it with this expression, sharing its visit
-                    string visitingEquivClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingEquivClsExpr);
-                    if (!visitContext.ContainsKey(visitingEquivClsExprKey))
-                    {
-                        visitContext.Add(visitingEquivClsExprKey, visitingClsExprVisit);
-                        visitingEquivClsExprKeys.Add(visitingEquivClsExprKey);
-                    }
-                }
+                    ? visitingTBoxView.EquivClsExprs
+                    : new[] { visitingClsExpr }.Concat(visitingTBoxView.EquivClsExprs);
 
                 //ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)
                 //A named subclass is answered by the class assertions made on it. An anonymous subclass (a general class inclusion such as
@@ -228,7 +292,7 @@ namespace OWLSharp.Ontology
                     //so is owl:Thing, whose members are every individual of the ontology and not only those asserted to it
                     if (!subClsExpr.IsClass || subClsExpr.GetIRI().Equals(RDFVocabulary.OWL.THING))
                     {
-                        foundVisitingClsExprIndividuals.AddRange(FindIndividualsOf(subClsExpr, visitContext));
+                        foundVisitingClsExprIndividuals.AddRange(AnswerOf(subClsExpr, visitingNode));
                         continue;
                     }
 
@@ -248,7 +312,7 @@ namespace OWLSharp.Ontology
                         //owl:Thing as an equivalent makes every individual of the ontology a member
                         if (equivClsExprIRI.Equals(RDFVocabulary.OWL.THING))
                         {
-                            foundVisitingClsExprIndividuals.AddRange(FindIndividualsOf(equivClsExpr, visitContext));
+                            foundVisitingClsExprIndividuals.AddRange(AnswerOf(equivClsExpr, visitingNode));
                             continue;
                         }
 
@@ -275,7 +339,7 @@ namespace OWLSharp.Ontology
                             case OWLObjectUnionOf objUnionOf:
                             {
                                 foreach (OWLClassExpression objUnionOfElement in objUnionOf.ClassExpressions)
-                                    foundVisitingClsExprIndividuals.AddRange(FindIndividualsOf(objUnionOfElement, visitContext));
+                                    foundVisitingClsExprIndividuals.AddRange(AnswerOf(objUnionOfElement, visitingNode));
                                 break;
                             }
                             case OWLObjectIntersectionOf objIntersectionOf:
@@ -287,7 +351,7 @@ namespace OWLSharp.Ontology
                                 bool isFirstIntersectionElement = true;
                                 foreach (OWLClassExpression objIntersectionOfElement in objIntersectionOf.ClassExpressions)
                                 {
-                                    List<OWLIndividualExpression> objIntersectionOfElementIdvExprs = FindIndividualsOf(objIntersectionOfElement, visitContext);
+                                    List<OWLIndividualExpression> objIntersectionOfElementIdvExprs = AnswerOf(objIntersectionOfElement, visitingNode);
                                     if (isFirstIntersectionElement)
                                     {
                                         isFirstIntersectionElement = false;
@@ -295,9 +359,8 @@ namespace OWLSharp.Ontology
                                     }
                                     else
                                     {
-                                        //An individual stays in the intersection only if this operand has it too: inside the cycles of the T-Box the operands answer
-                                        //with long lists still holding their duplicates, so a member is looked up by the identity of its IRI instead of by a scan
-                                        HashSet<long> objIntersectionOfElementIdvIDs = new HashSet<long>(objIntersectionOfElementIdvExprs.Select(objIntOfElmIdv => objIntOfElmIdv.GetIRI().PatternMemberID));
+                                        //An individual stays in the intersection only if this operand has it too, looked up among the identities of its members
+                                        HashSet<long> objIntersectionOfElementIdvIDs = AnswerIDsOf(objIntersectionOfElement);
                                         objIntersectionOfIdvExprs.RemoveAll(iex => !objIntersectionOfElementIdvIDs.Contains(iex.GetIRI().PatternMemberID));
                                     }
                                 }
@@ -384,15 +447,15 @@ namespace OWLSharp.Ontology
                                 bool shouldSwitchObjPropIdvs = onPropExpr is OWLObjectInverseOf;
                                 List<OWLObjectPropertyAssertion> inScopeObjPropAssertions = knowledgeContext.GetObjectAssertions(onPropExpr);
 
-                                //Compute qualified individuals eventually in scope of OMNC/OSVF restriction: the filler is visited within the same
-                                //visit context, so that a class defined through a restriction on itself stops at the cycle (#140)
+                                //Compute qualified individuals eventually in scope of OMNC/OSVF restriction: a filler in the group of the visiting expression
+                                //(a class defined through a restriction on itself, #140) gives its members so far, which the rounds of the group complete
                                 bool isQualified = onClassExpr != null;
                                 HashSet<long> qualifiedIdvIDs = new HashSet<long>();
                                 if (isQualified)
                                 {
                                     //A filler member is also known by the individuals the same as it; looked up for every assertion, they are kept as a set.
                                     //A member already in the set came with its whole equality class, which needs no second pass
-                                    foreach (OWLIndividualExpression qualifiedIdvExpr in FindIndividualsOf(onClassExpr, visitContext))
+                                    foreach (OWLIndividualExpression qualifiedIdvExpr in AnswerOf(onClassExpr, visitingNode))
                                         if (qualifiedIdvIDs.Add(qualifiedIdvExpr.GetIRI().PatternMemberID))
                                             qualifiedIdvIDs.UnionWith(knowledgeContext.GetEqualityClass(qualifiedIdvExpr).Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
                                 }
@@ -518,33 +581,33 @@ namespace OWLSharp.Ontology
                 }
                 #endregion
 
-                //A member reached through several branches counts once: the answer never outgrows the individuals of the ontology
-                visitingClsExprVisit.Individuals = OWLExpressionHelper.RemoveDuplicates(foundVisitingClsExprIndividuals);
-                visitingClsExprVisit.IsOpen = false;
+                //The members found join those of the node, each once
+                return AddMembers(visitingNode, foundVisitingClsExprIndividuals);
+            }
 
-                //The answer is full when no cycle of its subgraph went above this expression (those reaching it or its equivalents are closed by now):
-                //it then stays in the visit context for the expression and its equivalents until the end of the query, while an answer cut short
-                //by a cycle leaves it with them, so that another branch of the query (an operand shared by two intersections) visits them anew
-                bool isFullAnswer = cycleFloor >= visitingClsExprVisit.Depth;
-                if (!isFullAnswer)
-                {
-                    visitContext.Remove(visitingClsExprKey);
-                    foreach (string visitingEquivClsExprKey in visitingEquivClsExprKeys)
-                        visitContext.Remove(visitingEquivClsExprKey);
-                }
-
-                //The caller inherits the cycles that went above this expression, which make its own answer partial as well
-                cycleFloor = Math.Min(enclosingCycleFloor, isFullAnswer ? int.MaxValue : cycleFloor);
-                visitDepth--;
-
-                return visitingClsExprVisit.Individuals;
+            //Adds to the given node the given members it does not hold yet, telling whether it grew
+            bool AddMembers(OWLKnowledgeContext.IndividualsOfNode node, List<OWLIndividualExpression> foundIdvExprs)
+            {
+                //A member reached through several branches or rounds counts once: the answer never outgrows the individuals of the ontology
+                bool isNodeGrowing = false;
+                foreach (OWLIndividualExpression foundIdvExpr in foundIdvExprs)
+                    if (node.IndividualIDs.Add(foundIdvExpr.GetIRI().PatternMemberID))
+                    {
+                        node.Individuals.Add(foundIdvExpr);
+                        isNodeGrowing = true;
+                    }
+                return isNodeGrowing;
             }
             #endregion
 
             List<OWLIndividualExpression> classIndividuals = new List<OWLIndividualExpression>();
             if (ontology != null && clsExpr != null)
             {
-                classIndividuals.AddRange(FindIndividualsOf(clsExpr, knowledgeContext.IndividualsOfVisits));
+                //The queried expression is visited unless an earlier query of the rule answered it already
+                OWLKnowledgeContext.IndividualsOfNode queriedNode = NodeOf(clsExpr);
+                if (!queriedNode.IsAnswered)
+                    Visit(queriedNode);
+                classIndividuals.AddRange(queriedNode.Individuals);
 
                 if (enableSameAsEntailment)
                 {

@@ -1304,6 +1304,60 @@ public class OWLAssertionAxiomHelperTest
     }
 
     [TestMethod]
+    public void ShouldGetIndividualsOfClassEquivalentToSomeValuesFromOnItselfAlongAChain()
+    {
+        //Each individual of the chain is a member through the next one: a single pass over the cycle would stop one step short of ex:a
+        OWLObjectProperty p = new OWLObjectProperty(new RDFResource("ex:p"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(p, new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLObjectPropertyAssertion(p, new OWLNamedIndividual(new RDFResource("ex:b")), new OWLNamedIndividual(new RDFResource("ex:c"))),
+                new OWLObjectPropertyAssertion(p, new OWLNamedIndividual(new RDFResource("ex:c")), new OWLNamedIndividual(new RDFResource("ex:d"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:C")), new OWLNamedIndividual(new RDFResource("ex:d")))
+            ],
+            ClassAxioms = [
+                new OWLEquivalentClasses([
+                    new OWLClass(new RDFResource("ex:C")),
+                    new OWLObjectSomeValuesFrom(p, new OWLClass(new RDFResource("ex:C"))) ])
+            ]
+        };
+
+        List<OWLIndividualExpression> classCIndividuals = ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:C")));
+        Assert.HasCount(4, classCIndividuals);
+        Assert.IsTrue(classCIndividuals.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:a"))));
+    }
+
+    [TestMethod]
+    public void ShouldGetIndividualsOfCycleOfClassesThroughIntersectionAndSomeValuesFrom()
+    {
+        //ex:C and ex:D define each other: the members of either grow with those of the other until neither grows any more
+        OWLObjectProperty p = new OWLObjectProperty(new RDFResource("ex:p"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(p, new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLObjectPropertyAssertion(p, new OWLNamedIndividual(new RDFResource("ex:b")), new OWLNamedIndividual(new RDFResource("ex:c"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:E")), new OWLNamedIndividual(new RDFResource("ex:a"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:E")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:D")), new OWLNamedIndividual(new RDFResource("ex:c")))
+            ],
+            ClassAxioms = [
+                new OWLEquivalentClasses([
+                    new OWLClass(new RDFResource("ex:C")),
+                    new OWLObjectIntersectionOf([ new OWLClass(new RDFResource("ex:E")), new OWLObjectSomeValuesFrom(p, new OWLClass(new RDFResource("ex:D"))) ]) ]),
+                new OWLSubClassOf(new OWLClass(new RDFResource("ex:C")), new OWLClass(new RDFResource("ex:D")))
+            ]
+        };
+
+        List<OWLIndividualExpression> classCIndividuals = ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:C")));
+        Assert.HasCount(2, classCIndividuals);
+        Assert.IsTrue(classCIndividuals.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:a"))));
+        Assert.IsTrue(classCIndividuals.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:b"))));
+        Assert.HasCount(3, ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:D"))));
+    }
+
+    [TestMethod]
     public void ShouldGetIndividualsOfClassEquivalentToMinCardinalityOnItself()
     {
         OWLOntology ontology = new OWLOntology
