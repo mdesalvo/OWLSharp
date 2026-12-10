@@ -123,7 +123,7 @@ Console.WriteLine($"{await summary.SubClassOfCountAsync()} SubClassOf, {await su
 
 ```
 15 classes, 9 object properties, 4 data properties, 22 named individuals
-55 SubClassOf, 82 class assertions, 73 object property assertions
+55 SubClassOf, 83 class assertions, 73 object property assertions
 ```
 
 </div>

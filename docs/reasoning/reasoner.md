@@ -104,10 +104,10 @@ foreach (IGrouping<string, OWLInference> rule in report.Inferences.GroupBy(infer
 <div class="result" markdown="1">
 
 ```
-399 inferences: 5 Schema rounds, 3 Fact iterations, fixpoint False
+400 inferences: 5 Schema rounds, 3 Fact iterations, fixpoint False
  174 SchemaDisjointClassesEntailment
   60 SchemaClassEntailment
-  56 FactClassAssertionEntailment
+  57 FactClassAssertionEntailment
   24 FactObjectPropertyChainEntailment
   19 FactSameIndividualEntailment
 ```
@@ -142,10 +142,10 @@ foreach (uint cap in new uint[] { 1, 2, 3, 4 })
 <div class="result" markdown="1">
 
 ```
-cap 1: 1 iterations, 358 inferences, 0 Tuscan wines, fixpoint False
-cap 2: 2 iterations, 381 inferences, 0 Tuscan wines, fixpoint False
-cap 3: 3 iterations, 399 inferences, 6 Tuscan wines, fixpoint False
-cap 4: 4 iterations, 399 inferences, 6 Tuscan wines, fixpoint True
+cap 1: 1 iterations, 364 inferences, 0 Tuscan wines, fixpoint False
+cap 2: 2 iterations, 382 inferences, 0 Tuscan wines, fixpoint False
+cap 3: 3 iterations, 400 inferences, 6 Tuscan wines, fixpoint False
+cap 4: 4 iterations, 400 inferences, 6 Tuscan wines, fixpoint True
 ```
 
 </div>
@@ -217,8 +217,8 @@ Launching Fact phase (assertion/individual-level propagation and SWRL rules)...
 Merging inferences after Fact-phase iteration 1...
 Merging inferences after Fact-phase iteration 2...
 Merging inferences after Fact-phase iteration 3...
-Completed Fact phase in 3 iteration(s) => 112 inferences
-Completed two-phase reasoner on ontology 'https://vallerosa.example/ontology' => 399 total inferences
+Completed Fact phase in 3 iteration(s) => 113 inferences
+Completed two-phase reasoner on ontology 'https://vallerosa.example/ontology' => 400 total inferences
 ```
 
 </div>

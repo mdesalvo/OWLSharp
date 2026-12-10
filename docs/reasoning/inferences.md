@@ -47,7 +47,7 @@ Console.WriteLine($"a second run finds {again.Inferences.Count}");
 
 ```
 268 axioms written
-667 axioms, 399 of them inferred, 399 in the report
+668 axioms, 400 of them inferred, 400 in the report
 a second run finds 0
 ```
 
@@ -74,9 +74,9 @@ Console.WriteLine($"graph: {(await vallerosa.ToRDFGraphAsync()).TriplesCount} tr
 <div class="result" markdown="1">
 
 ```
-with inferences: 667 axioms read back, 0 inferred
+with inferences: 668 axioms read back, 0 inferred
 without inferences: 268 axioms read back
-graph: 835 triples with inferences, 364 without
+graph: 836 triples with inferences, 364 without
 ```
 
 </div>
