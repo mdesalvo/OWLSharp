@@ -39,17 +39,17 @@ namespace OWLSharp.Ontology
             internal OWLClassExpression ClassExpression { get; set; }
 
             //The members found so far, all of them once answered, with their identities: a member reached again by any branch counts once
-            internal List<OWLIndividualExpression> Individuals { get; } = new List<OWLIndividualExpression>();
-            internal HashSet<long> IndividualIDs { get; } = new HashSet<long>();
+            internal List<OWLIndividualExpression> Members { get; } = new List<OWLIndividualExpression>();
+            internal HashSet<long> MemberIDs { get; } = new HashSet<long>();
 
             //The order in which the visit entered the node and the earliest entry still open that the node leads back to through its dependencies:
             //equal, the node is the first of a group of expressions depending on each other (a strongly connected component of the T-Box, Tarjan)
             internal int VisitIndex { get; set; } = -1;
-            internal int LowestReachedIndex { get; set; }
+            internal int EarliestReachedIndex { get; set; }
 
             //Whether the node read the members of a dependency still being worked out: only then its own may be incomplete, to be worked out
             //again with its group until no node of the group gains a member
-            internal bool DependsOnOpenNode { get; set; }
+            internal bool HasReadPartialMembers { get; set; }
 
             //Whether the members are all found: the node then answers any later query of the rule at no cost
             internal bool IsAnswered { get; set; }
