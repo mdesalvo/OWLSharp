@@ -24,25 +24,21 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.DataPropertyDomainAnalysis);
         internal const string rulesugg = "There should not be individuals explicitly incompatible with domain class of data properties within DataPropertyAssertion axioms!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             List<OWLDataPropertyDomain> dpDomains = ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>();
             if (dpDomains.Count > 0)
             {
-                //Temporary working variables
-                List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-
                 //DataPropertyAssertion(DP,IDV,LIT) ^ DataPropertyDomain(DP,C) ^ ClassAssertion(ObjectComplementOf(C),IDV) -> ERROR
                 //Note: this rule does NOT flag "individual simply lacks an explicit ClassAssertion(C,IDV)" -- domain membership
                 //would just be inferred by the reasoner in that case. It only flags an explicit contradiction, i.e. the individual
                 //is asserted to belong to ObjectComplementOf(C), which can never be reconciled with the inferred domain class
                 foreach (OWLDataPropertyDomain dpDomain in dpDomains)
-                    foreach (OWLDataPropertyAssertion dpAsn in OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, dpDomain.DataProperty))
+                    foreach (OWLDataPropertyAssertion dpAsn in knowledgeContext.GetDataAssertions(dpDomain.DataProperty))
                     {
-                        if (ontology.CheckIsNegativeIndividualOf(dpDomain.ClassExpression, dpAsn.IndividualExpression, clsAsns))
+                        if (knowledgeContext.CheckIsNegativeIndividualOf(dpDomain.ClassExpression, dpAsn.IndividualExpression))
                             issues.Add(new OWLIssue(
                                 OWLEnums.OWLIssueSeverity.Error,
                                 rulename,

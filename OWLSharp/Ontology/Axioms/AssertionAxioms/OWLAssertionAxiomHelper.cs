@@ -27,113 +27,6 @@ namespace OWLSharp.Ontology
     /// </summary>
     public static class OWLAssertionAxiomHelper
     {
-        #region Types
-        /// <summary>
-        /// An expression met by a query of GetIndividualsOf: open while it is on the path of the visit, answered once its members are all found.
-        /// </summary>
-        internal sealed class IndividualsOfVisit
-        {
-            //The members collected so far while open, all of them once answered: the equivalents of the expression share the visit and so the list
-            internal List<OWLIndividualExpression> Individuals { get; set; }
-
-            //How deep the expression entered the path of the visit, against which the cycles reaching it from below are measured
-            internal int Depth { get; set; }
-
-            //Whether the expression is still on the path of the visit: met again, it closes a cycle instead of giving a full answer
-            internal bool IsOpen { get; set; }
-        }
-
-        /// <summary>
-        /// What the queries of GetIndividualsOf on one ontology learn and share: full answers, T-Box views, property assertions and the members of owl:Thing.
-        /// </summary>
-        /// <remarks>It holds only while neither the ontology nor the class assertions given to the queries change, as during the execution of a rule.</remarks>
-        internal sealed class IndividualsOfCache
-        {
-            //The visit context of the queries: between two of them it holds only the expressions answered in full, true for every later query
-            internal Dictionary<string, IndividualsOfVisit> Visits { get; } = new Dictionary<string, IndividualsOfVisit>();
-
-            //What the T-Box says of each expression met, its equivalent classes and its subclasses: a visit asks it of the same expressions
-            //over and over, while each answer means a walk over all the class axioms
-            private readonly Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> tboxViews
-                = new Dictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
-
-            //The equality classes that the SameIndividual axioms draw among the individuals, each member keyed to the one list of its class:
-            //a query meets many individuals the same as one another (the reasoner materializes their equalities pairwise), while walking
-            //the axioms for each of them would cost far more than reading them once
-            private Dictionary<long, List<OWLIndividualExpression>> equalityClasses;
-
-            //Every individual of the ontology, the members of owl:Thing, gathered at its first visit: a query never reaching owl:Thing does not pay for it
-            internal List<OWLIndividualExpression> OntologyIndividuals { get; set; }
-
-            //The object and data property assertions of the ontology, from which the restrictions met by the queries find their members
-            internal List<OWLObjectPropertyAssertion> ObjectPropertyAssertions { get; set; }
-            internal List<OWLDataPropertyAssertion> DataPropertyAssertions { get; set; }
-
-            /// <summary>
-            /// Gives what the T-Box says of the given class expression, its equivalent classes and its subclasses, read at the first request only.
-            /// </summary>
-            internal (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) GetTBoxView(OWLOntology ontology, OWLClassExpression clsExpr)
-            {
-                //An expression is known by the key equivalences use, so that the copies of an anonymous expression share one view
-                string clsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(clsExpr);
-
-                //The T-Box does not change while the cache is in use, so the view read once answers every later request
-                if (!tboxViews.TryGetValue(clsExprKey, out (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) tboxView))
-                {
-                    tboxView = (ontology.GetEquivalentClasses(clsExpr), ontology.GetSubClassesOf(clsExpr));
-                    tboxViews.Add(clsExprKey, tboxView);
-                }
-                return tboxView;
-            }
-
-            /// <summary>
-            /// Gives the equality class of the given individual: itself and every individual the same as it, or nothing when no SameIndividual axiom names it.
-            /// </summary>
-            internal List<OWLIndividualExpression> GetEqualityClass(OWLOntology ontology, OWLIndividualExpression idvExpr)
-            {
-                //The classes are drawn at the first request, the A-Box not changing while the cache is in use
-                if (equalityClasses == null)
-                {
-                    equalityClasses = new Dictionary<long, List<OWLIndividualExpression>>();
-                    foreach (OWLSameIndividual sameIdvAxiom in GetAssertionAxiomsOfType<OWLSameIndividual>(ontology))
-                    {
-                        //The individuals of one axiom end up in one class, which absorbs the classes some of them already belong to
-                        List<OWLIndividualExpression> joinedClass = null;
-                        foreach (OWLIndividualExpression sameIdvExpr in sameIdvAxiom.IndividualExpressions)
-                        {
-                            //An individual met for the first time starts a class of its own
-                            long sameIdvExprID = sameIdvExpr.GetIRI().PatternMemberID;
-                            if (!equalityClasses.TryGetValue(sameIdvExprID, out List<OWLIndividualExpression> sameIdvExprClass))
-                            {
-                                sameIdvExprClass = new List<OWLIndividualExpression> { sameIdvExpr };
-                                equalityClasses.Add(sameIdvExprID, sameIdvExprClass);
-                            }
-
-                            //The first individual gives the class that the others join, unless they are already in it
-                            if (joinedClass == null || sameIdvExprClass == joinedClass)
-                            {
-                                joinedClass = sameIdvExprClass;
-                                continue;
-                            }
-
-                            //The smaller class moves into the larger one, so that an individual changes class only a few times in all
-                            (List<OWLIndividualExpression> largerClass, List<OWLIndividualExpression> smallerClass) =
-                                joinedClass.Count >= sameIdvExprClass.Count ? (joinedClass, sameIdvExprClass) : (sameIdvExprClass, joinedClass);
-                            largerClass.AddRange(smallerClass);
-                            foreach (OWLIndividualExpression movedIdvExpr in smallerClass)
-                                equalityClasses[movedIdvExpr.GetIRI().PatternMemberID] = largerClass;
-                            joinedClass = largerClass;
-                        }
-                    }
-                }
-
-                //An individual named by no SameIndividual axiom is the same only as itself
-                return equalityClasses.TryGetValue(idvExpr.GetIRI().PatternMemberID, out List<OWLIndividualExpression> equalityClass)
-                    ? equalityClass : new List<OWLIndividualExpression> { idvExpr };
-            }
-        }
-        #endregion
-
         #region Methods
         /// <summary>
         /// Enlists the given type of assertion axiom from the A-BOX of the given ontology
@@ -240,28 +133,17 @@ namespace OWLSharp.Ontology
         /// Enlists the individual expressions which are directly or indirectly assigned to the given class expression in the A-BOX of the given ontology
         /// </summary>
         public static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, bool enableSameAsEntailment=true)
-            => GetIndividualsOf(ontology, clsExpr, GetAssertionAxiomsOfType<OWLClassAssertion>(ontology), enableSameAsEntailment);
-        internal static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, List<OWLClassAssertion> clsAsns, bool enableSameAsEntailment=true, IndividualsOfCache individualsOfCache=null)
+            //A query asked alone works out for itself what it needs to know of the ontology; a rule asking many of them hands over its knowledge context
+            => ontology == null || clsExpr == null ? new List<OWLIndividualExpression>() : GetIndividualsOf(ontology, clsExpr, enableSameAsEntailment, new OWLKnowledgeContext(ontology));
+        internal static List<OWLIndividualExpression> GetIndividualsOf(this OWLOntology ontology, OWLClassExpression clsExpr, bool enableSameAsEntailment, OWLKnowledgeContext knowledgeContext)
         {
-            //A query asked alone learns only for itself; a rule asking many of them on the same ontology hands over one cache for all
-            if (individualsOfCache == null)
-                individualsOfCache = new IndividualsOfCache();
-
-            //The property assertions that restrictions are answered from, gathered once for all the queries sharing the cache
-            if (individualsOfCache.ObjectPropertyAssertions == null)
-                individualsOfCache.ObjectPropertyAssertions = GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>(ontology);
-            if (individualsOfCache.DataPropertyAssertions == null)
-                individualsOfCache.DataPropertyAssertions = GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(ontology);
-            List<OWLObjectPropertyAssertion> objectPropertyAssertions = individualsOfCache.ObjectPropertyAssertions;
-            List<OWLDataPropertyAssertion> dataPropertyAssertions = individualsOfCache.DataPropertyAssertions;
-
             //The depth of the expression being visited and the shallowest open expression that a cycle reached from the subgraph being visited:
             //an answer is full only if no cycle of its subgraph went above it
             int visitDepth = 0;
             int cycleFloor = int.MaxValue;
 
             #region Utilities
-            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<string, IndividualsOfVisit> visitContext)
+            List<OWLIndividualExpression> FindIndividualsOf(OWLClassExpression visitingClsExpr, Dictionary<string, OWLKnowledgeContext.IndividualsOfVisit> visitContext)
             {
                 RDFResource visitingClsExprIRI = visitingClsExpr.GetIRI();
 
@@ -270,7 +152,7 @@ namespace OWLSharp.Ontology
                 string visitingClsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(visitingClsExpr);
 
                 #region VisitContext
-                if (visitContext.TryGetValue(visitingClsExprKey, out IndividualsOfVisit metVisit))
+                if (visitContext.TryGetValue(visitingClsExprKey, out OWLKnowledgeContext.IndividualsOfVisit metVisit))
                 {
                     //An expression met again on the path answers with the members it has collected so far, which a class defined through a restriction
                     //on itself needs (#140); the callers only read them and the duplicates they gather are dropped when each expression is answered.
@@ -284,7 +166,7 @@ namespace OWLSharp.Ontology
                 }
 
                 //The expression opens one level deeper than its caller; the cycles of its own subgraph are counted apart from those of the caller's
-                IndividualsOfVisit visitingClsExprVisit = new IndividualsOfVisit { Individuals = new List<OWLIndividualExpression>(), Depth = ++visitDepth, IsOpen = true };
+                OWLKnowledgeContext.IndividualsOfVisit visitingClsExprVisit = new OWLKnowledgeContext.IndividualsOfVisit { Individuals = new List<OWLIndividualExpression>(), Depth = ++visitDepth, IsOpen = true };
                 List<OWLIndividualExpression> foundVisitingClsExprIndividuals = visitingClsExprVisit.Individuals;
                 visitContext.Add(visitingClsExprKey, visitingClsExprVisit);
                 int enclosingCycleFloor = cycleFloor;
@@ -296,10 +178,8 @@ namespace OWLSharp.Ontology
                 //is a member and no assertion, subclass or equivalent class can add to it
                 if (visitingClsExprIRI.Equals(RDFVocabulary.OWL.THING))
                 {
-                    //owl:Thing can be reached from several branches and queries, the individuals are gathered at the first of them
-                    if (individualsOfCache.OntologyIndividuals == null)
-                        individualsOfCache.OntologyIndividuals = GetIndividuals(ontology);
-                    foundVisitingClsExprIndividuals.AddRange(individualsOfCache.OntologyIndividuals);
+                    //owl:Thing can be reached from several branches and queries, which the context answers with the individuals gathered once
+                    foundVisitingClsExprIndividuals.AddRange(knowledgeContext.Individuals);
 
                     //owl:Thing leaves the path of the visit as soon as it is answered, like any other expression below: visiting nothing
                     //further it closes no cycle, so its caller's cycles are those it had before
@@ -309,11 +189,10 @@ namespace OWLSharp.Ontology
                     return foundVisitingClsExprIndividuals;
                 }
 
-                foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(visitingClsExprIRI))
-                                                                .Select(ax => ax.IndividualExpression));
+                foundVisitingClsExprIndividuals.AddRange(knowledgeContext.GetClassMembers(visitingClsExprIRI));
 
                 //The T-Box view of the expression is read once, at its first visit
-                (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) visitingTBoxView = individualsOfCache.GetTBoxView(ontology, visitingClsExpr);
+                (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) visitingTBoxView = knowledgeContext.GetTBoxView(visitingClsExpr);
                 List<OWLClassExpression> visitingEquivClsExprs = visitingTBoxView.EquivClsExprs;
 
                 //An anonymous expression (an operand of an intersection or union, a restriction asked directly) is evaluated by its own kind
@@ -355,8 +234,7 @@ namespace OWLSharp.Ontology
 
                     //The named subclass contributes the individuals asserted to it
                     RDFResource subClsExprIRI = subClsExpr.GetIRI();
-                    foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(subClsExprIRI))
-                                                                    .Select(ax => ax.IndividualExpression));
+                    foundVisitingClsExprIndividuals.AddRange(knowledgeContext.GetClassMembers(subClsExprIRI));
                 }
 
                 //ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)
@@ -376,8 +254,7 @@ namespace OWLSharp.Ontology
 
                         //A named equivalent contributes the individuals asserted to it: its subclasses are among those of the visiting expression
                         //and its equivalents are the set being visited
-                        foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(equivClsExprIRI))
-                                                                        .Select(ax => ax.IndividualExpression));
+                        foundVisitingClsExprIndividuals.AddRange(knowledgeContext.GetClassMembers(equivClsExprIRI));
                         continue;
                     }
                     #endregion
@@ -418,7 +295,10 @@ namespace OWLSharp.Ontology
                                     }
                                     else
                                     {
-                                        objIntersectionOfIdvExprs.RemoveAll(iex => !objIntersectionOfElementIdvExprs.Any(objIntOfElmIdv => objIntOfElmIdv.GetIRI().Equals(iex.GetIRI())));
+                                        //An individual stays in the intersection only if this operand has it too: inside the cycles of the T-Box the operands answer
+                                        //with long lists still holding their duplicates, so a member is looked up by the identity of its IRI instead of by a scan
+                                        HashSet<long> objIntersectionOfElementIdvIDs = new HashSet<long>(objIntersectionOfElementIdvExprs.Select(objIntOfElmIdv => objIntOfElmIdv.GetIRI().PatternMemberID));
+                                        objIntersectionOfIdvExprs.RemoveAll(iex => !objIntersectionOfElementIdvIDs.Contains(iex.GetIRI().PatternMemberID));
                                     }
                                 }
                                 foundVisitingClsExprIndividuals.AddRange(objIntersectionOfIdvExprs);
@@ -434,8 +314,7 @@ namespace OWLSharp.Ontology
                     #region ObjectRestriction
                     if (equivClsExpr.IsObjectRestriction)
                     {
-                        foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(equivClsExprIRI))
-                                                                        .Select(ax => ax.IndividualExpression));
+                        foundVisitingClsExprIndividuals.AddRange(knowledgeContext.GetClassMembers(equivClsExprIRI));
 
                         //Object[Exact|Max]Cardinality and ObjectAllValuesFrom can only be answered with their assigned individuals (OWA)
                         if (equivClsExpr is OWLObjectExactCardinality || equivClsExpr is OWLObjectMaxCardinality || equivClsExpr is OWLObjectAllValuesFrom)
@@ -447,22 +326,18 @@ namespace OWLSharp.Ontology
                             case OWLObjectHasValue objHasValue:
                             {
                                 //The value of the restriction is reached also through the individuals the same as it, looked up for every assertion
-                                HashSet<long> objHasValueIdvIDs = new HashSet<long>(individualsOfCache.GetEqualityClass(ontology, objHasValue.IndividualExpression)
+                                HashSet<long> objHasValueIdvIDs = new HashSet<long>(knowledgeContext.GetEqualityClass(objHasValue.IndividualExpression)
                                                                                                       .Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
 
                                 //Compute object property assertions in scope of OHV restriction
                                 bool shouldSwitchObjPropIdvs = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf;
 
                                 //Compute individuals satisfying OHV restriction
-                                foreach (OWLObjectPropertyAssertion inScopeObjPropAssertion in SelectObjectAssertionsByOPEX(objectPropertyAssertions, objHasValue.ObjectPropertyExpression))
+                                foreach (OWLObjectPropertyAssertion inScopeObjPropAssertion in knowledgeContext.GetObjectAssertions(objHasValue.ObjectPropertyExpression))
                                 {
+                                    //The assertions come oriented on the named property, so source and target are read as written
                                     OWLIndividualExpression inScopeObjPropAsnSourceIdvExpr = inScopeObjPropAssertion.SourceIndividualExpression;
                                     OWLIndividualExpression inScopeObjPropAsnTargetIdvExpr = inScopeObjPropAssertion.TargetIndividualExpression;
-                                    if (inScopeObjPropAssertion.ObjectPropertyExpression is OWLObjectInverseOf)
-                                    {
-                                        inScopeObjPropAsnSourceIdvExpr = inScopeObjPropAssertion.TargetIndividualExpression;
-                                        inScopeObjPropAsnTargetIdvExpr = inScopeObjPropAssertion.SourceIndividualExpression;
-                                    }
 
                                     if (shouldSwitchObjPropIdvs)
                                     {
@@ -483,7 +358,7 @@ namespace OWLSharp.Ontology
 
 
                                 //Compute individuals satisfying OHS restriction
-                                foreach (OWLObjectPropertyAssertion inScopeObjPropAssertion in SelectObjectAssertionsByOPEX(objectPropertyAssertions, objHasSelf.ObjectPropertyExpression))
+                                foreach (OWLObjectPropertyAssertion inScopeObjPropAssertion in knowledgeContext.GetObjectAssertions(objHasSelf.ObjectPropertyExpression))
                                 {
                                     if (inScopeObjPropAssertion.SourceIndividualExpression.GetIRI().Equals(inScopeObjPropAssertion.TargetIndividualExpression.GetIRI()))
                                         foundVisitingClsExprIndividuals.Add(inScopeObjPropAssertion.SourceIndividualExpression);
@@ -507,7 +382,7 @@ namespace OWLSharp.Ontology
 
                                 //Compute object property assertions in scope of OMNC/OSVF restriction
                                 bool shouldSwitchObjPropIdvs = onPropExpr is OWLObjectInverseOf;
-                                List<OWLObjectPropertyAssertion> inScopeObjPropAssertions = SelectObjectAssertionsByOPEX(objectPropertyAssertions, onPropExpr);
+                                List<OWLObjectPropertyAssertion> inScopeObjPropAssertions = knowledgeContext.GetObjectAssertions(onPropExpr);
 
                                 //Compute qualified individuals eventually in scope of OMNC/OSVF restriction: the filler is visited within the same
                                 //visit context, so that a class defined through a restriction on itself stops at the cycle (#140)
@@ -519,20 +394,16 @@ namespace OWLSharp.Ontology
                                     //A member already in the set came with its whole equality class, which needs no second pass
                                     foreach (OWLIndividualExpression qualifiedIdvExpr in FindIndividualsOf(onClassExpr, visitContext))
                                         if (qualifiedIdvIDs.Add(qualifiedIdvExpr.GetIRI().PatternMemberID))
-                                            qualifiedIdvIDs.UnionWith(individualsOfCache.GetEqualityClass(ontology, qualifiedIdvExpr).Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
+                                            qualifiedIdvIDs.UnionWith(knowledgeContext.GetEqualityClass(qualifiedIdvExpr).Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
                                 }
 
                                 //Compute individuals participating to OMNC/OSVF restriction
                                 var occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
                                 foreach (OWLObjectPropertyAssertion inScopeObjPropAssertion in inScopeObjPropAssertions)
                                 {
+                                    //The assertions come oriented on the named property: a restriction on its inverse reads them backwards
                                     OWLIndividualExpression inScopeObjPropAsnSourceIdvExpr = inScopeObjPropAssertion.SourceIndividualExpression;
                                     OWLIndividualExpression inScopeObjPropAsnTargetIdvExpr = inScopeObjPropAssertion.TargetIndividualExpression;
-                                    if (inScopeObjPropAssertion.ObjectPropertyExpression is OWLObjectInverseOf)
-                                    {
-                                        inScopeObjPropAsnSourceIdvExpr = inScopeObjPropAssertion.TargetIndividualExpression;
-                                        inScopeObjPropAsnTargetIdvExpr = inScopeObjPropAssertion.SourceIndividualExpression;
-                                    }
                                     if (shouldSwitchObjPropIdvs)
                                         (inScopeObjPropAsnTargetIdvExpr, inScopeObjPropAsnSourceIdvExpr) = (inScopeObjPropAsnSourceIdvExpr, inScopeObjPropAsnTargetIdvExpr);
 
@@ -564,8 +435,7 @@ namespace OWLSharp.Ontology
                     #region DataRestriction
                     if (equivClsExpr.IsDataRestriction)
                     {
-                        foundVisitingClsExprIndividuals.AddRange(clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(equivClsExprIRI))
-                                                                        .Select(ax => ax.IndividualExpression));
+                        foundVisitingClsExprIndividuals.AddRange(knowledgeContext.GetClassMembers(equivClsExprIRI));
 
                         //Data[Exact|Max]Cardinality and DataAllValuesFrom can only be answered with their assigned individuals (OWA)
                         if (equivClsExpr is OWLDataExactCardinality || equivClsExpr is OWLDataMaxCardinality || equivClsExpr is OWLDataAllValuesFrom)
@@ -582,7 +452,7 @@ namespace OWLSharp.Ontology
 
 
                                 //Compute individuals satisfying OHV restriction
-                                foreach (OWLDataPropertyAssertion inScopeDtPropAssertion in SelectDataAssertionsByDPEX(dataPropertyAssertions, dtHasValue.DataProperty))
+                                foreach (OWLDataPropertyAssertion inScopeDtPropAssertion in knowledgeContext.GetDataAssertions(dtHasValue.DataProperty))
                                 {
                                     if (inScopeDtPropAssertion.Literal.GetLiteral().Equals(dtHasValueLiteral))
                                         foundVisitingClsExprIndividuals.Add(inScopeDtPropAssertion.IndividualExpression);
@@ -615,7 +485,7 @@ namespace OWLSharp.Ontology
                                 bool isQualified = onDataRangeExpr != null;
                                 List<OWLDataPropertyAssertion> inScopeDtPropAssertions = new List<OWLDataPropertyAssertion>();
                                 foreach (OWLDataProperty onProp in onProps)
-                                    inScopeDtPropAssertions.AddRange(SelectDataAssertionsByDPEX(dataPropertyAssertions, onProp));
+                                    inScopeDtPropAssertions.AddRange(knowledgeContext.GetDataAssertions(onProp));
 
                                 //Compute individuals participating to DMNC/DSVF restriction
                                 var occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
@@ -674,7 +544,7 @@ namespace OWLSharp.Ontology
             List<OWLIndividualExpression> classIndividuals = new List<OWLIndividualExpression>();
             if (ontology != null && clsExpr != null)
             {
-                classIndividuals.AddRange(FindIndividualsOf(clsExpr, individualsOfCache.Visits));
+                classIndividuals.AddRange(FindIndividualsOf(clsExpr, knowledgeContext.IndividualsOfVisits));
 
                 if (enableSameAsEntailment)
                 {
@@ -682,10 +552,14 @@ namespace OWLSharp.Ontology
                     //a member already met having brought its whole class with it
                     HashSet<long> expandedIdvIDs = new HashSet<long>();
                     foreach (OWLIndividualExpression classIndividual in classIndividuals.ToList())
+                    {
                         if (expandedIdvIDs.Add(classIndividual.GetIRI().PatternMemberID))
-                            foreach (OWLIndividualExpression sameIdvExpr in individualsOfCache.GetEqualityClass(ontology, classIndividual))
+                        {
+                            foreach (OWLIndividualExpression sameIdvExpr in knowledgeContext.GetEqualityClass(classIndividual))
                                 if (expandedIdvIDs.Add(sameIdvExpr.GetIRI().PatternMemberID))
                                     classIndividuals.Add(sameIdvExpr);
+                        }
+                    }
                 }
                 return OWLExpressionHelper.RemoveDuplicates(classIndividuals);
             }
@@ -696,8 +570,6 @@ namespace OWLSharp.Ontology
         /// Checks for the existence of an OWLClassAssertion axiom directly or indirectly assigning the given individual expression to an OWLObjectComplementOf of the given class expression in the A-BOX of the given ontology
         /// </summary>
         public static bool CheckIsNegativeIndividualOf(this OWLOntology ontology, OWLClassExpression clsExpr, OWLIndividualExpression idvExpr)
-            => CheckIsNegativeIndividualOf(ontology, clsExpr, idvExpr, GetAssertionAxiomsOfType<OWLClassAssertion>(ontology));
-        internal static bool CheckIsNegativeIndividualOf(this OWLOntology ontology, OWLClassExpression clsExpr, OWLIndividualExpression idvExpr, List<OWLClassAssertion> clsAsnAxioms)
         {
             bool answer = false;
 
@@ -706,7 +578,7 @@ namespace OWLSharp.Ontology
                 RDFResource idvExprIRI = idvExpr.GetIRI();
                 RDFResource clsExprIRI = clsExpr.GetIRI();
 
-                foreach (OWLClassAssertion idvExprClassAsn in clsAsnAxioms.Where(ax => ax.IndividualExpression.GetIRI().Equals(idvExprIRI)))
+                foreach (OWLClassAssertion idvExprClassAsn in GetAssertionAxiomsOfType<OWLClassAssertion>(ontology).Where(ax => ax.IndividualExpression.GetIRI().Equals(idvExprIRI)))
                 {
                     //Direct
                     if (idvExprClassAsn.ClassExpression is OWLObjectComplementOf directObjComplOf
@@ -913,36 +785,36 @@ namespace OWLSharp.Ontology
             => negDtPropAsnAxioms.Where(ax => ax.DataProperty.GetIRI().Equals(dtProp.GetIRI())).ToList();
 
         /// <summary>
-        /// Scans the OWLObjectPropertyAssertion axioms of the given ontology and "adjusts" the verse of ones using OWLObjectInverseOf semantic
+        /// Gives the object property assertions of the given ontology with each ObjectInverseOf(P) assertion turned into the P assertion it states, on a copy
         /// </summary>
         internal static List<OWLObjectPropertyAssertion> CalibrateObjectAssertions(OWLOntology ontology)
         {
-            List<OWLObjectPropertyAssertion> objPropAsns = ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>();
-            foreach (OWLObjectPropertyAssertion objPropAsn in objPropAsns)
-            {
-                if (objPropAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf)
-                {
-                    (objPropAsn.SourceIndividualExpression, objPropAsn.TargetIndividualExpression) = (objPropAsn.TargetIndividualExpression, objPropAsn.SourceIndividualExpression);
-                    objPropAsn.ObjectPropertyExpression = objInvOf.ObjectProperty;
-                }
-            }
+            //ObjectPropertyAssertion(ObjectInverseOf(P) a b) states P(b a): the copy says it on the named property, which the rules match on,
+            //while the axiom of the ontology stays as written (a read must not change what it reads, #138)
+            List<OWLObjectPropertyAssertion> objPropAsns = ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>()
+                .Select(objPropAsn => objPropAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf
+                    ? new OWLObjectPropertyAssertion(objInvOf.ObjectProperty, objPropAsn.TargetIndividualExpression, objPropAsn.SourceIndividualExpression) { Annotations = objPropAsn.Annotations }
+                    : objPropAsn)
+                .ToList();
+
+            //An inverse assertion and the direct one stating the same fact become equal once oriented: the fact counts once
             return OWLAxiomHelper.RemoveDuplicates(objPropAsns);
         }
 
         /// <summary>
-        /// Scans the OWLNegativeObjectPropertyAssertion axioms of the given ontology and "adjusts" the verse of ones using OWLObjectInverseOf semantic
+        /// Gives the negative object property assertions of the given ontology with each ObjectInverseOf(P) assertion turned into the P assertion it states, on a copy
         /// </summary>
         internal static List<OWLNegativeObjectPropertyAssertion> CalibrateNegativeObjectAssertions(OWLOntology ontology)
         {
-            List<OWLNegativeObjectPropertyAssertion> negObjPropAsns = ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>();
-            foreach (OWLNegativeObjectPropertyAssertion negObjPropAsn in negObjPropAsns)
-            {
-                if (negObjPropAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf)
-                {
-                    (negObjPropAsn.SourceIndividualExpression, negObjPropAsn.TargetIndividualExpression) = (negObjPropAsn.TargetIndividualExpression, negObjPropAsn.SourceIndividualExpression);
-                    negObjPropAsn.ObjectPropertyExpression = objInvOf.ObjectProperty;
-                }
-            }
+            //NegativeObjectPropertyAssertion(ObjectInverseOf(P) a b) denies P(b a): the copy denies it on the named property,
+            //while the axiom of the ontology stays as written (a read must not change what it reads, #138)
+            List<OWLNegativeObjectPropertyAssertion> negObjPropAsns = ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>()
+                .Select(negObjPropAsn => negObjPropAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf
+                    ? new OWLNegativeObjectPropertyAssertion(objInvOf.ObjectProperty, negObjPropAsn.TargetIndividualExpression, negObjPropAsn.SourceIndividualExpression) { Annotations = negObjPropAsn.Annotations }
+                    : negObjPropAsn)
+                .ToList();
+
+            //An inverse denial and the direct one denying the same fact become equal once oriented: the denial counts once
             return OWLAxiomHelper.RemoveDuplicates(negObjPropAsns);
         }
 

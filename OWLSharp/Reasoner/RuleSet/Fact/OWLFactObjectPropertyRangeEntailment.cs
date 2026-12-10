@@ -20,19 +20,16 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactObjectPropertyRangeEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             List<OWLObjectPropertyRange> objectPropertyRanges = ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>();
             if (objectPropertyRanges.Count > 0)
             {
-                //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 //ObjectPropertyRange(OP,C) ^ ObjectPropertyAssertion(OP, I1, I2) -> ClassAssertion(C,I2)
                 foreach (OWLObjectPropertyRange objectPropertyRange in objectPropertyRanges)
-                    foreach (OWLObjectPropertyAssertion objectPropertyAssertion in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, objectPropertyRange.ObjectPropertyExpression))
+                    foreach (OWLObjectPropertyAssertion objectPropertyAssertion in knowledgeContext.GetObjectAssertions(objectPropertyRange.ObjectPropertyExpression))
                     {
                         //In case the object property domain works under inverse logic, we must swap source/target of the object assertion
                         if (objectPropertyRange.ObjectPropertyExpression is OWLObjectInverseOf)

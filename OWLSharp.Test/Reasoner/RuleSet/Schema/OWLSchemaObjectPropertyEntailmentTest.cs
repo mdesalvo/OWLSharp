@@ -33,7 +33,7 @@ public class OWLSchemaObjectPropertyEntailmentTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:hasFriend")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -53,7 +53,7 @@ public class OWLSchemaObjectPropertyEntailmentTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:hasAge")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);

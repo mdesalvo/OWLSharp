@@ -43,7 +43,7 @@ public class OWLSubDataPropertyOfAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:age")))
             ]
         };
-        List<OWLIssue> issues = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -68,7 +68,7 @@ public class OWLSubDataPropertyOfAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:age")))
             ]
         };
-        List<OWLIssue> issues = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -92,7 +92,7 @@ public class OWLSubDataPropertyOfAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:age")))
             ]
         };
-        List<OWLIssue> issues = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

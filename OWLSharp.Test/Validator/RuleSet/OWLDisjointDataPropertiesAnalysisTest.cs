@@ -69,7 +69,7 @@ public class OWLDisjointDataPropertiesAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -96,7 +96,7 @@ public class OWLDisjointDataPropertiesAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.FOAF.NAME))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -123,7 +123,7 @@ public class OWLDisjointDataPropertiesAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.FOAF.NAME))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -150,7 +150,7 @@ public class OWLDisjointDataPropertiesAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.FOAF.NAME))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

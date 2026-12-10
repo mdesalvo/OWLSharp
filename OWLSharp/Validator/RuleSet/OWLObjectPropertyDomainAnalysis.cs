@@ -24,26 +24,22 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.ObjectPropertyDomainAnalysis);
         internal const string rulesugg = "There should not be individuals explicitly incompatible with domain class of object properties within ObjectPropertyAssertion axioms!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             List<OWLObjectPropertyDomain> opDomains = ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>();
             if (opDomains.Count > 0)
             {
-                //Temporary working variables
-                List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 //ObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyDomain(OP,C) ^ ClassAssertion(ObjectComplementOf(C),IDV1) -> ERROR
                 foreach (OWLObjectPropertyDomain opDomain in opDomains)
                 {
-                    //opAsns is already calibrated (inverse assertions swapped), so when the domain is stated on an inverse
+                    //The assertions are already calibrated (inverse assertions swapped), so when the domain is stated on an inverse
                     //property expression, the individual playing the "domain" role is the assertion's target, not its source
                     bool isObjectInverseOf = opDomain.ObjectPropertyExpression is OWLObjectInverseOf;
-                    foreach (OWLObjectPropertyAssertion opDomainAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, opDomain.ObjectPropertyExpression))
-                        if (ontology.CheckIsNegativeIndividualOf(opDomain.ClassExpression,
-                                isObjectInverseOf ? opDomainAsn.TargetIndividualExpression : opDomainAsn.SourceIndividualExpression, clsAsns))
+                    foreach (OWLObjectPropertyAssertion opDomainAsn in knowledgeContext.GetObjectAssertions(opDomain.ObjectPropertyExpression))
+                        if (knowledgeContext.CheckIsNegativeIndividualOf(opDomain.ClassExpression,
+                                isObjectInverseOf ? opDomainAsn.TargetIndividualExpression : opDomainAsn.SourceIndividualExpression))
                         {
                             issues.Add(new OWLIssue(
                                 OWLEnums.OWLIssueSeverity.Error,

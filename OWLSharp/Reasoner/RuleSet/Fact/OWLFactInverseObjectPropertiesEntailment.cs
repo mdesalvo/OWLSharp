@@ -22,20 +22,17 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactInverseObjectPropertiesEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             List<OWLInverseObjectProperties> invObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>();
             if (invObjProps.Count > 0)
             {
-                //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 foreach (OWLObjectProperty op in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
                                                          .Select(ax => (OWLObjectProperty)ax.Entity))
                 {
-                    List<OWLObjectPropertyAssertion> opAsnAxioms = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, op);
+                    List<OWLObjectPropertyAssertion> opAsnAxioms = knowledgeContext.GetObjectAssertions(op);
 
                     //Exploit an object property view to compute domains and ranges of the current object property
                     OWLObjectPropertyView opView = new OWLObjectPropertyView(op, ontology);

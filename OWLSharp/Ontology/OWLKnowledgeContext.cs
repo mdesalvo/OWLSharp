@@ -1,0 +1,365 @@
+/*
+   Copyright 2014-2026 Marco De Salvo
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+*/
+
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using RDFSharp.Model;
+
+namespace OWLSharp.Ontology
+{
+    /// <summary>
+    /// OWLKnowledgeContext keeps what the rules of the reasoner and of the validator learn about an ontology, so that each fact is worked out once.
+    /// </summary>
+    /// <remarks>It describes the ontology as it stands: whoever changes the ontology calls Refresh, as the reasoner does after merging its inferences.</remarks>
+    internal sealed class OWLKnowledgeContext
+    {
+        #region Types
+        /// <summary>
+        /// An expression met by a query of GetIndividualsOf: open while it is on the path of the visit, answered once its members are all found.
+        /// </summary>
+        internal sealed class IndividualsOfVisit
+        {
+            //The members collected so far while open, all of them once answered: the equivalents of the expression share the visit and so the list
+            internal List<OWLIndividualExpression> Individuals { get; set; }
+
+            //How deep the expression entered the path of the visit, against which the cycles reaching it from below are measured
+            internal int Depth { get; set; }
+
+            //Whether the expression is still on the path of the visit: met again, it closes a cycle instead of giving a full answer
+            internal bool IsOpen { get; set; }
+        }
+        #endregion
+
+        #region Properties
+        /// <summary>
+        /// The ontology whose knowledge the context keeps.
+        /// </summary>
+        internal OWLOntology Ontology { get; }
+
+        /// <summary>
+        /// The visit context of the queries of GetIndividualsOf: between two of them it holds only the expressions answered in full.
+        /// </summary>
+        /// <remarks>Each rule gets its own (see ForRule), since a visit in progress changes it: the answers depend on the A-Box and go at each Refresh.</remarks>
+        internal Dictionary<string, IndividualsOfVisit> IndividualsOfVisits { get; private set; } = new Dictionary<string, IndividualsOfVisit>();
+
+        /// <summary>
+        /// The object property assertions of the ontology with their inverse ones turned on the named property, on copies.
+        /// </summary>
+        internal List<OWLObjectPropertyAssertion> ObjectPropertyAssertions => objectPropertyAssertions.Value.Assertions;
+
+        /// <summary>
+        /// The data property assertions of the ontology.
+        /// </summary>
+        internal List<OWLDataPropertyAssertion> DataPropertyAssertions => dataPropertyAssertions.Value.Assertions;
+
+        /// <summary>
+        /// Every individual of the ontology, the members of owl:Thing.
+        /// </summary>
+        internal List<OWLIndividualExpression> Individuals => individuals.Value;
+        #endregion
+
+        #region Fields
+        //What the T-Box says of each class expression met, its equivalent classes and its subclasses, under the key equivalences use:
+        //every query asks it of the same expressions over and over, while each answer means a walk over all the class axioms.
+        //Rules running side by side share it: two of them asking for a new view at once both work it out, to the same result.
+        private ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> tboxViews;
+
+        //What the T-Box says above each class expression met, its superclasses: the validator asks it of the classes of the individuals
+        //and of the classes it compares, while the reasoner never does, so it stays apart from the views the reasoner pays for
+        private ConcurrentDictionary<string, List<OWLClassExpression>> superClassViews;
+
+        //What the T-Box says against each class expression met, its disjoint classes: the validator compares with them the classes
+        //of every SubClassOf and EquivalentClasses axiom, which after reasoning are thousands of pairs over far fewer classes
+        private ConcurrentDictionary<string, List<OWLClassExpression>> disjointClassViews;
+
+        //The individuals asserted to each class expression, under the identity of its IRI: finding them by a scan of every class assertion,
+        //for every expression a query visits, makes the cost grow with each class assertion the reasoner merges (#170)
+        private Lazy<Dictionary<long, List<OWLIndividualExpression>>> classMembers;
+
+        //The object property assertions oriented on their named property, with those of each property apart: nearly every rule
+        //and every restriction met by a query needs the assertions of one property only (#138)
+        private Lazy<(List<OWLObjectPropertyAssertion> Assertions, Dictionary<long, List<OWLObjectPropertyAssertion>> AssertionsByProperty)> objectPropertyAssertions;
+
+        //The data property assertions, with those of each property apart: the rules and the data restrictions met by the queries
+        //need the assertions of one property at a time
+        private Lazy<(List<OWLDataPropertyAssertion> Assertions, Dictionary<long, List<OWLDataPropertyAssertion>> AssertionsByProperty)> dataPropertyAssertions;
+
+        //The equality classes that the SameIndividual axioms draw among the individuals, each member keyed to the one list of its class:
+        //the reasoner materializes the equalities pairwise, so walking the axioms for each individual would cost far more than reading them once
+        private Lazy<Dictionary<long, List<OWLIndividualExpression>>> equalityClasses;
+
+        //Every individual of the ontology, gathered by the first query reaching owl:Thing
+        private Lazy<List<OWLIndividualExpression>> individuals;
+
+        //The classes each individual is asserted not to belong to, by an assertion of their complement or of a class under it: the validator
+        //asks it for every assertion of a property with a domain or a range, while each answer means walking the superclasses of its classes
+        private Lazy<Dictionary<long, HashSet<long>>> negatedClasses;
+        #endregion
+
+        #region Ctors
+        /// <summary>
+        /// Builds a context on the given ontology, whose knowledge is worked out as the rules ask for it.
+        /// </summary>
+        internal OWLKnowledgeContext(OWLOntology ontology)
+        {
+            //Every piece of knowledge is read from this ontology, which callers outside the reasoner may hand over unchecked
+            Ontology = ontology ?? throw new OWLException($"Cannot create OWLKnowledgeContext because given '{nameof(ontology)}' parameter is null");
+
+            //Nothing is read yet: a query asking one named class pays only for the class assertions
+            tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
+            superClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+            disjointClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+            ResetABox();
+        }
+        #endregion
+
+        #region Methods
+        /// <summary>
+        /// Gives the context that a rule works with: the knowledge of this context, with visits of GetIndividualsOf of its own.
+        /// </summary>
+        internal OWLKnowledgeContext ForRule()
+        {
+            //The knowledge stands still while the rules of a round run side by side, so they share it; a visit in progress changes its
+            //visit context, so each rule keeps its own, starting empty and gone with the rule
+            OWLKnowledgeContext ruleContext = (OWLKnowledgeContext)MemberwiseClone();
+            ruleContext.IndividualsOfVisits = new Dictionary<string, IndividualsOfVisit>();
+            return ruleContext;
+        }
+
+        /// <summary>
+        /// Forgets what the ontology no longer says after a change: the A-Box knowledge always, the T-Box knowledge if the T-Box changed.
+        /// </summary>
+        internal void Refresh(bool tboxChanged)
+        {
+            //The T-Box views hold until a class axiom comes in, which the Fact phase of the reasoner never brings
+            if (tboxChanged)
+            {
+                tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
+                superClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+                disjointClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+            }
+
+            //Every answer of GetIndividualsOf and every A-Box view may change with the merged assertions: they are worked out anew when asked
+            IndividualsOfVisits = new Dictionary<string, IndividualsOfVisit>();
+            ResetABox();
+        }
+
+        /// <summary>
+        /// Gives what the T-Box says of the given class expression, its equivalent classes and its subclasses.
+        /// </summary>
+        internal (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) GetTBoxView(OWLClassExpression clsExpr)
+            //An expression is known by the key equivalences use, so that the copies of an anonymous expression share one view
+            => tboxViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => (Ontology.GetEquivalentClasses(clsExpr), Ontology.GetSubClassesOf(clsExpr)));
+
+        /// <summary>
+        /// Gives what the T-Box says above the given class expression, its superclasses.
+        /// </summary>
+        internal List<OWLClassExpression> GetSuperClassesView(OWLClassExpression clsExpr)
+            //An expression is known by the key equivalences use, as in the views of its equivalent classes and subclasses
+            => superClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => Ontology.GetSuperClassesOf(clsExpr));
+
+        /// <summary>
+        /// Gives what the T-Box says against the given class expression, its disjoint classes.
+        /// </summary>
+        internal List<OWLClassExpression> GetDisjointClassesView(OWLClassExpression clsExpr)
+            //An expression is known by the key equivalences use, as in the other views of the T-Box
+            => disjointClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => Ontology.GetDisjointClasses(clsExpr));
+
+        /// <summary>
+        /// Gives the individuals asserted to the class expression having the given IRI.
+        /// </summary>
+        internal List<OWLIndividualExpression> GetClassMembers(RDFResource clsExprIRI)
+            //A class expression that no assertion names has no asserted member
+            => classMembers.Value.TryGetValue(clsExprIRI.PatternMemberID, out List<OWLIndividualExpression> members) ? members : new List<OWLIndividualExpression>();
+
+        /// <summary>
+        /// Gives the object property assertions of the named property under the given object property expression, oriented on it.
+        /// </summary>
+        /// <remarks>An expression ObjectInverseOf(P) gives the assertions of P: the caller reads them backwards.</remarks>
+        internal List<OWLObjectPropertyAssertion> GetObjectAssertions(OWLObjectPropertyExpression objPropExpr)
+        {
+            //The assertions are kept under the named property, which an inverse expression names inside it
+            RDFResource objPropIRI = objPropExpr is OWLObjectInverseOf objInvOf ? objInvOf.ObjectProperty.GetIRI() : objPropExpr.GetIRI();
+
+            //A property that no assertion uses relates no individuals
+            return objectPropertyAssertions.Value.AssertionsByProperty.TryGetValue(objPropIRI.PatternMemberID, out List<OWLObjectPropertyAssertion> assertions)
+                ? assertions : new List<OWLObjectPropertyAssertion>();
+        }
+
+        /// <summary>
+        /// Gives the data property assertions of the given data property.
+        /// </summary>
+        internal List<OWLDataPropertyAssertion> GetDataAssertions(OWLDataProperty dtProp)
+            //A property that no assertion uses gives no literal to any individual
+            => dataPropertyAssertions.Value.AssertionsByProperty.TryGetValue(dtProp.GetIRI().PatternMemberID, out List<OWLDataPropertyAssertion> assertions)
+                ? assertions : new List<OWLDataPropertyAssertion>();
+
+        /// <summary>
+        /// Gives the equality class of the given individual: itself and every individual the same as it.
+        /// </summary>
+        internal List<OWLIndividualExpression> GetEqualityClass(OWLIndividualExpression idvExpr)
+            //An individual named by no SameIndividual axiom is the same only as itself
+            => equalityClasses.Value.TryGetValue(idvExpr.GetIRI().PatternMemberID, out List<OWLIndividualExpression> equalityClass)
+                ? equalityClass : new List<OWLIndividualExpression> { idvExpr };
+
+        /// <summary>
+        /// Checks whether the given individual is asserted, directly or through the superclasses of its classes, to belong to the complement of the given class expression.
+        /// </summary>
+        internal bool CheckIsNegativeIndividualOf(OWLClassExpression clsExpr, OWLIndividualExpression idvExpr)
+            //An individual whose classes complement no class is a negative individual of none
+            => negatedClasses.Value.TryGetValue(idvExpr.GetIRI().PatternMemberID, out HashSet<long> negatedClsExprIDs)
+                && negatedClsExprIDs.Contains(clsExpr.GetIRI().PatternMemberID);
+
+        /// <summary>
+        /// Prepares the A-Box knowledge to be read again from the ontology at its first request.
+        /// </summary>
+        private void ResetABox()
+        {
+            //Each class expression collects the individuals of its assertions, with the duplicates a query drops at the end of its visits
+            //Rules racing for an unread view both read it and one of the results is kept, which spares any waiting
+            classMembers = new Lazy<Dictionary<long, List<OWLIndividualExpression>>>(() =>
+            {
+                //The individuals are grouped under the identity of the IRI, which a lookup can match without comparing strings
+                Dictionary<long, List<OWLIndividualExpression>> membersByClass = new Dictionary<long, List<OWLIndividualExpression>>();
+                foreach (OWLClassAssertion clsAsn in Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>())
+                {
+                    //A class expression gets its list at its first assertion
+                    long clsExprID = clsAsn.ClassExpression.GetIRI().PatternMemberID;
+                    if (!membersByClass.TryGetValue(clsExprID, out List<OWLIndividualExpression> members))
+                    {
+                        members = new List<OWLIndividualExpression>();
+                        membersByClass.Add(clsExprID, members);
+                    }
+                    members.Add(clsAsn.IndividualExpression);
+                }
+
+                //Every class expression that some assertion names is now a key
+                return membersByClass;
+            }, LazyThreadSafetyMode.PublicationOnly);
+
+            //The assertions are oriented on copies, leaving the ontology as it is, then grouped by their named property
+            objectPropertyAssertions = new Lazy<(List<OWLObjectPropertyAssertion>, Dictionary<long, List<OWLObjectPropertyAssertion>>)>(() =>
+            {
+                //Once oriented, every assertion names its property directly, which is the key a rule asks for
+                List<OWLObjectPropertyAssertion> calibratedAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(Ontology);
+                Dictionary<long, List<OWLObjectPropertyAssertion>> asnsByProperty = calibratedAsns.GroupBy(asn => asn.ObjectPropertyExpression.GetIRI().PatternMemberID)
+                                                                                                  .ToDictionary(asnGroup => asnGroup.Key, asnGroup => asnGroup.ToList());
+
+                //Rules scanning every assertion read the whole list, rules asking one property read its group
+                return (calibratedAsns, asnsByProperty);
+            }, LazyThreadSafetyMode.PublicationOnly);
+
+            //The data property assertions are read as they are and grouped by their property
+            dataPropertyAssertions = new Lazy<(List<OWLDataPropertyAssertion>, Dictionary<long, List<OWLDataPropertyAssertion>>)>(() =>
+            {
+                //Every data property assertion names its property directly, which is the key a rule asks for
+                List<OWLDataPropertyAssertion> dtPropAsns = Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
+                Dictionary<long, List<OWLDataPropertyAssertion>> asnsByProperty = dtPropAsns.GroupBy(asn => asn.DataProperty.GetIRI().PatternMemberID)
+                                                                                            .ToDictionary(asnGroup => asnGroup.Key, asnGroup => asnGroup.ToList());
+
+                //Rules scanning every assertion read the whole list, rules asking one property read its group
+                return (dtPropAsns, asnsByProperty);
+            }, LazyThreadSafetyMode.PublicationOnly);
+
+            //The equality classes are drawn from the SameIndividual axioms in one pass
+            equalityClasses = new Lazy<Dictionary<long, List<OWLIndividualExpression>>>(() =>
+            {
+                //Each individual named by a SameIndividual axiom is keyed to the list of its equality class, shared with the other members
+                Dictionary<long, List<OWLIndividualExpression>> classesByIndividual = new Dictionary<long, List<OWLIndividualExpression>>();
+                foreach (OWLSameIndividual sameIdvAxiom in Ontology.GetAssertionAxiomsOfType<OWLSameIndividual>())
+                {
+                    //The individuals of one axiom end up in one class, which absorbs the classes some of them already belong to
+                    List<OWLIndividualExpression> joinedClass = null;
+                    foreach (OWLIndividualExpression sameIdvExpr in sameIdvAxiom.IndividualExpressions)
+                    {
+                        //An individual met for the first time starts a class of its own
+                        long sameIdvExprID = sameIdvExpr.GetIRI().PatternMemberID;
+                        if (!classesByIndividual.TryGetValue(sameIdvExprID, out List<OWLIndividualExpression> sameIdvExprClass))
+                        {
+                            sameIdvExprClass = new List<OWLIndividualExpression> { sameIdvExpr };
+                            classesByIndividual.Add(sameIdvExprID, sameIdvExprClass);
+                        }
+
+                        //The first individual gives the class that the others join, unless they are already in it
+                        if (joinedClass == null || sameIdvExprClass == joinedClass)
+                        {
+                            joinedClass = sameIdvExprClass;
+                            continue;
+                        }
+
+                        //The smaller class moves into the larger one, so that an individual changes class only a few times in all
+                        (List<OWLIndividualExpression> largerClass, List<OWLIndividualExpression> smallerClass) =
+                            joinedClass.Count >= sameIdvExprClass.Count ? (joinedClass, sameIdvExprClass) : (sameIdvExprClass, joinedClass);
+                        largerClass.AddRange(smallerClass);
+                        foreach (OWLIndividualExpression movedIdvExpr in smallerClass)
+                            classesByIndividual[movedIdvExpr.GetIRI().PatternMemberID] = largerClass;
+                        joinedClass = largerClass;
+                    }
+                }
+
+                //Individuals named by no SameIndividual axiom stay out: GetEqualityClass answers for them alone
+                return classesByIndividual;
+            }, LazyThreadSafetyMode.PublicationOnly);
+
+            //Every individual of the ontology is gathered once, by the first query reaching owl:Thing
+            individuals = new Lazy<List<OWLIndividualExpression>>(() => OWLAssertionAxiomHelper.GetIndividuals(Ontology), LazyThreadSafetyMode.PublicationOnly);
+
+            //Each individual collects the classes complemented by its classes, by their superclasses and by their equivalent classes
+            negatedClasses = new Lazy<Dictionary<long, HashSet<long>>>(() =>
+            {
+                //After reasoning the individuals share a few classes through many assertions, so each class is resolved once
+                Dictionary<long, HashSet<long>> negatedClsExprIDsByIndividual = new Dictionary<long, HashSet<long>>();
+                Dictionary<long, List<long>> negatedClsExprIDsByClass = new Dictionary<long, List<long>>();
+                foreach (OWLClassAssertion clsAsn in Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>())
+                {
+                    //A class met for the first time gathers the classes that it, its superclasses and its equivalent classes complement
+                    long clsExprID = clsAsn.ClassExpression.GetIRI().PatternMemberID;
+                    if (!negatedClsExprIDsByClass.TryGetValue(clsExprID, out List<long> negatedClsExprIDs))
+                    {
+                        negatedClsExprIDs = new List<OWLClassExpression> { clsAsn.ClassExpression }
+                                             .Concat(GetSuperClassesView(clsAsn.ClassExpression))
+                                             .Concat(GetTBoxView(clsAsn.ClassExpression).EquivClsExprs)
+                                             .OfType<OWLObjectComplementOf>()
+                                             .Select(objComplOf => objComplOf.ClassExpression.GetIRI().PatternMemberID)
+                                             .Distinct()
+                                             .ToList();
+                        negatedClsExprIDsByClass.Add(clsExprID, negatedClsExprIDs);
+                    }
+
+                    //A class complementing nothing denies its members no class
+                    if (negatedClsExprIDs.Count == 0)
+                        continue;
+
+                    //The individual gets its set at its first class complementing something
+                    long idvExprID = clsAsn.IndividualExpression.GetIRI().PatternMemberID;
+                    if (!negatedClsExprIDsByIndividual.TryGetValue(idvExprID, out HashSet<long> idvNegatedClsExprIDs))
+                    {
+                        idvNegatedClsExprIDs = new HashSet<long>();
+                        negatedClsExprIDsByIndividual.Add(idvExprID, idvNegatedClsExprIDs);
+                    }
+                    idvNegatedClsExprIDs.UnionWith(negatedClsExprIDs);
+                }
+
+                //Individuals denied no class stay out: CheckIsNegativeIndividualOf answers false for them
+                return negatedClsExprIDsByIndividual;
+            }, LazyThreadSafetyMode.PublicationOnly);
+        }
+        #endregion
+    }
+}

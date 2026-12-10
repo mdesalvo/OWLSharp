@@ -51,7 +51,7 @@ public class OWLSchemaObjectAllValuesFromEntailmentTest
                     new OWLObjectAllValuesFrom(new OWLObjectProperty(new RDFResource("ex:hasPet")), new OWLClass(new RDFResource("ex:Mammal"))))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -88,7 +88,7 @@ public class OWLSchemaObjectAllValuesFromEntailmentTest
                     new OWLObjectAllValuesFrom(new OWLObjectProperty(new RDFResource("ex:hasPet")), new OWLClass(new RDFResource("ex:Animal"))))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -119,7 +119,7 @@ public class OWLSchemaObjectAllValuesFromEntailmentTest
                     new OWLObjectAllValuesFrom(new OWLObjectProperty(new RDFResource("ex:hatesPet")), new OWLClass(new RDFResource("ex:Cat"))))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);

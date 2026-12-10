@@ -21,15 +21,12 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactEquivalentObjectPropertiesEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             if (ontology.ObjectPropertyAxioms.Any(opAxm => opAxm is OWLEquivalentObjectProperties))
             {
-                //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 foreach (OWLObjectProperty declaredObjectProperty in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
                                                                              .Select(ax => (OWLObjectProperty)ax.Entity))
                 {
@@ -38,7 +35,7 @@ namespace OWLSharp.Reasoner
                         continue;
 
                     //EquivalentObjectProperties(P1,P2) ^ ObjectPropertyAssertion(P1,I1,I2) -> ObjectPropertyAssertion(P2,I1,I2)
-                    List<OWLObjectPropertyAssertion> declaredObjectPropertyAsns = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, declaredObjectProperty);
+                    List<OWLObjectPropertyAssertion> declaredObjectPropertyAsns = knowledgeContext.GetObjectAssertions(declaredObjectProperty);
                     foreach (OWLObjectPropertyAssertion declaredObjectPropertyAsn in declaredObjectPropertyAsns)
                         if (declaredObjectPropertyAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf)
                         {

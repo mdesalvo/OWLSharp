@@ -20,19 +20,16 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactDataPropertyDomainEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             List<OWLDataPropertyDomain> dataPropertyDomains = ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>();
             if (dataPropertyDomains.Count > 0)
             {
-                //Temporary working variables
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-
                 //DataPropertyDomain(DP,C) ^ DataPropertyAssertion(DP, I, LIT) -> ClassAssertion(C,I)
                 foreach (OWLDataPropertyDomain dataPropertyDomain in dataPropertyDomains)
-                    foreach (OWLDataPropertyAssertion dataPropertyAssertion in OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, dataPropertyDomain.DataProperty))
+                    foreach (OWLDataPropertyAssertion dataPropertyAssertion in knowledgeContext.GetDataAssertions(dataPropertyDomain.DataProperty))
                     {
                         OWLClassAssertion inference = new OWLClassAssertion(dataPropertyDomain.ClassExpression) { IndividualExpression=dataPropertyAssertion.IndividualExpression, IsInference=true };
                         inference.GetXML();

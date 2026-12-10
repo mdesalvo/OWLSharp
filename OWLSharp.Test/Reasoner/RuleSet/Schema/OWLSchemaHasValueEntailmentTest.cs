@@ -55,7 +55,7 @@ public class OWLSchemaHasValueEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -91,7 +91,7 @@ public class OWLSchemaHasValueEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);
@@ -126,7 +126,7 @@ public class OWLSchemaHasValueEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

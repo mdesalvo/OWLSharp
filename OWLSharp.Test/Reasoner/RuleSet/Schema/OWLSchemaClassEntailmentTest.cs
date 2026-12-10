@@ -33,7 +33,7 @@ public class OWLSchemaClassEntailmentTest
                 new OWLDeclaration(new OWLClass(new RDFResource("ex:Animal")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaClassEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaClassEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -59,7 +59,7 @@ public class OWLSchemaClassEntailmentTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Alice")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaClassEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaClassEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);
@@ -75,7 +75,7 @@ public class OWLSchemaClassEntailmentTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.OWL.NOTHING))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaClassEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaClassEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);

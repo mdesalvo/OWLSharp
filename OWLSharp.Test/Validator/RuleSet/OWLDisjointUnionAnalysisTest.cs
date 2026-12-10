@@ -51,7 +51,7 @@ public class OWLDisjointUnionAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointUnionAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointUnionAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

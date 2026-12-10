@@ -48,7 +48,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByClassRestrictions")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -83,7 +83,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByClassRestrictions")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -117,7 +117,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByClassRestrictions")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -145,7 +145,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -174,7 +174,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -203,7 +203,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByRestriction")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -241,7 +241,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -279,7 +279,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemUser")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -315,7 +315,7 @@ public class OWLFactHasValueEntailmentTest
                     new OWLLiteral(new RDFTypedLiteral("44", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

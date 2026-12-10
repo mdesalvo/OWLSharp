@@ -33,7 +33,7 @@ namespace OWLSharp.Validator
         internal const string rulesuggB3 = "There should not be any individuals stating object assertions with owl:bottomObjectProperty!";
         internal const string rulesuggB4 = "There should not be any individuals stating data assertions with owl:bottomDataProperty!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -73,7 +73,7 @@ namespace OWLSharp.Validator
             //because owl:bottomObjectProperty/owl:bottomDataProperty are defined to always be empty -- so any instance stating otherwise is
             //logically false, exactly like OWLThingNothingAnalysis' N2 (individuals asserted to belong to owl:Nothing), which is also Error
             issues.AddRange(from opAsn
-                            in OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology)
+                            in knowledgeContext.ObjectPropertyAssertions
                             where opAsn.ObjectPropertyExpression.GetIRI().Equals(RDFVocabulary.OWL.BOTTOM_OBJECT_PROPERTY)
                             select new OWLIssue(
                                 OWLEnums.OWLIssueSeverity.Error,
@@ -81,7 +81,7 @@ namespace OWLSharp.Validator
                                 "Detected object property assertion having owl:bottomObjectProperty as predicate: this is not allowed",
                                 rulesuggB3));
             issues.AddRange(from dpAsn
-                            in ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>()
+                            in knowledgeContext.DataPropertyAssertions
                             where dpAsn.DataProperty.GetIRI().Equals(RDFVocabulary.OWL.BOTTOM_DATA_PROPERTY)
                             select new OWLIssue(
                                 OWLEnums.OWLIssueSeverity.Error,

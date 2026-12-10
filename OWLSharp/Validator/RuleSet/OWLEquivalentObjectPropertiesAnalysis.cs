@@ -27,7 +27,7 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.EquivalentObjectPropertiesAnalysis);
         internal const string rulesugg = "Object properties should not be asserted as EquivalentObjectProperties if they are also stated DisjointObjectProperties: this forces them to be equivalent to owl:bottomObjectProperty!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 

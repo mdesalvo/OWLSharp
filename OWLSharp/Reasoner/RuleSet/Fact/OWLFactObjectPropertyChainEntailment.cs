@@ -24,7 +24,7 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -32,7 +32,7 @@ namespace OWLSharp.Reasoner
             Lazy<RDFGraph> lazyOPAsnsGraph = new Lazy<RDFGraph>(() =>
             {
                 RDFGraph opAsnsGraph = new RDFGraph();
-                foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology))
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.ObjectPropertyAssertions)
                 {
                     foreach (RDFTriple opAsnTriple in opAsn.ToRDFGraph())
                         opAsnsGraph.AddTriple(opAsnTriple);

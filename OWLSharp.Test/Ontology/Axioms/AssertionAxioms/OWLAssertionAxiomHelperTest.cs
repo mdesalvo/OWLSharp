@@ -1789,5 +1789,43 @@ public class OWLAssertionAxiomHelperTest
         Assert.HasCount(1, individuals);
         Assert.IsTrue(individuals[0].GetIRI().Equals(new RDFResource("http://example.org/a")));
     }
+
+    [TestMethod]
+    public void ShouldCalibrateObjectAssertionsWithoutChangingOntology()
+    {
+        OWLObjectProperty knows = new OWLObjectProperty(new RDFResource("http://example.org/knows"));
+        OWLNamedIndividual alice = new OWLNamedIndividual(new RDFResource("http://example.org/alice"));
+        OWLNamedIndividual bob = new OWLNamedIndividual(new RDFResource("http://example.org/bob"));
+        OWLObjectPropertyAssertion inverseAssertion = new OWLObjectPropertyAssertion(new OWLObjectInverseOf(knows), alice, bob);
+        OWLOntology ontology = new OWLOntology { AssertionAxioms = [ inverseAssertion ] };
+
+        List<OWLObjectPropertyAssertion> calibratedAssertions = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
+
+        Assert.HasCount(1, calibratedAssertions);
+        Assert.IsTrue(calibratedAssertions[0].ObjectPropertyExpression.GetIRI().Equals(knows.GetIRI()));
+        Assert.IsTrue(calibratedAssertions[0].SourceIndividualExpression.GetIRI().Equals(bob.GetIRI()));
+        Assert.IsTrue(calibratedAssertions[0].TargetIndividualExpression.GetIRI().Equals(alice.GetIRI()));
+        Assert.IsInstanceOfType<OWLObjectInverseOf>(inverseAssertion.ObjectPropertyExpression);
+        Assert.IsTrue(inverseAssertion.SourceIndividualExpression.GetIRI().Equals(alice.GetIRI()));
+        Assert.IsTrue(inverseAssertion.TargetIndividualExpression.GetIRI().Equals(bob.GetIRI()));
+    }
+
+    [TestMethod]
+    public void ShouldCalibrateNegativeObjectAssertionsWithoutChangingOntology()
+    {
+        OWLObjectProperty knows = new OWLObjectProperty(new RDFResource("http://example.org/knows"));
+        OWLNamedIndividual alice = new OWLNamedIndividual(new RDFResource("http://example.org/alice"));
+        OWLNamedIndividual bob = new OWLNamedIndividual(new RDFResource("http://example.org/bob"));
+        OWLNegativeObjectPropertyAssertion inverseDenial = new OWLNegativeObjectPropertyAssertion(new OWLObjectInverseOf(knows), alice, bob);
+        OWLOntology ontology = new OWLOntology { AssertionAxioms = [ inverseDenial ] };
+
+        List<OWLNegativeObjectPropertyAssertion> calibratedDenials = OWLAssertionAxiomHelper.CalibrateNegativeObjectAssertions(ontology);
+
+        Assert.HasCount(1, calibratedDenials);
+        Assert.IsTrue(calibratedDenials[0].ObjectPropertyExpression.GetIRI().Equals(knows.GetIRI()));
+        Assert.IsTrue(calibratedDenials[0].SourceIndividualExpression.GetIRI().Equals(bob.GetIRI()));
+        Assert.IsInstanceOfType<OWLObjectInverseOf>(inverseDenial.ObjectPropertyExpression);
+        Assert.IsTrue(inverseDenial.SourceIndividualExpression.GetIRI().Equals(alice.GetIRI()));
+    }
     #endregion
 }

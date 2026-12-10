@@ -354,11 +354,12 @@ namespace OWLSharp
             /// DisjointClasses(C1,C2) ^ SubClassOf(C1,C2) -> WARNING<br/>
             /// DisjointClasses(C1,C2) ^ SubClassOf(C2,C1) -> WARNING<br/>
             /// DisjointClasses(C1,C2) ^ EquivalentClasses(C1,C2) -> WARNING<br/>
+            /// DisjointClasses(C,C) -> WARNING<br/>
             /// SubClassOf*(C,C1) ^ SubClassOf*(C,C2) ^ DisjointClasses(C1,C2) -> WARNING<br/>
             /// DisjointClasses(C1,C2) ^ ClassAssertion(C1,I) ^ ClassAssertion(C2,I) -> ERROR
             /// <para>W3C OWL2 RL/RDF: cax-dw (A-Box shared-ClassAssertion check, Error: a genuine ontology inconsistency). The T-Box overlap check
-            /// against SubClassOf/EquivalentClasses and the check on unsatisfiable classes (direct or indirect subclasses of two disjoint classes) are an
-            /// OWLSharp extension (Warning: it only forces the involved classes to be equivalent to owl:Nothing, a modeling smell rather than an
+            /// against SubClassOf/EquivalentClasses (owl:Nothing aside, being below and disjoint with every class), the self-disjointness check and the
+            /// check on unsatisfiable classes (direct or indirect subclasses of two disjoint classes) are an OWLSharp extension (Warning: it only forces the involved classes to be equivalent to owl:Nothing, a modeling smell rather than an
             /// ontology-level inconsistency by itself)</para>
             /// </summary>
             DisjointClassesAnalysis = 6,

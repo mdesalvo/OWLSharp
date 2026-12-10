@@ -21,7 +21,7 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactFunctionalObjectPropertyEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -29,14 +29,13 @@ namespace OWLSharp.Reasoner
             if (functionalObjProps.Count > 0)
             {
                 //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
                 Dictionary<string, List<OWLIndividualExpression>> idvxLookup = new Dictionary<string, List<OWLIndividualExpression>>();
 
                 //FunctionalObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDVX,IDV1) ^ ObjectPropertyAssertion(OP,IDVX,IDV2) -> SameIndividual(IDV1,IDV2)
                 foreach (OWLFunctionalObjectProperty fop in ontology.GetObjectPropertyAxiomsOfType<OWLFunctionalObjectProperty>())
                 {
                     idvxLookup.Clear();
-                    foreach (OWLObjectPropertyAssertion fopAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, fop.ObjectPropertyExpression))
+                    foreach (OWLObjectPropertyAssertion fopAsn in knowledgeContext.GetObjectAssertions(fop.ObjectPropertyExpression))
                     {
                         OWLIndividualExpression fopAsnSourceIdvExpr = fopAsn.SourceIndividualExpression;
                         OWLIndividualExpression fopAsnTargetIdvExpr = fopAsn.TargetIndividualExpression;

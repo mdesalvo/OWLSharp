@@ -79,7 +79,7 @@ public class OWLFactHasKeyEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -128,7 +128,7 @@ public class OWLFactHasKeyEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -186,7 +186,7 @@ public class OWLFactHasKeyEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -217,7 +217,7 @@ public class OWLFactHasKeyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")), new OWLLiteral(new RDFPlainLiteral("123-45-6789")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasKeyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences[0].Axiom.IsInference);

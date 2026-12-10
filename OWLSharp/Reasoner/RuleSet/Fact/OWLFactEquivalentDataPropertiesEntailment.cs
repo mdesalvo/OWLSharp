@@ -21,15 +21,12 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactEquivalentDataPropertiesEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             if (ontology.DataPropertyAxioms.Any(clsAxm => clsAxm is OWLEquivalentDataProperties))
             {
-                //Temporary working variables
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-
                 foreach (OWLDataProperty declaredDataProperty in ontology.GetDeclarationAxiomsOfType<OWLDataProperty>()
                                                                          .Select(ax => (OWLDataProperty)ax.Entity))
                 {
@@ -38,7 +35,7 @@ namespace OWLSharp.Reasoner
                         continue;
 
                     //EquivalentDataProperties(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)
-                    foreach (OWLDataPropertyAssertion declaredDataPropertyAsn in OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, declaredDataProperty))
+                    foreach (OWLDataPropertyAssertion declaredDataPropertyAsn in knowledgeContext.GetDataAssertions(declaredDataProperty))
                         foreach (OWLDataProperty equivalentDataProperty in equivalentDataProperties)
                         {
                             OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(equivalentDataProperty, declaredDataPropertyAsn.Literal) { IndividualExpression=declaredDataPropertyAsn.IndividualExpression, IsInference=true };

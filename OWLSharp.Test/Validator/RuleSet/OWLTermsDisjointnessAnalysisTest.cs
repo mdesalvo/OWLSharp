@@ -33,7 +33,7 @@ public class OWLTermsDisjointnessAnalysisTest
                 new OWLDeclaration(new OWLDatatype(new RDFResource("http://xmlns.com/foaf/0.1/Person")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -53,7 +53,7 @@ public class OWLTermsDisjointnessAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.XSD.INTEGER))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -73,7 +73,7 @@ public class OWLTermsDisjointnessAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/age")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -93,7 +93,7 @@ public class OWLTermsDisjointnessAnalysisTest
                 new OWLDeclaration(new OWLAnnotationProperty(new RDFResource("http://xmlns.com/foaf/0.1/knows")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -113,7 +113,7 @@ public class OWLTermsDisjointnessAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/author")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

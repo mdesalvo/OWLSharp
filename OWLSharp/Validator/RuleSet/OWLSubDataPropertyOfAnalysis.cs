@@ -26,7 +26,7 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.SubDataPropertyOfAnalysis);
         internal const string rulesugg = "A data property should not be asserted as SubDataPropertyOf a property it is also stated DisjointDataProperties with: this forces the sub-property to be equivalent to owl:bottomDataProperty!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 

@@ -38,7 +38,7 @@ public class OWLTopBottomAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS))
             ]
         };
-        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -63,7 +63,7 @@ public class OWLTopBottomAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.FOAF.AGE))
             ]
         };
-        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -88,7 +88,7 @@ public class OWLTopBottomAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS))
             ]
         };
-        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -113,7 +113,7 @@ public class OWLTopBottomAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.FOAF.AGE))
             ]
         };
-        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -140,7 +140,7 @@ public class OWLTopBottomAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(RDFVocabulary.OWL.BOTTOM_OBJECT_PROPERTY))
             ]
         };
-        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -166,7 +166,7 @@ public class OWLTopBottomAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(RDFVocabulary.OWL.BOTTOM_DATA_PROPERTY))
             ]
         };
-        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

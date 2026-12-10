@@ -49,7 +49,7 @@ public class OWLFactSymmetricObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -88,7 +88,7 @@ public class OWLFactSymmetricObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -127,7 +127,7 @@ public class OWLFactSymmetricObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -167,7 +167,7 @@ public class OWLFactSymmetricObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

@@ -72,7 +72,7 @@ public class OWLObjectPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -130,7 +130,7 @@ public class OWLObjectPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

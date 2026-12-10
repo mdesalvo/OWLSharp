@@ -26,22 +26,19 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.NegativeDataAssertionsAnalysis);
         internal const string rulesugg = "There should not be data assertions conflicting with negative data assertions!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             List<OWLNegativeDataPropertyAssertion> ndpAxms = ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>();
             if (ndpAxms.Count > 0)
             {
-                //Temporary working variables
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-
                 //NegativeDataPropertyAssertion(DP,IDV,LIT) ^ DataPropertyAssertion(DP,IDV,LIT) -> ERROR
                 foreach (OWLNegativeDataPropertyAssertion ndpAsn in ndpAxms)
                 {
                     RDFResource ndpAsnIndividualIRI = ndpAsn.IndividualExpression.GetIRI();
                     RDFLiteral ndpAsnLiteral = ndpAsn.Literal.GetLiteral();
-                    OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, ndpAsn.DataProperty)
+                    knowledgeContext.GetDataAssertions(ndpAsn.DataProperty)
                         .Where(dpAsn => dpAsn.IndividualExpression.GetIRI().Equals(ndpAsnIndividualIRI)
                                          && dpAsn.Literal.GetLiteral().Equals(ndpAsnLiteral))
                         .ToList()

@@ -43,7 +43,7 @@ public class OWLSchemaDisjointObjectPropertiesEntailmentTest
                     new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/avoids"))])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaDisjointObjectPropertiesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaDisjointObjectPropertiesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -71,7 +71,7 @@ public class OWLSchemaDisjointObjectPropertiesEntailmentTest
                     new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/avoids")))])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaDisjointObjectPropertiesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaDisjointObjectPropertiesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

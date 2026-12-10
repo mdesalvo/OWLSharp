@@ -81,7 +81,7 @@ public class OWLHasKeyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Glener")) ]) //Will cause the validation error, since they conflict on computed key
             ]
         };
-        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -132,7 +132,7 @@ public class OWLHasKeyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Rosa")) ]) //Will cause the validation error, since they conflict on computed key
             ]
         };
-        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -192,7 +192,7 @@ public class OWLHasKeyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Glener")) ]) //Will cause the validation error, since they conflict on computed key
             ]
         };
-        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -224,7 +224,7 @@ public class OWLHasKeyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://example.org/Peter_Griffin")) ])
             ]
         };
-        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLHasKeyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.HasCount(1, issues);
         Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error));

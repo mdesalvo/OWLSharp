@@ -51,7 +51,7 @@ public class OWLSchemaEquivalentObjectPropertiesEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Olly")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaEquivalentObjectPropertiesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaEquivalentObjectPropertiesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -97,7 +97,7 @@ public class OWLSchemaEquivalentObjectPropertiesEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Olly")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaEquivalentObjectPropertiesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaEquivalentObjectPropertiesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

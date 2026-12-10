@@ -22,7 +22,7 @@ namespace OWLSharp.Reasoner
         private static readonly List<OWLIndividualExpression> EmptyIdvExprList = Enumerable.Empty<OWLIndividualExpression>().ToList();
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactTransitiveObjectPropertyEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -30,7 +30,6 @@ namespace OWLSharp.Reasoner
             if (transitiveObjProps.Count > 0)
             {
                 //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
                 HashSet<string> visitContext = new HashSet<string>();
 
                 //TransitiveObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyAssertion(OP,IDV2,IDV3) -> ObjectPropertyAssertion(OP,IDV1,IDV3)
@@ -39,7 +38,7 @@ namespace OWLSharp.Reasoner
                     OWLObjectProperty trnObjPropInvOfValue = (transitiveObjProp.ObjectPropertyExpression as OWLObjectInverseOf)?.ObjectProperty;
 
                     #region Recalibration
-                    List <OWLObjectPropertyAssertion> transitiveObjPropAsns = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, transitiveObjProp.ObjectPropertyExpression);
+                    List <OWLObjectPropertyAssertion> transitiveObjPropAsns = knowledgeContext.GetObjectAssertions(transitiveObjProp.ObjectPropertyExpression);
                     foreach (OWLObjectPropertyAssertion transitiveObjPropAsn in transitiveObjPropAsns)
                     {
                         //In case the transitive object property works under inverse logic, we must swap source/target of the object assertion

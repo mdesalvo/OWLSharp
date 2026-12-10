@@ -113,12 +113,12 @@ namespace OWLSharp.Ontology
                     ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().SelectMany(ax => ax.IndividualExpressions).ToList());
 
                 //Every pivot asks for its same individuals: the equality classes are drawn once for all of them
-                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
+                OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
                 foreach (OWLIndividualExpression pivotIdv in pivotIdvs)
                 {
                     //Calculate same individuals of the current, the pivot itself left out of its own class
                     RDFResource pivotIdvResource = pivotIdv.GetIRI();
-                    List<OWLIndividualExpression> sameIndividuals = individualsOfCache.GetEqualityClass(ontology, pivotIdv)
+                    List<OWLIndividualExpression> sameIndividuals = knowledgeContext.GetEqualityClass(pivotIdv)
                                                                                       .Where(sameIdv => !sameIdv.GetIRI().Equals(pivotIdvResource))
                                                                                       .ToList();
 

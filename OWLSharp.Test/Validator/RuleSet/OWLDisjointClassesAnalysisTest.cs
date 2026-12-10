@@ -40,7 +40,7 @@ public class OWLDisjointClassesAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.ORGANIZATION))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -66,7 +66,7 @@ public class OWLDisjointClassesAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.ORGANIZATION))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -92,7 +92,7 @@ public class OWLDisjointClassesAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.AGENT))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -129,7 +129,7 @@ public class OWLDisjointClassesAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -179,7 +179,7 @@ public class OWLDisjointClassesAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         //The two unsatisfiable subclasses (Agent and Account, both below Person and Organization) add two T-BOX warnings to the overlap one
@@ -208,7 +208,7 @@ public class OWLDisjointClassesAnalysisTest
                     new OWLClass(new RDFResource("ex:B")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -235,7 +235,7 @@ public class OWLDisjointClassesAnalysisTest
                     new OWLClass(new RDFResource("ex:B")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -261,7 +261,7 @@ public class OWLDisjointClassesAnalysisTest
                     new OWLClass(new RDFResource("ex:B")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -285,7 +285,7 @@ public class OWLDisjointClassesAnalysisTest
                     new OWLClass(new RDFResource("ex:A")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -313,12 +313,70 @@ public class OWLDisjointClassesAnalysisTest
                     new OWLNamedIndividual(new RDFResource("ex:I")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(2, issues);
         Assert.IsTrue(issues.Exists(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Warning && string.Equals(iss.Suggestion, OWLDisjointClassesAnalysis.rulesugg3)));
         Assert.IsTrue(issues.Exists(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error && string.Equals(iss.Suggestion, OWLDisjointClassesAnalysis.rulesugg2)));
+    }
+
+    [TestMethod]
+    public void ShouldAnalyzeDisjointClassesSubClassOfAnonymousCopyCase()
+    {
+        //The restriction of the SubClassOf axiom is a copy of the one in the DisjointClasses axiom: same class, different blank node
+        OWLObjectProperty worksFor = new OWLObjectProperty(new RDFResource("http://example.org/worksFor"));
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLDisjointClasses([
+                    new OWLClass(RDFVocabulary.FOAF.PERSON),
+                    new OWLObjectSomeValuesFrom(worksFor, new OWLClass(RDFVocabulary.FOAF.ORGANIZATION)) ]),
+                new OWLSubClassOf(
+                    new OWLClass(RDFVocabulary.FOAF.PERSON),
+                    new OWLObjectSomeValuesFrom(worksFor, new OWLClass(RDFVocabulary.FOAF.ORGANIZATION)))
+            ]
+        };
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.HasCount(1, issues);
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Warning && string.Equals(iss.Suggestion, OWLDisjointClassesAnalysis.rulesugg)));
+    }
+
+    [TestMethod]
+    public void ShouldNotAnalyzeDisjointClassesWithNothingAsMemberCase()
+    {
+        //owl:Nothing is disjoint with every class and below every class: the two facts together are no clash
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLDisjointClasses([
+                    new OWLClass(RDFVocabulary.OWL.NOTHING), new OWLClass(RDFVocabulary.FOAF.PERSON) ]),
+                new OWLSubClassOf(
+                    new OWLClass(RDFVocabulary.OWL.NOTHING),
+                    new OWLClass(RDFVocabulary.FOAF.PERSON))
+            ]
+        };
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsEmpty(issues);
+    }
+
+    [TestMethod]
+    public void ShouldAnalyzeDisjointClassesWithRepeatedMemberCase()
+    {
+        //A class disjoint with itself can have no individuals: the axiom forces it to be equivalent to owl:Nothing
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLDisjointClasses([
+                    new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLClass(RDFVocabulary.FOAF.PERSON) ])
+            ]
+        };
+        List<OWLIssue> issues = OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.HasCount(1, issues);
+        Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Warning && string.Equals(iss.Suggestion, OWLDisjointClassesAnalysis.rulesugg)));
     }
     #endregion
 }

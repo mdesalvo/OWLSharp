@@ -48,7 +48,7 @@ public class OWLNegativeDataAssertionsAnalysisTest
                     new OWLLiteral(new RDFTypedLiteral("36", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        List<OWLIssue> issues = OWLNegativeDataAssertionsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLNegativeDataAssertionsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

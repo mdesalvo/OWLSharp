@@ -69,6 +69,9 @@ namespace OWLSharp.Validator
                 Dictionary<string, List<OWLIssue>> issueRegistry = new Dictionary<string, List<OWLIssue>>(Rules.Count);
                 Rules = Rules.Distinct().ToList();
                 Rules.ForEach(rule => issueRegistry.Add(rule.ToString(), null));
+
+                //The validator reads the ontology without changing it, so what one analysis learns about it holds for all the others
+                OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
                 #endregion
 
                 #region Process rules
@@ -81,94 +84,94 @@ namespace OWLSharp.Validator
                     switch (rule)
                     {
                         case OWLEnums.OWLValidatorRules.AsymmetricObjectPropertyAnalysis:
-                            issueRegistry[OWLAsymmetricObjectPropertyAnalysis.rulename] = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLAsymmetricObjectPropertyAnalysis.rulename] = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.ClassAssertionAnalysis:
-                            issueRegistry[OWLClassAssertionAnalysis.rulename] = OWLClassAssertionAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLClassAssertionAnalysis.rulename] = OWLClassAssertionAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DataPropertyDomainAnalysis:
-                            issueRegistry[OWLDataPropertyDomainAnalysis.rulename] = OWLDataPropertyDomainAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDataPropertyDomainAnalysis.rulename] = OWLDataPropertyDomainAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DataPropertyRangeAnalysis:
-                            issueRegistry[OWLDataPropertyRangeAnalysis.rulename] = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDataPropertyRangeAnalysis.rulename] = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DifferentIndividualsAnalysis:
-                            issueRegistry[OWLDifferentIndividualsAnalysis.rulename] = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDifferentIndividualsAnalysis.rulename] = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DisjointClassesAnalysis:
-                            issueRegistry[OWLDisjointClassesAnalysis.rulename] = OWLDisjointClassesAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDisjointClassesAnalysis.rulename] = OWLDisjointClassesAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DisjointDataPropertiesAnalysis:
-                            issueRegistry[OWLDisjointDataPropertiesAnalysis.rulename] = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDisjointDataPropertiesAnalysis.rulename] = OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DisjointObjectPropertiesAnalysis:
-                            issueRegistry[OWLDisjointObjectPropertiesAnalysis.rulename] = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDisjointObjectPropertiesAnalysis.rulename] = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.DisjointUnionAnalysis:
-                            issueRegistry[OWLDisjointUnionAnalysis.rulename] = OWLDisjointUnionAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLDisjointUnionAnalysis.rulename] = OWLDisjointUnionAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.EquivalentClassesAnalysis:
-                            issueRegistry[OWLEquivalentClassesAnalysis.rulename] = OWLEquivalentClassesAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLEquivalentClassesAnalysis.rulename] = OWLEquivalentClassesAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.EquivalentDataPropertiesAnalysis:
-                            issueRegistry[OWLEquivalentDataPropertiesAnalysis.rulename] = OWLEquivalentDataPropertiesAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLEquivalentDataPropertiesAnalysis.rulename] = OWLEquivalentDataPropertiesAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.EquivalentObjectPropertiesAnalysis:
-                            issueRegistry[OWLEquivalentObjectPropertiesAnalysis.rulename] = OWLEquivalentObjectPropertiesAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLEquivalentObjectPropertiesAnalysis.rulename] = OWLEquivalentObjectPropertiesAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.FunctionalDataPropertyAnalysis:
-                            issueRegistry[OWLFunctionalDataPropertyAnalysis.rulename] = OWLFunctionalDataPropertyAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLFunctionalDataPropertyAnalysis.rulename] = OWLFunctionalDataPropertyAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.FunctionalObjectPropertyAnalysis:
-                            issueRegistry[OWLFunctionalObjectPropertyAnalysis.rulename] = OWLFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLFunctionalObjectPropertyAnalysis.rulename] = OWLFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.HasKeyAnalysis:
-                            issueRegistry[OWLHasKeyAnalysis.rulename] = OWLHasKeyAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLHasKeyAnalysis.rulename] = OWLHasKeyAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.InverseFunctionalObjectPropertyAnalysis:
-                            issueRegistry[OWLInverseFunctionalObjectPropertyAnalysis.rulename] = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLInverseFunctionalObjectPropertyAnalysis.rulename] = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.IrreflexiveObjectPropertyAnalysis:
-                            issueRegistry[OWLIrreflexiveObjectPropertyAnalysis.rulename] = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLIrreflexiveObjectPropertyAnalysis.rulename] = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.LiteralDatatypeAnalysis:
-                            issueRegistry[OWLLiteralDatatypeAnalysis.rulename] = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLLiteralDatatypeAnalysis.rulename] = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.NegativeDataAssertionsAnalysis:
-                            issueRegistry[OWLNegativeDataAssertionsAnalysis.rulename] = OWLNegativeDataAssertionsAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLNegativeDataAssertionsAnalysis.rulename] = OWLNegativeDataAssertionsAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.NegativeObjectAssertionsAnalysis:
-                            issueRegistry[OWLNegativeObjectAssertionsAnalysis.rulename] = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLNegativeObjectAssertionsAnalysis.rulename] = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.ObjectPropertyChainAnalysis:
-                            issueRegistry[OWLObjectPropertyChainAnalysis.rulename] = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLObjectPropertyChainAnalysis.rulename] = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.ObjectPropertyDomainAnalysis:
-                            issueRegistry[OWLObjectPropertyDomainAnalysis.rulename] = OWLObjectPropertyDomainAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLObjectPropertyDomainAnalysis.rulename] = OWLObjectPropertyDomainAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.ObjectPropertyRangeAnalysis:
-                            issueRegistry[OWLObjectPropertyRangeAnalysis.rulename] = OWLObjectPropertyRangeAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLObjectPropertyRangeAnalysis.rulename] = OWLObjectPropertyRangeAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.SubClassOfAnalysis:
-                            issueRegistry[OWLSubClassOfAnalysis.rulename] = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLSubClassOfAnalysis.rulename] = OWLSubClassOfAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.SubDataPropertyOfAnalysis:
-                            issueRegistry[OWLSubDataPropertyOfAnalysis.rulename] = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLSubDataPropertyOfAnalysis.rulename] = OWLSubDataPropertyOfAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.SubObjectPropertyOfAnalysis:
-                            issueRegistry[OWLSubObjectPropertyOfAnalysis.rulename] = OWLSubObjectPropertyOfAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLSubObjectPropertyOfAnalysis.rulename] = OWLSubObjectPropertyOfAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.TermsDeprecationAnalysis:
-                            issueRegistry[OWLTermsDeprecationAnalysis.rulename] = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLTermsDeprecationAnalysis.rulename] = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.TermsDisjointnessAnalysis:
-                            issueRegistry[OWLTermsDisjointnessAnalysis.rulename] = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLTermsDisjointnessAnalysis.rulename] = OWLTermsDisjointnessAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.ThingNothingAnalysis:
-                            issueRegistry[OWLThingNothingAnalysis.rulename] = OWLThingNothingAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLThingNothingAnalysis.rulename] = OWLThingNothingAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                         case OWLEnums.OWLValidatorRules.TopBottomAnalysis:
-                            issueRegistry[OWLTopBottomAnalysis.rulename] = OWLTopBottomAnalysis.ExecuteRule(ontology);
+                            issueRegistry[OWLTopBottomAnalysis.rulename] = OWLTopBottomAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
                     }
 

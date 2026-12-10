@@ -42,7 +42,7 @@ public class OWLObjectPropertyChainAnalysisTest
                 new OWLAsymmetricObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasUncle")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -70,7 +70,7 @@ public class OWLObjectPropertyChainAnalysisTest
                 new OWLFunctionalObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasUncle")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -98,7 +98,7 @@ public class OWLObjectPropertyChainAnalysisTest
                 new OWLInverseFunctionalObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasUncle")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -126,7 +126,7 @@ public class OWLObjectPropertyChainAnalysisTest
                 new OWLIrreflexiveObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasUncle")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -155,7 +155,7 @@ public class OWLObjectPropertyChainAnalysisTest
                     new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasUncle")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -174,7 +174,7 @@ public class OWLObjectPropertyChainAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -193,7 +193,7 @@ public class OWLObjectPropertyChainAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -212,7 +212,7 @@ public class OWLObjectPropertyChainAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -234,7 +234,7 @@ public class OWLObjectPropertyChainAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLObjectPropertyChainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

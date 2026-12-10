@@ -22,17 +22,17 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactSameIndividualEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
             if (ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Count == 0)
                 return inferences;
 
             //The assertions of each individual, gathered once: the members of every equality class look up their own
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
+            List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
             ILookup<long, OWLObjectPropertyAssertion> opAsnsBySource = opAsns.ToLookup(asn => asn.SourceIndividualExpression.GetIRI().PatternMemberID);
             ILookup<long, OWLObjectPropertyAssertion> opAsnsByTarget = opAsns.ToLookup(asn => asn.TargetIndividualExpression.GetIRI().PatternMemberID);
-            ILookup<long, OWLDataPropertyAssertion> dpAsnsByIndividual = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>()
+            ILookup<long, OWLDataPropertyAssertion> dpAsnsByIndividual = knowledgeContext.DataPropertyAssertions
                                                                                  .ToLookup(asn => asn.IndividualExpression.GetIRI().PatternMemberID);
             ILookup<long, OWLClassAssertion> clsAsnsByIndividual = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>()
                                                                            .ToLookup(asn => asn.IndividualExpression.GetIRI().PatternMemberID);
@@ -42,15 +42,13 @@ namespace OWLSharp.Reasoner
                 ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Where(ax => ax.IndividualExpressions.Count == 2)
                                                                       .Select(ax => (ax.IndividualExpressions[0].GetIRI().PatternMemberID, ax.IndividualExpressions[1].GetIRI().PatternMemberID)));
 
-            //The equality classes are drawn once from the SameIndividual axioms, each class handled once whichever of its members meets it first
-            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
             HashSet<List<OWLIndividualExpression>> handledClasses = new HashSet<List<OWLIndividualExpression>>();
 
             //Only individuals occurring in a SameIndividual axiom can have same individuals: taking them from
             //there, instead of from declarations, covers undeclared and anonymous individuals too (eq-sym, eq-trans, eq-rep)
             foreach (OWLIndividualExpression pivotIdv in ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().SelectMany(ax => ax.IndividualExpressions))
             {
-                List<OWLIndividualExpression> equalityClass = individualsOfCache.GetEqualityClass(ontology, pivotIdv);
+                List<OWLIndividualExpression> equalityClass = knowledgeContext.GetEqualityClass(pivotIdv);
                 if (equalityClass.Count < 2 || !handledClasses.Add(equalityClass))
                     continue;
 

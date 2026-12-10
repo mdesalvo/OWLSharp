@@ -65,7 +65,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -116,7 +116,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -167,7 +167,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -189,7 +189,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:op1")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -217,7 +217,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:op3")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -242,7 +242,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:op3")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -270,7 +270,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:op3")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -318,7 +318,7 @@ public class OWLInverseFunctionalObjectPropertyAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLInverseFunctionalObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);

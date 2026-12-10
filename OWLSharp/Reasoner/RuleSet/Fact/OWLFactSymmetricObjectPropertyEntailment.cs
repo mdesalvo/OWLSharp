@@ -20,21 +20,18 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactSymmetricObjectPropertyEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             List<OWLSymmetricObjectProperty> symmetricObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLSymmetricObjectProperty>();
             if (symmetricObjProps.Count > 0)
             {
-                //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 //SymmetricObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) -> ObjectPropertyAssertion(OP,IDV2,IDV1)
                 foreach (OWLSymmetricObjectProperty symObjProp in symmetricObjProps)
                 {
                     //Extract object assertions of the current symmetric property
-                    foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, symObjProp.ObjectPropertyExpression))
+                    foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(symObjProp.ObjectPropertyExpression))
                     {
                         OWLIndividualExpression opAsnSourceIdvExpr = opAsn.SourceIndividualExpression;
                         OWLIndividualExpression opAsnTargetIdvExpr = opAsn.TargetIndividualExpression;

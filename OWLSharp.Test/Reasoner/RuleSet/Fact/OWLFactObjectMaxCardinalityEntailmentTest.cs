@@ -59,7 +59,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:y2")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -90,7 +90,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:y2")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.HasCount(1, inferences);
@@ -124,7 +124,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:y1")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLSameIndividual));
@@ -143,7 +143,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectMaxCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 1, new OWLClass(new RDFResource("ex:Q"))),
             [("ex:x", "ex:y1"), ("ex:x", "ex:y2")],
             ["ex:y1"]);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLSameIndividual));
@@ -161,7 +161,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectMaxCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 1, new OWLClass(new RDFResource("ex:Q"))),
             [("ex:x", "ex:y1"), ("ex:x", "ex:y2"), ("ex:x", "ex:y3")],
             ["ex:y1", "ex:y2"]);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(1, inferences.Count);
@@ -179,7 +179,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectMaxCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 1, new OWLClass(RDFVocabulary.OWL.THING)),
             [("ex:x", "ex:y1"), ("ex:x", "ex:y2")],
             []);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLSameIndividual sameIdv
@@ -195,7 +195,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectExactCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 1),
             [("ex:x", "ex:y1"), ("ex:x", "ex:y2")],
             []);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLSameIndividual sameIdv
@@ -211,7 +211,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectExactCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 2),
             [("ex:x", "ex:y1"), ("ex:x", "ex:y2")],
             []);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLSameIndividual));
@@ -227,7 +227,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectMaxCardinality(new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:propObj"))), 1, new OWLClass(new RDFResource("ex:Q"))),
             [("ex:y1", "ex:x"), ("ex:y2", "ex:x")],
             ["ex:y1", "ex:y2"]);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLSameIndividual sameIdv
@@ -243,7 +243,7 @@ public class OWLFactObjectMaxCardinalityEntailmentTest
             new OWLObjectMaxCardinality(new OWLObjectProperty(new RDFResource("ex:propObj")), 1),
             [("ex:x", "ex:y1"), ("ex:x", "ex:y1")],
             []);
-        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLSameIndividual));

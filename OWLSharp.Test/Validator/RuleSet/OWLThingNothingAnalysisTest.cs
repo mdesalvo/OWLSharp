@@ -38,7 +38,7 @@ public class OWLThingNothingAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.PERSON))
             ]
         };
-        List<OWLIssue> issues = OWLThingNothingAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLThingNothingAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -63,7 +63,7 @@ public class OWLThingNothingAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.PERSON))
             ]
         };
-        List<OWLIssue> issues = OWLThingNothingAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLThingNothingAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -88,7 +88,7 @@ public class OWLThingNothingAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Idv")))
             ]
         };
-        List<OWLIssue> issues = OWLThingNothingAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLThingNothingAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

@@ -24,25 +24,21 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.ObjectPropertyRangeAnalysis);
         internal const string rulesugg = "There should not be individuals explicitly incompatible with range class of object properties within ObjectPropertyAssertion axioms!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             List<OWLObjectPropertyRange> opRanges = ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>();
             if (opRanges.Count > 0)
             {
-                //Temporary working variables
-                List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 //ObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyRange(OP,C) ^ ClassAssertion(ObjectComplementOf(C),IDV2) -> ERROR
                 foreach (OWLObjectPropertyRange opRange in opRanges)
                 {
-                    //opAsns is already calibrated (inverse assertions swapped), so when the range is stated on an inverse
+                    //The assertions are already calibrated (inverse assertions swapped), so when the range is stated on an inverse
                     //property expression, the individual playing the "range" role is the assertion's source, not its target
                     bool isObjectInverseOf = opRange.ObjectPropertyExpression is OWLObjectInverseOf;
-                    foreach (OWLObjectPropertyAssertion opRangeAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, opRange.ObjectPropertyExpression))
-                        if (ontology.CheckIsNegativeIndividualOf(opRange.ClassExpression, isObjectInverseOf ? opRangeAsn.SourceIndividualExpression : opRangeAsn.TargetIndividualExpression, clsAsns))
+                    foreach (OWLObjectPropertyAssertion opRangeAsn in knowledgeContext.GetObjectAssertions(opRange.ObjectPropertyExpression))
+                        if (knowledgeContext.CheckIsNegativeIndividualOf(opRange.ClassExpression, isObjectInverseOf ? opRangeAsn.SourceIndividualExpression : opRangeAsn.TargetIndividualExpression))
                         {
                             issues.Add(new OWLIssue(
                                 OWLEnums.OWLIssueSeverity.Error,

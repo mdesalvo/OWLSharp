@@ -22,7 +22,7 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactHasSelfEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -61,8 +61,6 @@ namespace OWLSharp.Reasoner
             #endregion
 
             #region Reverse: ObjectPropertyAssertion(P,I,I) ^ [ObjectHasSelf(P) referenced] -> ClassAssertion(ObjectHasSelf(P),I)
-            //Temporary working variables (scoped to this region: only needed for the reverse direction)
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
 
             List<OWLObjectHasSelf> referencedHasSelf = new List<OWLObjectHasSelf>();
             referencedHasSelf.AddRange(scofAxms.Where(ax => ax.SuperClassExpression is OWLObjectHasSelf).Select(ax => (OWLObjectHasSelf)ax.SuperClassExpression));
@@ -72,7 +70,7 @@ namespace OWLSharp.Reasoner
             foreach (OWLObjectHasSelf hasSelf in OWLExpressionHelper.RemoveDuplicates(referencedHasSelf))
             {
                 bool isInverse = hasSelf.ObjectPropertyExpression is OWLObjectInverseOf;
-                foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, hasSelf.ObjectPropertyExpression))
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(hasSelf.ObjectPropertyExpression))
                 {
                     //inverse(P)(x,x) after calibration becomes P(x,x): reflexive check is identical for both directions
                     OWLIndividualExpression subjectIdv = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;

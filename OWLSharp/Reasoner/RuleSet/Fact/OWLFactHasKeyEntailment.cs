@@ -23,26 +23,18 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactHasKeyEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             if (ontology.KeyAxioms.Count > 0)
             {
-                //Temporary working variables
-                List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-                //The keyed classes of several HasKey axioms can be the same or share subclasses: their queries share what they learn,
-                //the ontology not changing while the rule runs
-                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-
                 foreach (OWLHasKey hasKeyAxiom in ontology.KeyAxioms)
                 {
                     //HasKey(C, OP) ^ ClassAssertion(C, I1) ^ ObjectPropertyAssertion(OP, I1, IX) ^ ClassAssertion(C, I2) ^  ObjectPropertyAssertion(OP, I2, IX) -> SameIndividual(I1,I2)
                     //HasKey(C, DP) ^ ClassAssertion(C, I1) ^ DataPropertyAssertion(DP, I1, LIT)  ^ ClassAssertion(C, I2) ^  DataPropertyAssertion(DP, I2, LIT)  -> SameIndividual(I1,I2)
                     inferences.AddRange(
-                        AnalyzeKeyValues(hasKeyAxiom, ontology.GetIndividualsOf(hasKeyAxiom.ClassExpression, clsAsns, true, individualsOfCache), opAsns, dpAsns));
+                        AnalyzeKeyValues(hasKeyAxiom, ontology.GetIndividualsOf(hasKeyAxiom.ClassExpression, true, knowledgeContext), knowledgeContext));
                 }
             }
 
@@ -50,7 +42,7 @@ namespace OWLSharp.Reasoner
         }
 
         private static List<OWLInference> AnalyzeKeyValues(OWLHasKey hasKeyAxiom, List<OWLIndividualExpression> hasKeyClassIdvs,
-            List<OWLObjectPropertyAssertion> opAsns, List<OWLDataPropertyAssertion> dpAsns)
+            OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -72,9 +64,9 @@ namespace OWLSharp.Reasoner
                     foreach (OWLObjectPropertyExpression keyObjectProperty in hasKeyAxiom.ObjectPropertyExpressions)
                     {
                         //In case the key object property works under inverse logic, we must lookup by target and collect sources
-                        //because CalibrateObjectAssertions already swapped source/target for inverse assertions
+                        //because the knowledge context gives inverse assertions already turned on their named property
                         bool isInverse = keyObjectProperty is OWLObjectInverseOf;
-                        List<OWLObjectPropertyAssertion> keyObjectPropertyAsns = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, keyObjectProperty);
+                        List<OWLObjectPropertyAssertion> keyObjectPropertyAsns = knowledgeContext.GetObjectAssertions(keyObjectProperty);
                         if (keyObjectPropertyAsns.Count > 0)
                         {
                             if (isInverse)
@@ -104,7 +96,7 @@ namespace OWLSharp.Reasoner
                     StringBuilder dtSB = new StringBuilder();
                     foreach (OWLDataProperty keyDataProperty in hasKeyAxiom.DataProperties)
                     {
-                        List<OWLDataPropertyAssertion> keyDataPropertyAsns = OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, keyDataProperty);
+                        List<OWLDataPropertyAssertion> keyDataPropertyAsns = knowledgeContext.GetDataAssertions(keyDataProperty);
                         if (keyDataPropertyAsns.Count > 0)
                             dtSB.Append(string.Join("§§", keyDataPropertyAsns.Where(asn => asn.IndividualExpression.GetIRI().Equals(idvExprIRI))
                                                                              .Select(asn => asn.Literal.GetLiteral().ToString())));

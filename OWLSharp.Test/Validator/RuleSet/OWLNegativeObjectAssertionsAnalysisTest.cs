@@ -49,7 +49,7 @@ public class OWLNegativeObjectAssertionsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -84,7 +84,7 @@ public class OWLNegativeObjectAssertionsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -119,7 +119,7 @@ public class OWLNegativeObjectAssertionsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -154,7 +154,7 @@ public class OWLNegativeObjectAssertionsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLNegativeObjectAssertionsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

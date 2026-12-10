@@ -43,7 +43,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.ORGANIZATION))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -69,7 +69,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.AGENT))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -93,7 +93,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.AGENT))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -123,7 +123,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLClass(new RDFResource("ex:B")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -161,7 +161,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -203,7 +203,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -244,7 +244,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -286,7 +286,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -325,7 +325,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -369,7 +369,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -408,7 +408,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -452,7 +452,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:IDV2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -489,7 +489,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -525,7 +525,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -562,7 +562,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLSameIndividual([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -595,7 +595,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLNamedIndividual(new RDFResource("ex:IDV2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -631,7 +631,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -664,7 +664,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -701,7 +701,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -737,7 +737,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLNamedIndividual(new RDFResource("ex:IDV3")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -778,7 +778,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")), new OWLNamedIndividual(new RDFResource("ex:IDV4")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -819,7 +819,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -868,7 +868,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")), new OWLNamedIndividual(new RDFResource("ex:IDV4")), new OWLNamedIndividual(new RDFResource("ex:IDV5")), new OWLNamedIndividual(new RDFResource("ex:IDV6")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -904,7 +904,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLLiteral(new RDFPlainLiteral("value2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -940,7 +940,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLLiteral(new RDFPlainLiteral("value")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -963,7 +963,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLTransitiveObjectProperty(new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -990,7 +990,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:SUBOP")), new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -1018,7 +1018,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -1045,7 +1045,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:OP")), new OWLObjectProperty(new RDFResource("ex:SUPEROP")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -1073,7 +1073,7 @@ public class OWLSubClassOfAnalysisTest
                 new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:IDV2")), new OWLNamedIndividual(new RDFResource("ex:IDV3")) ])
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -1104,7 +1104,7 @@ public class OWLSubClassOfAnalysisTest
                     new OWLLiteral(new RDFPlainLiteral("value2")))
             ]
         };
-        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

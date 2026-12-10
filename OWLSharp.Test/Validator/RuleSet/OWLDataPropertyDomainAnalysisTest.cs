@@ -71,7 +71,7 @@ public class OWLDataPropertyDomainAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyDomainAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyDomainAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

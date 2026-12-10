@@ -20,8 +20,9 @@ namespace OWLSharp.Validator
 {
     /// <summary>
     /// <para>W3C OWL2 RL/RDF: cax-dw (A-Box shared-ClassAssertion check, Error: a genuine ontology inconsistency). The T-Box overlap check
-    /// against SubClassOf/EquivalentClasses is an OWLSharp extension (Warning, not Error: the clash only forces the involved classes to
-    /// be equivalent to owl:Nothing, which is a modeling smell rather than an ontology-level inconsistency by itself)</para>
+    /// against SubClassOf/EquivalentClasses, the self-disjointness check and the check on unsatisfiable classes are an OWLSharp extension
+    /// (Warning, not Error: the clash only forces the involved classes to be equivalent to owl:Nothing, which is a modeling smell rather
+    /// than an ontology-level inconsistency by itself)</para>
     /// </summary>
     internal static class OWLDisjointClassesAnalysis
     {
@@ -30,46 +31,89 @@ namespace OWLSharp.Validator
         internal const string rulesugg2 = "There should not be class expressions belonging to a DisjointClasses axiom and having a class assertion on the same individual!";
         internal const string rulesugg3 = "There should not be classes that are sub classes of two classes stated disjoint: this forces them to be equivalent to owl:Nothing!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        /// <summary>
+        /// What the T-Box and the A-Box say of a class named by DisjointClasses axioms, under the keys and the identities the checks compare.
+        /// </summary>
+        private sealed class ClassKnowledge
+        {
+            //The keys of its equivalent classes, against which the other members of the axiom are sought
+            internal HashSet<string> EquivClsKeys { get; set; }
+
+            //Its subclasses, among which the unsatisfiable classes are named in the issues
+            internal List<OWLClassExpression> SubClsExprs { get; set; }
+
+            //The keys of its subclasses, where a subsumption or a subclass shared with another member is sought
+            internal HashSet<string> SubClsKeys { get; set; }
+
+            //The keys of its superclasses, where a subsumption is sought from below when the hierarchy misses it from above
+            internal HashSet<string> SuperClsKeys { get; set; }
+
+            //The identities of its individuals, also through equality, which no other member of the axiom may share
+            internal HashSet<long> IdvIDs { get; set; }
+        }
+
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             List<OWLDisjointClasses> disjClassesAxioms = ontology.GetClassAxiomsOfType<OWLDisjointClasses>();
             if (disjClassesAxioms.Count > 0)
             {
-                //Temporary working variables
-                List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-                //The individuals and the subclasses of a class expression recur across the DisjointClasses axioms sharing it: their queries share
-                //what they learn, the ontology not changing while the rule runs
-                OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
-                //idvsCounter tallies, within the current DisjointClasses axiom only, how many of its member classes each individual
-                //belongs to: a count > 1 means the same individual was asserted into two classes stated disjoint -> A-Box contradiction
-                Dictionary<long, long> idvsCounter = new Dictionary<long, long>();
+                //What the T-Box and the A-Box say of each class named by the axioms, known by the key equivalences use: after reasoning the axioms
+                //are thousands, since every disjointness is carried down the hierarchy, while the classes they name are a few dozen
+                Dictionary<string, ClassKnowledge> classKnowledge = new Dictionary<string, ClassKnowledge>();
+                string nothingKey = RDFVocabulary.OWL.NOTHING.ToString();
 
-                foreach (OWLDisjointClasses disjClasses in ontology.GetClassAxiomsOfType<OWLDisjointClasses>())
+                foreach (OWLDisjointClasses disjClasses in disjClassesAxioms)
                 {
-                    List<OWLClassExpression> classExpressions = disjClasses.ClassExpressions.ToList();
+                    //The members of the axiom with their keys, each class read from the T-Box and the A-Box at its first axiom
+                    List<(string ClsKey, ClassKnowledge Knowledge)> disjMembers = new List<(string, ClassKnowledge)>();
+                    foreach (OWLClassExpression clsExpr in disjClasses.ClassExpressions)
+                    {
+                        //A class met for the first time gets its equivalents, its subclasses, its superclasses and its individuals (also through equality),
+                        //compared by key and by identity: two copies of an anonymous expression are the same class, whatever their blank nodes
+                        string clsKey = OWLClassAxiomHelper.GetEquivalenceKey(clsExpr);
+                        if (!classKnowledge.TryGetValue(clsKey, out ClassKnowledge clsKnowledge))
+                        {
+                            (List<OWLClassExpression> equivClsExprs, List<OWLClassExpression> subClsExprs) = knowledgeContext.GetTBoxView(clsExpr);
+                            clsKnowledge = new ClassKnowledge
+                            {
+                                EquivClsKeys = new HashSet<string>(equivClsExprs.Select(OWLClassAxiomHelper.GetEquivalenceKey)),
+                                SubClsExprs = subClsExprs,
+                                SubClsKeys = new HashSet<string>(subClsExprs.Select(OWLClassAxiomHelper.GetEquivalenceKey)),
+                                SuperClsKeys = new HashSet<string>(knowledgeContext.GetSuperClassesView(clsExpr).Select(OWLClassAxiomHelper.GetEquivalenceKey)),
+                                IdvIDs = new HashSet<long>(ontology.GetIndividualsOf(clsExpr, true, knowledgeContext).Select(idvExpr => idvExpr.GetIRI().PatternMemberID))
+                            };
+                            classKnowledge.Add(clsKey, clsKnowledge);
+                        }
+                        disjMembers.Add((clsKey, clsKnowledge));
+                    }
 
                     //DisjointClasses(CLS1,CLS2) ^ SubClassOf(CLS1,CLS2) -> WARNING
                     //DisjointClasses(CLS1,CLS2) ^ SubClassOf(CLS2,CLS1) -> WARNING
                     //DisjointClasses(CLS1,CLS2) ^ EquivalentClasses(CLS1,CLS2) -> WARNING
+                    //DisjointClasses(CLS,CLS) -> WARNING
                     //Warning, not Error: this combination only forces the involved classes to be equivalent to owl:Nothing (an
                     //unsatisfiable-class modeling smell), not an ontology-level inconsistency -- that only follows if some individual
                     //is actually (or entailed to be) a member of one of them, which is exactly what the A-BOX Analysis below checks.
-                    //violatesTBox is checked in the outer loop condition purely as a short-circuit: once one violating pair is found
-                    //within this axiom, there is no need to keep scanning the remaining CLS combinations (one issue per axiom is enough)
+                    //One violating pair is enough for the axiom, which is reported once
                     #region T-BOX Analysis
                     bool violatesTBox = false;
-                    for (int i = 0; i < classExpressions.Count && !violatesTBox; i++)
-                    {
-                        OWLClassExpression outerClass = classExpressions[i];
-                        for (int j = i + 1; j < classExpressions.Count; j++)
+                    for (int i = 0; i < disjMembers.Count && !violatesTBox; i++)
+                        for (int j = i + 1; j < disjMembers.Count; j++)
                         {
-                            OWLClassExpression innerClass = classExpressions[j];
-                            if (!outerClass.GetIRI().Equals(innerClass.GetIRI())
-                                 && (ontology.CheckIsSubClassOf(outerClass, innerClass)
-                                      || ontology.CheckIsSubClassOf(innerClass, outerClass)
-                                      || ontology.CheckAreEquivalentClasses(outerClass, innerClass)))
+                            //owl:Nothing is below every class and disjoint with every class, so a pair holding it clashes with nothing
+                            (string outerKey, ClassKnowledge outerKnowledge) = disjMembers[i];
+                            (string innerKey, ClassKnowledge innerKnowledge) = disjMembers[j];
+                            if (string.Equals(outerKey, nothingKey) || string.Equals(innerKey, nothingKey))
+                                continue;
+
+                            //A class repeated in the axiom is disjoint with itself. A subsumption is sought from both ends, below the one and above
+                            //the other: the hierarchy reaches an anonymous expression only through its own copy, so a copy in the axiom misses it from below
+                            if (string.Equals(outerKey, innerKey)
+                                 || innerKnowledge.SubClsKeys.Contains(outerKey) || outerKnowledge.SuperClsKeys.Contains(innerKey)
+                                 || outerKnowledge.SubClsKeys.Contains(innerKey) || innerKnowledge.SuperClsKeys.Contains(outerKey)
+                                 || outerKnowledge.EquivClsKeys.Contains(innerKey))
                             {
                                 violatesTBox = true;
                                 issues.Add(new OWLIssue(
@@ -80,35 +124,29 @@ namespace OWLSharp.Validator
                                 break;
                             }
                         }
-                    }
                     #endregion
 
                     //SubClassOf*(CLS,CLS1) ^ SubClassOf*(CLS,CLS2) ^ DisjointClasses(CLS1,CLS2) -> WARNING
                     //Warning, not Error: such a class is equivalent to owl:Nothing (a modeling smell) and only its individuals would make the ontology inconsistent
                     #region Unsatisfiable Classes
                     //A class below several disjoint pairs of the same axiom is reported once: the issue is per (axiom,class)
-                    HashSet<long> unsatisfiableClassIDs = new HashSet<long>();
-                    for (int i = 0; i < classExpressions.Count; i++)
-                    {
-                        OWLClassExpression outerClass = classExpressions[i];
-                        RDFResource outerClassIRI = outerClass.GetIRI();
-                        List<OWLClassExpression> outerSubClasses = individualsOfCache.GetTBoxView(ontology, outerClass).SubClsExprs;
-
-                        for (int j = i + 1; j < classExpressions.Count; j++)
+                    HashSet<string> unsatisfiableClassKeys = new HashSet<string>();
+                    for (int i = 0; i < disjMembers.Count; i++)
+                        for (int j = i + 1; j < disjMembers.Count; j++)
                         {
-                            OWLClassExpression innerClass = classExpressions[j];
-                            RDFResource innerClassIRI = innerClass.GetIRI();
-                            List<OWLClassExpression> innerSubClasses = individualsOfCache.GetTBoxView(ontology, innerClass).SubClsExprs;
-
                             //A class below both members of the pair (and being none of them) can have no individuals;
                             //owl:Nothing is below every class once the schema is reasoned and being empty is its very definition
-                            foreach (OWLClassExpression commonSubClass in outerSubClasses
-                                                                           .Where(outerSubClass => !outerSubClass.GetIRI().Equals(outerClassIRI)
-                                                                                                    && !outerSubClass.GetIRI().Equals(innerClassIRI)
-                                                                                                    && !outerSubClass.GetIRI().Equals(RDFVocabulary.OWL.NOTHING)
-                                                                                                    && innerSubClasses.Any(innerSubClass => innerSubClass.GetIRI().Equals(outerSubClass.GetIRI()))))
+                            (string outerKey, ClassKnowledge outerKnowledge) = disjMembers[i];
+                            (string innerKey, ClassKnowledge innerKnowledge) = disjMembers[j];
+                            foreach (OWLClassExpression commonSubClass in outerKnowledge.SubClsExprs)
                             {
-                                if (unsatisfiableClassIDs.Add(commonSubClass.GetIRI().PatternMemberID))
+                                //The common subclass is found by key in the subclasses of the other member, so that its copies count as one class
+                                string commonSubClassKey = OWLClassAxiomHelper.GetEquivalenceKey(commonSubClass);
+                                if (!string.Equals(commonSubClassKey, outerKey)
+                                     && !string.Equals(commonSubClassKey, innerKey)
+                                     && !string.Equals(commonSubClassKey, nothingKey)
+                                     && innerKnowledge.SubClsKeys.Contains(commonSubClassKey)
+                                     && unsatisfiableClassKeys.Add(commonSubClassKey))
                                 {
                                     issues.Add(new OWLIssue(
                                         OWLEnums.OWLIssueSeverity.Warning,
@@ -118,33 +156,26 @@ namespace OWLSharp.Validator
                                 }
                             }
                         }
-                    }
                     #endregion
 
                     //DisjointClasses(CLS1,CLS2) ^ ClassAssertion(CLS1,IDV) ^ ClassAssertion(CLS2,IDV) -> ERROR
+                    //An individual met in a second member of the axiom belongs to two classes stated disjoint: one such individual is enough for the axiom
                     #region A-BOX Analysis
-                    bool violatesABox = false;
-                    for (int i = 0; i < classExpressions.Count && !violatesABox; i++)
+                    HashSet<long> metIdvIDs = new HashSet<long>();
+                    foreach ((string _, ClassKnowledge memberKnowledge) in disjMembers)
                     {
-                        OWLClassExpression classExpr = classExpressions[i];
-                        foreach (OWLIndividualExpression idvExpr in ontology.GetIndividualsOf(classExpr, clsAsns, true, individualsOfCache))
+                        //The members of each class join those of the classes before it, unless they share one with them
+                        if (metIdvIDs.Overlaps(memberKnowledge.IdvIDs))
                         {
-                            RDFResource idvExprIRI = idvExpr.GetIRI();
-                            if (!idvsCounter.ContainsKey(idvExprIRI.PatternMemberID))
-                                idvsCounter.Add(idvExprIRI.PatternMemberID, 0);
-                            if (++idvsCounter[idvExprIRI.PatternMemberID] > 1)
-                            {
-                                violatesABox = true;
-                                issues.Add(new OWLIssue(
-                                    OWLEnums.OWLIssueSeverity.Error,
-                                    rulename,
-                                    $"Violated DisjointClasses axiom (A-BOX) with signature: '{disjClasses.GetXML()}'",
-                                    rulesugg2));
-                                break;
-                            }
+                            issues.Add(new OWLIssue(
+                                OWLEnums.OWLIssueSeverity.Error,
+                                rulename,
+                                $"Violated DisjointClasses axiom (A-BOX) with signature: '{disjClasses.GetXML()}'",
+                                rulesugg2));
+                            break;
                         }
+                        metIdvIDs.UnionWith(memberKnowledge.IdvIDs);
                     }
-                    idvsCounter.Clear();
                     #endregion
                 }
             }

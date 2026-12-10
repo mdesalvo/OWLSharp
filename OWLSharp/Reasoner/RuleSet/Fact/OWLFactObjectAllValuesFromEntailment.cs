@@ -22,12 +22,11 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactObjectAllValuesFromEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             //Temporary working variables
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
 
             #region cls-avf: ClassAssertion(ObjectAllValuesFrom(P,C),I1) ^ ObjectPropertyAssertion(P,I1,I2) -> ClassAssertion(C,I2)
@@ -40,7 +39,7 @@ namespace OWLSharp.Reasoner
                 bool isInverse = avf.ObjectPropertyExpression is OWLObjectInverseOf;
                 RDFResource avfIdvIRI = avfClsAsn.IndividualExpression.GetIRI();
 
-                foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, avf.ObjectPropertyExpression))
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(avf.ObjectPropertyExpression))
                 {
                     OWLIndividualExpression subjectIdv = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;
                     OWLIndividualExpression fillerIdv  = isInverse ? opAsn.SourceIndividualExpression : opAsn.TargetIndividualExpression;

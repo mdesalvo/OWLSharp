@@ -41,7 +41,7 @@ public class OWLEquivalentClassesAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.ORGANIZATION))
             ]
         };
-        List<OWLIssue> issues = OWLEquivalentClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLEquivalentClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -64,7 +64,7 @@ public class OWLEquivalentClassesAnalysisTest
                 new OWLDeclaration(new OWLClass(RDFVocabulary.FOAF.AGENT))
             ]
         };
-        List<OWLIssue> issues = OWLEquivalentClassesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLEquivalentClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

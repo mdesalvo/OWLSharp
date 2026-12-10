@@ -91,6 +91,9 @@ namespace OWLSharp.Reasoner
             {
                 OWLEvents.RaiseInfo($"Launching two-phase reasoner on ontology '{ontology.IRI}'...");
 
+                // What the rules learn about the ontology is kept across rounds and phases: each merge tells the context what changed
+                OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
+
                 // Deduplicate the rule set
                 Rules = Rules.Distinct().ToList();
                 // Separate the rule tiers
@@ -109,10 +112,10 @@ namespace OWLSharp.Reasoner
                     List<OWLInference> roundInferences;
                     do
                     {
-                        roundInferences = await ExecuteRulesAsync(ontology, schemaRules, includeSWRLRules: false);
+                        roundInferences = await ExecuteRulesAsync(ontology, knowledgeContext, schemaRules, includeSWRLRules: false);
                         schemaClosureRounds++;
                         schemaInferences.AddRange(roundInferences);
-                        MergeInferences(ontology, roundInferences);
+                        MergeInferences(ontology, knowledgeContext, roundInferences);
                     }
                     while (reasonerOptions.EnableIterativeReasoning && roundInferences.Count > 0);
 
@@ -136,7 +139,7 @@ namespace OWLSharp.Reasoner
                     // Run the Fact-phase and capture its outcome: the inferences it produced, how many iterations
                     // it actually performed, and whether it stopped because it hit a real fixpoint or the cap
                     (List<OWLInference> Inferences, uint IterationsPerformed, bool ReachedFixpoint) factResult =
-                        await IterateFactPhaseAsync(ontology, factPhaseOptions, factRules);
+                        await IterateFactPhaseAsync(ontology, knowledgeContext, factPhaseOptions, factRules);
                     factInferences = factResult.Inferences;
                     factIterationsPerformed = factResult.IterationsPerformed;
                     factReachedFixpoint = factResult.ReachedFixpoint;
@@ -188,18 +191,18 @@ namespace OWLSharp.Reasoner
         /// if iterative reasoning is enabled and new knowledge was found, recurses until fixpoint or <see cref="OWLReasonerOptions.MaxAllowedIterations"/> is reached.
         /// </summary>
         private static async Task<(List<OWLInference> Inferences, uint IterationsPerformed, bool ReachedFixpoint)> IterateFactPhaseAsync(
-            OWLOntology ontology, OWLReasonerOptions reasonerOptions, List<OWLEnums.OWLReasonerRules> factRules)
+            OWLOntology ontology, OWLKnowledgeContext knowledgeContext, OWLReasonerOptions reasonerOptions, List<OWLEnums.OWLReasonerRules> factRules)
         {
             // Run one Fact-tier (+ SWRL) round against the ontology's current state (schema already closed, plus
             // whatever the previous Fact-phase rounds have merged in so far)
-            List<OWLInference> inferences = await ExecuteRulesAsync(ontology, factRules, includeSWRLRules: true);
+            List<OWLInference> inferences = await ExecuteRulesAsync(ontology, knowledgeContext, factRules, includeSWRLRules: true);
 
             OWLEvents.RaiseInfo($"Merging inferences after Fact-phase iteration {reasonerOptions.CurrentIteration}...");
 
             // Fold this round's inferences into the ontology after every iteration: the next round sees them as regular
             // axioms (e.g. a freshly inferred ClassAssertion becoming usable by another Fact rule) and the ontology
             // holds every inference of the report even when the phase stops at this round
-            MergeInferences(ontology, inferences);
+            MergeInferences(ontology, knowledgeContext, inferences);
 
             //This iteration is the one currently in progress: record it as the (so far) last performed iteration
             uint iterationsPerformed = reasonerOptions.CurrentIteration;
@@ -217,7 +220,7 @@ namespace OWLSharp.Reasoner
                 // Recurse into the next round on the merged ontology; the whole chain of recursive calls
                 // unwinds back into a single (Inferences, IterationsPerformed, ReachedFixpoint) result once it stops
                 (List<OWLInference> Inferences, uint IterationsPerformed, bool ReachedFixpoint) nextIterationResult =
-                    await IterateFactPhaseAsync(ontology, reasonerOptions, factRules);
+                    await IterateFactPhaseAsync(ontology, knowledgeContext, reasonerOptions, factRules);
 
                 // Accumulate: the final Inferences list carries everything found across every round, not just this one
                 inferences.AddRange(nextIterationResult.Inferences);
@@ -244,7 +247,7 @@ namespace OWLSharp.Reasoner
         /// mutates the ontology itself here (that is the caller's responsibility, via <see cref="MergeInferences"/>),
         /// so this method is safe to call repeatedly without side effects beyond reading the ontology's current axioms.
         /// </summary>
-        private static async Task<List<OWLInference>> ExecuteRulesAsync(OWLOntology ontology, List<OWLEnums.OWLReasonerRules> owl2Rules, bool includeSWRLRules)
+        private static async Task<List<OWLInference>> ExecuteRulesAsync(OWLOntology ontology, OWLKnowledgeContext knowledgeContext, List<OWLEnums.OWLReasonerRules> owl2Rules, bool includeSWRLRules)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -289,132 +292,132 @@ namespace OWLSharp.Reasoner
                 {
                     // Schema tier (T-Box -> T-Box)
                     case OWLEnums.OWLReasonerRules.SchemaClassEntailment:
-                        inferenceRegistry[OWLSchemaClassEntailment.rulename] = OWLSchemaClassEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaClassEntailment.rulename] = OWLSchemaClassEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaDisjointClassesEntailment:
-                        inferenceRegistry[OWLSchemaDisjointClassesEntailment.rulename] = OWLSchemaDisjointClassesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaDisjointClassesEntailment.rulename] = OWLSchemaDisjointClassesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaDisjointDataPropertiesEntailment:
-                        inferenceRegistry[OWLSchemaDisjointDataPropertiesEntailment.rulename] = OWLSchemaDisjointDataPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaDisjointDataPropertiesEntailment.rulename] = OWLSchemaDisjointDataPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaDisjointObjectPropertiesEntailment:
-                        inferenceRegistry[OWLSchemaDisjointObjectPropertiesEntailment.rulename] = OWLSchemaDisjointObjectPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaDisjointObjectPropertiesEntailment.rulename] = OWLSchemaDisjointObjectPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaEquivalentClassesEntailment:
-                        inferenceRegistry[OWLSchemaEquivalentClassesEntailment.rulename] = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaEquivalentClassesEntailment.rulename] = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaEquivalentDataPropertiesEntailment:
-                        inferenceRegistry[OWLSchemaEquivalentDataPropertiesEntailment.rulename] = OWLSchemaEquivalentDataPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaEquivalentDataPropertiesEntailment.rulename] = OWLSchemaEquivalentDataPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaEquivalentObjectPropertiesEntailment:
-                        inferenceRegistry[OWLSchemaEquivalentObjectPropertiesEntailment.rulename] = OWLSchemaEquivalentObjectPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaEquivalentObjectPropertiesEntailment.rulename] = OWLSchemaEquivalentObjectPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaHasValueEntailment:
-                        inferenceRegistry[OWLSchemaHasValueEntailment.rulename] = OWLSchemaHasValueEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaHasValueEntailment.rulename] = OWLSchemaHasValueEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaObjectAllValuesFromEntailment:
-                        inferenceRegistry[OWLSchemaObjectAllValuesFromEntailment.rulename] = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaObjectAllValuesFromEntailment.rulename] = OWLSchemaObjectAllValuesFromEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaObjectPropertyEntailment:
-                        inferenceRegistry[OWLSchemaObjectPropertyEntailment.rulename] = OWLSchemaObjectPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaObjectPropertyEntailment.rulename] = OWLSchemaObjectPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaObjectSomeValuesFromEntailment:
-                        inferenceRegistry[OWLSchemaObjectSomeValuesFromEntailment.rulename] = OWLSchemaObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaObjectSomeValuesFromEntailment.rulename] = OWLSchemaObjectSomeValuesFromEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaObjectUnionOfEntailment:
-                        inferenceRegistry[OWLSchemaObjectUnionOfEntailment.rulename] = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaObjectUnionOfEntailment.rulename] = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaPropertyDomainEntailment:
-                        inferenceRegistry[OWLSchemaPropertyDomainEntailment.rulename] = OWLSchemaPropertyDomainEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaPropertyDomainEntailment.rulename] = OWLSchemaPropertyDomainEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaPropertyRangeEntailment:
-                        inferenceRegistry[OWLSchemaPropertyRangeEntailment.rulename] = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaPropertyRangeEntailment.rulename] = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaDataPropertyEntailment:
-                        inferenceRegistry[OWLSchemaDataPropertyEntailment.rulename] = OWLSchemaDataPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaDataPropertyEntailment.rulename] = OWLSchemaDataPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaSubClassOfEntailment:
-                        inferenceRegistry[OWLSchemaSubClassOfEntailment.rulename] = OWLSchemaSubClassOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaSubClassOfEntailment.rulename] = OWLSchemaSubClassOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaSubDataPropertyOfEntailment:
-                        inferenceRegistry[OWLSchemaSubDataPropertyOfEntailment.rulename] = OWLSchemaSubDataPropertyOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaSubDataPropertyOfEntailment.rulename] = OWLSchemaSubDataPropertyOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.SchemaSubObjectPropertyOfEntailment:
-                        inferenceRegistry[OWLSchemaSubObjectPropertyOfEntailment.rulename] = OWLSchemaSubObjectPropertyOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLSchemaSubObjectPropertyOfEntailment.rulename] = OWLSchemaSubObjectPropertyOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
 
                     // Fact tier (assertion/individual-level propagation)
                     case OWLEnums.OWLReasonerRules.FactClassAssertionEntailment:
-                        inferenceRegistry[OWLFactClassAssertionEntailment.rulename] = OWLFactClassAssertionEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactClassAssertionEntailment.rulename] = OWLFactClassAssertionEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactDataPropertyDomainEntailment:
-                        inferenceRegistry[OWLFactDataPropertyDomainEntailment.rulename] = OWLFactDataPropertyDomainEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactDataPropertyDomainEntailment.rulename] = OWLFactDataPropertyDomainEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactDifferentIndividualsEntailment:
-                        inferenceRegistry[OWLFactDifferentIndividualsEntailment.rulename] = OWLFactDifferentIndividualsEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactDifferentIndividualsEntailment.rulename] = OWLFactDifferentIndividualsEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactEquivalentDataPropertiesEntailment:
-                        inferenceRegistry[OWLFactEquivalentDataPropertiesEntailment.rulename] = OWLFactEquivalentDataPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactEquivalentDataPropertiesEntailment.rulename] = OWLFactEquivalentDataPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactEquivalentObjectPropertiesEntailment:
-                        inferenceRegistry[OWLFactEquivalentObjectPropertiesEntailment.rulename] = OWLFactEquivalentObjectPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactEquivalentObjectPropertiesEntailment.rulename] = OWLFactEquivalentObjectPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactFunctionalObjectPropertyEntailment:
-                        inferenceRegistry[OWLFactFunctionalObjectPropertyEntailment.rulename] = OWLFactFunctionalObjectPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactFunctionalObjectPropertyEntailment.rulename] = OWLFactFunctionalObjectPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactHasKeyEntailment:
-                        inferenceRegistry[OWLFactHasKeyEntailment.rulename] = OWLFactHasKeyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactHasKeyEntailment.rulename] = OWLFactHasKeyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactHasSelfEntailment:
-                        inferenceRegistry[OWLFactHasSelfEntailment.rulename] = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactHasSelfEntailment.rulename] = OWLFactHasSelfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactHasValueEntailment:
-                        inferenceRegistry[OWLFactHasValueEntailment.rulename] = OWLFactHasValueEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactHasValueEntailment.rulename] = OWLFactHasValueEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactInverseFunctionalObjectPropertyEntailment:
-                        inferenceRegistry[OWLFactInverseFunctionalObjectPropertyEntailment.rulename] = OWLFactInverseFunctionalObjectPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactInverseFunctionalObjectPropertyEntailment.rulename] = OWLFactInverseFunctionalObjectPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactInverseObjectPropertiesEntailment:
-                        inferenceRegistry[OWLFactInverseObjectPropertiesEntailment.rulename] = OWLFactInverseObjectPropertiesEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactInverseObjectPropertiesEntailment.rulename] = OWLFactInverseObjectPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectAllValuesFromEntailment:
-                        inferenceRegistry[OWLFactObjectAllValuesFromEntailment.rulename] = OWLFactObjectAllValuesFromEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectAllValuesFromEntailment.rulename] = OWLFactObjectAllValuesFromEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectMaxCardinalityEntailment:
-                        inferenceRegistry[OWLFactObjectMaxCardinalityEntailment.rulename] = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectMaxCardinalityEntailment.rulename] = OWLFactObjectMaxCardinalityEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectOneOfEntailment:
-                        inferenceRegistry[OWLFactObjectOneOfEntailment.rulename] = OWLFactObjectOneOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectOneOfEntailment.rulename] = OWLFactObjectOneOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment:
-                        inferenceRegistry[OWLFactObjectPropertyChainEntailment.rulename] = OWLFactObjectPropertyChainEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectPropertyChainEntailment.rulename] = OWLFactObjectPropertyChainEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectPropertyDomainEntailment:
-                        inferenceRegistry[OWLFactObjectPropertyDomainEntailment.rulename] = OWLFactObjectPropertyDomainEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectPropertyDomainEntailment.rulename] = OWLFactObjectPropertyDomainEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectPropertyRangeEntailment:
-                        inferenceRegistry[OWLFactObjectPropertyRangeEntailment.rulename] = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectPropertyRangeEntailment.rulename] = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactObjectSomeValuesFromEntailment:
-                        inferenceRegistry[OWLFactObjectSomeValuesFromEntailment.rulename] = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactObjectSomeValuesFromEntailment.rulename] = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactReflexiveObjectPropertyEntailment:
-                        inferenceRegistry[OWLFactReflexiveObjectPropertyEntailment.rulename] = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactReflexiveObjectPropertyEntailment.rulename] = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactSameIndividualEntailment:
-                        inferenceRegistry[OWLFactSameIndividualEntailment.rulename] = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactSameIndividualEntailment.rulename] = OWLFactSameIndividualEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactSubDataPropertyOfEntailment:
-                        inferenceRegistry[OWLFactSubDataPropertyOfEntailment.rulename] = OWLFactSubDataPropertyOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactSubDataPropertyOfEntailment.rulename] = OWLFactSubDataPropertyOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactSubObjectPropertyOfEntailment:
-                        inferenceRegistry[OWLFactSubObjectPropertyOfEntailment.rulename] = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactSubObjectPropertyOfEntailment.rulename] = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactSymmetricObjectPropertyEntailment:
-                        inferenceRegistry[OWLFactSymmetricObjectPropertyEntailment.rulename] = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactSymmetricObjectPropertyEntailment.rulename] = OWLFactSymmetricObjectPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                     case OWLEnums.OWLReasonerRules.FactTransitiveObjectPropertyEntailment:
-                        inferenceRegistry[OWLFactTransitiveObjectPropertyEntailment.rulename] = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+                        inferenceRegistry[OWLFactTransitiveObjectPropertyEntailment.rulename] = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
                 }
 
@@ -508,8 +511,11 @@ namespace OWLSharp.Reasoner
         /// over the enriched ontology state. Shared by both phases since the merge logic itself does not depend on
         /// which tier produced the inferences -- only the axiom's own base type matters.
         /// </summary>
-        private static void MergeInferences(OWLOntology ontology, List<OWLInference> inferences)
+        private static void MergeInferences(OWLOntology ontology, OWLKnowledgeContext knowledgeContext, List<OWLInference> inferences)
         {
+            // The knowledge context keeps its T-Box views unless a T-Box axiom comes in, which only the Schema phase derives
+            bool tboxChanged = inferences.Any(inf => !(inf.Axiom is OWLAssertionAxiom));
+
             foreach (IGrouping<Type,OWLInference> inferenceGroupType in inferences.GroupBy(inf => inf.Axiom.GetType()))
             {
                 switch (inferenceGroupType.Key.BaseType?.Name)
@@ -536,6 +542,9 @@ namespace OWLSharp.Reasoner
                         break;
                 }
             }
+
+            // The merged axioms change what the rules of the next round would learn: the context forgets what they make stale
+            knowledgeContext.Refresh(tboxChanged);
         }
         #endregion
     }

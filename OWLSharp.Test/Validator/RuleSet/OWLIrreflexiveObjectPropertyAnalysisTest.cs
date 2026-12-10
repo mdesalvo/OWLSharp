@@ -36,7 +36,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                 new OWLReflexiveObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/friendOf")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -74,7 +74,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -112,7 +112,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -150,7 +150,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -188,7 +188,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -209,7 +209,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                 new OWLTransitiveObjectProperty(new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -231,7 +231,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:SUBOP")), new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -254,7 +254,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -276,7 +276,7 @@ public class OWLIrreflexiveObjectPropertyAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:OP")), new OWLObjectProperty(new RDFResource("ex:SUPEROP")))
             ]
         };
-        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLIrreflexiveObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);

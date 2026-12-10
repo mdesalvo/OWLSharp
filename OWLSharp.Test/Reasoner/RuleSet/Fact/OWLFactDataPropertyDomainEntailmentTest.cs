@@ -47,7 +47,7 @@ public class OWLFactDataPropertyDomainEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactDataPropertyDomainEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactDataPropertyDomainEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

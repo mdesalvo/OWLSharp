@@ -71,7 +71,7 @@ public class OWLFactTransitiveObjectPropertyEntailmentTest
                 new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Helen")),
                 new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark"))));
         }
-        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -112,7 +112,7 @@ public class OWLFactTransitiveObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Jenny")))
             ]
         };
-        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -165,7 +165,7 @@ public class OWLFactTransitiveObjectPropertyEntailmentTest
                 new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")),
                 new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Helen"))));
         }
-        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -218,7 +218,7 @@ public class OWLFactTransitiveObjectPropertyEntailmentTest
                 new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")),
                 new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Helen"))));
         }
-        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -248,7 +248,7 @@ public class OWLFactTransitiveObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Helen")))
             ]
         };
-        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactTransitiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

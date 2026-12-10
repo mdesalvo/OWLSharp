@@ -56,7 +56,7 @@ public class OWLFactObjectSomeValuesFromEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:t")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -97,7 +97,7 @@ public class OWLFactObjectSomeValuesFromEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:x")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -135,7 +135,7 @@ public class OWLFactObjectSomeValuesFromEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:t")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLClassAssertion clsAsn
@@ -173,7 +173,7 @@ public class OWLFactObjectSomeValuesFromEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:t")))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -200,7 +200,7 @@ public class OWLFactObjectSomeValuesFromEntailmentTest
                         new OWLClass(RDFVocabulary.OWL.THING)))
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLClassAssertion clsAsn && clsAsn.ClassExpression is OWLObjectSomeValuesFrom));

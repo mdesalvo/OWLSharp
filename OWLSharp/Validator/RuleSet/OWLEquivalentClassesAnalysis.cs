@@ -27,7 +27,7 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.EquivalentClassesAnalysis);
         internal const string rulesugg = "Classes should not be asserted as EquivalentClasses if they are also stated DisjointClasses: this forces them to be equivalent to owl:Nothing!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -39,7 +39,7 @@ namespace OWLSharp.Validator
             foreach (OWLEquivalentClasses equivClasses in ontology.GetClassAxiomsOfType<OWLEquivalentClasses>())
                 if (equivClasses.ClassExpressions.Any(outerClass =>
                       equivClasses.ClassExpressions.Any(innerClass => !outerClass.GetIRI().Equals(innerClass.GetIRI())
-                                                                          && ontology.CheckAreDisjointClasses(outerClass, innerClass))))
+                                                                          && knowledgeContext.GetDisjointClassesView(outerClass).Any(disjClass => disjClass.GetIRI().Equals(innerClass.GetIRI())))))
                 {
                     issues.Add(new OWLIssue(
                         OWLEnums.OWLIssueSeverity.Warning,

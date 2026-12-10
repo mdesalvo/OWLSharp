@@ -32,7 +32,7 @@ namespace OWLSharp.Validator
         internal const string rulesugg = "There should not be disjoint data properties linking the same individual to the same literal within DataPropertyAssertion axioms!";
         internal const string rulesugg2 = "Data properties should not belong at the same time to DisjointDataProperties and SubDataPropertyOf/EquivalentDataProperties axioms: this forces them to be equivalent to owl:bottomDataProperty!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -40,7 +40,6 @@ namespace OWLSharp.Validator
             if (disjDtPropsAxms.Count > 0)
             {
                 //Temporary working variables
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
                 List<OWLDataPropertyAssertion> disjDtPropAsns = new List<OWLDataPropertyAssertion>();
 
                 //DisjointDataProperties(DP1,DP2) ^ DataPropertyAssertion(DP1,IDV,LIT) ^ DataPropertyAssertion(DP2,IDV,LIT) -> ERROR
@@ -51,7 +50,7 @@ namespace OWLSharp.Validator
                     //losing track of which specific property each assertion came from -- irrelevant for this check, since any
                     //two members relating the same (individual,literal) pair violate disjointness regardless of which pair it is
                     foreach (OWLDataProperty disjDtProp in disjDtProps.DataProperties)
-                        disjDtPropAsns.AddRange(OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, disjDtProp));
+                        disjDtPropAsns.AddRange(knowledgeContext.GetDataAssertions(disjDtProp));
 
                     //Grouping by (individual,literal) and looking for groups with more than one assertion is what generalizes
                     //the pairwise prp-adp check to the n-ary AllDisjointProperties case without an explicit nested property loop

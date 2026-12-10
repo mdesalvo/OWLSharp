@@ -45,7 +45,7 @@ public class OWLSchemaPropertyRangeEntailmentTest
                 new OWLObjectPropertyRange(new OWLObjectProperty(new RDFResource("ex:hasPet")), new OWLClass(new RDFResource("ex:Dog")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -72,7 +72,7 @@ public class OWLSchemaPropertyRangeEntailmentTest
                 new OWLObjectPropertyRange(new OWLObjectProperty(new RDFResource("ex:hasPet")), new OWLClass(new RDFResource("ex:Dog")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -96,7 +96,7 @@ public class OWLSchemaPropertyRangeEntailmentTest
                 new OWLDataPropertyRange(new OWLDataProperty(new RDFResource("ex:hasAge")), new OWLDatatype(RDFVocabulary.XSD.NON_NEGATIVE_INTEGER))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -118,7 +118,7 @@ public class OWLSchemaPropertyRangeEntailmentTest
                 new OWLSubClassOf(new OWLClass(new RDFResource("ex:Dog")), new OWLClass(new RDFResource("ex:Mammal")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);

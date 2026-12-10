@@ -52,7 +52,7 @@ public class OWLClassAssertionAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLClassAssertionAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLClassAssertionAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

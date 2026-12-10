@@ -32,7 +32,7 @@ namespace OWLSharp.Validator
         internal const string rulesugg2 = "Object properties should not belong at the same time to DisjointObjectProperties and SubObjectPropertyOf/EquivalentObjectProperties axioms: this forces them to be equivalent to owl:bottomObjectProperty!";
         internal const string rulesugg3 = "There should not be non-simple object properties (transitive ones or ones having transitive or chain-defined sub properties) within DisjointObjectProperties axioms!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -40,7 +40,7 @@ namespace OWLSharp.Validator
             if (disjObjPropsAxms.Count > 0)
             {
                 //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
+                List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
                 List<OWLObjectPropertyAssertion> disjObPropAsns = new List<OWLObjectPropertyAssertion>();
 
                 //DisjointObjectProperties(OP1,OP2) ^ ObjectPropertyAssertion(OP1,IDV1,IDV2) ^ ObjectPropertyAssertion(OP2,IDV1,IDV2) -> ERROR
@@ -51,7 +51,7 @@ namespace OWLSharp.Validator
                     //opAsns was already calibrated above (inverse-property assertions normalized), so SelectObjectAssertionsByOPEX
                     //here only needs to match by expression, not worry about swapped source/target for inverse members
                     foreach (OWLObjectPropertyExpression disjObPropExpr in disjObProps.ObjectPropertyExpressions)
-                        disjObPropAsns.AddRange(OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, disjObPropExpr));
+                        disjObPropAsns.AddRange(knowledgeContext.GetObjectAssertions(disjObPropExpr));
 
                     //Grouping by (source,target) and looking for groups with more than one assertion is what generalizes
                     //the pairwise prp-adp check to the n-ary AllDisjointProperties case without an explicit nested property loop

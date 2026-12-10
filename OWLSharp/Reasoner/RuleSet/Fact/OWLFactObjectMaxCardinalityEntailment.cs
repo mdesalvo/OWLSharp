@@ -22,18 +22,15 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactObjectMaxCardinalityEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             //Temporary working variables
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
+            List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
 
-            //Constraining and qualifying classes are usually shared by several restrictions: their queries share what they learn,
-            //the ontology not changing while the rule runs
-            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
 
             #region cls-maxc2, cls-maxqc3, cls-maxqc4
             //SubClassOf(D,ObjectMaxCardinality(1,P[,C])) ^ ClassAssertion(D,I): the restriction caps the fillers of every individual of D
@@ -44,10 +41,10 @@ namespace OWLSharp.Reasoner
                     continue;
 
                 //Find all individuals of the constraining class D
-                List<OWLIndividualExpression> domainIndividuals = ontology.GetIndividualsOf(scofAxm.SubClassExpression, clsAsns, false, individualsOfCache);
+                List<OWLIndividualExpression> domainIndividuals = ontology.GetIndividualsOf(scofAxm.SubClassExpression, false, knowledgeContext);
 
                 //Merge the fillers that the restriction caps at one for each of them;
-                inferences.AddRange(EntailSameFillers(ontology, scofAxm.SuperClassExpression, domainIndividuals, opAsns, clsAsns, individualsOfCache));
+                inferences.AddRange(EntailSameFillers(ontology, scofAxm.SuperClassExpression, domainIndividuals, opAsns, knowledgeContext));
             }
 
             //ClassAssertion(ObjectMaxCardinality(1,P[,C]),I): the restriction caps the fillers of I
@@ -61,7 +58,7 @@ namespace OWLSharp.Reasoner
                 List<OWLIndividualExpression> domainIndividuals = new List<OWLIndividualExpression> { clsAsn.IndividualExpression };
 
                 //Merge the fillers that the restriction caps at one for it
-                inferences.AddRange(EntailSameFillers(ontology, clsAsn.ClassExpression, domainIndividuals, opAsns, clsAsns, individualsOfCache));
+                inferences.AddRange(EntailSameFillers(ontology, clsAsn.ClassExpression, domainIndividuals, opAsns, knowledgeContext));
             }
             #endregion
 
@@ -72,7 +69,7 @@ namespace OWLSharp.Reasoner
         /// Entails SameIndividual among the fillers that the given restriction caps at one, for each of the given individuals
         /// </summary>
         private static List<OWLInference> EntailSameFillers(OWLOntology ontology, OWLClassExpression restriction, List<OWLIndividualExpression> domainIndividuals,
-            List<OWLObjectPropertyAssertion> opAsns, List<OWLClassAssertion> clsAsns, OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache)
+            List<OWLObjectPropertyAssertion> opAsns, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
@@ -100,7 +97,7 @@ namespace OWLSharp.Reasoner
             bool isInverse = maxCardProperty is OWLObjectInverseOf;
 
             //Only the assertions of P can count as fillers of the restriction
-            List<OWLObjectPropertyAssertion> propAsns = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, maxCardProperty);
+            List<OWLObjectPropertyAssertion> propAsns = knowledgeContext.GetObjectAssertions(maxCardProperty);
             if (propAsns.Count == 0)
                 return inferences;
 
@@ -111,7 +108,7 @@ namespace OWLSharp.Reasoner
             //Under a qualified restriction only the members of C are capped (cls-maxqc3): fillers outside C are free to differ.
             //They are looked up by IRI for every filler of every individual, so they are indexed once for the restriction
             HashSet<string> qualifyingMembers = isQualified
-                ? new HashSet<string>(ontology.GetIndividualsOf(maxCardQualifier, clsAsns, false, individualsOfCache).Select(idv => idv.GetIRI().ToString()))
+                ? new HashSet<string>(ontology.GetIndividualsOf(maxCardQualifier, false, knowledgeContext).Select(idv => idv.GetIRI().ToString()))
                 : null;
 
             //The cap holds per individual: fillers of different individuals are never merged with each other

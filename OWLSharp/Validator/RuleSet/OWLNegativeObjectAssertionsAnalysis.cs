@@ -26,7 +26,7 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.NegativeObjectAssertionsAnalysis);
         internal const string rulesugg = "There should not be object assertions conflicting with negative object assertions!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -35,15 +35,12 @@ namespace OWLSharp.Validator
             List<OWLNegativeObjectPropertyAssertion> nopAxms = OWLAssertionAxiomHelper.CalibrateNegativeObjectAssertions(ontology);
             if (nopAxms.Count > 0)
             {
-                //Temporary working variables
-                List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-
                 //NegativeObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) -> ERROR
                 foreach (OWLNegativeObjectPropertyAssertion nopAsn in nopAxms)
                 {
                     RDFResource ndpAsnSourceIndividualIRI = nopAsn.SourceIndividualExpression.GetIRI();
                     RDFResource ndpAsnTargetIndividualIRI = nopAsn.TargetIndividualExpression.GetIRI();
-                    OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, nopAsn.ObjectPropertyExpression)
+                    knowledgeContext.GetObjectAssertions(nopAsn.ObjectPropertyExpression)
                         .Where(opAsn => opAsn.SourceIndividualExpression.GetIRI().Equals(ndpAsnSourceIndividualIRI)
                                          && opAsn.TargetIndividualExpression.GetIRI().Equals(ndpAsnTargetIndividualIRI))
                         .ToList()

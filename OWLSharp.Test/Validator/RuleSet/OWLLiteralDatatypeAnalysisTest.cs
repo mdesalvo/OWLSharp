@@ -46,7 +46,7 @@ public class OWLLiteralDatatypeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -73,7 +73,7 @@ public class OWLLiteralDatatypeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -103,7 +103,7 @@ public class OWLLiteralDatatypeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(0, issues);
@@ -129,7 +129,7 @@ public class OWLLiteralDatatypeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLLiteralDatatypeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(0, issues);

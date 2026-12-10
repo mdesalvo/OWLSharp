@@ -63,7 +63,7 @@ public class OWLDataPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -119,7 +119,7 @@ public class OWLDataPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -170,7 +170,7 @@ public class OWLDataPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -225,7 +225,7 @@ public class OWLDataPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -278,7 +278,7 @@ public class OWLDataPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -338,7 +338,7 @@ public class OWLDataPropertyRangeAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Helen")))
             ]
         };
-        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

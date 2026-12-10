@@ -45,7 +45,7 @@ public class OWLSchemaObjectUnionOfEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -81,7 +81,7 @@ public class OWLSchemaObjectUnionOfEntailmentTest
                         ])))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count); //the union here is nested inside an ObjectSomeValuesFrom, not directly a SubClassOf super/sub expression
@@ -100,7 +100,7 @@ public class OWLSchemaObjectUnionOfEntailmentTest
                 new OWLSubClassOf(new OWLClass(new RDFResource("ex:Dog")), new OWLClass(new RDFResource("ex:Mammal")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaObjectUnionOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.AreEqual(0, inferences.Count);

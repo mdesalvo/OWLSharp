@@ -42,7 +42,7 @@ public class OWLEquivalentDataPropertiesAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:age")))
             ]
         };
-        List<OWLIssue> issues = OWLEquivalentDataPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLEquivalentDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
@@ -68,7 +68,7 @@ public class OWLEquivalentDataPropertiesAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:age2")))
             ]
         };
-        List<OWLIssue> issues = OWLEquivalentDataPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLEquivalentDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

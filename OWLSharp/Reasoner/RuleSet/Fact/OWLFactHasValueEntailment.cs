@@ -22,15 +22,13 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactHasValueEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             //Temporary working variables
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-            List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
             List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
 
             //Every individual bound by an ObjectHasValue restriction, paired with the restriction binding it
@@ -101,9 +99,9 @@ namespace OWLSharp.Reasoner
             {
                 bool isInverse = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf;
                 RDFResource hasValueIRI = objHasValue.IndividualExpression.GetIRI();
-                foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, objHasValue.ObjectPropertyExpression))
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(objHasValue.ObjectPropertyExpression))
                 {
-                    //After CalibrateObjectAssertions: all assertions use direct properties; inverse(P)(A,B) was swapped to P(B,A)
+                    //The knowledge context gives every assertion on its direct property: inverse(P)(A,B) comes as P(B,A)
                     //For ObjectHasValue(P,v):          need P(subject,v)  -> target == v's IRI, infer ClassAssertion for source
                     //For ObjectHasValue(inverse(P),v): need P(v,subject)  -> source == v's IRI (post-swap), infer ClassAssertion for target
                     if (isInverse)
@@ -138,7 +136,7 @@ namespace OWLSharp.Reasoner
             foreach (OWLDataHasValue dataHasValue in OWLExpressionHelper.RemoveDuplicates(referencedDataHasValues))
             {
                 RDFLiteral hasValueLiteral = dataHasValue.Literal.GetLiteral();
-                foreach (OWLDataPropertyAssertion dpAsn in OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, dataHasValue.DataProperty))
+                foreach (OWLDataPropertyAssertion dpAsn in knowledgeContext.GetDataAssertions(dataHasValue.DataProperty))
                 {
                     if (dpAsn.Literal.GetLiteral().Equals(hasValueLiteral))
                     {

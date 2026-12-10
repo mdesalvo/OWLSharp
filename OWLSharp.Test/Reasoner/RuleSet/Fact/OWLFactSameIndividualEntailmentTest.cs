@@ -43,7 +43,7 @@ public class OWLFactSameIndividualEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -71,7 +71,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/John")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -104,7 +104,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -137,7 +137,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -169,7 +169,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLLiteral(new RDFTypedLiteral("32", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -199,7 +199,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -233,7 +233,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Marco")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -266,7 +266,7 @@ public class OWLFactSameIndividualEntailmentTest
                     new OWLLiteral(new RDFTypedLiteral("32", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -300,7 +300,7 @@ public class OWLFactSameIndividualEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -336,7 +336,7 @@ public class OWLFactSameIndividualEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

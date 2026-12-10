@@ -54,7 +54,7 @@ public class OWLFactSubDataPropertyOfEntailmentTest
                     new OWLLiteral(new RDFTypedLiteral("26", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        List<OWLInference> inferences = OWLFactSubDataPropertyOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSubDataPropertyOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

@@ -25,22 +25,19 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.FunctionalDataPropertyAnalysis);
         internal const string rulesugg = "There should not be functional data properties linking the same individual to more than one literal within DataPropertyAssertion axioms!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             List<OWLFunctionalDataProperty> fdpAxms = ontology.GetDataPropertyAxiomsOfType<OWLFunctionalDataProperty>();
             if (fdpAxms.Count > 0)
             {
-                //Temporary working variables
-                List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-
                 //FunctionalDataProperty(FDP) ^ DataPropertyAssertion(FDP,IDV,LIT1) ^ DataPropertyAssertion(FDP,IDV,LIT2) -> ERROR
                 //Group this property's assertions by individual, then RemoveDuplicates the per-individual literal set: literals can't be
                 //merged via sameAs (unlike individuals), so >1 DISTINCT literal for one individual is a direct, unrecoverable violation
                 //(repeating the identical literal twice, e.g. from redundant axioms, must not be flagged -- hence the dedup before the count check)
                 foreach (OWLFunctionalDataProperty fdp in fdpAxms)
-                    OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(dpAsns, fdp.DataProperty)
+                    knowledgeContext.GetDataAssertions(fdp.DataProperty)
                         .GroupBy(dpax => dpax.IndividualExpression.GetIRI().ToString())
                         .ToDictionary(grp => grp.Key, grp => grp.Select(g => g.Literal))
                         .Where(dict => OWLExpressionHelper.RemoveDuplicates(dict.Value.ToList()).Count > 1)

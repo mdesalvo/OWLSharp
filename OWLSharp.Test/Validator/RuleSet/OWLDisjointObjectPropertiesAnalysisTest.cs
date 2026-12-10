@@ -64,7 +64,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Lenny")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -105,7 +105,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:John")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -155,7 +155,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Lenny")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -182,7 +182,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(RDFVocabulary.FOAF.NAME))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -209,7 +209,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(RDFVocabulary.FOAF.NAME))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -236,7 +236,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(RDFVocabulary.FOAF.NAME))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -257,7 +257,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLTransitiveObjectProperty(new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -279,7 +279,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:SUBOP")), new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -302,7 +302,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -324,7 +324,7 @@ public class OWLDisjointObjectPropertiesAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:OP")), new OWLObjectProperty(new RDFResource("ex:SUPEROP")))
             ]
         };
-        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDisjointObjectPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);

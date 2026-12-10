@@ -45,7 +45,7 @@ public class OWLDifferentIndividualsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark"))])
             ]
         };
-        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -75,7 +75,7 @@ public class OWLDifferentIndividualsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark"))])
             ]
         };
-        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -113,7 +113,7 @@ public class OWLDifferentIndividualsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Marco"))])
             ]
         };
-        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -140,7 +140,7 @@ public class OWLDifferentIndividualsAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv"))])
             ]
         };
-        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

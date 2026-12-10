@@ -49,7 +49,7 @@ public class OWLFactReflexiveObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -88,7 +88,7 @@ public class OWLFactReflexiveObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -123,7 +123,7 @@ public class OWLFactReflexiveObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -163,7 +163,7 @@ public class OWLFactReflexiveObjectPropertyEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -191,7 +191,7 @@ public class OWLFactReflexiveObjectPropertyEntailmentTest
                 new OWLReflexiveObjectProperty(new OWLObjectProperty(new RDFResource("http://example.org/knows")))
             ]
         };
-        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactReflexiveObjectPropertyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences[0].Axiom.IsInference);

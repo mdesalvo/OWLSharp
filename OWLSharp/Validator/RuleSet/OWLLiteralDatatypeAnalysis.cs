@@ -25,7 +25,7 @@ namespace OWLSharp.Validator
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.LiteralDatatypeAnalysis);
         internal const string rulesugg = "There should not be typed literals whose lexical form is not well-formed against the value space of their declared datatype!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -54,7 +54,7 @@ namespace OWLSharp.Validator
             }
 
             //DataPropertyAssertion(DP,I,LIT) ^ dt-not-type(LIT) -> ERROR
-            foreach (OWLDataPropertyAssertion dpAsn in ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>())
+            foreach (OWLDataPropertyAssertion dpAsn in knowledgeContext.DataPropertyAssertions)
                 if (!IsWellFormed(dpAsn.Literal))
                     issues.Add(new OWLIssue(
                         OWLEnums.OWLIssueSeverity.Error,

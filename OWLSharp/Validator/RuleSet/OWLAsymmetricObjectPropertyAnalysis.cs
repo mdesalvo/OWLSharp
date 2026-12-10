@@ -29,12 +29,11 @@ namespace OWLSharp.Validator
         internal const string rulesugg3 = "There should not be object properties at the same time asymmetric and reflexive!";
         internal const string rulesugg4 = "There should not be asymmetric object properties that are non-simple: transitive ones or ones having transitive or chain-defined sub properties!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             //Temporary working variables
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
             List<OWLAsymmetricObjectProperty> asymObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLAsymmetricObjectProperty>();
             List<OWLSymmetricObjectProperty> symObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLSymmetricObjectProperty>();
             List<OWLReflexiveObjectProperty> refObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLReflexiveObjectProperty>();
@@ -96,7 +95,7 @@ namespace OWLSharp.Validator
                 OWLObjectProperty asymObjPropInvOfValue = (asymObjProp.ObjectPropertyExpression as OWLObjectInverseOf)?.ObjectProperty;
 
                 #region Recalibration
-                List<OWLObjectPropertyAssertion> asymObjPropAsns = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, asymObjProp.ObjectPropertyExpression);
+                List<OWLObjectPropertyAssertion> asymObjPropAsns = knowledgeContext.GetObjectAssertions(asymObjProp.ObjectPropertyExpression);
                 foreach (OWLObjectPropertyAssertion asymObjPropAsn in asymObjPropAsns)
                 {
                     //In case the asymmetric object property works under inverse logic, we must swap source/target of the object assertion

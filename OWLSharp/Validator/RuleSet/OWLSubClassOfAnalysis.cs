@@ -35,24 +35,21 @@ namespace OWLSharp.Validator
         //Exhaustive search of pairwise different fillers explores subsets of N+1 elements: beyond this bound it would grow too much
         private const int maxCardinalityExactSearchLimit = 3;
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             //Temporary working variables
             List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-            List<OWLDataPropertyAssertion> dpAsns = ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>();
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-            //The individuals of subclasses and qualifiers recur across axioms and individuals: their queries share what they learn,
-            //the ontology not changing while the rule runs
-            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
+            List<OWLDataPropertyAssertion> dpAsns = knowledgeContext.DataPropertyAssertions;
+            List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
 
             foreach (OWLSubClassOf subClassOf in ontology.GetClassAxiomsOfType<OWLSubClassOf>())
             {
                 //SubClassOf(CLS1,CLS2) ^ DisjointClasses(CLS1,CLS2) -> WARNING
                 //(owl:Nothing is subclass of and disjoint with every class, so for it the overlap is normal)
                 if (!(subClassOf.SubClassExpression is OWLClass subClassAsNamedClass && subClassAsNamedClass.GetIRI().Equals(RDFVocabulary.OWL.NOTHING))
-                     && ontology.CheckAreDisjointClasses(subClassOf.SubClassExpression, subClassOf.SuperClassExpression))
+                     && knowledgeContext.GetDisjointClassesView(subClassOf.SubClassExpression).Any(disjClass => disjClass.GetIRI().Equals(subClassOf.SuperClassExpression.GetIRI())))
                 {
                     issues.Add(new OWLIssue(
                         OWLEnums.OWLIssueSeverity.Warning,
@@ -99,9 +96,9 @@ namespace OWLSharp.Validator
                      || subClassOf.SuperClassExpression is OWLDataMaxCardinality)
                 {
                     //Check the restriction on every individual of the subclass, which can recur as subclass across several SubClassOf axioms
-                    foreach (OWLIndividualExpression individual in ontology.GetIndividualsOf(subClassOf.SubClassExpression, clsAsns, false, individualsOfCache))
+                    foreach (OWLIndividualExpression individual in ontology.GetIndividualsOf(subClassOf.SubClassExpression, false, knowledgeContext))
                     {
-                        OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, subClassOf, subClassOf.SuperClassExpression, individual, dpAsns, opAsns, clsAsns, individualsOfCache);
+                        OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, subClassOf, subClassOf.SuperClassExpression, individual, dpAsns, opAsns, knowledgeContext);
                         if (cardinalityIssue != null)
                             issues.Add(cardinalityIssue);
                     }
@@ -112,7 +109,7 @@ namespace OWLSharp.Validator
             foreach (OWLClassAssertion clsAsn in clsAsns)
             {
                 //The restriction asserted on the individual is checked on that individual alone
-                OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, clsAsn, clsAsn.ClassExpression, clsAsn.IndividualExpression, dpAsns, opAsns, clsAsns, individualsOfCache);
+                OWLIssue cardinalityIssue = AnalyzeCardinality(ontology, clsAsn, clsAsn.ClassExpression, clsAsn.IndividualExpression, dpAsns, opAsns, knowledgeContext);
                 if (cardinalityIssue != null)
                     issues.Add(cardinalityIssue);
             }
@@ -124,8 +121,8 @@ namespace OWLSharp.Validator
         /// Builds the issue (if any) for an individual exceeding the upper bound of the given [Object|Data][Exact|Max]Cardinality restriction
         /// </summary>
         private static OWLIssue AnalyzeCardinality(OWLOntology ontology, OWLAxiom boundingAxiom, OWLClassExpression restriction, OWLIndividualExpression individual,
-            List<OWLDataPropertyAssertion> dpAsns, List<OWLObjectPropertyAssertion> opAsns, List<OWLClassAssertion> clsAsns,
-            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache)
+            List<OWLDataPropertyAssertion> dpAsns, List<OWLObjectPropertyAssertion> opAsns,
+            OWLKnowledgeContext knowledgeContext)
         {
             //The issues name the violated axiom by its kind
             string boundingAxiomKind = boundingAxiom is OWLSubClassOf ? "SubClassOf" : "ClassAssertion";
@@ -140,13 +137,13 @@ namespace OWLSharp.Validator
                 case OWLObjectExactCardinality objExactCardinality:
                 {
                     return AnalyzeObjectCardinality(ontology, boundingAxiom, boundingAxiomKind, objExactCardinality.ObjectPropertyExpression,
-                        objExactCardinality.ClassExpression, objExactCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsOfCache);
+                        objExactCardinality.ClassExpression, objExactCardinality.Cardinality, individualIRI, opAsns, knowledgeContext);
                 }
                 //Maximum cardinality bounds the (qualified) fillers of the property for the individual
                 case OWLObjectMaxCardinality objMaxCardinality:
                 {
                     return AnalyzeObjectCardinality(ontology, boundingAxiom, boundingAxiomKind, objMaxCardinality.ObjectPropertyExpression,
-                        objMaxCardinality.ClassExpression, objMaxCardinality.Cardinality, individualIRI, opAsns, clsAsns, individualsOfCache);
+                        objMaxCardinality.ClassExpression, objMaxCardinality.Cardinality, individualIRI, opAsns, knowledgeContext);
                 }
                 //Exact cardinality bounds the values from above just like a maximum does: its lower bound is out of scope here
                 case OWLDataExactCardinality dtExactCardinality:
@@ -227,7 +224,7 @@ namespace OWLSharp.Validator
         /// </summary>
         private static OWLIssue AnalyzeObjectCardinality(OWLOntology ontology, OWLAxiom boundingAxiom, string boundingAxiomKind, OWLObjectPropertyExpression objectPropertyExpression,
             OWLClassExpression qualifierExpression, string cardinality, RDFResource individualIRI, List<OWLObjectPropertyAssertion> opAsns,
-            List<OWLClassAssertion> clsAsns, OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache)
+            OWLKnowledgeContext knowledgeContext)
         {
             //An owl:Thing qualifier excludes no filler, so it is handled as the unqualified restriction
             bool isQualified = qualifierExpression != null
@@ -236,7 +233,7 @@ namespace OWLSharp.Validator
             //Under a qualified restriction only the fillers belonging to the qualifying class are bounded
             //They are looked up for every filler, so they are kept as a set
             HashSet<long> qualifierMemberIDs = isQualified
-                ? new HashSet<long>(ontology.GetIndividualsOf(qualifierExpression, clsAsns, false, individualsOfCache).Select(qualifierMember => qualifierMember.GetIRI().PatternMemberID))
+                ? new HashSet<long>(ontology.GetIndividualsOf(qualifierExpression, false, knowledgeContext).Select(qualifierMember => qualifierMember.GetIRI().PatternMemberID))
                 : null;
 
             //ObjectInverseOf(OP) bounds the individuals pointing to the constrained one, not those it points to
@@ -245,7 +242,7 @@ namespace OWLSharp.Validator
             //Fillers asserted for the same individual are grouped in equality classes: the same filler asserted twice
             //or fillers related by SameIndividual denote one individual only, so they must count once
             Dictionary<string, List<OWLIndividualExpression>> equalityClasses = new Dictionary<string, List<OWLIndividualExpression>>();
-            foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, objectPropertyExpression))
+            foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(objectPropertyExpression))
             {
                 //Under ObjectInverseOf(OP) the constrained individual is the target of the assertion and its filler the source
                 OWLIndividualExpression constrainedIndividual = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;
@@ -261,7 +258,7 @@ namespace OWLSharp.Validator
                     continue;
 
                 //The smallest IRI of the equality class of the filler (itself and its same individuals) names it: it is the same for every member of the class
-                string equalityClassKey = individualsOfCache.GetEqualityClass(ontology, fillerIndividual)
+                string equalityClassKey = knowledgeContext.GetEqualityClass(fillerIndividual)
                                                             .Select(sameIndividual => sameIndividual.GetIRI().ToString())
                                                             .OrderBy(iri => iri, StringComparer.Ordinal)
                                                             .First();

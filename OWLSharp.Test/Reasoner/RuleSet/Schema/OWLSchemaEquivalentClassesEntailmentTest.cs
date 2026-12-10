@@ -43,7 +43,7 @@ public class OWLSchemaEquivalentClassesEntailmentTest
                     new OWLClass(new RDFResource("http://xmlns.com/foaf/0.1/EarthMan"))])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -80,7 +80,7 @@ public class OWLSchemaEquivalentClassesEntailmentTest
                 new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Car")), new OWLClass(new RDFResource("http://example.org/Vehicle")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         //Every ordered pair of the cycle is equivalent, Vehicle with none of them
         Assert.HasCount(6, inferences);
@@ -113,7 +113,7 @@ public class OWLSchemaEquivalentClassesEntailmentTest
                 new OWLSubClassOf(new OWLClass(new RDFResource("http://example.org/Car")), new OWLClass(new RDFResource("http://example.org/Car")))
             ]
         };
-        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaEquivalentClassesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         //Neither the one-way inclusion nor the reflexive one makes an equivalence
         Assert.IsEmpty(inferences);

@@ -48,7 +48,7 @@ public class OWLFactHasSelfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -80,7 +80,7 @@ public class OWLFactHasSelfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -108,7 +108,7 @@ public class OWLFactHasSelfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -134,7 +134,7 @@ public class OWLFactHasSelfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -179,7 +179,7 @@ public class OWLFactHasSelfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:Narcissus")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -218,7 +218,7 @@ public class OWLFactHasSelfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:x")))
             ]
         };
-        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

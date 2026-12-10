@@ -39,7 +39,7 @@ public class OWLTermsDeprecationAnalysisTest
                 new OWLDeclaration(new OWLClass(new RDFResource("http://xmlns.com/foaf/0.1/Organization")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -65,7 +65,7 @@ public class OWLTermsDeprecationAnalysisTest
                 new OWLDeclaration(new OWLDatatype(RDFVocabulary.XSD.DATETIME))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -91,7 +91,7 @@ public class OWLTermsDeprecationAnalysisTest
                 new OWLDeclaration(new OWLDataProperty(new RDFResource("http://xmlns.com/foaf/0.1/name")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -117,7 +117,7 @@ public class OWLTermsDeprecationAnalysisTest
                 new OWLDeclaration(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/depicts")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -143,7 +143,7 @@ public class OWLTermsDeprecationAnalysisTest
                 new OWLDeclaration(new OWLAnnotationProperty(new RDFResource("http://xmlns.com/foaf/0.1/lastCommit")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -169,7 +169,7 @@ public class OWLTermsDeprecationAnalysisTest
                 new OWLDeclaration(new OWLClass(new RDFResource("http://xmlns.com/foaf/0.1/Person")))
             ]
         };
-        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLTermsDeprecationAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);

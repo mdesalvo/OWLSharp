@@ -48,7 +48,7 @@ public class OWLFactObjectPropertyRangeEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -81,7 +81,7 @@ public class OWLFactObjectPropertyRangeEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -114,7 +114,7 @@ public class OWLFactObjectPropertyRangeEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -147,7 +147,7 @@ public class OWLFactObjectPropertyRangeEntailmentTest
                 )
             ]
         };
-        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactObjectPropertyRangeEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

@@ -22,16 +22,11 @@ namespace OWLSharp.Reasoner
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.FactObjectSomeValuesFromEntailment);
 
-        internal static List<OWLInference> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
             //Temporary working variables
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-            //The fillers of the restrictions recur across them and share subclasses with one another: their queries share what they learn,
-            //the ontology not changing while the rule runs
-            OWLAssertionAxiomHelper.IndividualsOfCache individualsOfCache = new OWLAssertionAxiomHelper.IndividualsOfCache();
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
             List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
 
@@ -46,17 +41,17 @@ namespace OWLSharp.Reasoner
             foreach (OWLObjectSomeValuesFrom svf in OWLExpressionHelper.RemoveDuplicates(referencedSVFs))
             {
                 //Find all individuals of the filler class C
-                List<OWLIndividualExpression> fillerIndividuals = ontology.GetIndividualsOf(svf.ClassExpression, clsAsns, false, individualsOfCache);
+                List<OWLIndividualExpression> fillerIndividuals = ontology.GetIndividualsOf(svf.ClassExpression, false, knowledgeContext);
                 if (fillerIndividuals.Count == 0)
                     continue;
 
                 bool isInverse = svf.ObjectPropertyExpression is OWLObjectInverseOf;
                 HashSet<long> fillerIRISet = new HashSet<long>(fillerIndividuals.Select(idv => idv.GetIRI().PatternMemberID));
 
-                //After CalibrateObjectAssertions: inverse(P)(A,B) swapped to P(B,A)
+                //The knowledge context gives inverse(P)(A,B) already turned into P(B,A)
                 //For ObjectSomeValuesFrom(P,C):          filler=target, subject=source
                 //For ObjectSomeValuesFrom(inverse(P),C): filler=source, subject=target (post-swap)
-                foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, svf.ObjectPropertyExpression))
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(svf.ObjectPropertyExpression))
                 {
                     OWLIndividualExpression subjectIdv = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;
                     OWLIndividualExpression fillerIdv  = isInverse ? opAsn.SourceIndividualExpression : opAsn.TargetIndividualExpression;
@@ -78,7 +73,7 @@ namespace OWLSharp.Reasoner
                                                                                     .Where(svf => svf.ClassExpression is OWLClass svfCls && svfCls.GetIRI().Equals(RDFVocabulary.OWL.THING)))
             {
                 bool isInverse = unqualifiedSvf.ObjectPropertyExpression is OWLObjectInverseOf;
-                foreach (OWLObjectPropertyAssertion opAsn in OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, unqualifiedSvf.ObjectPropertyExpression))
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(unqualifiedSvf.ObjectPropertyExpression))
                 {
                     OWLIndividualExpression subjectIdv = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;
 

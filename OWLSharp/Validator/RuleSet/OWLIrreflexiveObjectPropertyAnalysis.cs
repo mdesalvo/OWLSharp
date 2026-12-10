@@ -28,14 +28,14 @@ namespace OWLSharp.Validator
         internal const string rulesugg2 = "There should not be object assertions having the same source/target individual under an irreflexive object property!";
         internal const string rulesugg3 = "There should not be irreflexive object properties that are non-simple: transitive ones or ones having transitive or chain-defined sub properties!";
 
-        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology)
+        internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
             //Temporary working variables
             List<OWLIrreflexiveObjectProperty> irrefObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLIrreflexiveObjectProperty>();
             List<OWLReflexiveObjectProperty> refObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLReflexiveObjectProperty>();
-            List<OWLObjectPropertyAssertion> opAsns = OWLAssertionAxiomHelper.CalibrateObjectAssertions(ontology);
+            List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
 
             //IrreflexiveObjectProperty(OP) ^ ReflexiveObjectProperty(OP) -> ERROR
             foreach (OWLIrreflexiveObjectProperty irrefObjProp in irrefObjProps)
@@ -74,7 +74,7 @@ namespace OWLSharp.Validator
             //asserted regardless of whether the irreflexive property was declared directly or via its inverse
             foreach (OWLIrreflexiveObjectProperty irrefObjProp in irrefObjProps)
             {
-                List <OWLObjectPropertyAssertion> irrefObjPropAsns = OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(opAsns, irrefObjProp.ObjectPropertyExpression);
+                List <OWLObjectPropertyAssertion> irrefObjPropAsns = knowledgeContext.GetObjectAssertions(irrefObjProp.ObjectPropertyExpression);
                 if (irrefObjPropAsns.Any(asn => asn.SourceIndividualExpression.GetIRI().Equals(asn.TargetIndividualExpression.GetIRI())))
                 {
                     issues.Add(new OWLIssue(

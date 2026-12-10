@@ -55,7 +55,7 @@ public class OWLFactSubObjectPropertyOfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Olly")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -97,7 +97,7 @@ public class OWLFactSubObjectPropertyOfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Olly")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -134,7 +134,7 @@ public class OWLFactSubObjectPropertyOfEntailmentTest
                     new OWLNamedIndividual(new RDFResource("ex:b")))
             ]
         };
-        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLFactSubObjectPropertyOfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         //The pair keeps its direction: a is broader-transitively related to b
         Assert.HasCount(1, inferences);

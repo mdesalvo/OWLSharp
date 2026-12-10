@@ -51,7 +51,7 @@ public class OWLSchemaDisjointClassesEntailmentTest
                 ])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaDisjointClassesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaDisjointClassesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
@@ -93,7 +93,7 @@ public class OWLSchemaDisjointClassesEntailmentTest
                     ])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaDisjointClassesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaDisjointClassesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

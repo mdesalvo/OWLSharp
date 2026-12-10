@@ -61,7 +61,7 @@ public class OWLFunctionalDataPropertyAnalysisTest
                 new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:Stiv")))
             ]
         };
-        List<OWLIssue> issues = OWLFunctionalDataPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLFunctionalDataPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);

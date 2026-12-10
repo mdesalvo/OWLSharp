@@ -39,7 +39,7 @@ public class OWLSchemaDisjointDataPropertiesEntailmentTest
                     new OWLDataProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasName"))])
             ]
         };
-        List<OWLInference> inferences = OWLSchemaDisjointDataPropertiesEntailment.ExecuteRule(ontology);
+        List<OWLInference> inferences = OWLSchemaDisjointDataPropertiesEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));

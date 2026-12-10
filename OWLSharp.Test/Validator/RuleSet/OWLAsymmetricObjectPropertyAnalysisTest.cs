@@ -36,7 +36,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                 new OWLSymmetricObjectProperty(new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/kicks")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -75,7 +75,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -114,7 +114,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -152,7 +152,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -190,7 +190,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Mark")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -211,7 +211,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                 new OWLReflexiveObjectProperty(new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -232,7 +232,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                 new OWLTransitiveObjectProperty(new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -254,7 +254,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:SUBOP")), new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -277,7 +277,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                     new OWLObjectProperty(new RDFResource("ex:OP")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.HasCount(1, issues);
@@ -299,7 +299,7 @@ public class OWLAsymmetricObjectPropertyAnalysisTest
                 new OWLSubObjectPropertyOf(new OWLObjectProperty(new RDFResource("ex:OP")), new OWLObjectProperty(new RDFResource("ex:SUPEROP")))
             ]
         };
-        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology);
+        List<OWLIssue> issues = OWLAsymmetricObjectPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
 
         Assert.IsNotNull(issues);
         Assert.IsEmpty(issues);
