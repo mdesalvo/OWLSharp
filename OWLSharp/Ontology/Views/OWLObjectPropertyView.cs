@@ -55,144 +55,145 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Enlists the sub properties of this view's object property
         /// </summary>
-        public Task<List<OWLObjectPropertyExpression>> SubObjectPropertiesAsync()
-            => Task.Run(() => Ontology.GetSubObjectPropertiesOf(ObjectProperty));
+        public ValueTask<List<OWLObjectPropertyExpression>> SubObjectPropertiesAsync()
+            => new ValueTask<List<OWLObjectPropertyExpression>>(Ontology.GetSubObjectPropertiesOf(ObjectProperty));
 
         /// <summary>
         /// Enlists the super properties of this view's object property
         /// </summary>
-        public Task<List<OWLObjectPropertyExpression>> SuperObjectPropertiesAsync()
-            => Task.Run(() => Ontology.GetSuperObjectPropertiesOf(ObjectProperty));
+        public ValueTask<List<OWLObjectPropertyExpression>> SuperObjectPropertiesAsync()
+            => new ValueTask<List<OWLObjectPropertyExpression>>(Ontology.GetSuperObjectPropertiesOf(ObjectProperty));
 
         /// <summary>
         /// Enlists the equivalent properties of this view's object property
         /// </summary>
-        public Task<List<OWLObjectPropertyExpression>> EquivalentObjectPropertiesAsync()
-            => Task.Run(() => Ontology.GetEquivalentObjectProperties(ObjectProperty));
+        public ValueTask<List<OWLObjectPropertyExpression>> EquivalentObjectPropertiesAsync()
+            => new ValueTask<List<OWLObjectPropertyExpression>>(Ontology.GetEquivalentObjectProperties(ObjectProperty));
 
         /// <summary>
         /// Enlists the disjoint properties of this view's object property
         /// </summary>
-        public Task<List<OWLObjectPropertyExpression>> DisjointObjectPropertiesAsync()
-            => Task.Run(() => Ontology.GetDisjointObjectProperties(ObjectProperty));
+        public ValueTask<List<OWLObjectPropertyExpression>> DisjointObjectPropertiesAsync()
+            => new ValueTask<List<OWLObjectPropertyExpression>>(Ontology.GetDisjointObjectProperties(ObjectProperty));
 
         /// <summary>
         /// Enlists the inverse properties of this view's object property
         /// </summary>
-        public Task<List<OWLObjectPropertyExpression>> InverseObjectPropertiesAsync()
-            => Task.Run(() =>
-                {
-                    List<OWLInverseObjectProperties> inverseObjProps = Ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>();
-                    return inverseObjProps.Where(ax => ax.LeftObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
-                                          .Select(ax => ax.RightObjectPropertyExpression)
-                                          .Union(inverseObjProps.Where(ax => ax.RightObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
-                                                                .Select(ax => ax.LeftObjectPropertyExpression))
-                                          .ToList();
-                });
+        public ValueTask<List<OWLObjectPropertyExpression>> InverseObjectPropertiesAsync()
+        {
+            //The property may stand on either side of an InverseObjectProperties axiom: the other side is its inverse
+            List<OWLInverseObjectProperties> inverseObjProps = Ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>();
+            return new ValueTask<List<OWLObjectPropertyExpression>>(
+                inverseObjProps.Where(ax => ax.LeftObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
+                               .Select(ax => ax.RightObjectPropertyExpression)
+                               .Union(inverseObjProps.Where(ax => ax.RightObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
+                                                     .Select(ax => ax.LeftObjectPropertyExpression))
+                               .ToList());
+        }
 
         /// <summary>
         /// Enlists the domains of this view's object property
         /// </summary>
-        public Task<List<OWLClassExpression>> DomainsAsync()
-            => Task.Run(() => Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>()
-                                      .Where(ax => ax.ObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
-                                      .Select(ax => ax.ClassExpression)
-                                      .ToList());
+        public ValueTask<List<OWLClassExpression>> DomainsAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>()
+                                                               .Where(ax => ax.ObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
+                                                               .Select(ax => ax.ClassExpression)
+                                                               .ToList());
 
         /// <summary>
         /// Enlists the ranges of this view's object property
         /// </summary>
-        public Task<List<OWLClassExpression>> RangesAsync()
-            => Task.Run(() => Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>()
-                                      .Where(ax => ax.ObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
-                                      .Select(ax => ax.ClassExpression)
-                                      .ToList());
+        public ValueTask<List<OWLClassExpression>> RangesAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>()
+                                                               .Where(ax => ax.ObjectPropertyExpression.GetIRI().Equals(ObjectProperty.GetIRI()))
+                                                               .Select(ax => ax.ClassExpression)
+                                                               .ToList());
 
         /// <summary>
         /// Enlists the object assertions using this view's object property
         /// </summary>
-        public Task<List<OWLObjectPropertyAssertion>> ObjectAssertionsAsync()
-            => Task.Run(() => OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(
-                                Ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>(), ObjectProperty));
+        public ValueTask<List<OWLObjectPropertyAssertion>> ObjectAssertionsAsync()
+            => new ValueTask<List<OWLObjectPropertyAssertion>>(OWLAssertionAxiomHelper.SelectObjectAssertionsByOPEX(
+                                                                 Ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>(), ObjectProperty));
 
         /// <summary>
         /// Enlists the negative object assertions using this view's object property
         /// </summary>
-        public Task<List<OWLNegativeObjectPropertyAssertion>> NegativeObjectAssertionsAsync()
-            => Task.Run(() => OWLAssertionAxiomHelper.SelectNegativeObjectAssertionsByOPEX(
-                                Ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>(), ObjectProperty));
+        public ValueTask<List<OWLNegativeObjectPropertyAssertion>> NegativeObjectAssertionsAsync()
+            => new ValueTask<List<OWLNegativeObjectPropertyAssertion>>(OWLAssertionAxiomHelper.SelectNegativeObjectAssertionsByOPEX(
+                                                                         Ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>(), ObjectProperty));
 
         /// <summary>
         /// Enlists the object annotations of this view's object property
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, ObjectProperty.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral == null
-                                                      && !string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, ObjectProperty.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral == null
+                                                                                   && !string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Enlists the data annotations of this view's object property
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, ObjectProperty.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral != null
-                                                      && string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, ObjectProperty.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral != null
+                                                                                   && string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Answers if this view's object property is annotated as a deprecated property
         /// </summary>
-        public Task<bool> IsDeprecatedAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Any(ann => string.Equals(ann.SubjectIRI, ObjectProperty.GetIRI().ToString(), StringComparison.Ordinal)
-                                                    && ann.AnnotationProperty.GetIRI().Equals(RDFVocabulary.OWL.DEPRECATED)
-                                                    && ann.ValueLiteral != null
-                                                    && ann.ValueLiteral.GetLiteral().Equals(RDFTypedLiteral.True)));
+        public ValueTask<bool> IsDeprecatedAsync()
+            => new ValueTask<bool>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                           .Any(ann => string.Equals(ann.SubjectIRI, ObjectProperty.GetIRI().ToString(), StringComparison.Ordinal)
+                                                         && ann.AnnotationProperty.GetIRI().Equals(RDFVocabulary.OWL.DEPRECATED)
+                                                         && ann.ValueLiteral != null
+                                                         && ann.ValueLiteral.GetLiteral().Equals(RDFTypedLiteral.True)));
 
         /// <summary>
         /// Answers if this view's object property is a functional property
         /// </summary>
-        public Task<bool> IsFunctionalAsync()
-            => Task.Run(() => Ontology.CheckHasFunctionalObjectProperty(ObjectProperty));
+        public ValueTask<bool> IsFunctionalAsync()
+            => new ValueTask<bool>(Ontology.CheckHasFunctionalObjectProperty(ObjectProperty));
 
         /// <summary>
         /// Answers if this view's object property is an inverse functional property
         /// </summary>
-        public Task<bool> IsInverseFunctionalAsync()
-            => Task.Run(() => Ontology.CheckHasInverseFunctionalObjectProperty(ObjectProperty));
+        public ValueTask<bool> IsInverseFunctionalAsync()
+            => new ValueTask<bool>(Ontology.CheckHasInverseFunctionalObjectProperty(ObjectProperty));
 
         /// <summary>
         /// Answers if this view's object property is a symmetric property
         /// </summary>
-        public Task<bool> IsSymmetricAsync()
-            => Task.Run(() => Ontology.CheckHasSymmetricObjectProperty(ObjectProperty));
+        public ValueTask<bool> IsSymmetricAsync()
+            => new ValueTask<bool>(Ontology.CheckHasSymmetricObjectProperty(ObjectProperty));
 
         /// <summary>
         /// Answers if this view's object property is an asymmetric property
         /// </summary>
-        public Task<bool> IsAsymmetricAsync()
-            => Task.Run(() => Ontology.CheckHasAsymmetricObjectProperty(ObjectProperty));
+        public ValueTask<bool> IsAsymmetricAsync()
+            => new ValueTask<bool>(Ontology.CheckHasAsymmetricObjectProperty(ObjectProperty));
 
         /// <summary>
         /// Answers if this view's object property is a reflexive property
         /// </summary>
-        public Task<bool> IsReflexiveAsync()
-            => Task.Run(() => Ontology.CheckHasReflexiveObjectProperty(ObjectProperty));
+        public ValueTask<bool> IsReflexiveAsync()
+            => new ValueTask<bool>(Ontology.CheckHasReflexiveObjectProperty(ObjectProperty));
 
         /// <summary>
         /// Answers if this view's object property is an irreflexive property
         /// </summary>
-        public Task<bool> IsIrreflexiveAsync()
-            => Task.Run(() => Ontology.CheckHasIrreflexiveObjectProperty(ObjectProperty));
+        public ValueTask<bool> IsIrreflexiveAsync()
+            => new ValueTask<bool>(Ontology.CheckHasIrreflexiveObjectProperty(ObjectProperty));
 
         /// <summary>
         /// Answers if this view's object property is a transitive property
         /// </summary>
-        public Task<bool> IsTransitiveAsync()
-            => Task.Run(() => Ontology.CheckHasTransitiveObjectProperty(ObjectProperty));
-        #endregion
-    }
-}
+        public ValueTask<bool> IsTransitiveAsync()
+            => new ValueTask<bool>(Ontology.CheckHasTransitiveObjectProperty(ObjectProperty));
+             #endregion
+         }
+     }

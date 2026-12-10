@@ -2,7 +2,7 @@
 title: Views
 permalink: /modeling/views/
 tagline: Everything the ontology says about one thing
-lede: A view gathers in one object the questions you would ask about a class, a property, an individual or the whole ontology, each answered by an asynchronous method.
+lede: A view gathers in one object the questions you would ask about a class, a property, an individual or the whole ontology, each answered by a method you await.
 ---
 
 > In the [Query forms](https://mdesalvo.github.io/RDFSharp/query/query-forms/) chapter of the RDFSharp manual, a `DESCRIBE` asked for "everything about one resource": Fattoria Poggio Alto, as triples. A view asks the same of the ontology and answers with axioms, before reasoning and after.
@@ -18,7 +18,7 @@ lede: A view gathers in one object the questions you would ask about a class, a 
 | `OWLDataPropertyView(property, ontology)` | a data property | sub, super, equivalent and disjoint properties, domains, ranges, `DataAssertionsAsync`, `IsFunctionalAsync` |
 | `OWLNamedIndividualView(individual, ontology)` | a named individual | `ClassAssertionsAsync`, `ObjectAssertionsAsync`, `DataAssertionsAsync`, the negative assertions, `SameIndividualsAsync`, `DifferentIndividualsAsync`, annotations |
 
-Every view answers on the ontology as it is when the method is called: the same view gives more answers after the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}) has added its inferences. The annotations come in 2 methods, `ObjectAnnotationsAsync` for the annotations whose value is an IRI and `DataAnnotationsAsync` for those whose value is a literal.
+Every view answers on the ontology as it is when the method is called: the same view gives more answers after the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}) has added its inferences. The answer is worked out in memory, at once: each method returns a `ValueTask` already complete, which you `await` as any other. The annotations come in 2 methods, `ObjectAnnotationsAsync` for the annotations whose value is an IRI and `DataAnnotationsAsync` for those whose value is a literal.
 
 ## A winery
 

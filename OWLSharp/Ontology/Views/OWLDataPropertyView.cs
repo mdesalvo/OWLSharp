@@ -55,91 +55,91 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Enlists the sub properties of this view's data property
         /// </summary>
-        public Task<List<OWLDataProperty>> SubDataPropertiesAsync()
-            => Task.Run(() => Ontology.GetSubDataPropertiesOf(DataProperty));
+        public ValueTask<List<OWLDataProperty>> SubDataPropertiesAsync()
+            => new ValueTask<List<OWLDataProperty>>(Ontology.GetSubDataPropertiesOf(DataProperty));
 
         /// <summary>
         /// Enlists the super properties of this view's data property
         /// </summary>
-        public Task<List<OWLDataProperty>> SuperDataPropertiesAsync()
-            => Task.Run(() => Ontology.GetSuperDataPropertiesOf(DataProperty));
+        public ValueTask<List<OWLDataProperty>> SuperDataPropertiesAsync()
+            => new ValueTask<List<OWLDataProperty>>(Ontology.GetSuperDataPropertiesOf(DataProperty));
 
         /// <summary>
         /// Enlists the equivalent properties of this view's data property
         /// </summary>
-        public Task<List<OWLDataProperty>> EquivalentDataPropertiesAsync()
-            => Task.Run(() => Ontology.GetEquivalentDataProperties(DataProperty));
+        public ValueTask<List<OWLDataProperty>> EquivalentDataPropertiesAsync()
+            => new ValueTask<List<OWLDataProperty>>(Ontology.GetEquivalentDataProperties(DataProperty));
 
         /// <summary>
         /// Enlists the disjoint properties of this view's data property
         /// </summary>
-        public Task<List<OWLDataProperty>> DisjointDataPropertiesAsync()
-            => Task.Run(() => Ontology.GetDisjointDataProperties(DataProperty));
+        public ValueTask<List<OWLDataProperty>> DisjointDataPropertiesAsync()
+            => new ValueTask<List<OWLDataProperty>>(Ontology.GetDisjointDataProperties(DataProperty));
 
         /// <summary>
         /// Enlists the domains of this view's data property
         /// </summary>
-        public Task<List<OWLClassExpression>> DomainsAsync()
-            => Task.Run(() => Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>()
-                                      .Where(ax => ax.DataProperty.GetIRI().Equals(DataProperty.GetIRI()))
-                                      .Select(ax => ax.ClassExpression)
-                                      .ToList());
+        public ValueTask<List<OWLClassExpression>> DomainsAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>()
+                                                               .Where(ax => ax.DataProperty.GetIRI().Equals(DataProperty.GetIRI()))
+                                                               .Select(ax => ax.ClassExpression)
+                                                               .ToList());
 
         /// <summary>
         /// Enlists the ranges of this view's data property
         /// </summary>
-        public Task<List<OWLDataRangeExpression>> RangesAsync()
-            => Task.Run(() => Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>()
-                                      .Where(ax => ax.DataProperty.GetIRI().Equals(DataProperty.GetIRI()))
-                                      .Select(ax => ax.DataRangeExpression)
-                                      .ToList());
+        public ValueTask<List<OWLDataRangeExpression>> RangesAsync()
+            => new ValueTask<List<OWLDataRangeExpression>>(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>()
+                                                                   .Where(ax => ax.DataProperty.GetIRI().Equals(DataProperty.GetIRI()))
+                                                                   .Select(ax => ax.DataRangeExpression)
+                                                                   .ToList());
 
         /// <summary>
         /// Enlists the data assertions using this view's data property
         /// </summary>
-        public Task<List<OWLDataPropertyAssertion>> DataAssertionsAsync()
-            => Task.Run(() => OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(
-                                Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(), DataProperty));
+        public ValueTask<List<OWLDataPropertyAssertion>> DataAssertionsAsync()
+            => new ValueTask<List<OWLDataPropertyAssertion>>(OWLAssertionAxiomHelper.SelectDataAssertionsByDPEX(
+                                                               Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>(), DataProperty));
 
         /// <summary>
         /// Enlists the negative data assertions using this view's data property
         /// </summary>
-        public Task<List<OWLNegativeDataPropertyAssertion>> NegativeDataAssertionsAsync()
-            => Task.Run(() => OWLAssertionAxiomHelper.SelectNegativeDataAssertionsByDPEX(
-                                Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>(), DataProperty));
+        public ValueTask<List<OWLNegativeDataPropertyAssertion>> NegativeDataAssertionsAsync()
+            => new ValueTask<List<OWLNegativeDataPropertyAssertion>>(OWLAssertionAxiomHelper.SelectNegativeDataAssertionsByDPEX(
+                                                                       Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>(), DataProperty));
 
         /// <summary>
         /// Enlists the object annotations of this view's data property
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, DataProperty.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral == null && !string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, DataProperty.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral == null && !string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Enlists the data annotations of this view's data property
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, DataProperty.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral != null && string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, DataProperty.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral != null && string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Answers if this view's data property is annotated as a deprecated property
         /// </summary>
-        public Task<bool> IsDeprecatedAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Any(ann => string.Equals(ann.SubjectIRI, DataProperty.GetIRI().ToString(), StringComparison.Ordinal)
-                                                    && ann.AnnotationProperty.GetIRI().Equals(RDFVocabulary.OWL.DEPRECATED)
-                                                    && ann.ValueLiteral?.GetLiteral().Equals(RDFTypedLiteral.True) == true));
+        public ValueTask<bool> IsDeprecatedAsync()
+            => new ValueTask<bool>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                           .Any(ann => string.Equals(ann.SubjectIRI, DataProperty.GetIRI().ToString(), StringComparison.Ordinal)
+                                                         && ann.AnnotationProperty.GetIRI().Equals(RDFVocabulary.OWL.DEPRECATED)
+                                                         && ann.ValueLiteral?.GetLiteral().Equals(RDFTypedLiteral.True) == true));
 
         /// <summary>
         /// Answers if this view's data property is a functional property
         /// </summary>
-        public Task<bool> IsFunctionalAsync()
-            => Task.Run(() => Ontology.CheckHasFunctionalDataProperty(DataProperty));
-        #endregion
-    }
-}
+        public ValueTask<bool> IsFunctionalAsync()
+            => new ValueTask<bool>(Ontology.CheckHasFunctionalDataProperty(DataProperty));
+             #endregion
+         }
+     }

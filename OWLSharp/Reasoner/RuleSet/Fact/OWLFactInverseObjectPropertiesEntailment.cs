@@ -29,15 +29,20 @@ namespace OWLSharp.Reasoner
             List<OWLInverseObjectProperties> invObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>();
             if (invObjProps.Count > 0)
             {
+                //The domains and the ranges of each property, gathered in one pass: the rule asks them of every declared property
+                ILookup<long, OWLClassExpression> domainsByProperty = ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>()
+                                                                              .ToLookup(ax => ax.ObjectPropertyExpression.GetIRI().PatternMemberID, ax => ax.ClassExpression);
+                ILookup<long, OWLClassExpression> rangesByProperty = ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>()
+                                                                             .ToLookup(ax => ax.ObjectPropertyExpression.GetIRI().PatternMemberID, ax => ax.ClassExpression);
+
                 foreach (OWLObjectProperty op in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
                                                          .Select(ax => (OWLObjectProperty)ax.Entity))
                 {
                     List<OWLObjectPropertyAssertion> opAsnAxioms = knowledgeContext.GetObjectAssertions(op);
 
-                    //Exploit an object property view to compute domains and ranges of the current object property
-                    OWLObjectPropertyView opView = new OWLObjectPropertyView(op, ontology);
-                    List<OWLClassExpression> opDomains = opView.DomainsAsync().GetAwaiter().GetResult();
-                    List<OWLClassExpression> opRanges = opView.RangesAsync().GetAwaiter().GetResult();
+                    //The domains and the ranges stated on the current property, which its inverses take as ranges and domains
+                    IEnumerable<OWLClassExpression> opDomains = domainsByProperty[op.GetIRI().PatternMemberID];
+                    IEnumerable<OWLClassExpression> opRanges = rangesByProperty[op.GetIRI().PatternMemberID];
 
                     //Extract inverse object properties of the current object property
                     foreach ((bool, OWLObjectPropertyExpression) iop in GetInverseObjectProperties(ontology, op, invObjProps))

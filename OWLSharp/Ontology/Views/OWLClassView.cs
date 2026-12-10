@@ -55,79 +55,84 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Enlists the sub classes of this view's class
         /// </summary>
-        public Task<List<OWLClassExpression>> SubClassesAsync()
-            => Task.Run(() => Ontology.GetSubClassesOf(Class));
+        public ValueTask<List<OWLClassExpression>> SubClassesAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetSubClassesOf(Class));
 
         /// <summary>
         /// Enlists the super classes of this view's class
         /// </summary>
-        public Task<List<OWLClassExpression>> SuperClassesAsync()
-            => Task.Run(() => Ontology.GetSuperClassesOf(Class));
+        public ValueTask<List<OWLClassExpression>> SuperClassesAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetSuperClassesOf(Class));
 
         /// <summary>
         /// Enlists the equivalent classes of this view's class
         /// </summary>
-        public Task<List<OWLClassExpression>> EquivalentClassesAsync()
-            => Task.Run(() => Ontology.GetEquivalentClasses(Class));
+        public ValueTask<List<OWLClassExpression>> EquivalentClassesAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetEquivalentClasses(Class));
 
         /// <summary>
         /// Enlists the disjoint classes of this view's class
         /// </summary>
-        public Task<List<OWLClassExpression>> DisjointClassesAsync()
-            => Task.Run(() => Ontology.GetDisjointClasses(Class));
+        public ValueTask<List<OWLClassExpression>> DisjointClassesAsync()
+            => new ValueTask<List<OWLClassExpression>>(Ontology.GetDisjointClasses(Class));
 
         /// <summary>
         /// Enlists the individuals of this view's class
         /// </summary>
-        public Task<List<OWLIndividualExpression>> IndividualsAsync()
-            => Task.Run(() => Ontology.GetIndividualsOf(Class));
+        public ValueTask<List<OWLIndividualExpression>> IndividualsAsync()
+            => new ValueTask<List<OWLIndividualExpression>>(Ontology.GetIndividualsOf(Class));
 
         /// <summary>
         /// Enlists the negative individuals of this view's class
         /// </summary>
-        public Task<List<OWLNamedIndividual>> NegativeIndividualsAsync()
-            => Task.Run(() => Ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>()
-                                      .Select(dax => (OWLNamedIndividual)dax.Entity)
-                                      .Where(idv => Ontology.CheckIsNegativeIndividualOf(Class, idv))
-                                      .ToList());
+        public ValueTask<List<OWLNamedIndividual>> NegativeIndividualsAsync()
+        {
+            //The classes each individual is denied are worked out once for all the declared individuals, on the ontology as it is now
+            OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(Ontology);
+            return new ValueTask<List<OWLNamedIndividual>>(
+                Ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>()
+                        .Select(dax => (OWLNamedIndividual)dax.Entity)
+                        .Where(idv => knowledgeContext.CheckIsNegativeIndividualOf(Class, idv))
+                        .ToList());
+        }
 
         /// <summary>
         /// Enlists the key properties of this view's class
         /// </summary>
-        public Task<List<IOWLEntity>> KeysAsync()
-            => Task.Run(() => Ontology.KeyAxioms.Where(kax => kax.ClassExpression.GetIRI().Equals(Class.GetIRI()))
-                                                .SelectMany(kax => kax.DataProperties.Union(kax.ObjectPropertyExpressions.Cast<IOWLEntity>()))
-                                                .ToList());
+        public ValueTask<List<IOWLEntity>> KeysAsync()
+            => new ValueTask<List<IOWLEntity>>(Ontology.KeyAxioms.Where(kax => kax.ClassExpression.GetIRI().Equals(Class.GetIRI()))
+                                                                 .SelectMany(kax => kax.DataProperties.Union(kax.ObjectPropertyExpressions.Cast<IOWLEntity>()))
+                                                                 .ToList());
 
         /// <summary>
         /// Enlists the object annotations of this view's class
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, Class.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral == null
-                                                      && !string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, Class.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral == null
+                                                                                   && !string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Enlists the data annotations of this view's class
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, Class.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral != null
-                                                      && string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, Class.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral != null
+                                                                                   && string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Answers if this view's class is annotated as a deprecated class
         /// </summary>
-        public Task<bool> IsDeprecatedAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Any(ann => string.Equals(ann.SubjectIRI, Class.GetIRI().ToString(), StringComparison.Ordinal)
-                                                    && ann.AnnotationProperty.GetIRI().Equals(RDFVocabulary.OWL.DEPRECATED)
-                                                    && ann.ValueLiteral != null
-                                                    && ann.ValueLiteral.GetLiteral().Equals(RDFTypedLiteral.True)));
-        #endregion
-    }
-}
+        public ValueTask<bool> IsDeprecatedAsync()
+            => new ValueTask<bool>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                           .Any(ann => string.Equals(ann.SubjectIRI, Class.GetIRI().ToString(), StringComparison.Ordinal)
+                                                         && ann.AnnotationProperty.GetIRI().Equals(RDFVocabulary.OWL.DEPRECATED)
+                                                         && ann.ValueLiteral != null
+                                                         && ann.ValueLiteral.GetLiteral().Equals(RDFTypedLiteral.True)));
+             #endregion
+         }
+     }

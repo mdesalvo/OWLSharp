@@ -54,74 +54,74 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Enlists the same individuals of this view's named individual
         /// </summary>
-        public Task<List<OWLIndividualExpression>> SameIndividualsAsync()
-            => Task.Run(() => Ontology.GetSameIndividuals(NamedIndividual));
+        public ValueTask<List<OWLIndividualExpression>> SameIndividualsAsync()
+            => new ValueTask<List<OWLIndividualExpression>>(Ontology.GetSameIndividuals(NamedIndividual));
 
         /// <summary>
         /// Enlists the different individuals of this view's named individual
         /// </summary>
-        public Task<List<OWLIndividualExpression>> DifferentIndividualsAsync()
-            => Task.Run(() => Ontology.GetDifferentIndividuals(NamedIndividual));
+        public ValueTask<List<OWLIndividualExpression>> DifferentIndividualsAsync()
+            => new ValueTask<List<OWLIndividualExpression>>(Ontology.GetDifferentIndividuals(NamedIndividual));
 
         /// <summary>
         /// Enlists the class assertions of this view's named individual
         /// </summary>
-        public Task<List<OWLClassAssertion>> ClassAssertionsAsync()
-            => Task.Run(() => Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>()
-                                      .Where(ax => ax.IndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
-                                      .ToList());
+        public ValueTask<List<OWLClassAssertion>> ClassAssertionsAsync()
+            => new ValueTask<List<OWLClassAssertion>>(Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>()
+                                                              .Where(ax => ax.IndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
+                                                              .ToList());
 
         /// <summary>
         /// Enlists the object assertions using this view's named individual
         /// </summary>
-        public Task<List<OWLObjectPropertyAssertion>> ObjectAssertionsAsync()
-            => Task.Run(() => Ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>()
-                                      .Where(ax => ax.SourceIndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
-                                      .ToList());
+        public ValueTask<List<OWLObjectPropertyAssertion>> ObjectAssertionsAsync()
+            => new ValueTask<List<OWLObjectPropertyAssertion>>(Ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>()
+                                                                       .Where(ax => ax.SourceIndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
+                                                                       .ToList());
 
         /// <summary>
         /// Enlists the data assertions using this view's named individual
         /// </summary>
-        public Task<List<OWLDataPropertyAssertion>> DataAssertionsAsync()
-            => Task.Run(() => Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>()
-                                      .Where(ax => ax.IndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
-                                      .ToList());
+        public ValueTask<List<OWLDataPropertyAssertion>> DataAssertionsAsync()
+            => new ValueTask<List<OWLDataPropertyAssertion>>(Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>()
+                                                                     .Where(ax => ax.IndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
+                                                                     .ToList());
 
         /// <summary>
         /// Enlists the negative object assertions using this view's named individual
         /// </summary>
-        public Task<List<OWLNegativeObjectPropertyAssertion>> NegativeObjectAssertionsAsync()
-            => Task.Run(() => Ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>()
-                                      .Where(ax => ax.SourceIndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
-                                      .ToList());
+        public ValueTask<List<OWLNegativeObjectPropertyAssertion>> NegativeObjectAssertionsAsync()
+            => new ValueTask<List<OWLNegativeObjectPropertyAssertion>>(Ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>()
+                                                                               .Where(ax => ax.SourceIndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
+                                                                               .ToList());
 
         /// <summary>
         /// Enlists the negative data assertions using this view's named individual
         /// </summary>
-        public Task<List<OWLNegativeDataPropertyAssertion>> NegativeDataAssertionsAsync()
-            => Task.Run(() => Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>()
-                                      .Where(ax => ax.IndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
-                                      .ToList());
+        public ValueTask<List<OWLNegativeDataPropertyAssertion>> NegativeDataAssertionsAsync()
+            => new ValueTask<List<OWLNegativeDataPropertyAssertion>>(Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>()
+                                                                             .Where(ax => ax.IndividualExpression.GetIRI().Equals(NamedIndividual.GetIRI()))
+                                                                             .ToList());
 
         /// <summary>
         /// Enlists the object annotations of this view's named individual
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, NamedIndividual.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral == null
-                                                      && !string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
+        public ValueTask<List<OWLAnnotationAssertion>> ObjectAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, NamedIndividual.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral == null
+                                                                                   && !string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
 
         /// <summary>
         /// Enlists the data annotations of this view's named individual
         /// </summary>
-        public Task<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
-            => Task.Run(() => Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                      .Where(ann => string.Equals(ann.SubjectIRI, NamedIndividual.GetIRI().ToString(), StringComparison.Ordinal)
-                                                      && ann.ValueLiteral != null
-                                                      && string.IsNullOrEmpty(ann.ValueIRI))
-                                      .ToList());
-        #endregion
-    }
-}
+        public ValueTask<List<OWLAnnotationAssertion>> DataAnnotationsAsync()
+            => new ValueTask<List<OWLAnnotationAssertion>>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
+                                                                   .Where(ann => string.Equals(ann.SubjectIRI, NamedIndividual.GetIRI().ToString(), StringComparison.Ordinal)
+                                                                                   && ann.ValueLiteral != null
+                                                                                   && string.IsNullOrEmpty(ann.ValueIRI))
+                                                                   .ToList());
+                                     #endregion
+                                 }
+                             }

@@ -43,282 +43,282 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Counts the annotations of this view's ontology
         /// </summary>
-        public Task<int> AnnotationsCountAsync()
-            => Task.FromResult(Ontology.Annotations.Count);
+        public ValueTask<int> AnnotationsCountAsync()
+            => new ValueTask<int>(Ontology.Annotations.Count);
 
         /// <summary>
         /// Counts the import directives of this view's ontology
         /// </summary>
-        public Task<int> ImportsCountAsync()
-            => Task.FromResult(Ontology.Imports.Count);
+        public ValueTask<int> ImportsCountAsync()
+            => new ValueTask<int>(Ontology.Imports.Count);
 
         /// <summary>
         /// Counts the prefix directives of this view's ontology
         /// </summary>
-        public Task<int> PrefixesCountAsync()
-            => Task.FromResult(Ontology.Prefixes.Count);
-        #endregion
+        public ValueTask<int> PrefixesCountAsync()
+            => new ValueTask<int>(Ontology.Prefixes.Count);
+           #endregion
 
         #region Methods (Entities)
         /// <summary>
         /// Counts the declared classes of this view's ontology
         /// </summary>
-        public Task<int> ClassCountAsync()
-            => Task.FromResult(Ontology.GetDeclarationAxiomsOfType<OWLClass>().Count);
+        public ValueTask<int> ClassCountAsync()
+            => new ValueTask<int>(Ontology.GetDeclarationAxiomsOfType<OWLClass>().Count);
 
         /// <summary>
         /// Counts the declared annotation properties of this view's ontology
         /// </summary>
-        public Task<int> AnnotationPropertyCountAsync()
-            => Task.FromResult(Ontology.GetDeclarationAxiomsOfType<OWLAnnotationProperty>().Count);
+        public ValueTask<int> AnnotationPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetDeclarationAxiomsOfType<OWLAnnotationProperty>().Count);
 
         /// <summary>
         /// Counts the declared data properties of this view's ontology
         /// </summary>
-        public Task<int> DataPropertyCountAsync()
-            => Task.FromResult(Ontology.GetDeclarationAxiomsOfType<OWLDataProperty>().Count);
+        public ValueTask<int> DataPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetDeclarationAxiomsOfType<OWLDataProperty>().Count);
 
         /// <summary>
         /// Counts the declared object properties of this view's ontology
         /// </summary>
-        public Task<int> ObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>().Count);
+        public ValueTask<int> ObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>().Count);
 
         /// <summary>
         /// Counts the declared datatypes of this view's ontology
         /// </summary>
-        public Task<int> DatatypeCountAsync()
-            => Task.FromResult(Ontology.GetDeclarationAxiomsOfType<OWLDatatype>().Count);
+        public ValueTask<int> DatatypeCountAsync()
+            => new ValueTask<int>(Ontology.GetDeclarationAxiomsOfType<OWLDatatype>().Count);
 
         /// <summary>
         /// Counts the declared named individuals of this view's ontology
         /// </summary>
-        public Task<int> NamedIndividualCountAsync()
-            => Task.FromResult(Ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>().Count);
-        #endregion
+        public ValueTask<int> NamedIndividualCountAsync()
+            => new ValueTask<int>(Ontology.GetDeclarationAxiomsOfType<OWLNamedIndividual>().Count);
+           #endregion
 
         #region Methods (Axioms)
         /// <summary>
         /// Counts the OWLAnnotationAssertion axioms of this view's ontology
         /// </summary>
-        public Task<int> AnnotationAssertionCountAsync()
-            => Task.FromResult(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().Count);
+        public ValueTask<int> AnnotationAssertionCountAsync()
+            => new ValueTask<int>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().Count);
 
         /// <summary>
         /// Counts the OWLAnnotationPropertyDomain axioms of this view's ontology
         /// </summary>
-        public Task<int> AnnotationPropertyDomainCountAsync()
-            => Task.FromResult(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationPropertyDomain>().Count);
+        public ValueTask<int> AnnotationPropertyDomainCountAsync()
+            => new ValueTask<int>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationPropertyDomain>().Count);
 
         /// <summary>
         /// Counts the OWLAnnotationPropertyRange axioms of this view's ontology
         /// </summary>
-        public Task<int> AnnotationPropertyRangeCountAsync()
-            => Task.FromResult(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationPropertyRange>().Count);
+        public ValueTask<int> AnnotationPropertyRangeCountAsync()
+            => new ValueTask<int>(Ontology.GetAnnotationAxiomsOfType<OWLAnnotationPropertyRange>().Count);
 
         /// <summary>
         /// Counts the OWLSubAnnotationPropertyOf axioms of this view's ontology
         /// </summary>
-        public Task<int> SubAnnotationPropertyOfCountAsync()
-            => Task.FromResult(Ontology.GetAnnotationAxiomsOfType<OWLSubAnnotationPropertyOf>().Count);
+        public ValueTask<int> SubAnnotationPropertyOfCountAsync()
+            => new ValueTask<int>(Ontology.GetAnnotationAxiomsOfType<OWLSubAnnotationPropertyOf>().Count);
 
         /// <summary>
         /// Counts the OWLClassAssertion axioms of this view's ontology
         /// </summary>
-        public Task<int> ClassAssertionCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Count);
+        public ValueTask<int> ClassAssertionCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Count);
 
         /// <summary>
         /// Counts the OWLDataPropertyAssertion axioms of this view's ontology
         /// </summary>
-        public Task<int> DataPropertyAssertionCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count);
+        public ValueTask<int> DataPropertyAssertionCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count);
 
         /// <summary>
         /// Counts the OWLDifferentIndividuals axioms of this view's ontology
         /// </summary>
-        public Task<int> DifferentIndividualsCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>().Count);
+        public ValueTask<int> DifferentIndividualsCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>().Count);
 
         /// <summary>
         /// Counts the OWLNegativeDataPropertyAssertion axioms of this view's ontology
         /// </summary>
-        public Task<int> NegativeDataPropertyAssertionCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>().Count);
+        public ValueTask<int> NegativeDataPropertyAssertionCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>().Count);
 
         /// <summary>
         /// Counts the OWLNegativeObjectPropertyAssertion axioms of this view's ontology
         /// </summary>
-        public Task<int> NegativeObjectPropertyAssertionCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>().Count);
+        public ValueTask<int> NegativeObjectPropertyAssertionCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>().Count);
 
         /// <summary>
         /// Counts the OWLObjectPropertyAssertion axioms of this view's ontology
         /// </summary>
-        public Task<int> ObjectPropertyAssertionCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count);
+        public ValueTask<int> ObjectPropertyAssertionCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count);
 
         /// <summary>
         /// Counts the OWLSameIndividual axioms of this view's ontology
         /// </summary>
-        public Task<int> SameIndividualCountAsync()
-            => Task.FromResult(Ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Count);
+        public ValueTask<int> SameIndividualCountAsync()
+            => new ValueTask<int>(Ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Count);
 
         /// <summary>
         /// Counts the OWLDisjointClasses axioms of this view's ontology
         /// </summary>
-        public Task<int> DisjointClassesCountAsync()
-            => Task.FromResult(Ontology.GetClassAxiomsOfType<OWLDisjointClasses>().Count);
+        public ValueTask<int> DisjointClassesCountAsync()
+            => new ValueTask<int>(Ontology.GetClassAxiomsOfType<OWLDisjointClasses>().Count);
 
         /// <summary>
         /// Counts the OWLDisjointUnion axioms of this view's ontology
         /// </summary>
-        public Task<int> DisjointUnionCountAsync()
-            => Task.FromResult(Ontology.GetClassAxiomsOfType<OWLDisjointUnion>().Count);
+        public ValueTask<int> DisjointUnionCountAsync()
+            => new ValueTask<int>(Ontology.GetClassAxiomsOfType<OWLDisjointUnion>().Count);
 
         /// <summary>
         /// Counts the OWLEquivalentClasses axioms of this view's ontology
         /// </summary>
-        public Task<int> EquivalentClassesCountAsync()
-            => Task.FromResult(Ontology.GetClassAxiomsOfType<OWLEquivalentClasses>().Count);
+        public ValueTask<int> EquivalentClassesCountAsync()
+            => new ValueTask<int>(Ontology.GetClassAxiomsOfType<OWLEquivalentClasses>().Count);
 
         /// <summary>
         /// Counts the OWLSubClassOf axioms of this view's ontology
         /// </summary>
-        public Task<int> SubClassOfCountAsync()
-            => Task.FromResult(Ontology.GetClassAxiomsOfType<OWLSubClassOf>().Count);
+        public ValueTask<int> SubClassOfCountAsync()
+            => new ValueTask<int>(Ontology.GetClassAxiomsOfType<OWLSubClassOf>().Count);
 
         /// <summary>
         /// Counts the OWLDataPropertyDomain axioms of this view's ontology
         /// </summary>
-        public Task<int> DataPropertyDomainCountAsync()
-            => Task.FromResult(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>().Count);
+        public ValueTask<int> DataPropertyDomainCountAsync()
+            => new ValueTask<int>(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>().Count);
 
         /// <summary>
         /// Counts the OWLDataPropertyRange axioms of this view's ontology
         /// </summary>
-        public Task<int> DataPropertyRangeCountAsync()
-            => Task.FromResult(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>().Count);
+        public ValueTask<int> DataPropertyRangeCountAsync()
+            => new ValueTask<int>(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>().Count);
 
         /// <summary>
         /// Counts the OWLDisjointDataProperties axioms of this view's ontology
         /// </summary>
-        public Task<int> DisjointDataPropertiesCountAsync()
-            => Task.FromResult(Ontology.GetDataPropertyAxiomsOfType<OWLDisjointDataProperties>().Count);
+        public ValueTask<int> DisjointDataPropertiesCountAsync()
+            => new ValueTask<int>(Ontology.GetDataPropertyAxiomsOfType<OWLDisjointDataProperties>().Count);
 
         /// <summary>
         /// Counts the OWLEquivalentDataProperties axioms of this view's ontology
         /// </summary>
-        public Task<int> EquivalentDataPropertiesCountAsync()
-            => Task.FromResult(Ontology.GetDataPropertyAxiomsOfType<OWLEquivalentDataProperties>().Count);
+        public ValueTask<int> EquivalentDataPropertiesCountAsync()
+            => new ValueTask<int>(Ontology.GetDataPropertyAxiomsOfType<OWLEquivalentDataProperties>().Count);
 
         /// <summary>
         /// Counts the OWLFunctionalDataProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> FunctionalDataPropertyCountAsync()
-            => Task.FromResult(Ontology.GetDataPropertyAxiomsOfType<OWLFunctionalDataProperty>().Count);
+        public ValueTask<int> FunctionalDataPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetDataPropertyAxiomsOfType<OWLFunctionalDataProperty>().Count);
 
         /// <summary>
         /// Counts the OWLSubDataPropertyOf axioms of this view's ontology
         /// </summary>
-        public Task<int> SubDataPropertyOfCountAsync()
-            => Task.FromResult(Ontology.GetDataPropertyAxiomsOfType<OWLSubDataPropertyOf>().Count);
+        public ValueTask<int> SubDataPropertyOfCountAsync()
+            => new ValueTask<int>(Ontology.GetDataPropertyAxiomsOfType<OWLSubDataPropertyOf>().Count);
 
         /// <summary>
         /// Counts the OWLDatatypeDefinition axioms of this view's ontology
         /// </summary>
-        public Task<int> DatatypeDefinitionCountAsync()
-            => Task.FromResult(Ontology.DatatypeDefinitionAxioms.Count);
+        public ValueTask<int> DatatypeDefinitionCountAsync()
+            => new ValueTask<int>(Ontology.DatatypeDefinitionAxioms.Count);
 
         /// <summary>
         /// Counts the OWLDeclaration axioms of this view's ontology
         /// </summary>
-        public Task<int> DeclarationCountAsync()
-            => Task.FromResult(Ontology.DeclarationAxioms.Count);
+        public ValueTask<int> DeclarationCountAsync()
+            => new ValueTask<int>(Ontology.DeclarationAxioms.Count);
 
         /// <summary>
         /// Counts the OWLHasKey axioms of this view's ontology
         /// </summary>
-        public Task<int> KeyCountAsync()
-            => Task.FromResult(Ontology.KeyAxioms.Count);
+        public ValueTask<int> KeyCountAsync()
+            => new ValueTask<int>(Ontology.KeyAxioms.Count);
 
         /// <summary>
         /// Counts the OWLAsymmetricObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> AsymmetricObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLAsymmetricObjectProperty>().Count);
+        public ValueTask<int> AsymmetricObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLAsymmetricObjectProperty>().Count);
 
         /// <summary>
         /// Counts the OWLDisjointObjectProperties axioms of this view's ontology
         /// </summary>
-        public Task<int> DisjointObjectPropertiesCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLDisjointObjectProperties>().Count);
+        public ValueTask<int> DisjointObjectPropertiesCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLDisjointObjectProperties>().Count);
 
         /// <summary>
         /// Counts the OWLEquivalentObjectProperties axioms of this view's ontology
         /// </summary>
-        public Task<int> EquivalentObjectPropertiesCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLEquivalentObjectProperties>().Count);
+        public ValueTask<int> EquivalentObjectPropertiesCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLEquivalentObjectProperties>().Count);
 
         /// <summary>
         /// Counts the OWLFunctionalObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> FunctionalObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLFunctionalObjectProperty>().Count);
+        public ValueTask<int> FunctionalObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLFunctionalObjectProperty>().Count);
 
         /// <summary>
         /// Counts the OWLInverseFunctionalObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> InverseFunctionalObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLInverseFunctionalObjectProperty>().Count);
+        public ValueTask<int> InverseFunctionalObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLInverseFunctionalObjectProperty>().Count);
 
         /// <summary>
         /// Counts the OWLInverseObjectProperties axioms of this view's ontology
         /// </summary>
-        public Task<int> InverseObjectPropertiesCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>().Count);
+        public ValueTask<int> InverseObjectPropertiesCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>().Count);
 
         /// <summary>
         /// Counts the OWLIrreflexiveObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> IrreflexiveObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLIrreflexiveObjectProperty>().Count);
+        public ValueTask<int> IrreflexiveObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLIrreflexiveObjectProperty>().Count);
 
         /// <summary>
         /// Counts the OWLObjectPropertyDomain axioms of this view's ontology
         /// </summary>
-        public Task<int> ObjectPropertyDomainCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>().Count);
+        public ValueTask<int> ObjectPropertyDomainCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>().Count);
 
         /// <summary>
         /// Counts the OWLObjectPropertyRange axioms of this view's ontology
         /// </summary>
-        public Task<int> ObjectPropertyRangeCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>().Count);
+        public ValueTask<int> ObjectPropertyRangeCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>().Count);
 
         /// <summary>
         /// Counts the OWLReflexiveObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> ReflexiveObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLReflexiveObjectProperty>().Count);
+        public ValueTask<int> ReflexiveObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLReflexiveObjectProperty>().Count);
 
         /// <summary>
         /// Counts the OWLSubObjectPropertyOf axioms of this view's ontology
         /// </summary>
-        public Task<int> SubObjectPropertyOfCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>().Count);
+        public ValueTask<int> SubObjectPropertyOfCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>().Count);
 
         /// <summary>
         /// Counts the OWLSymmetricObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> SymmetricObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLSymmetricObjectProperty>().Count);
+        public ValueTask<int> SymmetricObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLSymmetricObjectProperty>().Count);
 
         /// <summary>
         /// Counts the OWLTransitiveObjectProperty axioms of this view's ontology
         /// </summary>
-        public Task<int> TransitiveObjectPropertyCountAsync()
-            => Task.FromResult(Ontology.GetObjectPropertyAxiomsOfType<OWLTransitiveObjectProperty>().Count);
-        #endregion
-    }
-}
+        public ValueTask<int> TransitiveObjectPropertyCountAsync()
+            => new ValueTask<int>(Ontology.GetObjectPropertyAxiomsOfType<OWLTransitiveObjectProperty>().Count);
+           #endregion
+       }
+   }
