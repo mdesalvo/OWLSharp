@@ -172,7 +172,7 @@ Console.WriteLine("Tuscan: " + string.Join(" ", vallerosa.GetIndividualsOf(tusca
 OWLClass = OWLObjectIntersectionOf
 OWLClass = OWLObjectIntersectionOf
 organic: vrd:bianco-2023 vrd:vermentino-2023
-Tuscan:
+Tuscan: 
 ```
 
 </div>

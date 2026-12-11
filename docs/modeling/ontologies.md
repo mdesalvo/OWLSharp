@@ -117,6 +117,8 @@ Class: vr:WhiteWine
 Individual: vrd:vermentino-2023
     Types: vr:WhiteWine
     Facts: vr:alcohol "12.5"^^xsd:decimal
+
+
 ```
 
 </div>
