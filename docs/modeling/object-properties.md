@@ -99,7 +99,7 @@ True
 What each one buys:
 
 - `vr:partOf` is **transitive**: the catalog says that the Hilltop is part of the valley and the valley part of Tuscany, so the Hilltop is part of Tuscany and of Italy as well.
-- `vr:producedBy` is **functional**: a wine has one producer. If an import gives a wine a second producer, either the 2 names are the same winery or the import is wrong; the reasoner deduces the first ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})) and the [validator]({{ '/validation/' | relative_url }}) reports the second when the 2 wineries are known to be different.
+- `vr:producedBy` is **functional**: a wine has one producer. If an import gives a wine a second producer, either the 2 names are the same winery or the import is wrong; the reasoner deduces the first ([ABox rules]({{ '/reasoning/abox-rules/' | relative_url }})) and the [validator]({{ '/validation/' | relative_url }}) reports the second when the 2 wineries are known to be different.
 - `vr:produces` is the **inverse** of `vr:producedBy`: the catalog writes only `vrd:rosso-2021 vr:producedBy vrd:poggio-alto`; the ontology knows that Poggio Alto produces the Vallerosa Red.
 
 ## Chains of properties

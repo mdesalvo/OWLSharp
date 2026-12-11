@@ -2,7 +2,7 @@
 title: SWRL rules
 permalink: /reasoning/swrl-rules/
 tagline: If-then rules over classes and properties, for what OWL2 cannot say
-lede: A SWRL rule says that whenever some facts hold, other facts hold too. It lives in the ontology next to the axioms; the reasoner applies it together with the Fact rules.
+lede: A SWRL rule says that whenever some facts hold, other facts hold too. It lives in the ontology next to the axioms; the reasoner applies it together with the ABox rules.
 ---
 
 > In the [Insert and delete](https://mdesalvo.github.io/RDFSharp/query/insert-delete/) chapter of the RDFSharp manual, Poggio Alto wanted every one of its wines to pair with grilled steak: an `INSERT … WHERE` added the pairing to the wines it found. The update ran once: a wine added afterwards gets no pairing unless someone runs it again. A rule does not run once, it stays.
@@ -29,7 +29,7 @@ A rule has an **antecedent** (the facts it looks for) and a **consequent** (the 
 | `SWRLSameIndividualAtom(x, y)`, `SWRLDifferentIndividualsAtom(x, y)` | `x` and `y` are the same individual, are different ones |
 | `SWRLAnnotationPropertyAtom(property, x, v)` | `x` has the annotation `v` |
 
-`DeclareRule` adds the rule to the `Rules` of the ontology. Every reasoner runs the rules of the ontology in its Fact phase (also a reasoner with no rule of its own) and names each inference after the label of the rule that made it. The variables match the individuals and the values that the facts of the ontology name, the asserted ones and those deduced by earlier iterations.
+`DeclareRule` adds the rule to the `Rules` of the ontology. Every reasoner runs the rules of the ontology in its ABox phase (also a reasoner with no rule of its own) and names each inference after the label of the rule that made it. The variables match the individuals and the values that the facts of the ontology name, the asserted ones and those deduced by earlier iterations.
 
 ## Grilled steak, for good
 

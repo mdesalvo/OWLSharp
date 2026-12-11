@@ -335,7 +335,7 @@ vrd:bianco-2023 vrd:rosso-2021 vrd:vinsanto-2015
 
 </div>
 
-The open world again: the ontology knows that the Vallerosa Reserve has the grape Sangiovese, not that it has no other grape, so "exactly one" cannot be proved. `OWLObjectMaxCardinality`, `OWLObjectExactCardinality` and `OWLObjectAllValuesFrom`, like their data counterparts, get from `GetIndividualsOf` only the individuals asserted to them; the reasoner uses them the other way round, to deduce facts about the individuals that belong to them ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})).
+The open world again: the ontology knows that the Vallerosa Reserve has the grape Sangiovese, not that it has no other grape, so "exactly one" cannot be proved. `OWLObjectMaxCardinality`, `OWLObjectExactCardinality` and `OWLObjectAllValuesFrom`, like their data counterparts, get from `GetIndividualsOf` only the individuals asserted to them; the reasoner uses them the other way round, to deduce facts about the individuals that belong to them ([ABox rules]({{ '/reasoning/abox-rules/' | relative_url }})).
 
 ## Data restrictions
 

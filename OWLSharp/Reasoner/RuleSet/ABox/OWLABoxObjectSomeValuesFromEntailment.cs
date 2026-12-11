@@ -1,0 +1,82 @@
+/*
+  Copyright 2014-2026 Marco De Salvo
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+    http://www.apache.org/licenses/LICENSE-2.0
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+*/
+
+using OWLSharp.Ontology;
+using RDFSharp.Model;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OWLSharp.Reasoner
+{
+    internal static class OWLABoxObjectSomeValuesFromEntailment
+    {
+        internal static readonly string rulename = nameof(OWLEnums.OWLReasonerRules.ABoxObjectSomeValuesFromEntailment);
+
+        internal static List<OWLInference> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
+        {
+            List<OWLInference> inferences = new List<OWLInference>();
+
+            //An ObjectSomeValuesFrom restriction is materialized wherever the ontology writes it, even nested in another class expression:
+            //a complement of it asserted to an individual is met by the validator only if the restriction gets its members (#163)
+            List<OWLObjectSomeValuesFrom> referencedSVFs = knowledgeContext.GetClassExpressionsOfType<OWLObjectSomeValuesFrom>();
+
+            #region cls-svf1: ObjectSomeValuesFrom(P,C) ^ ObjectPropertyAssertion(P,I1,I2) ^ ClassAssertion(C,I2) -> ClassAssertion(ObjectSomeValuesFrom(P,C),I1)
+            foreach (OWLObjectSomeValuesFrom svf in referencedSVFs)
+            {
+                //Find all individuals of the filler class C
+                List<OWLIndividualExpression> fillerIndividuals = ontology.GetIndividualsOf(svf.ClassExpression, false, knowledgeContext);
+                if (fillerIndividuals.Count == 0)
+                    continue;
+
+                bool isInverse = svf.ObjectPropertyExpression is OWLObjectInverseOf;
+                HashSet<long> fillerIRISet = new HashSet<long>(fillerIndividuals.Select(idv => idv.GetIRI().PatternMemberID));
+
+                //The knowledge context gives inverse(P)(A,B) already turned into P(B,A)
+                //For ObjectSomeValuesFrom(P,C):          filler=target, subject=source
+                //For ObjectSomeValuesFrom(inverse(P),C): filler=source, subject=target (post-swap)
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(svf.ObjectPropertyExpression))
+                {
+                    OWLIndividualExpression subjectIdv = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;
+                    OWLIndividualExpression fillerIdv  = isInverse ? opAsn.SourceIndividualExpression : opAsn.TargetIndividualExpression;
+
+                    if (fillerIRISet.Contains(fillerIdv.GetIRI().PatternMemberID))
+                    {
+                        OWLClassAssertion inference = new OWLClassAssertion(svf) { IndividualExpression=subjectIdv, IsInference=true };
+                        inference.GetXML();
+                        inferences.Add(new OWLInference(rulename, inference));
+                    }
+                }
+            }
+            #endregion
+
+            #region cls-svf2: ObjectSomeValuesFrom(P,owl:Thing) ^ ObjectPropertyAssertion(P,I1,I2) -> ClassAssertion(ObjectSomeValuesFrom(P,owl:Thing),I1)
+            //Unlike cls-svf1, the filler here is the unqualified owl:Thing: ANY target individual (of ANY type, even untyped) satisfies it,
+            //so we skip the GetIndividualsOf(filler) lookup entirely and just require the existence of a property assertion
+            foreach (OWLObjectSomeValuesFrom unqualifiedSvf in referencedSVFs.Where(svf => svf.ClassExpression is OWLClass svfCls && svfCls.GetIRI().Equals(RDFVocabulary.OWL.THING)))
+            {
+                bool isInverse = unqualifiedSvf.ObjectPropertyExpression is OWLObjectInverseOf;
+                foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(unqualifiedSvf.ObjectPropertyExpression))
+                {
+                    OWLIndividualExpression subjectIdv = isInverse ? opAsn.TargetIndividualExpression : opAsn.SourceIndividualExpression;
+
+                    OWLClassAssertion inference = new OWLClassAssertion(unqualifiedSvf) { IndividualExpression=subjectIdv, IsInference=true };
+                    inference.GetXML();
+                    inferences.Add(new OWLInference(rulename, inference));
+                }
+            }
+            #endregion
+
+            return inferences;
+        }
+    }
+}

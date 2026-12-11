@@ -84,7 +84,7 @@ label Fattoria Poggio Alto
 
 </div>
 
-The 2 wines come from the inverse of `vr:producedBy`. `owl:Thing` comes from the class hierarchy that the Schema rules close, where every class is a subclass of `owl:Thing`; the same closure puts it among the domains of `vr:comesFrom` below. `vr:Producer` is not repeated: the domain of `vr:produces` infers it again, but an inference equal to an asserted axiom is left out.
+The 2 wines come from the inverse of `vr:producedBy`. `owl:Thing` comes from the class hierarchy that the TBox rules close, where every class is a subclass of `owl:Thing`; the same closure puts it among the domains of `vr:comesFrom` below. `vr:Producer` is not repeated: the domain of `vr:produces` infers it again, but an inference equal to an asserted axiom is left out.
 
 ## A property and a class
 

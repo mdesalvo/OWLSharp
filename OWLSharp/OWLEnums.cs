@@ -42,167 +42,167 @@ namespace OWLSharp
 
         /// <summary>
         /// OWLReasonerRules represents an enumeration for supported RDFS/OWL2 reasoner rules, organized in two tiers:
-        /// <b>Schema</b> (T-Box -> T-Box, no individuals involved) and <b>Fact</b> (propagation at the assertion/individual level).
+        /// <b>TBox</b> (T-Box -> T-Box, no individuals involved) and <b>ABox</b> (propagation at the assertion/individual level).
         /// </summary>
         public enum OWLReasonerRules
         {
             /// <summary>
             /// Class(C) [declared] -> SubClassOf(C,C) ^ EquivalentClasses(C,C) ^ SubClassOf(C,owl:Thing) ^ SubClassOf(owl:Nothing,C)
-            /// <para>W3C OWL2 RL/RDF: scm-cls</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-cls</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaClassEntailment = 1,
+            TBoxClassEntailment = 1,
             /// <summary>
             /// EquivalentClasses(C1,C2) ^ DisjointClasses(C2,C3) -> DisjointClasses(C1,C3)<br/>
             /// SubClassOf(C1,C2) ^ DisjointClasses(C2,C3) -> DisjointClasses(C1,C3)<br/>
             /// DisjointUnion(C1,(C2 C3)) -> DisjointClasses(C2,C3)<br/>
             /// DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-            /// <para>OWLSharp extension: T-Box propagation of class disjointness via SubClassOf/EquivalentClasses/DisjointUnion (not part of the RL/RDF entailment closure)</para><para>Tier: Schema</para>
+            /// <para>OWLSharp extension: T-Box propagation of class disjointness via SubClassOf/EquivalentClasses/DisjointUnion (not part of the RL/RDF entailment closure)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaDisjointClassesEntailment = 2,
+            TBoxDisjointClassesEntailment = 2,
             /// <summary>
             /// AllDisjointProperties(DP1,DP2,...DPN) -> DisjointDataProperties(DP1,DP2) ^ DisjointDataProperties(DP1,DPN) ^ ...
-            /// <para>OWLSharp extension: expands n-ary AllDisjointProperties into pairwise DisjointDataProperties (feeds prp-adp downstream, but is not itself a table rule)</para><para>Tier: Schema</para>
+            /// <para>OWLSharp extension: expands n-ary AllDisjointProperties into pairwise DisjointDataProperties (feeds prp-adp downstream, but is not itself a table rule)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaDisjointDataPropertiesEntailment = 3,
+            TBoxDisjointDataPropertiesEntailment = 3,
             /// <summary>
             /// AllDisjointProperties(OP1,OP2,...OPN) -> DisjointObjectProperties(OP1,OP2) ^ DisjointObjectProperties(OP1,OPN) ^ ...
-            /// <para>OWLSharp extension: expands n-ary AllDisjointProperties into pairwise DisjointObjectProperties (feeds prp-adp downstream, but is not itself a table rule)</para><para>Tier: Schema</para>
+            /// <para>OWLSharp extension: expands n-ary AllDisjointProperties into pairwise DisjointObjectProperties (feeds prp-adp downstream, but is not itself a table rule)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaDisjointObjectPropertiesEntailment = 4,
+            TBoxDisjointObjectPropertiesEntailment = 4,
             /// <summary>
             /// EquivalentClasses(C1,C2) ^ EquivalentClasses(C2,C3) -> EquivalentClasses(C1,C3)<br/>
             /// SubClassOf(C1,C2) ^ SubClassOf(C2,C1) -> EquivalentClasses(C1,C2)
-            /// <para>W3C OWL2 RL/RDF: scm-eqc2 (pairs of named classes). Direct materialization of EquivalentClasses transitivity is an OWLSharp extension (derivable via scm-eqc1+scm-sco+scm-eqc2 composition, not itself a table rule)</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-eqc2 (pairs of named classes). Direct materialization of EquivalentClasses transitivity is an OWLSharp extension (derivable via scm-eqc1+scm-sco+scm-eqc2 composition, not itself a table rule)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaEquivalentClassesEntailment = 5,
+            TBoxEquivalentClassesEntailment = 5,
             /// <summary>
             /// EquivalentDataProperties(P1,P2) ^ EquivalentDataProperties(P2,P3) -> EquivalentDataProperties(P1,P3)
-            /// <para>OWLSharp extension: direct materialization of EquivalentDataProperties transitivity (derivable via scm-eqp1+scm-spo+scm-eqp2 composition, not itself a table rule)</para><para>Tier: Schema</para>
+            /// <para>OWLSharp extension: direct materialization of EquivalentDataProperties transitivity (derivable via scm-eqp1+scm-spo+scm-eqp2 composition, not itself a table rule)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaEquivalentDataPropertiesEntailment = 6,
+            TBoxEquivalentDataPropertiesEntailment = 6,
             /// <summary>
             /// EquivalentObjectProperties(P1,P2) ^ EquivalentObjectProperties(P2,P3) -> EquivalentObjectProperties(P1,P3)
-            /// <para>OWLSharp extension: direct materialization of EquivalentObjectProperties transitivity (derivable via scm-eqp1+scm-spo+scm-eqp2 composition, not itself a table rule)</para><para>Tier: Schema</para>
+            /// <para>OWLSharp extension: direct materialization of EquivalentObjectProperties transitivity (derivable via scm-eqp1+scm-spo+scm-eqp2 composition, not itself a table rule)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaEquivalentObjectPropertiesEntailment = 7,
+            TBoxEquivalentObjectPropertiesEntailment = 7,
             /// <summary>
             /// ObjectHasValue(OP1,I) [referenced] ^ ObjectHasValue(OP2,I) [referenced] ^ SubObjectPropertyOf(OP1,OP2) -> SubClassOf(ObjectHasValue(OP1,I),ObjectHasValue(OP2,I))<br/>
             /// DataHasValue(DP1,LIT) [referenced] ^ DataHasValue(DP2,LIT) [referenced] ^ SubDataPropertyOf(DP1,DP2) -> SubClassOf(DataHasValue(DP1,LIT),DataHasValue(DP2,LIT))
-            /// <para>W3C OWL2 RL/RDF: scm-hv</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-hv</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaHasValueEntailment = 8,
+            TBoxHasValueEntailment = 8,
             /// <summary>
             /// ObjectAllValuesFrom(OP,Y1) [referenced] ^ ObjectAllValuesFrom(OP,Y2) [referenced] ^ SubClassOf(Y1,Y2) -> SubClassOf(ObjectAllValuesFrom(OP,Y1),ObjectAllValuesFrom(OP,Y2))<br/>
             /// ObjectAllValuesFrom(OP1,Y) [referenced] ^ ObjectAllValuesFrom(OP2,Y) [referenced] ^ SubObjectPropertyOf(OP1,OP2) -> SubClassOf(ObjectAllValuesFrom(OP2,Y),ObjectAllValuesFrom(OP1,Y))
             /// <para>W3C OWL2 RL/RDF: scm-avf1, scm-avf2. NOTE the inverted polarity of scm-avf2 with respect to scm-svf2: the SubClassOf direction flips
-            /// because universal quantification is antitone in the property argument (a stricter/subsuming property yields a MORE permissive AllValuesFrom restriction)</para><para>Tier: Schema</para>
+            /// because universal quantification is antitone in the property argument (a stricter/subsuming property yields a MORE permissive AllValuesFrom restriction)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaObjectAllValuesFromEntailment = 9,
+            TBoxObjectAllValuesFromEntailment = 9,
             /// <summary>
             /// ObjectProperty(OP) [declared] -> SubObjectPropertyOf(OP,OP) ^ EquivalentObjectProperties(OP,OP)
-            /// <para>W3C OWL2 RL/RDF: scm-op</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-op</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaObjectPropertyEntailment = 10,
+            TBoxObjectPropertyEntailment = 10,
             /// <summary>
             /// ObjectSomeValuesFrom(OP,Y1) [referenced] ^ ObjectSomeValuesFrom(OP,Y2) [referenced] ^ SubClassOf(Y1,Y2) -> SubClassOf(ObjectSomeValuesFrom(OP,Y1),ObjectSomeValuesFrom(OP,Y2))<br/>
             /// ObjectSomeValuesFrom(OP1,Y) [referenced] ^ ObjectSomeValuesFrom(OP2,Y) [referenced] ^ SubObjectPropertyOf(OP1,OP2) -> SubClassOf(ObjectSomeValuesFrom(OP1,Y),ObjectSomeValuesFrom(OP2,Y))
-            /// <para>W3C OWL2 RL/RDF: scm-svf1, scm-svf2</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-svf1, scm-svf2</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaObjectSomeValuesFromEntailment = 11,
+            TBoxObjectSomeValuesFromEntailment = 11,
             /// <summary>
             /// ObjectUnionOf(C,(C1..CN)) [referenced] -> SubClassOf(C1,C) ^ ... ^ SubClassOf(CN,C)
-            /// <para>W3C OWL2 RL/RDF: scm-uni. Combined iteratively with FactClassAssertionEntailment (cax-sco), this also re-derives the A-Box cls-uni
+            /// <para>W3C OWL2 RL/RDF: scm-uni. Combined iteratively with ABoxClassAssertionEntailment (cax-sco), this also re-derives the A-Box cls-uni
             /// entailment (ClassAssertion(Ci,I) -> ClassAssertion(ObjectUnionOf(...),I)) for ANY referenced union, including anonymous ones not
-            /// named via EquivalentClasses -- see remarks on FactObjectOneOfEntailment for why cls-oo instead needs its own dedicated A-Box rule</para><para>Tier: Schema</para>
+            /// named via EquivalentClasses -- see remarks on ABoxObjectOneOfEntailment for why cls-oo instead needs its own dedicated A-Box rule</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaObjectUnionOfEntailment = 12,
+            TBoxObjectUnionOfEntailment = 12,
             /// <summary>
             /// ObjectPropertyDomain(OP,C1) ^ SubClassOf(C1,C2) -> ObjectPropertyDomain(OP,C2)<br/>
             /// ObjectPropertyDomain(OP2,C) ^ SubObjectPropertyOf(OP1,OP2) -> ObjectPropertyDomain(OP1,C)<br/>
             /// DataPropertyDomain(DP,C1) ^ SubClassOf(C1,C2) -> DataPropertyDomain(DP,C2)<br/>
             /// DataPropertyDomain(DP2,C) ^ SubDataPropertyOf(DP1,DP2) -> DataPropertyDomain(DP1,C)
-            /// <para>W3C OWL2 RL/RDF: scm-dom1, scm-dom2 (both the ObjectProperty and DataProperty variants, since the table's ?p is generic over property kind)</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-dom1, scm-dom2 (both the ObjectProperty and DataProperty variants, since the table's ?p is generic over property kind)</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaPropertyDomainEntailment = 13,
+            TBoxPropertyDomainEntailment = 13,
             /// <summary>
             /// ObjectPropertyRange(OP,C1) ^ SubClassOf(C1,C2) -> ObjectPropertyRange(OP,C2)<br/>
             /// ObjectPropertyRange(OP2,C) ^ SubObjectPropertyOf(OP1,OP2) -> ObjectPropertyRange(OP1,C)<br/>
             /// DataPropertyRange(DP2,DR) ^ SubDataPropertyOf(DP1,DP2) -> DataPropertyRange(DP1,DR)
             /// <para>W3C OWL2 RL/RDF: scm-rng1, scm-rng2. The DataPropertyRange side only implements the scm-rng2 (subPropertyOf) branch, since scm-rng1's
-            /// SubClassOf premise does not apply to datatype ranges (DataRangeExpression, not OWLClassExpression) in the OWLSharp model</para><para>Tier: Schema</para>
+            /// SubClassOf premise does not apply to datatype ranges (DataRangeExpression, not OWLClassExpression) in the OWLSharp model</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaPropertyRangeEntailment = 14,
+            TBoxPropertyRangeEntailment = 14,
             /// <summary>
             /// DataProperty(DP) [declared] -> SubDataPropertyOf(DP,DP) ^ EquivalentDataProperties(DP,DP)
-            /// <para>W3C OWL2 RL/RDF: scm-dp</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-dp</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaDataPropertyEntailment = 15,
+            TBoxDataPropertyEntailment = 15,
             /// <summary>
             /// SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)<br/>
             /// SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)<br/>
             /// EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)<br/>
             /// DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)<br/>
             /// SubClassOf(C1,ObjectIntersectionOf(C2,C3)) -> SubClassOf(C1,C2) ^ SubClassOf(C1,C3)
-            /// <para>W3C OWL2 RL/RDF: scm-sco, scm-eqc1, scm-int</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-sco, scm-eqc1, scm-int</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaSubClassOfEntailment = 16,
+            TBoxSubClassOfEntailment = 16,
             /// <summary>
             /// SubDataPropertyOf(P1,P2) ^ SubDataPropertyOf(P2,P3) -> SubDataPropertyOf(P1,P3)<br/>
             /// SubDataPropertyOf(P1,P2) ^ EquivalentDataProperties(P2,P3) -> SubDataPropertyOf(P1,P3)
-            /// <para>W3C OWL2 RL/RDF: scm-spo</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-spo</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaSubDataPropertyOfEntailment = 17,
+            TBoxSubDataPropertyOfEntailment = 17,
             /// <summary>
             /// SubObjectPropertyOf(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)<br/>
             /// SubObjectPropertyOf(P1,P2) ^ EquivalentObjectProperties(P2,P3) -> SubObjectPropertyOf(P1,P3)
-            /// <para>W3C OWL2 RL/RDF: scm-spo</para><para>Tier: Schema</para>
+            /// <para>W3C OWL2 RL/RDF: scm-spo</para><para>Tier: TBox</para>
             /// </summary>
-            SchemaSubObjectPropertyOfEntailment = 18,
+            TBoxSubObjectPropertyOfEntailment = 18,
             /// <summary>
             /// ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)<br/>
             /// ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)
-            /// <para>W3C OWL2 RL/RDF: cax-sco, cax-eqc1, cax-eqc2</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: cax-sco, cax-eqc1, cax-eqc2</para><para>Tier: ABox</para>
             /// </summary>
-            FactClassAssertionEntailment = 19,
+            ABoxClassAssertionEntailment = 19,
             /// <summary>
             /// DataPropertyDomain(DP,C) ^ DataPropertyAssertion(DP, I, LIT) -> ClassAssertion(C,I)
-            /// <para>W3C OWL2 RL/RDF: prp-dom</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-dom</para><para>Tier: ABox</para>
             /// </summary>
-            FactDataPropertyDomainEntailment = 20,
+            ABoxDataPropertyDomainEntailment = 20,
             /// <summary>
             /// AllDifferent(I1,I2,...IN) -> DifferentIndividuals(I1,I2) ^ DifferentIndividuals(I1,IN) ^ ...
-            /// <para>OWLSharp extension: expands n-ary AllDifferent into pairwise DifferentIndividuals (feeds eq-diff1/eq-diff2/eq-diff3 downstream, but is not itself a table rule)</para><para>Tier: Fact</para>
+            /// <para>OWLSharp extension: expands n-ary AllDifferent into pairwise DifferentIndividuals (feeds eq-diff1/eq-diff2/eq-diff3 downstream, but is not itself a table rule)</para><para>Tier: ABox</para>
             /// </summary>
-            FactDifferentIndividualsEntailment = 21,
+            ABoxDifferentIndividualsEntailment = 21,
             /// <summary>
             /// EquivalentDataProperties(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)
-            /// <para>W3C OWL2 RL/RDF: prp-eqp1, prp-eqp2</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-eqp1, prp-eqp2</para><para>Tier: ABox</para>
             /// </summary>
-            FactEquivalentDataPropertiesEntailment = 22,
+            ABoxEquivalentDataPropertiesEntailment = 22,
             /// <summary>
             /// EquivalentObjectProperties(P1,P2) ^ ObjectPropertyAssertion(P1,I1,I2) -> ObjectPropertyAssertion(P2,I1,I2)
-            /// <para>W3C OWL2 RL/RDF: prp-eqp1, prp-eqp2</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-eqp1, prp-eqp2</para><para>Tier: ABox</para>
             /// </summary>
-            FactEquivalentObjectPropertiesEntailment = 23,
+            ABoxEquivalentObjectPropertiesEntailment = 23,
             /// <summary>
             /// FunctionalObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDVX,IDV1) ^ ObjectPropertyAssertion(OP,IDVX,IDV2) -> SameIndividual(IDV1,IDV2)
-            /// <para>W3C OWL2 RL/RDF: prp-fp</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-fp</para><para>Tier: ABox</para>
             /// </summary>
-            FactFunctionalObjectPropertyEntailment = 24,
+            ABoxFunctionalObjectPropertyEntailment = 24,
             /// <summary>
             /// HasKey(C,OP) ^ ClassAssertion(C,I1) ^ ObjectPropertyAssertion(OP,I1,IX) ^ ClassAssertion(C,I2) ^ ObjectPropertyAssertion(OP,I2,IX) -> SameIndividual(I1,I2)<br/>
             /// HasKey(C,DP) ^ ClassAssertion(C,I1) ^ DataPropertyAssertion(DP,I1,LIT)  ^ ClassAssertion(C,I2) ^ DataPropertyAssertion(DP,I2,LIT)  -> SameIndividual(I1,I2)
-            /// <para>W3C OWL2 RL/RDF: prp-key</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-key</para><para>Tier: ABox</para>
             /// </summary>
-            FactHasKeyEntailment = 25,
+            ABoxHasKeyEntailment = 25,
             /// <summary>
             /// SubClassOf(C,ObjectHasSelf(OP)) ^ ClassAssertion(C,I) -> ObjectPropertyAssertion(OP,I,I)<br/>
             /// ClassAssertion(ObjectHasSelf(OP),I) -> ObjectPropertyAssertion(OP,I,I)<br/>
             /// ObjectPropertyAssertion(OP,I,I) ^ [ObjectHasSelf(OP) referenced] -> ClassAssertion(ObjectHasSelf(OP),I)
             /// <para>OWLSharp extension: ObjectHasSelf is excluded from the OWL2 RL class-expression grammar, so both the forward (SubClassOf-driven) and
-            /// reverse (reflexive-assertion-driven) ObjectHasSelf entailment go beyond the RL/RDF ruleset</para><para>Tier: Fact</para>
+            /// reverse (reflexive-assertion-driven) ObjectHasSelf entailment go beyond the RL/RDF ruleset</para><para>Tier: ABox</para>
             /// </summary>
-            FactHasSelfEntailment = 26,
+            ABoxHasSelfEntailment = 26,
             /// <summary>
             /// SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1) -> ObjectPropertyAssertion(OP,I1,I2)<br/>
             /// SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I) -> DataPropertyAssertion(DP,I,LIT)<br/>
@@ -211,70 +211,70 @@ namespace OWLSharp
             /// ObjectPropertyAssertion(OP,I1,V) ^ ObjectHasValue(OP,V) [referenced] -> ClassAssertion(ObjectHasValue(OP,V),I1)<br/>
             /// ObjectPropertyAssertion(OP,V,I1) ^ ObjectHasValue(ObjectInverseOf(OP),V) [referenced] -> ClassAssertion(ObjectHasValue(ObjectInverseOf(OP),V),I1)<br/>
             /// DataPropertyAssertion(DP,I,LIT) ^ DataHasValue(DP,LIT) [referenced] -> ClassAssertion(DataHasValue(DP,LIT),I)
-            /// <para>W3C OWL2 RL/RDF: cls-hv1, cls-hv2</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: cls-hv1, cls-hv2</para><para>Tier: ABox</para>
             /// </summary>
-            FactHasValueEntailment = 27,
+            ABoxHasValueEntailment = 27,
             /// <summary>
             /// InverseFunctionalObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDVX) ^ ObjectPropertyAssertion(OP,IDV2,IDVX) -> SameIndividual(IDV1,IDV2)
-            /// <para>W3C OWL2 RL/RDF: prp-ifp</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-ifp</para><para>Tier: ABox</para>
             /// </summary>
-            FactInverseFunctionalObjectPropertyEntailment = 28,
+            ABoxInverseFunctionalObjectPropertyEntailment = 28,
             /// <summary>
             /// InverseObjectProperties(OP,IOP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) -> ObjectPropertyAssertion(IOP,IDV2,IDV1)<br/>
             /// InverseObjectProperties(OP,IOP) ^ EquivalentObjectProperties(IOP,IOP2)  -> InverseObjectProperties(OP,IOP2)<br/>
             /// InverseObjectProperties(OP,IOP) ^ ObjectPropertyDomain(OP,C) -> ObjectPropertyRange(IOP,C)<br/>
             /// InverseObjectProperties(OP,IOP) ^ ObjectPropertyRange(OP,C)  -> ObjectPropertyDomain(IOP,C)
-            /// <para>W3C OWL2 RL/RDF: prp-inv1, prp-inv2 (assertion propagation). Domain/range propagation across inverse properties is an OWLSharp extension beyond the table</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-inv1, prp-inv2 (assertion propagation). Domain/range propagation across inverse properties is an OWLSharp extension beyond the table</para><para>Tier: ABox</para>
             /// </summary>
-            FactInverseObjectPropertiesEntailment = 29,
+            ABoxInverseObjectPropertiesEntailment = 29,
             /// <summary>
             /// ObjectAllValuesFrom(OP,C) [class assertion] ^ ObjectPropertyAssertion(OP,I1,I2) -> ClassAssertion(C,I2)
-            /// <para>W3C OWL2 RL/RDF: cls-avf</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: cls-avf</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectAllValuesFromEntailment = 30,
+            ABoxObjectAllValuesFromEntailment = 30,
             /// <summary>
             /// SubClassOf(D,ObjectMaxCardinality(1,OP)) ^ ClassAssertion(D,I) ^ ObjectPropertyAssertion(OP,I,I1) ^ ObjectPropertyAssertion(OP,I,I2) -> SameIndividual(I1,I2)<br/>
             /// SubClassOf(D,ObjectMaxCardinality(1,OP,C)) ^ ClassAssertion(D,I) ^ ObjectPropertyAssertion(OP,I,I1) ^ ClassAssertion(C,I1) ^ ObjectPropertyAssertion(OP,I,I2) ^ ClassAssertion(C,I2) -> SameIndividual(I1,I2)<br/>
             /// SubClassOf(D,ObjectExactCardinality(1,OP[,C])) is handled as SubClassOf(D,ObjectMaxCardinality(1,OP[,C]))<br/>
             /// ClassAssertion(Object[Exact|Max]Cardinality(1,OP[,C]),I) is handled as SubClassOf(D,Object[Exact|Max]Cardinality(1,OP[,C])) ^ ClassAssertion(D,I)
             /// <para>W3C OWL2 RL/RDF: cls-maxc2, cls-maxqc3, cls-maxqc4 (a qualifying owl:Thing excludes no filler, so it falls back to cls-maxc2). Fillers outside
-            /// the qualifying class are never merged. The ObjectExactCardinality(1) case is an OWLSharp extension: its upper bound is the same as a max of 1</para><para>Tier: Fact</para>
+            /// the qualifying class are never merged. The ObjectExactCardinality(1) case is an OWLSharp extension: its upper bound is the same as a max of 1</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectMaxCardinalityEntailment = 31,
+            ABoxObjectMaxCardinalityEntailment = 31,
             /// <summary>
             /// ObjectOneOf(C,(I1..IN)) [referenced] -> ClassAssertion(C,I1) ^ ... ^ ClassAssertion(C,IN)
             /// <para>W3C OWL2 RL/RDF: cls-oo. Needed as a dedicated rule because GetIndividualsOf() only expands ObjectOneOf/ObjectUnionOf/ObjectIntersectionOf
             /// membership when the composite expression is reached via an EquivalentClasses alias of a named class (not when referenced anonymously,
             /// e.g. as the filler of a restriction) -- unlike scm-uni's SubClassOf materialization, an anonymous ObjectOneOf has no SubClassOf target
-            /// to piggyback on, so its ClassAssertion materialization must be produced directly here</para><para>Tier: Fact</para>
+            /// to piggyback on, so its ClassAssertion materialization must be produced directly here</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectOneOfEntailment = 32,
+            ABoxObjectOneOfEntailment = 32,
             /// <summary>
             /// ObjectPropertyChain(PC,(OP1..OPN)) ^ SubObjectPropertyOf(PC,OP) -> ObjectPropertyAssertion(OP,OP1,OPN)
-            /// <para>W3C OWL2 RL/RDF: prp-spo2</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-spo2</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectPropertyChainEntailment = 33,
+            ABoxObjectPropertyChainEntailment = 33,
             /// <summary>
             /// ObjectPropertyDomain(OP,C) ^ ObjectPropertyAssertion(OP,I1,I2) -> ClassAssertion(C,I1)
-            /// <para>W3C OWL2 RL/RDF: prp-dom</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-dom</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectPropertyDomainEntailment = 34,
+            ABoxObjectPropertyDomainEntailment = 34,
             /// <summary>
             /// ObjectPropertyRange(OP,C) ^ ObjectPropertyAssertion(OP,I1,I2) -> ClassAssertion(C,I2)
-            /// <para>W3C OWL2 RL/RDF: prp-rng</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-rng</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectPropertyRangeEntailment = 35,
+            ABoxObjectPropertyRangeEntailment = 35,
             /// <summary>
             /// ObjectSomeValuesFrom(OP,C) ^ ObjectPropertyAssertion(OP,I1,I2) ^ ClassAssertion(C,I2) -> ClassAssertion(ObjectSomeValuesFrom(OP,C),I1)<br/>
             /// ObjectSomeValuesFrom(OP,owl:Thing) ^ ObjectPropertyAssertion(OP,I1,I2) -> ClassAssertion(ObjectSomeValuesFrom(OP,owl:Thing),I1)
-            /// <para>W3C OWL2 RL/RDF: cls-svf1, cls-svf2</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: cls-svf1, cls-svf2</para><para>Tier: ABox</para>
             /// </summary>
-            FactObjectSomeValuesFromEntailment = 36,
+            ABoxObjectSomeValuesFromEntailment = 36,
             /// <summary>
             /// ReflexiveObjectProperty(OP) ^ [I individual of the ontology] -> ObjectPropertyAssertion(OP,I,I)
-            /// <para>OWLSharp extension: ReflexiveObjectProperty assertion-materialization is not part of the RL/RDF entailment table (reflexivity is used there only for consistency checking, not production)</para><para>Tier: Fact</para>
+            /// <para>OWLSharp extension: ReflexiveObjectProperty assertion-materialization is not part of the RL/RDF entailment table (reflexivity is used there only for consistency checking, not production)</para><para>Tier: ABox</para>
             /// </summary>
-            FactReflexiveObjectPropertyEntailment = 37,
+            ABoxReflexiveObjectPropertyEntailment = 37,
             /// <summary>
             /// SameIndividual(I1,I2) ^ SameIndividual(I2,I3) -> SameIndividual(I1,I3)<br/>
             /// SameIndividual(I1,I2) ^ ObjectPropertyAssertion(OP,I1,I3) -> ObjectPropertyAssertion(OP,I2,I3)<br/>
@@ -285,29 +285,29 @@ namespace OWLSharp
             /// SameIndividual(I1,I2) ^ DataPropertyAssertion(DP,I2,LIT) -> DataPropertyAssertion(DP,I1,LIT)<br/>
             /// SameIndividual(I1,I2) ^ ClassAssertion(C,I1) -> ClassAssertion(C,I2)<br/>
             /// SameIndividual(I1,I2) ^ ClassAssertion(C,I2) -> ClassAssertion(C,I1)
-            /// <para>W3C OWL2 RL/RDF: eq-sym, eq-trans, eq-rep-s, eq-rep-o</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: eq-sym, eq-trans, eq-rep-s, eq-rep-o</para><para>Tier: ABox</para>
             /// </summary>
-            FactSameIndividualEntailment = 38,
+            ABoxSameIndividualEntailment = 38,
             /// <summary>
             /// SubDataPropertyOf(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)
-            /// <para>W3C OWL2 RL/RDF: prp-spo1</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-spo1</para><para>Tier: ABox</para>
             /// </summary>
-            FactSubDataPropertyOfEntailment = 39,
+            ABoxSubDataPropertyOfEntailment = 39,
             /// <summary>
             /// SubObjectPropertyOf(P1,P2) ^ ObjectPropertyAssertion(P1,I1,I2) -> ObjectPropertyAssertion(P2,I1,I2)
-            /// <para>W3C OWL2 RL/RDF: prp-spo1</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-spo1</para><para>Tier: ABox</para>
             /// </summary>
-            FactSubObjectPropertyOfEntailment = 40,
+            ABoxSubObjectPropertyOfEntailment = 40,
             /// <summary>
             /// SymmetricObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) -> ObjectPropertyAssertion(OP,IDV2,IDV1)
-            /// <para>W3C OWL2 RL/RDF: prp-symp</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-symp</para><para>Tier: ABox</para>
             /// </summary>
-            FactSymmetricObjectPropertyEntailment = 41,
+            ABoxSymmetricObjectPropertyEntailment = 41,
             /// <summary>
             /// TransitiveObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyAssertion(OP,IDV2,IDV3) -> ObjectPropertyAssertion(OP,IDV1,IDV3)
-            /// <para>W3C OWL2 RL/RDF: prp-trp</para><para>Tier: Fact</para>
+            /// <para>W3C OWL2 RL/RDF: prp-trp</para><para>Tier: ABox</para>
             /// </summary>
-            FactTransitiveObjectPropertyEntailment = 42
+            ABoxTransitiveObjectPropertyEntailment = 42
         }
 
         /// <summary>
@@ -510,7 +510,7 @@ namespace OWLSharp
             /// cardinality restrictions over non-simple properties (transitive ones or ones having transitive or chain-defined sub properties) is an OWLSharp
             /// extension (OWL2 DL simple-role restriction, independent from the assertions). NOTE:
             /// SubClassOf combined with the mutual SubClassOf in the other direction, or with EquivalentClasses on the same pair, is NOT flagged at all
-            /// (removed, not merely downgraded): both are just redundant restatements of class equivalence, and mutual SubClassOf in particular is a
+            /// (removed, not merely downgraded): both are just redundant restatements of class equivalence and mutual SubClassOf in particular is a
             /// common, deliberate idiom for expressing it without an explicit EquivalentClasses axiom</para>
             /// </summary>
             SubClassOfAnalysis = 24,

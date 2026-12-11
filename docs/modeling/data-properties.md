@@ -202,7 +202,7 @@ vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(producer, registered));
 vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vatNumber, registered, number));
 
 OWLSharp.Reasoner.OWLReasonerReport report = await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-foreach (OWLSharp.Reasoner.OWLInference inference in report.Inferences.Where(inference => inference.RuleName == "FactHasKeyEntailment"))
+foreach (OWLSharp.Reasoner.OWLInference inference in report.Inferences.Where(inference => inference.RuleName == "ABoxHasKeyEntailment"))
     Console.WriteLine(string.Join(" = ", ((OWLSameIndividual)inference.Axiom).IndividualExpressions.Select(individual => individual.GetIRI().ToString().Replace(vrd.ToString(), "vrd:"))));
 ```
 
@@ -216,4 +216,4 @@ vrd:poggio-alto = vrd:IT01234560527
 
 </div>
 
-The reasoner concludes that the 2 names are the same winery: from there every fact about one is a fact about the other ([Fact rules]({{ '/reasoning/fact-rules/' | relative_url }})). A functional property does the same from the other side: 2 values of `vr:producedBy` for one wine make 2 names of one winery.
+The reasoner concludes that the 2 names are the same winery: from there every fact about one is a fact about the other ([ABox rules]({{ '/reasoning/abox-rules/' | relative_url }})). A functional property does the same from the other side: 2 values of `vr:producedBy` for one wine make 2 names of one winery.

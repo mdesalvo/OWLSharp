@@ -5,7 +5,7 @@ tagline: Rules, severities and the report, to tell whether the ontology is consi
 lede: The validator applies a set of analysis rules to an ontology and reports each problem it finds as an issue with a severity. An ontology with no issue of severity Error is consistent.
 ---
 
-> In [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) and [Fact rules]({{ '/reasoning/fact-rules/' | relative_url }}) a wine with 2 producers was either a merger of 2 names or a contradiction. The validator is what tells the contradiction.
+> In [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) and [ABox rules]({{ '/reasoning/abox-rules/' | relative_url }}) a wine with 2 producers was either a merger of 2 names or a contradiction. The validator is what tells the contradiction.
 {: .story}
 
 ## The validator

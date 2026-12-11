@@ -53,7 +53,7 @@ a second run finds 0
 
 </div>
 
-The axioms with `IsInference` are exactly those of the report: since the reasoner merges every inference of the run, also when the Fact phase stops at its cap, the report and the ontology agree. A second run finds nothing new because the reasoner leaves out every deduction that the ontology already holds.
+The axioms with `IsInference` are exactly those of the report: since the reasoner merges every inference of the run, also when the ABox phase stops at its cap, the report and the ontology agree. A second run finds nothing new because the reasoner leaves out every deduction that the ontology already holds.
 
 ## Inferences in the files
 

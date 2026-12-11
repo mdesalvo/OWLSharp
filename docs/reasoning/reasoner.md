@@ -70,9 +70,9 @@ foreach (OWLInference inference in report.Inferences.Where(inference => inferenc
 <div class="result" markdown="1">
 
 ```
-vr:Wine by FactClassAssertionEntailment
-http://www.w3.org/2002/07/owl#Thing by FactClassAssertionEntailment
-vr:TuscanWine by FactClassAssertionEntailment
+vr:Wine by ABoxClassAssertionEntailment
+http://www.w3.org/2002/07/owl#Thing by ABoxClassAssertionEntailment
+vr:TuscanWine by ABoxClassAssertionEntailment
 ```
 
 </div>
@@ -83,20 +83,20 @@ Every sweet wine is a wine: the Vin Santo now is one by an axiom of the ontology
 
 The rules come in 2 tiers, which the reasoner runs one after the other.
 
-- The **Schema** rules deduce axioms about classes and properties from other such axioms: a subclass of a subclass is a subclass, the domain of a property holds for its subproperties. They run in rounds until a round finds nothing new. No rule deduces a class or property axiom from a fact, so this phase is closed once and for all before the facts are touched. The [Schema rules]({{ '/reasoning/schema-rules/' | relative_url }}) chapter lists them.
-- The **Fact** rules deduce facts about individuals: class assertions, property assertions, same individuals. Each iteration works on the facts that the previous ones added, up to a cap. The SWRL rules of the ontology run with them. The [Fact rules]({{ '/reasoning/fact-rules/' | relative_url }}) chapter lists them.
+- The **TBox** rules deduce axioms about classes and properties from other such axioms: a subclass of a subclass is a subclass, the domain of a property holds for its subproperties. They run in rounds until a round finds nothing new. No rule deduces a class or property axiom from a fact, so this phase is closed once and for all before the facts are touched. The [TBox rules]({{ '/reasoning/tbox-rules/' | relative_url }}) chapter lists them.
+- The **ABox** rules deduce facts about individuals: class assertions, property assertions, same individuals. Each iteration works on the facts that the previous ones added, up to a cap. The SWRL rules of the ontology run with them. The [ABox rules]({{ '/reasoning/abox-rules/' | relative_url }}) chapter lists them.
 
 The report tells how each phase went:
 
 | Property | Says |
 |---|---|
 | `Inferences` | the deduced axioms, each an `OWLInference` with its `Axiom` and the `RuleName` that found it |
-| `SchemaClosureRounds` | how many rounds the Schema phase took; never capped |
-| `IterationsPerformed` | how many iterations the Fact phase took |
-| `ReachedFixpoint` | `true` when the last Fact iteration found nothing new, `false` when the phase stopped at the cap |
+| `TBoxClosureRounds` | how many rounds the TBox phase took; never capped |
+| `IterationsPerformed` | how many iterations the ABox phase took |
+| `ReachedFixpoint` | `true` when the last ABox iteration found nothing new, `false` when the phase stopped at the cap |
 
 ```csharp
-Console.WriteLine($"{report.Inferences.Count} inferences: {report.SchemaClosureRounds} Schema rounds, {report.IterationsPerformed} Fact iterations, fixpoint {report.ReachedFixpoint}");
+Console.WriteLine($"{report.Inferences.Count} inferences: {report.TBoxClosureRounds} TBox rounds, {report.IterationsPerformed} ABox iterations, fixpoint {report.ReachedFixpoint}");
 foreach (IGrouping<string, OWLInference> rule in report.Inferences.GroupBy(inference => inference.RuleName).OrderByDescending(rule => rule.Count()).Take(5))
     Console.WriteLine($"{rule.Count(),4} {rule.Key}");
 ```
@@ -104,17 +104,17 @@ foreach (IGrouping<string, OWLInference> rule in report.Inferences.GroupBy(infer
 <div class="result" markdown="1">
 
 ```
-400 inferences: 5 Schema rounds, 3 Fact iterations, fixpoint False
- 174 SchemaDisjointClassesEntailment
-  60 SchemaClassEntailment
-  57 FactClassAssertionEntailment
-  24 FactObjectPropertyChainEntailment
-  19 FactSameIndividualEntailment
+400 inferences: 5 TBox rounds, 3 ABox iterations, fixpoint False
+ 174 TBoxDisjointClassesEntailment
+  60 TBoxClassEntailment
+  57 ABoxClassAssertionEntailment
+  24 ABoxObjectPropertyChainEntailment
+  19 ABoxSameIndividualEntailment
 ```
 
 </div>
 
-Most of the inferences are about the schema. The disjointness of the colours and of the top classes passes to their subclasses, one `DisjointClasses` axiom per pair. Each of the 15 classes gets 4 axioms that OWL 2 RL writes for every class: a subclass of itself, equivalent to itself, a subclass of `owl:Thing`, a superclass of `owl:Nothing`. The Fact phase stopped at its cap, which is the subject of the next section.
+Most of the inferences are about the schema. The disjointness of the colours and of the top classes passes to their subclasses, one `DisjointClasses` axiom per pair. Each of the 15 classes gets 4 axioms that OWL 2 RL writes for every class: a subclass of itself, equivalent to itself, a subclass of `owl:Thing`, a superclass of `owl:Nothing`. The ABox phase stopped at its cap, which is the subject of the next section.
 
 ## Iterations and the fixpoint
 
@@ -122,9 +122,9 @@ Most of the inferences are about the schema. The disjointness of the colours and
 
 | Option | Default | Effect |
 |---|---|---|
-| `EnableIterativeReasoning` | `true` | `false` runs one Schema round and one Fact iteration |
-| `MaxAllowedIterations` | `3` | the cap of the Fact phase |
-| `ForceRLFixpointConvergence` | `false` | checks that the ontology is in [OWL 2 RL]({{ '/profiling/profiles/' | relative_url }}); if it is and the cap was left at its default, the Fact phase runs until it finds nothing new |
+| `EnableIterativeReasoning` | `true` | `false` runs one TBox round and one ABox iteration |
+| `MaxAllowedIterations` | `3` | the cap of the ABox phase |
+| `ForceRLFixpointConvergence` | `false` | checks that the ontology is in [OWL 2 RL]({{ '/profiling/profiles/' | relative_url }}); if it is and the cap was left at its default, the ABox phase runs until it finds nothing new |
 
 A Tuscan wine is a fact deduced from deduced facts. The rules of an iteration all read the ontology as the previous iteration left it: the first iteration gives each wine the subzone of its producer, through the first link of the `vr:comesFrom` chain, while transitivity closes `vr:partOf`; the second one climbs from the subzone to every area that contains it, Tuscany included; only the third can match the definition of `vr:TuscanWine`. The same ontology, reasoned with a growing cap:
 
@@ -174,7 +174,7 @@ A reasoner with fewer rules does less work and answers a narrower question. Only
 
 ```csharp
 OWLOntology chainsOnly = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-OWLReasoner chainReasoner = new OWLReasoner().AddRule(OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment);
+OWLReasoner chainReasoner = new OWLReasoner().AddRule(OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment);
 OWLReasonerReport chainReport = await chainReasoner.ApplyToOntologyAsync(chainsOnly, new OWLReasonerOptions { MaxAllowedIterations = 10 });
 Console.WriteLine($"{chainReport.Inferences.Count} comesFrom links in {chainReport.IterationsPerformed} iterations, fixpoint {chainReport.ReachedFixpoint}");
 ```
@@ -191,7 +191,7 @@ Alone, the chain climbs one level at each iteration: the subzone of the producer
 
 ## Following the reasoner
 
-The reasoner reports its progress on `OWLEvents.OnInfo`, as the importer reports its warnings on `OWLEvents.OnWarning`: one message when each phase starts and ends, one when each rule runs, one when the inferences of a Fact iteration are merged. Each message starts with the time and the word `INFO`, separated by semicolons. The phases of a run:
+The reasoner reports its progress on `OWLEvents.OnInfo`, as the importer reports its warnings on `OWLEvents.OnWarning`: one message when each phase starts and ends, one when each rule runs, one when the inferences of an ABox iteration are merged. Each message starts with the time and the word `INFO`, separated by semicolons. The phases of a run:
 
 ```csharp
 List<string> phases = new List<string>();
@@ -211,13 +211,13 @@ phases.ForEach(Console.WriteLine);
 
 ```
 Launching two-phase reasoner on ontology 'https://vallerosa.example/ontology'...
-Launching Schema phase (T-Box closure)...
-Completed Schema phase in 5 round(s) => 287 inferences
-Launching Fact phase (assertion/individual-level propagation and SWRL rules)...
-Merging inferences after Fact-phase iteration 1...
-Merging inferences after Fact-phase iteration 2...
-Merging inferences after Fact-phase iteration 3...
-Completed Fact phase in 3 iteration(s) => 113 inferences
+Launching TBox phase (T-Box closure)...
+Completed TBox phase in 5 round(s) => 287 inferences
+Launching ABox phase (assertion/individual-level propagation and SWRL rules)...
+Merging inferences after ABox-phase iteration 1...
+Merging inferences after ABox-phase iteration 2...
+Merging inferences after ABox-phase iteration 3...
+Completed ABox phase in 3 iteration(s) => 113 inferences
 Completed two-phase reasoner on ontology 'https://vallerosa.example/ontology' => 400 total inferences
 ```
 

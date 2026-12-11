@@ -1384,7 +1384,7 @@ public class OWLAssertionAxiomHelperTest
     [Timeout(10000)]
     public void ShouldGetIndividualsOfClassEquivalentToManyEnumerationsWithoutWalkingEveryPath()
     {
-        //The shape of W3C WebOnt-description-logic-501 once the Schema phase has closed it: a class equivalent to 10 enumerations,
+        //The shape of W3C WebOnt-description-logic-501 once the TBox phase has closed it: a class equivalent to 10 enumerations,
         //subclass of each of them through axioms holding fresh copies (scm-eqc1) and of itself (scm-cls)
         OWLClass classTorF = new OWLClass(new RDFResource("ex:TorF"));
         OWLObjectOneOf Enumeration(int index)
@@ -1411,7 +1411,7 @@ public class OWLAssertionAxiomHelperTest
     [Timeout(10000)]
     public void ShouldGetIndividualsOfClassesEquivalentThroughAnEnumerationWithoutDoublingThem()
     {
-        //The shape of W3C WebOnt-equivalentClass-009 once the Schema phase has closed it: B, C and the complement of D are equivalent
+        //The shape of W3C WebOnt-equivalentClass-009 once the TBox phase has closed it: B, C and the complement of D are equivalent
         //through the enumeration of A, so that a visit meets each of them again on its own path
         OWLObjectOneOf EnumerationOfA() => new OWLObjectOneOf([ new OWLNamedIndividual(new RDFResource("ex:A")) ]);
         List<OWLClassExpression> ClassExpressions() => [ EnumerationOfA(), new OWLClass(new RDFResource("ex:B")), new OWLClass(new RDFResource("ex:C")),

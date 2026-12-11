@@ -16,7 +16,7 @@ using OWLSharp.Ontology;
 using OWLSharp.Reasoner;
 ```
 
-The first chapter runs the reasoner and reads its report: which rules ran, how many rounds they took, what they found. The next 2 list the rules, the Schema ones that close the hierarchy of classes and properties and the Fact ones that move facts from individual to individual. Then SWRL, for the deductions OWL2 cannot express, with the built-ins that compare and compute values. The last chapter is about what to do with the inferences once they are there.
+The first chapter runs the reasoner and reads its report: which rules ran, how many rounds they took, what they found. The next 2 list the rules, the TBox ones that close the hierarchy of classes and properties and the ABox ones that move facts from individual to individual. Then SWRL, for the deductions OWL2 cannot express, with the built-ins that compare and compute values. The last chapter is about what to do with the inferences once they are there.
 
 {% include layer-cards.html group="Reasoning" %}
 

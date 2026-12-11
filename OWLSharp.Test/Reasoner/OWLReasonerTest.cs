@@ -37,7 +37,7 @@ public class OWLReasonerTest
         Assert.IsNotNull(reasoner);
         Assert.IsEmpty(reasoner.Rules);
 
-        reasoner.AddRule(OWLEnums.OWLReasonerRules.FactClassAssertionEntailment);
+        reasoner.AddRule(OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment);
         Assert.HasCount(1, reasoner.Rules);
     }
 
@@ -66,13 +66,13 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Felix")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.FactClassAssertionEntailment, OWLEnums.OWLReasonerRules.FactClassAssertionEntailment ] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment, OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment ] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.IsNotNull(inferences);
         Assert.HasCount(2, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactClassAssertionEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxClassAssertionEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
                                           && string.Equals(inf.ClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Animal")
                                           && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Felix")));
@@ -105,9 +105,9 @@ public class OWLReasonerTest
             ]
         };
         OWLReasoner reasoner = new OWLReasoner { Rules = [
-            OWLEnums.OWLReasonerRules.FactHasValueEntailment,
-            OWLEnums.OWLReasonerRules.FactObjectSomeValuesFromEntailment,
-            OWLEnums.OWLReasonerRules.FactHasSelfEntailment ] };
+            OWLEnums.OWLReasonerRules.ABoxHasValueEntailment,
+            OWLEnums.OWLReasonerRules.ABoxObjectSomeValuesFromEntailment,
+            OWLEnums.OWLReasonerRules.ABoxHasSelfEntailment ] };
         await reasoner.ApplyToOntologyAsync(ontology);
         OWLValidatorReport validatorReport = await new OWLValidator { Rules = [ OWLEnums.OWLValidatorRules.ClassAssertionAnalysis ] }.ApplyToOntologyAsync(ontology);
 
@@ -137,12 +137,12 @@ public class OWLReasonerTest
                 )
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactDataPropertyDomainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxDataPropertyDomainEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactDataPropertyDomainEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxDataPropertyDomainEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
                                           && string.Equals(inf.ClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Human")
                                           && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Kelly")));
@@ -167,12 +167,12 @@ public class OWLReasonerTest
                 ])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactDifferentIndividualsEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxDifferentIndividualsEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(6, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactDifferentIndividualsEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxDifferentIndividualsEntailment.rulename)));
     }
 
     [TestMethod]
@@ -202,12 +202,12 @@ public class OWLReasonerTest
                 ])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaDisjointClassesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxDisjointClassesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { EnableIterativeReasoning=false })).Inferences;
 
         Assert.HasCount(5, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaDisjointClassesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxDisjointClassesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLDisjointClasses inf
                                           && string.Equals(inf.ClassExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Vegetal")
                                           && string.Equals(inf.ClassExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Animal")));
@@ -252,12 +252,12 @@ public class OWLReasonerTest
                 ])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaDisjointClassesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxDisjointClassesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(7, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaDisjointClassesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxDisjointClassesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLDisjointClasses inf
                                           && string.Equals(inf.ClassExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Vegetal")
                                           && string.Equals(inf.ClassExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Animal")));
@@ -296,12 +296,12 @@ public class OWLReasonerTest
                     new OWLDataProperty(new RDFResource("http://xmlns.com/foaf/0.1/hasName"))])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaDisjointDataPropertiesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxDisjointDataPropertiesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaDisjointDataPropertiesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxDisjointDataPropertiesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLDisjointDataProperties inf
                                           && string.Equals(inf.DataProperties[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasName")
                                           && string.Equals(inf.DataProperties[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasAge")));
@@ -326,12 +326,12 @@ public class OWLReasonerTest
                     new OWLObjectProperty(new RDFResource("http://xmlns.com/foaf/0.1/avoids"))])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaDisjointObjectPropertiesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxDisjointObjectPropertiesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaDisjointObjectPropertiesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxDisjointObjectPropertiesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLDisjointObjectProperties inf
                                           && string.Equals(inf.ObjectPropertyExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/avoids")
                                           && string.Equals(inf.ObjectPropertyExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")));
@@ -356,12 +356,12 @@ public class OWLReasonerTest
                     new OWLClass(new RDFResource("http://xmlns.com/foaf/0.1/EarthMan"))])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaEquivalentClassesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxEquivalentClassesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(4, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaEquivalentClassesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxEquivalentClassesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLEquivalentClasses inf
                                           && string.Equals(inf.ClassExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Mankind")
                                           && string.Equals(inf.ClassExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/EarthMan")));
@@ -402,12 +402,12 @@ public class OWLReasonerTest
                     new OWLLiteral(new RDFTypedLiteral("26", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaEquivalentDataPropertiesEntailment, OWLEnums.OWLReasonerRules.FactEquivalentDataPropertiesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxEquivalentDataPropertiesEntailment, OWLEnums.OWLReasonerRules.ABoxEquivalentDataPropertiesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(6, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaEquivalentDataPropertiesEntailment.rulename) || string.Equals(inf.RuleName, OWLFactEquivalentDataPropertiesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxEquivalentDataPropertiesEntailment.rulename) || string.Equals(inf.RuleName, OWLABoxEquivalentDataPropertiesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLEquivalentDataProperties inf
                                           && string.Equals(inf.DataProperties[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/isOld")
                                           && string.Equals(inf.DataProperties[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/wasBornNYearsAgo")));
@@ -457,12 +457,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Olly")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaEquivalentObjectPropertiesEntailment, OWLEnums.OWLReasonerRules.FactEquivalentObjectPropertiesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxEquivalentObjectPropertiesEntailment, OWLEnums.OWLReasonerRules.ABoxEquivalentObjectPropertiesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(6, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaEquivalentObjectPropertiesEntailment.rulename) || string.Equals(inf.RuleName, OWLFactEquivalentObjectPropertiesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxEquivalentObjectPropertiesEntailment.rulename) || string.Equals(inf.RuleName, OWLABoxEquivalentObjectPropertiesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLEquivalentObjectProperties inf
                                           && string.Equals(inf.ObjectPropertyExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/helps")
                                           && string.Equals(inf.ObjectPropertyExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/supports")));
@@ -514,12 +514,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactFunctionalObjectPropertyEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxFunctionalObjectPropertyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactFunctionalObjectPropertyEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxFunctionalObjectPropertyEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLSameIndividual inf
                                           && string.Equals(inf.IndividualExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/John")
                                           && string.Equals(inf.IndividualExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Stiv")));
@@ -573,12 +573,12 @@ public class OWLReasonerTest
                 )
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactHasKeyEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxHasKeyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactHasKeyEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxHasKeyEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLSameIndividual inf
                                           && string.Equals(inf.IndividualExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Glen")
                                           && string.Equals(inf.IndividualExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Glener")));
@@ -605,16 +605,16 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemAny")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactHasSelfEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxHasSelfEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
-        //FactHasSelfEntailment now merges both the forward (SubClassOf-driven) and reverse (reflexive-assertion-driven)
+        //ABoxHasSelfEntailment now merges both the forward (SubClassOf-driven) and reverse (reflexive-assertion-driven)
         //ObjectHasSelf branches into a single rule: the forward branch produces the ObjectPropertyAssertion in the first
         //iteration, which iterative reasoning then feeds back into the ontology, letting the reverse branch classify it
         //as ObjectHasSelf in the second iteration
         Assert.HasCount(2, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactHasSelfEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxHasSelfEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
                                           && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://frede.gat/stuff#propHas")
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemAny")
@@ -648,11 +648,11 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://frede.gat/stuff#ItemDefinedByClassRestrictions")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactHasValueEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxHasValueEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactHasValueEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxHasValueEntailment.rulename)));
         //Forward (cls-hv1): ClassAssertion(C, I) ^ SubClassOf(C, DataHasValue(DP,44)) -> DataPropertyAssertion(DP, I, 44)
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLDataPropertyAssertion inf
                                           && string.Equals(inf.DataProperty.GetIRI().ToString(), "http://frede.gat/stuff#propData")
@@ -695,12 +695,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactInverseFunctionalObjectPropertyEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxInverseFunctionalObjectPropertyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactInverseFunctionalObjectPropertyEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxInverseFunctionalObjectPropertyEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLSameIndividual inf
                                           && string.Equals(inf.IndividualExpressions[0].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Mark")
                                           && string.Equals(inf.IndividualExpressions[1].GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Stiv")));
@@ -733,12 +733,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactInverseObjectPropertiesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxInverseObjectPropertiesEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(2, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactInverseObjectPropertiesEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxInverseObjectPropertiesEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
                                           && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/isKnownBy")
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/John")
@@ -788,12 +788,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Fritz")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(2, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactObjectPropertyChainEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxObjectPropertyChainEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
                                           && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasUncle")
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Aebe")
@@ -807,8 +807,8 @@ public class OWLReasonerTest
     [TestMethod]
     public async Task ShouldReachFixpointBeyondDefaultCapWhenForcingRLConvergenceAsync()
     {
-        //Four cascading property chains: each one needs the assertion entailed by the previous one, so the last link needs five Fact iterations.
-        //The declared class makes the Schema phase entail SubClassOf(ex:Person,owl:Thing), which the RL grammar would reject as an axiom
+        //Four cascading property chains: each one needs the assertion entailed by the previous one, so the last link needs five ABox iterations.
+        //The declared class makes the TBox phase entail SubClassOf(ex:Person,owl:Thing), which the RL grammar would reject as an axiom
         OWLObjectProperty step = new OWLObjectProperty(new RDFResource("ex:step"));
         OWLObjectProperty reach1 = new OWLObjectProperty(new RDFResource("ex:reach1"));
         OWLObjectProperty reach2 = new OWLObjectProperty(new RDFResource("ex:reach2"));
@@ -853,9 +853,9 @@ public class OWLReasonerTest
     }
 
     [TestMethod]
-    public async Task ShouldMergeEveryInferenceIntoOntologyWhenFactPhaseStopsAtIterationCapAsync()
+    public async Task ShouldMergeEveryInferenceIntoOntologyWhenABoxPhaseStopsAtIterationCapAsync()
     {
-        //Cascading property chains: each one needs the assertion entailed by the previous one, so a cap of 1 iteration stops the Fact phase with inferences still to come
+        //Cascading property chains: each one needs the assertion entailed by the previous one, so a cap of 1 iteration stops the ABox phase with inferences still to come
         OWLObjectProperty step = new OWLObjectProperty(new RDFResource("ex:step"));
         OWLObjectProperty reach1 = new OWLObjectProperty(new RDFResource("ex:reach1"));
         OWLObjectProperty reach2 = new OWLObjectProperty(new RDFResource("ex:reach2"));
@@ -873,7 +873,7 @@ public class OWLReasonerTest
                 new OWLObjectPropertyAssertion(step, stops[2], stops[3])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment ] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment ] };
 
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { MaxAllowedIterations = 1 });
 
@@ -886,15 +886,15 @@ public class OWLReasonerTest
     [TestMethod]
     public async Task ShouldMergeEveryInferenceIntoOntologyWithoutIterativeReasoningAsync()
     {
-        OWLOntology ontology = BuildSchemaThenFactDomainPropagationOntology();
+        OWLOntology ontology = BuildTBoxThenABoxDomainPropagationOntology();
         OWLReasoner reasoner = new OWLReasoner { Rules = [
-            OWLEnums.OWLReasonerRules.SchemaPropertyDomainEntailment,
-            OWLEnums.OWLReasonerRules.FactObjectPropertyDomainEntailment ] };
+            OWLEnums.OWLReasonerRules.TBoxPropertyDomainEntailment,
+            OWLEnums.OWLReasonerRules.ABoxObjectPropertyDomainEntailment ] };
 
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { EnableIterativeReasoning = false });
 
-        //One Schema-tier inference and one Fact-tier inference: neither is followed by a further round
-        Assert.AreEqual(1u, report.SchemaClosureRounds);
+        //One TBox-tier inference and one ABox-tier inference: neither is followed by a further round
+        Assert.AreEqual(1u, report.TBoxClosureRounds);
         Assert.AreEqual(1u, report.IterationsPerformed);
         Assert.IsNotEmpty(report.Inferences.OfType<OWLInference>().Where(inf => inf.Axiom is OWLObjectPropertyDomain).ToList());
         Assert.IsNotEmpty(report.Inferences.Where(inf => inf.Axiom is OWLClassAssertion).ToList());
@@ -935,7 +935,7 @@ public class OWLReasonerTest
         //Every rule runs next to the chain: the sub property rules must not stumble on an axiom with no single sub property
         List<OWLInference> inferences = (await OWLReasoner.Default.ApplyToOntologyAsync(ontology)).Inferences;
 
-        Assert.IsTrue(inferences.Any(i => string.Equals(i.RuleName, OWLFactObjectPropertyChainEntailment.rulename)
+        Assert.IsTrue(inferences.Any(i => string.Equals(i.RuleName, OWLABoxObjectPropertyChainEntailment.rulename)
                                           && i.Axiom is OWLObjectPropertyAssertion inf
                                           && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasUncle")
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Aebe")
@@ -966,12 +966,12 @@ public class OWLReasonerTest
                 )
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyDomainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyDomainEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactObjectPropertyDomainEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxObjectPropertyDomainEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
                                           && string.Equals(inf.ClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Human")
                                           && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Kelly")));
@@ -1001,12 +1001,12 @@ public class OWLReasonerTest
                 )
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyRangeEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyRangeEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactObjectPropertyRangeEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxObjectPropertyRangeEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
                                           && string.Equals(inf.ClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Human")
                                           && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Janine")));
@@ -1041,12 +1041,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/John")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectSomeValuesFromEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectSomeValuesFromEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(1, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactObjectSomeValuesFromEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxObjectSomeValuesFromEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
                                            && inf.ClassExpression is OWLObjectSomeValuesFrom svf
                                            && string.Equals(svf.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasChild")
@@ -1079,12 +1079,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactReflexiveObjectPropertyEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxReflexiveObjectPropertyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(3, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactReflexiveObjectPropertyEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxReflexiveObjectPropertyEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
                                           && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Mark")
@@ -1121,12 +1121,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/John")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactSameIndividualEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxSameIndividualEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(2, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactSameIndividualEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxSameIndividualEntailment.rulename)));
         Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLSameIndividual));
         Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLObjectPropertyAssertion opAsn
                                             && string.Equals(opAsn.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")
@@ -1158,12 +1158,12 @@ public class OWLReasonerTest
                 ])
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaSubClassOfEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(3, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaSubClassOfEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxSubClassOfEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLSubClassOf inf
                                           && string.Equals(inf.SubClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Mammifero")
                                           && string.Equals(inf.SuperClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Animal")));
@@ -1205,12 +1205,12 @@ public class OWLReasonerTest
                     new OWLLiteral(new RDFTypedLiteral("26", RDFModelEnums.RDFDatatypes.XSD_INTEGER)))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaSubDataPropertyOfEntailment, OWLEnums.OWLReasonerRules.FactSubDataPropertyOfEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxSubDataPropertyOfEntailment, OWLEnums.OWLReasonerRules.ABoxSubDataPropertyOfEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(6, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaSubDataPropertyOfEntailment.rulename) || string.Equals(inf.RuleName, OWLFactSubDataPropertyOfEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxSubDataPropertyOfEntailment.rulename) || string.Equals(inf.RuleName, OWLABoxSubDataPropertyOfEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLSubDataPropertyOf inf
                                           && string.Equals(inf.SubDataProperty.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasTemporalCharacteristic")
                                           && string.Equals(inf.SuperDataProperty.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasCharacteristic")));
@@ -1265,12 +1265,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Olly")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaSubObjectPropertyOfEntailment, OWLEnums.OWLReasonerRules.FactSubObjectPropertyOfEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxSubObjectPropertyOfEntailment, OWLEnums.OWLReasonerRules.ABoxSubObjectPropertyOfEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(5, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLSchemaSubObjectPropertyOfEntailment.rulename) || string.Equals(inf.RuleName, OWLFactSubObjectPropertyOfEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLTBoxSubObjectPropertyOfEntailment.rulename) || string.Equals(inf.RuleName, OWLABoxSubObjectPropertyOfEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLSubObjectPropertyOf inf
                                           && string.Equals(inf.SubObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/hasBestFriend")
                                           && string.Equals(inf.SuperObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")));
@@ -1315,12 +1315,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Stiv")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactSymmetricObjectPropertyEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxSymmetricObjectPropertyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(2, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactSymmetricObjectPropertyEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxSymmetricObjectPropertyEntailment.rulename)));
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
                                           && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/knows")
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/John")
@@ -1366,12 +1366,12 @@ public class OWLReasonerTest
                     new OWLNamedIndividual(new RDFResource("http://xmlns.com/foaf/0.1/Helen")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactTransitiveObjectPropertyEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxTransitiveObjectPropertyEntailment] };
         List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
 
         Assert.HasCount(6, inferences);
         Assert.IsTrue(inferences.TrueForAll(inf => inf.Axiom.IsInference));
-        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLFactTransitiveObjectPropertyEntailment.rulename)));
+        Assert.IsTrue(inferences.TrueForAll(inf => string.Equals(inf.RuleName, OWLABoxTransitiveObjectPropertyEntailment.rulename)));
     }
 
     [TestMethod]
@@ -1803,7 +1803,7 @@ public class OWLReasonerTest
                       && ca.IndividualExpression.GetIRI().Equals(new RDFResource("ex:WatchA")));
     }
 
-    #region Tests (Two-phase Schema/Fact engine)
+    #region Tests (Two-phase TBox/ABox engine)
 
     //Checks the inferred axiom against the axioms of the ontology by signature, whatever the axiom list holding it
     private static bool IsMergedIntoOntology(OWLOntology ontology, OWLInference inference)
@@ -1814,18 +1814,18 @@ public class OWLReasonerTest
                    .Concat(ontology.AnnotationAxioms)
                    .Any(axiom => string.Equals(axiom.GetXML(), inference.Axiom.GetXML(), System.StringComparison.Ordinal));
 
-    //Builds an ontology where a Schema-tier rule (SchemaPropertyDomainEntailment: ObjectPropertyDomain(OP,C1) ^
+    //Builds an ontology where a TBox-tier rule (TBoxPropertyDomainEntailment: ObjectPropertyDomain(OP,C1) ^
     //SubClassOf(C1,C2) -> ObjectPropertyDomain(OP,C2)) must first materialize a NEW ObjectPropertyDomain(OP,C2)
-    //T-Box axiom before a Fact-tier rule (FactObjectPropertyDomainEntailment: ObjectPropertyDomain(OP,C) ^
+    //T-Box axiom before an ABox-tier rule (ABoxObjectPropertyDomainEntailment: ObjectPropertyDomain(OP,C) ^
     //ObjectPropertyAssertion(OP,I1,I2) -> ClassAssertion(C,I1)) can use it to derive ClassAssertion(C2,I1) -- the
-    //Fact rule looks up ObjectPropertyDomain axioms directly off the ontology's own axiom list (no transitive-closure
-    //helper involved), so it genuinely cannot see C2 as a domain until the Schema rule's inference has been merged in.
+    //ABox rule looks up ObjectPropertyDomain axioms directly off the ontology's own axiom list (no transitive-closure
+    //helper involved), so it genuinely cannot see C2 as a domain until the TBox rule's inference has been merged in.
     //
-    //The Schema phase closes ObjectPropertyDomain(OP,C2) by itself first (not counted
-    //against the Fact iteration budget at all), so the Fact phase starts already seeing BOTH domains: its round 1
-    //produces both ClassAssertion(C1,I1) and ClassAssertion(C2,I1) together, and round 2 only needs to confirm the
-    //fixpoint -- 2 Fact iterations, empirically verified below.
-    private static OWLOntology BuildSchemaThenFactDomainPropagationOntology()
+    //The TBox phase closes ObjectPropertyDomain(OP,C2) by itself first (not counted
+    //against the ABox iteration budget at all), so the ABox phase starts already seeing BOTH domains: its round 1
+    //produces both ClassAssertion(C1,I1) and ClassAssertion(C2,I1) together and round 2 only needs to confirm the
+    //fixpoint -- 2 ABox iterations, empirically verified below.
+    private static OWLOntology BuildTBoxThenABoxDomainPropagationOntology()
         => new OWLOntology
         {
             DeclarationAxioms = [
@@ -1854,27 +1854,27 @@ public class OWLReasonerTest
         };
 
     [TestMethod]
-    public async Task ShouldClosetSchemaPhaseOnceThenNeedFewerFactIterationsAsync()
+    public async Task ShouldCloseTBoxPhaseOnceThenNeedFewerABoxIterationsAsync()
     {
-        OWLOntology ontology = BuildSchemaThenFactDomainPropagationOntology();
+        OWLOntology ontology = BuildTBoxThenABoxDomainPropagationOntology();
         OWLReasoner reasoner = new OWLReasoner { Rules = [
-            OWLEnums.OWLReasonerRules.SchemaPropertyDomainEntailment,
-            OWLEnums.OWLReasonerRules.FactObjectPropertyDomainEntailment ] };
+            OWLEnums.OWLReasonerRules.TBoxPropertyDomainEntailment,
+            OWLEnums.OWLReasonerRules.ABoxObjectPropertyDomainEntailment ] };
 
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology);
 
-        //Schema phase: round 1 materializes ObjectPropertyDomain(hasPart,Machine); round 2 finds nothing new
+        //TBox phase: round 1 materializes ObjectPropertyDomain(hasPart,Machine); round 2 finds nothing new
         //(the candidate re-derivation of the same axiom gets deduplicated) and confirms the real fixpoint
-        Assert.AreEqual(2u, report.SchemaClosureRounds);
+        Assert.AreEqual(2u, report.TBoxClosureRounds);
 
-        //Fact phase: round 1 already sees BOTH ObjectPropertyDomain(hasPart,Engine) and (hasPart,Machine) (the
-        //latter merged in by the Schema phase before the Fact phase even started), so it produces both
+        //ABox phase: round 1 already sees BOTH ObjectPropertyDomain(hasPart,Engine) and (hasPart,Machine) (the
+        //latter merged in by the TBox phase before the ABox phase even started), so it produces both
         //ClassAssertion(Engine,Car1) and ClassAssertion(Machine,Car1) together; round 2 only confirms the fixpoint.
         //This is fewer than the 3 combined iterations the pre-refactor flat single-tier loop needed for the same closure.
         Assert.AreEqual(2u, report.IterationsPerformed);
         Assert.IsTrue(report.ReachedFixpoint);
 
-        //Full closure: 1 Schema-tier T-Box inference + 2 Fact-tier A-Box inferences
+        //Full closure: 1 TBox-tier T-Box inference + 2 ABox-tier A-Box inferences
         Assert.HasCount(3, report.Inferences);
         Assert.IsTrue(report.Inferences.Any(i => i.Axiom is OWLObjectPropertyDomain opd
                                                  && string.Equals(opd.ObjectPropertyExpression.GetIRI().ToString(), "ex:hasPart")
@@ -1888,16 +1888,16 @@ public class OWLReasonerTest
     }
 
     [TestMethod]
-    public async Task ShouldSkipFactPhaseWhenOnlySchemaRulesAreSelectedAsync()
+    public async Task ShouldSkipABoxPhaseWhenOnlyTBoxRulesAreSelectedAsync()
     {
-        //If the caller explicitly restricts Rules to Schema-tier rules only, the Fact phase must be a true no-op
+        //If the caller explicitly restricts Rules to TBox-tier rules only, the ABox phase must be a true no-op
         //(not just "produce zero inferences", but never even attempt an iteration)
-        OWLOntology ontology = BuildSchemaThenFactDomainPropagationOntology();
-        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.SchemaPropertyDomainEntailment ] };
+        OWLOntology ontology = BuildTBoxThenABoxDomainPropagationOntology();
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.TBoxPropertyDomainEntailment ] };
 
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology);
 
-        Assert.AreEqual(2u, report.SchemaClosureRounds);
+        Assert.AreEqual(2u, report.TBoxClosureRounds);
         Assert.AreEqual(0u, report.IterationsPerformed);
         Assert.IsTrue(report.ReachedFixpoint);
         Assert.HasCount(1, report.Inferences);
@@ -1905,17 +1905,17 @@ public class OWLReasonerTest
     }
 
     [TestMethod]
-    public async Task ShouldSkipSchemaPhaseWhenOnlyFactRulesAreSelectedAsync()
+    public async Task ShouldSkipTBoxPhaseWhenOnlyABoxRulesAreSelectedAsync()
     {
-        //If the caller explicitly restricts Rules to Fact-tier rules only, the Schema phase must be a true no-op:
-        //SchemaClosureRounds stays 0, and the Fact rule only sees the originally asserted ObjectPropertyDomain(hasPart,Engine)
-        //(the Schema-derived ObjectPropertyDomain(hasPart,Machine) is never materialized), so only 1 ClassAssertion is entailed
-        OWLOntology ontology = BuildSchemaThenFactDomainPropagationOntology();
-        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.FactObjectPropertyDomainEntailment ] };
+        //If the caller explicitly restricts Rules to ABox-tier rules only, the TBox phase must be a true no-op:
+        //TBoxClosureRounds stays 0 and the ABox rule only sees the originally asserted ObjectPropertyDomain(hasPart,Engine)
+        //(the TBox-derived ObjectPropertyDomain(hasPart,Machine) is never materialized), so only 1 ClassAssertion is entailed
+        OWLOntology ontology = BuildTBoxThenABoxDomainPropagationOntology();
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.ABoxObjectPropertyDomainEntailment ] };
 
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology);
 
-        Assert.AreEqual(0u, report.SchemaClosureRounds);
+        Assert.AreEqual(0u, report.TBoxClosureRounds);
         Assert.HasCount(1, report.Inferences);
         Assert.IsTrue(report.Inferences[0].Axiom is OWLClassAssertion ca
                       && string.Equals(ca.ClassExpression.GetIRI().ToString(), "ex:Engine")
@@ -1958,7 +1958,7 @@ public class OWLReasonerTest
         //Sanity check: this ontology must actually be RL-compliant for the scenario to be meaningful
         Assert.IsTrue((await ontology.CheckProfileAsync(OWLEnums.OWLProfiles.RL)).IsCompliant);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         //ForceRLFixpointConvergence is opt-in (default: false), so it must be requested explicitly here;
         //MaxAllowedIterations is left untouched at its default (3)
         OWLReasonerOptions reasonerOptions = new OWLReasonerOptions { ForceRLFixpointConvergence = true };
@@ -1978,7 +1978,7 @@ public class OWLReasonerTest
         const int individualsCount = 16;
         OWLOntology ontology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         OWLReasonerOptions reasonerOptions = new OWLReasonerOptions { ForceRLFixpointConvergence = false };
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, reasonerOptions);
 
@@ -1996,7 +1996,7 @@ public class OWLReasonerTest
         const int individualsCount = 16;
         OWLOntology ontology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         //The caller explicitly customized MaxAllowedIterations away from the default (3): this is an intentional
         //signal that must be honored as-is, even with ForceRLFixpointConvergence opted into and the ontology being
         //RL-compliant (which would otherwise qualify for an automatically relaxed cap)
@@ -2021,7 +2021,7 @@ public class OWLReasonerTest
 
         Assert.IsFalse((await ontology.CheckProfileAsync(OWLEnums.OWLProfiles.RL)).IsCompliant);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         //ForceRLFixpointConvergence opted into, but since the ontology is not RL-compliant the cap must stay untouched
         OWLReasonerOptions reasonerOptions = new OWLReasonerOptions { ForceRLFixpointConvergence = true };
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, reasonerOptions);
@@ -2042,7 +2042,7 @@ public class OWLReasonerTest
         OWLOntology rlCompliantOntology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
         OWLOntology otherOntology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         //MaxAllowedIterations left at its default (3): the first call, being RL-compliant and forced, is exactly
         //the scenario that relaxes the cap internally (to uint.MaxValue) -- the bug this test pins down is that
         //relaxed value never being written back onto sharedOptions itself
@@ -2069,7 +2069,7 @@ public class OWLReasonerTest
         OWLOntology firstOntology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
         OWLOntology secondOntology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         OWLReasonerOptions sharedOptions = new OWLReasonerOptions { ForceRLFixpointConvergence = true };
 
         OWLReasonerReport firstReport = await reasoner.ApplyToOntologyAsync(firstOntology, sharedOptions);
@@ -2090,12 +2090,12 @@ public class OWLReasonerTest
     {
         //Corner case: ForceRLFixpointConvergence=true still triggers the RL-compliance check and (uselessly) relaxes
         //the cap to uint.MaxValue, but EnableIterativeReasoning=false is a stronger, independent switch that caps the
-        //Fact phase at a single round regardless of what MaxAllowedIterations resolves to
+        //ABox phase at a single round regardless of what MaxAllowedIterations resolves to
         const int individualsCount = 16;
         OWLOntology ontology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
         Assert.IsTrue((await ontology.CheckProfileAsync(OWLEnums.OWLProfiles.RL)).IsCompliant);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         OWLReasonerOptions reasonerOptions = new OWLReasonerOptions { ForceRLFixpointConvergence = true, EnableIterativeReasoning = false };
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, reasonerOptions);
 
@@ -2114,7 +2114,7 @@ public class OWLReasonerTest
         const int individualsCount = 16;
         OWLOntology ontology = BuildRLCompliantChainOntologyRequiringManyIterations(individualsCount);
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactObjectPropertyChainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment] };
         OWLReasonerOptions reasonerOptions = new OWLReasonerOptions { ForceRLFixpointConvergence = true, MaxAllowedIterations = 5 };
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology, reasonerOptions);
 
@@ -2281,12 +2281,12 @@ public class OWLReasonerTest
         ontology.DataPropertyAxioms.Add(new OWLDataPropertyDomain(new OWLDataProperty(new RDFResource("ex:priceWithVAT")), new OWLClass(new RDFResource("ex:TaxedItem"))));
         ontology.Rules = [ BuildValueAddedTaxRule() ];
 
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.FactDataPropertyDomainEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.ABoxDataPropertyDomainEntailment] };
         OWLReasonerReport report = await reasoner.ApplyToOntologyAsync(ontology);
 
         List<OWLInference> taxedInferences = report.Inferences.Where(inf => inf.Axiom is OWLClassAssertion ca && ca.ClassExpression.GetIRI().Equals(new RDFResource("ex:TaxedItem"))).ToList();
         Assert.HasCount(2, taxedInferences);
-        Assert.IsTrue(taxedInferences.All(inf => string.Equals(inf.RuleName, OWLFactDataPropertyDomainEntailment.rulename)));
+        Assert.IsTrue(taxedInferences.All(inf => string.Equals(inf.RuleName, OWLABoxDataPropertyDomainEntailment.rulename)));
         Assert.IsTrue(taxedInferences.Any(inf => inf.Axiom is OWLClassAssertion ca && ca.IndividualExpression.GetIRI().Equals(new RDFResource("ex:Dolcetto"))));
         Assert.IsTrue(taxedInferences.Any(inf => inf.Axiom is OWLClassAssertion ca && ca.IndividualExpression.GetIRI().Equals(new RDFResource("ex:Barolo"))));
         Assert.IsTrue(report.Inferences.Any(inf => IsPriceWithVATAssertion(inf, "ex:Dolcetto", "17.69")));

@@ -161,7 +161,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         internal void Refresh(bool tboxChanged)
         {
-            //The T-Box views hold until a class axiom comes in, which the Fact phase of the reasoner never brings
+            //The T-Box views hold until a class axiom comes in, which the ABox phase of the reasoner never brings
             if (tboxChanged)
             {
                 tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();

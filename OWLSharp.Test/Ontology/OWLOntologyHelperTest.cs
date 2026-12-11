@@ -91,8 +91,8 @@ public class OWLOntologyHelperTest
         OWLReasoner reasoner = new OWLReasoner
         {
             Rules = [
-                OWLEnums.OWLReasonerRules.SchemaSubClassOfEntailment,
-                OWLEnums.OWLReasonerRules.FactClassAssertionEntailment
+                OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment,
+                OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment
             ]
         };
         RDFAskQuery query = new RDFAskQuery()
@@ -167,8 +167,8 @@ public class OWLOntologyHelperTest
         OWLReasoner reasoner = new OWLReasoner
         {
             Rules = [
-                OWLEnums.OWLReasonerRules.SchemaSubClassOfEntailment,
-                OWLEnums.OWLReasonerRules.FactClassAssertionEntailment
+                OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment,
+                OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment
             ]
         };
         RDFConstructQuery query = new RDFConstructQuery()
@@ -244,8 +244,8 @@ public class OWLOntologyHelperTest
         OWLReasoner reasoner = new OWLReasoner
         {
             Rules = [
-                OWLEnums.OWLReasonerRules.SchemaSubClassOfEntailment,
-                OWLEnums.OWLReasonerRules.FactClassAssertionEntailment
+                OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment,
+                OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment
             ]
         };
         RDFDescribeQuery query = new RDFDescribeQuery()
@@ -321,8 +321,8 @@ public class OWLOntologyHelperTest
         OWLReasoner reasoner = new OWLReasoner
         {
             Rules = [
-                OWLEnums.OWLReasonerRules.SchemaSubClassOfEntailment,
-                OWLEnums.OWLReasonerRules.FactClassAssertionEntailment
+                OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment,
+                OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment
             ]
         };
         RDFSelectQuery query = new RDFSelectQuery()

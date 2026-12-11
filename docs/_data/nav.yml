@@ -23,8 +23,8 @@
   pages:
     - { title: Reasoning at a glance, url: /reasoning/, overview: true }
     - { title: Running the reasoner, url: /reasoning/reasoner/, blurb: "Rules, options, iterations and the report: deduce what nobody wrote down." }
-    - { title: Schema rules, url: /reasoning/schema-rules/, blurb: "The rules that close the class and property hierarchy." }
-    - { title: Fact rules, url: /reasoning/fact-rules/, blurb: "The rules that propagate facts from individual to individual." }
+    - { title: TBox rules, url: /reasoning/tbox-rules/, blurb: "The rules that close the class and property hierarchy." }
+    - { title: ABox rules, url: /reasoning/abox-rules/, blurb: "The rules that propagate facts from individual to individual." }
     - { title: SWRL rules, url: /reasoning/swrl-rules/, blurb: "If-then rules over classes and properties, for what OWL2 cannot say." }
     - { title: SWRL built-ins, url: /reasoning/swrl-builtins/, blurb: "Compare, compute and transform values inside a rule: the price with VAT." }
     - { title: Working with inferences, url: /reasoning/inferences/, blurb: "Read the inferences, keep them in the ontology or leave them out of the file." }

@@ -541,7 +541,7 @@ public class OWLValidatorTest
                 new OWLDeclaration(new OWLClass(new RDFResource("ex:B")))
             ]
         };
-        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.SchemaClassEntailment, OWLEnums.OWLReasonerRules.SchemaDisjointClassesEntailment] };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [OWLEnums.OWLReasonerRules.TBoxClassEntailment, OWLEnums.OWLReasonerRules.TBoxDisjointClassesEntailment] };
         await reasoner.ApplyToOntologyAsync(ontology);
 
         //The entailed SubClassOf of owl:Nothing is not a modeling smell: the validator must not report it

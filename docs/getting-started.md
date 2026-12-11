@@ -61,7 +61,7 @@ Run it with `dotnet run`:
 <div class="result" markdown="1">
 
 ```
-https://vallerosa.example/id/rosso-2021 | FactClassAssertionEntailment
+https://vallerosa.example/id/rosso-2021 | ABoxClassAssertionEntailment
 ```
 
 </div>
