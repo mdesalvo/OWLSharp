@@ -325,5 +325,103 @@ public class OWLFactHasValueEntailmentTest
                                           && string.Equals(dhv.Literal.GetLiteral().ToString(), "44^^http://www.w3.org/2001/XMLSchema#integer")
                                           && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "http://frede.gat/stuff#ItemUser")));
     }
+
+    [TestMethod]
+    public void ShouldEntailObjectHasValueReverseOnRestrictionNestedInComplementCase()
+    {
+        //#163: the restriction is written only under the complement asserted to the individual, which still gets its membership
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:p"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:a")))
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:p")),
+                    new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLNamedIndividual(new RDFResource("ex:a"))),
+                new OWLClassAssertion(
+                    new OWLObjectComplementOf(new OWLObjectHasValue(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")))),
+                    new OWLNamedIndividual(new RDFResource("ex:a")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsNotNull(inferences);
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
+                                          && inf.ClassExpression is OWLObjectHasValue objHasValue
+                                          && string.Equals(objHasValue.IndividualExpression.GetIRI().ToString(), "ex:a")
+                                          && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "ex:a")));
+    }
+
+    [TestMethod]
+    public void ShouldEntailDataHasValueReverseOnRestrictionNestedInIntersectionCase()
+    {
+        //#163: the restriction is written only inside an intersection, which still makes it referenced
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLClass(new RDFResource("ex:A"))),
+                new OWLDeclaration(new OWLClass(new RDFResource("ex:B"))),
+                new OWLDeclaration(new OWLDataProperty(new RDFResource("ex:dp"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:a")))
+            ],
+            ClassAxioms = [
+                new OWLSubClassOf(
+                    new OWLObjectIntersectionOf([
+                        new OWLClass(new RDFResource("ex:A")),
+                        new OWLDataHasValue(new OWLDataProperty(new RDFResource("ex:dp")), new OWLLiteral(new RDFPlainLiteral("v"))) ]),
+                    new OWLClass(new RDFResource("ex:B")))
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(
+                    new OWLDataProperty(new RDFResource("ex:dp")),
+                    new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLLiteral(new RDFPlainLiteral("v")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsNotNull(inferences);
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
+                                          && inf.ClassExpression is OWLDataHasValue
+                                          && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "ex:a")));
+    }
+
+    [TestMethod]
+    public void ShouldEntailObjectHasValueThroughSubClassChainCase()
+    {
+        //The individual of a class two steps under the restriction is bound at once, without waiting for its intermediate membership
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLClass(new RDFResource("ex:A"))),
+                new OWLDeclaration(new OWLClass(new RDFResource("ex:B"))),
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:p"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:a"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:v")))
+            ],
+            ClassAxioms = [
+                new OWLSubClassOf(new OWLClass(new RDFResource("ex:A")), new OWLClass(new RDFResource("ex:B"))),
+                new OWLSubClassOf(
+                    new OWLClass(new RDFResource("ex:B")),
+                    new OWLObjectHasValue(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:v"))))
+            ],
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:A")), new OWLNamedIndividual(new RDFResource("ex:a")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsNotNull(inferences);
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLObjectPropertyAssertion inf
+                                          && string.Equals(inf.ObjectPropertyExpression.GetIRI().ToString(), "ex:p")
+                                          && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "ex:a")
+                                          && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "ex:v")));
+    }
     #endregion
 }

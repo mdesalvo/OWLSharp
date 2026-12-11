@@ -117,6 +117,10 @@ namespace OWLSharp.Ontology
         //Every individual of the ontology, gathered by the first query reaching owl:Thing
         private Lazy<List<OWLIndividualExpression>> individuals;
 
+        //Every class expression the ontology names, those nested inside other expressions included: a restriction gets its members
+        //wherever it is written, even as the operand of a complement asserted to an individual, or no contradiction can meet it (#163)
+        private Lazy<List<OWLClassExpression>> classExpressions;
+
         //The classes each individual is asserted not to belong to, by an assertion of their complement or of a class under it: the validator
         //asks it for every assertion of a property with a domain or a range, while each answer means walking the superclasses of its classes
         private Lazy<Dictionary<long, HashSet<long>>> negatedClasses;
@@ -199,6 +203,16 @@ namespace OWLSharp.Ontology
             => classMembers.Value.TryGetValue(clsExprIRI.PatternMemberID, out List<OWLIndividualExpression> members) ? members : new List<OWLIndividualExpression>();
 
         /// <summary>
+        /// Gives the individuals asserted to the given class expression, to its equivalent classes or to its subclasses.
+        /// </summary>
+        internal IEnumerable<OWLIndividualExpression> GetAssertedMembers(OWLClassExpression clsExpr)
+        {
+            //A restriction binds the members the T-Box gives it at once, without waiting for their assertion to the restriction to be merged
+            (List<OWLClassExpression> equivClsExprs, List<OWLClassExpression> subClsExprs) = GetTBoxView(clsExpr);
+            return equivClsExprs.Concat(subClsExprs).Prepend(clsExpr).SelectMany(memberClsExpr => GetClassMembers(memberClsExpr.GetIRI()));
+        }
+
+        /// <summary>
         /// Gives the object property assertions of the named property under the given object property expression, oriented on it.
         /// </summary>
         /// <remarks>An expression ObjectInverseOf(P) gives the assertions of P: the caller reads them backwards.</remarks>
@@ -227,6 +241,13 @@ namespace OWLSharp.Ontology
             //An individual named by no SameIndividual axiom is the same only as itself
             => equalityClasses.Value.TryGetValue(idvExpr.GetIRI().PatternMemberID, out List<OWLIndividualExpression> equalityClass)
                 ? equalityClass : new List<OWLIndividualExpression> { idvExpr };
+
+        /// <summary>
+        /// Gives the class expressions of the given type that the ontology names, those nested inside other class expressions included.
+        /// </summary>
+        internal List<T> GetClassExpressionsOfType<T>() where T : OWLClassExpression
+            //A rule materializing one kind of restriction reads only the expressions of that kind
+            => classExpressions.Value.OfType<T>().ToList();
 
         /// <summary>
         /// Checks whether the given individual is asserted, directly or through the superclasses of its classes, to belong to the complement of the given class expression.
@@ -329,6 +350,77 @@ namespace OWLSharp.Ontology
 
             //Every individual of the ontology is gathered once, by the first query reaching owl:Thing
             individuals = new Lazy<List<OWLIndividualExpression>>(() => OWLAssertionAxiomHelper.GetIndividuals(Ontology), LazyThreadSafetyMode.PublicationOnly);
+
+            //The class expressions are gathered from every axiom able to name one: the class assertions are among them, so they are read anew with the A-Box
+            classExpressions = new Lazy<List<OWLClassExpression>>(() =>
+            {
+                //The walk starts from the expressions the axioms write at their top, each to be opened in turn
+                Stack<OWLClassExpression> pendingClsExprs = new Stack<OWLClassExpression>(
+                    Ontology.GetClassAxiomsOfType<OWLSubClassOf>().SelectMany(scof => new[] { scof.SubClassExpression, scof.SuperClassExpression })
+                    .Concat(Ontology.GetClassAxiomsOfType<OWLEquivalentClasses>().SelectMany(eqcls => eqcls.ClassExpressions))
+                    .Concat(Ontology.GetClassAxiomsOfType<OWLDisjointClasses>().SelectMany(djcls => djcls.ClassExpressions))
+                    .Concat(Ontology.GetClassAxiomsOfType<OWLDisjointUnion>().SelectMany(djun => djun.ClassExpressions.Prepend(djun.ClassIRI)))
+                    .Concat(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>().Select(opdom => opdom.ClassExpression))
+                    .Concat(Ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>().Select(oprng => oprng.ClassExpression))
+                    .Concat(Ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>().Select(dpdom => dpdom.ClassExpression))
+                    .Concat(Ontology.KeyAxioms.Select(hasKey => hasKey.ClassExpression))
+                    .Concat(Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Select(clsAsn => clsAsn.ClassExpression)));
+
+                //An expression written many times is kept once, by the identity of its IRI that the copies of an anonymous expression share
+                HashSet<long> metClsExprIDs = new HashSet<long>();
+                List<OWLClassExpression> clsExprs = new List<OWLClassExpression>();
+                while (pendingClsExprs.Count > 0)
+                {
+                    //An unqualified cardinality has no filler, while an expression met before has already given its operands
+                    OWLClassExpression clsExpr = pendingClsExprs.Pop();
+                    if (clsExpr == null || !metClsExprIDs.Add(clsExpr.GetIRI().PatternMemberID))
+                        continue;
+                    clsExprs.Add(clsExpr);
+
+                    //The operands of an expression are expressions the ontology names as well, down to the named classes
+                    switch (clsExpr)
+                    {
+                        //The complement names the expression it denies
+                        case OWLObjectComplementOf objComplOf:
+                            pendingClsExprs.Push(objComplOf.ClassExpression);
+                            break;
+                        //The intersection names each of its members
+                        case OWLObjectIntersectionOf objIntOf:
+                            objIntOf.ClassExpressions.ForEach(pendingClsExprs.Push);
+                            break;
+                        //The union names each of its members
+                        case OWLObjectUnionOf objUnOf:
+                            objUnOf.ClassExpressions.ForEach(pendingClsExprs.Push);
+                            break;
+                        //The existential restriction names its filler
+                        case OWLObjectSomeValuesFrom objSVF:
+                            pendingClsExprs.Push(objSVF.ClassExpression);
+                            break;
+                        //The universal restriction names its filler
+                        case OWLObjectAllValuesFrom objAVF:
+                            pendingClsExprs.Push(objAVF.ClassExpression);
+                            break;
+                        //The minimum cardinality names its filler, when qualified
+                        case OWLObjectMinCardinality objMinCard:
+                            pendingClsExprs.Push(objMinCard.ClassExpression);
+                            break;
+                        //The maximum cardinality names its filler, when qualified
+                        case OWLObjectMaxCardinality objMaxCard:
+                            pendingClsExprs.Push(objMaxCard.ClassExpression);
+                            break;
+                        //The exact cardinality names its filler, when qualified
+                        case OWLObjectExactCardinality objExactCard:
+                            pendingClsExprs.Push(objExactCard.ClassExpression);
+                            break;
+                        //Classes, enumerations, self and value restrictions, data restrictions: no class expression inside
+                        default:
+                            break;
+                    }
+                }
+
+                //Every class expression of the ontology, each once
+                return clsExprs;
+            }, LazyThreadSafetyMode.PublicationOnly);
 
             //Each individual collects the classes complemented by its classes, by their superclasses and by their equivalent classes
             negatedClasses = new Lazy<Dictionary<long, HashSet<long>>>(() =>

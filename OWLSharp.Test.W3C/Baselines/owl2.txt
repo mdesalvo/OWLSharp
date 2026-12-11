@@ -9,7 +9,6 @@
 #   P1 ClassAssertion in the EL and RL profilers, #145
 #   P2 HasKey in the RL profiler, #146
 #   P3 anonymous individuals in the EL and QL profilers, #162
-#   E8 restrictions nested in another class expression get no members, #163
 #   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
@@ -179,8 +178,6 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dequivalent
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
-positive-entailment http://owl.semanticweb.org/id/Bnode2somevaluesfrom E8 a restriction nested in another class expression gets no members (#163)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DSelfRestriction-2D002 E8 a restriction nested in another class expression gets no members (#163)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 N6 the reasoner does not check class and property axioms by refutation (#165)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D009 N6 the reasoner does not check class and property axioms by refutation (#165)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D006 N6 the reasoner does not check class and property axioms by refutation (#165)

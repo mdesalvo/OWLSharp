@@ -15,6 +15,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using OWLSharp.Profiler;
 using OWLSharp.Reasoner;
+using OWLSharp.Validator;
 using RDFSharp.Model;
 using RDFSharp.Query;
 using System.Collections.Generic;
@@ -78,6 +79,39 @@ public class OWLReasonerTest
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf1
                                           && string.Equals(inf1.ClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Feline")
                                           && string.Equals(inf1.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Felix")));
+    }
+
+    [TestMethod]
+    [DataRow("ObjectHasValue")]
+    [DataRow("ObjectSomeValuesFrom")]
+    [DataRow("ObjectHasSelf")]
+    public async Task ShouldMeetComplementOfNestedRestrictionAsync(string restrictionKind)
+    {
+        //#163: p(a,a) puts a into the restriction, which the ontology writes only under a complement asserted to a
+        OWLObjectProperty p = new OWLObjectProperty(new RDFResource("ex:p"));
+        OWLNamedIndividual a = new OWLNamedIndividual(new RDFResource("ex:a"));
+        OWLClassExpression restriction = restrictionKind switch
+        {
+            "ObjectHasValue" => new OWLObjectHasValue(p, a),
+            "ObjectSomeValuesFrom" => new OWLObjectSomeValuesFrom(p, new OWLClass(RDFVocabulary.OWL.THING)),
+            _ => new OWLObjectHasSelf(p)
+        };
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [ new OWLDeclaration(p), new OWLDeclaration(a) ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(p, a, a),
+                new OWLClassAssertion(new OWLObjectComplementOf(restriction), a)
+            ]
+        };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [
+            OWLEnums.OWLReasonerRules.FactHasValueEntailment,
+            OWLEnums.OWLReasonerRules.FactObjectSomeValuesFromEntailment,
+            OWLEnums.OWLReasonerRules.FactHasSelfEntailment ] };
+        await reasoner.ApplyToOntologyAsync(ontology);
+        OWLValidatorReport validatorReport = await new OWLValidator { Rules = [ OWLEnums.OWLValidatorRules.ClassAssertionAnalysis ] }.ApplyToOntologyAsync(ontology);
+
+        Assert.IsFalse(validatorReport.IsConsistent);
     }
 
     [TestMethod]

@@ -228,5 +228,34 @@ public class OWLFactHasSelfEntailmentTest
                                             && string.Equals(clsAsn.IndividualExpression.GetIRI().ToString(), "ex:x")));
     }
 
+    [TestMethod]
+    public void ShouldEntailObjectHasSelfReverseOnRestrictionNestedInComplementCase()
+    {
+        //#163: the restriction is written only under the complement asserted to the individual, which still gets its membership
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:p"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:a")))
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:p")),
+                    new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLNamedIndividual(new RDFResource("ex:a"))),
+                new OWLClassAssertion(
+                    new OWLObjectComplementOf(new OWLObjectHasSelf(new OWLObjectProperty(new RDFResource("ex:p")))),
+                    new OWLNamedIndividual(new RDFResource("ex:a")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactHasSelfEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsNotNull(inferences);
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
+                                          && inf.ClassExpression is OWLObjectHasSelf
+                                          && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "ex:a")));
+    }
+
     #endregion
 }

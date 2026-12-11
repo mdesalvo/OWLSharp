@@ -26,19 +26,12 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Temporary working variables
-            List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
-            List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
+            //An ObjectSomeValuesFrom restriction is materialized wherever the ontology writes it, even nested in another class expression:
+            //a complement of it asserted to an individual is met by the validator only if the restriction gets its members (#163)
+            List<OWLObjectSomeValuesFrom> referencedSVFs = knowledgeContext.GetClassExpressionsOfType<OWLObjectSomeValuesFrom>();
 
             #region cls-svf1: ObjectSomeValuesFrom(P,C) ^ ObjectPropertyAssertion(P,I1,I2) ^ ClassAssertion(C,I2) -> ClassAssertion(ObjectSomeValuesFrom(P,C),I1)
-            //An ObjectSomeValuesFrom restriction can be materialized only if it is actually referenced somewhere in the T-Box:
-            //either as the super-class of a SubClassOf axiom, or as one of the members of an EquivalentClasses axiom
-            List<OWLObjectSomeValuesFrom> referencedSVFs = new List<OWLObjectSomeValuesFrom>();
-            referencedSVFs.AddRange(scofAxms.Where(ax => ax.SuperClassExpression is OWLObjectSomeValuesFrom).Select(ax => (OWLObjectSomeValuesFrom)ax.SuperClassExpression));
-            foreach (OWLEquivalentClasses eqAxm in eqClsAxms)
-                referencedSVFs.AddRange(eqAxm.ClassExpressions.OfType<OWLObjectSomeValuesFrom>());
-
-            foreach (OWLObjectSomeValuesFrom svf in OWLExpressionHelper.RemoveDuplicates(referencedSVFs))
+            foreach (OWLObjectSomeValuesFrom svf in referencedSVFs)
             {
                 //Find all individuals of the filler class C
                 List<OWLIndividualExpression> fillerIndividuals = ontology.GetIndividualsOf(svf.ClassExpression, false, knowledgeContext);
@@ -69,8 +62,7 @@ namespace OWLSharp.Reasoner
             #region cls-svf2: ObjectSomeValuesFrom(P,owl:Thing) ^ ObjectPropertyAssertion(P,I1,I2) -> ClassAssertion(ObjectSomeValuesFrom(P,owl:Thing),I1)
             //Unlike cls-svf1, the filler here is the unqualified owl:Thing: ANY target individual (of ANY type, even untyped) satisfies it,
             //so we skip the GetIndividualsOf(filler) lookup entirely and just require the existence of a property assertion
-            foreach (OWLObjectSomeValuesFrom unqualifiedSvf in OWLExpressionHelper.RemoveDuplicates(referencedSVFs)
-                                                                                    .Where(svf => svf.ClassExpression is OWLClass svfCls && svfCls.GetIRI().Equals(RDFVocabulary.OWL.THING)))
+            foreach (OWLObjectSomeValuesFrom unqualifiedSvf in referencedSVFs.Where(svf => svf.ClassExpression is OWLClass svfCls && svfCls.GetIRI().Equals(RDFVocabulary.OWL.THING)))
             {
                 bool isInverse = unqualifiedSvf.ObjectPropertyExpression is OWLObjectInverseOf;
                 foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(unqualifiedSvf.ObjectPropertyExpression))

@@ -14,7 +14,6 @@
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace OWLSharp.Reasoner
 {
@@ -26,124 +25,68 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Temporary working variables
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
-            List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
-            List<OWLEquivalentClasses> eqClsAxms = ontology.GetClassAxiomsOfType<OWLEquivalentClasses>();
-
-            //Every individual bound by an ObjectHasValue restriction, paired with the restriction binding it
-            List<(OWLObjectHasValue HasValue, OWLIndividualExpression Individual)> objValueMembers = new List<(OWLObjectHasValue, OWLIndividualExpression)>();
-            //Every individual bound by a DataHasValue restriction, paired with the restriction binding it
-            List<(OWLDataHasValue HasValue, OWLIndividualExpression Individual)> dataValueMembers = new List<(OWLDataHasValue, OWLIndividualExpression)>();
-
-            //SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1): the restriction binds every individual of C
-            foreach (OWLSubClassOf subClassOfObjectHasValue in scofAxms.Where(ax => ax.SuperClassExpression is OWLObjectHasValue))
+            //Every ObjectHasValue the ontology writes, even nested in another class expression: one asserted only under a complement
+            //must get its members as well, or the contradiction with the complement is never met (#163)
+            foreach (OWLObjectHasValue objHasValue in knowledgeContext.GetClassExpressionsOfType<OWLObjectHasValue>())
             {
-                OWLObjectHasValue objHasValue = (OWLObjectHasValue)subClassOfObjectHasValue.SuperClassExpression;
-                RDFResource subClassExpressionIRI = subClassOfObjectHasValue.SubClassExpression.GetIRI();
-                foreach (OWLClassAssertion classAssertion in clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(subClassExpressionIRI)))
-                    objValueMembers.Add((objHasValue, classAssertion.IndividualExpression));
-            }
-
-            //SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I): the restriction binds every individual of C
-            foreach (OWLSubClassOf subClassOfDataHasValue in scofAxms.Where(ax => ax.SuperClassExpression is OWLDataHasValue))
-            {
-                OWLDataHasValue dtHasValue = (OWLDataHasValue)subClassOfDataHasValue.SuperClassExpression;
-                RDFResource subClassExpressionIRI = subClassOfDataHasValue.SubClassExpression.GetIRI();
-                foreach (OWLClassAssertion classAssertion in clsAsns.Where(ax => ax.ClassExpression.GetIRI().Equals(subClassExpressionIRI)))
-                    dataValueMembers.Add((dtHasValue, classAssertion.IndividualExpression));
-            }
-
-            //ClassAssertion(ObjectHasValue(OP,I2),I1) and ClassAssertion(DataHasValue(DP,LIT),I): the restriction binds the asserted individual itself (cls-hv1)
-            foreach (OWLClassAssertion classAssertion in clsAsns)
-                switch (classAssertion.ClassExpression)
+                //ClassAssertion(ObjectHasValue(OP,I2),I1) -> ObjectPropertyAssertion(OP,I1,I2), with the individuals of its equivalent classes
+                //and of its subclasses bound at once: SubClassOf(C,ObjectHasValue(OP,I2)) ^ ClassAssertion(C,I1) -> ObjectPropertyAssertion(OP,I1,I2)
+                foreach (OWLIndividualExpression individual in knowledgeContext.GetAssertedMembers(objHasValue))
                 {
-                    case OWLObjectHasValue objHasValue:
-                        objValueMembers.Add((objHasValue, classAssertion.IndividualExpression));
-                        break;
-                    case OWLDataHasValue dtHasValue:
-                        dataValueMembers.Add((dtHasValue, classAssertion.IndividualExpression));
-                        break;
+                    //ObjectHasValue(ObjectInverseOf(OP),I2) binds I1 as object of OP, so the assertion names OP itself with the roles swapped
+                    OWLObjectPropertyAssertion inference = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf objInvOfHasValue
+                        ? new OWLObjectPropertyAssertion(objInvOfHasValue.ObjectProperty, objHasValue.IndividualExpression, individual) { IsInference=true }
+                        : new OWLObjectPropertyAssertion(objHasValue.ObjectPropertyExpression, individual, objHasValue.IndividualExpression) { IsInference=true };
+                    inference.GetXML();
+                    inferences.Add(new OWLInference(rulename, inference));
                 }
 
-            //Relate each bound individual to the value of its restriction: ObjectPropertyAssertion(OP,I1,I2)
-            foreach ((OWLObjectHasValue objHasValue, OWLIndividualExpression individual) in objValueMembers)
-            {
-                //ObjectHasValue(ObjectInverseOf(OP),I2) binds I1 as object of OP, so the assertion names OP itself with the roles swapped
-                OWLObjectPropertyAssertion inference = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf objInvOfHasValue
-                    ? new OWLObjectPropertyAssertion(objInvOfHasValue.ObjectProperty, objHasValue.IndividualExpression, individual) { IsInference=true }
-                    : new OWLObjectPropertyAssertion(objHasValue.ObjectPropertyExpression, individual, objHasValue.IndividualExpression) { IsInference=true };
-                inference.GetXML();
-                inferences.Add(new OWLInference(rulename, inference));
-            }
-
-            //Relate each bound individual to the value of its restriction: DataPropertyAssertion(DP,I,LIT)
-            foreach ((OWLDataHasValue dtHasValue, OWLIndividualExpression individual) in dataValueMembers)
-            {
-                //The literal of the restriction becomes the value of DP for the bound individual
-                OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(dtHasValue.DataProperty, dtHasValue.Literal) { IndividualExpression=individual, IsInference=true };
-                inference.GetXML();
-                inferences.Add(new OWLInference(rulename, inference));
-            }
-
-            //Collect all ObjectHasValue expressions referenced anywhere in the ontology (SubClassOf, EquivalentClasses)
-            List<OWLObjectHasValue> referencedObjHasValues = new List<OWLObjectHasValue>();
-            referencedObjHasValues.AddRange(scofAxms.Where(ax => ax.SuperClassExpression is OWLObjectHasValue).Select(ax => (OWLObjectHasValue)ax.SuperClassExpression));
-            referencedObjHasValues.AddRange(scofAxms.Where(ax => ax.SubClassExpression is OWLObjectHasValue).Select(ax => (OWLObjectHasValue)ax.SubClassExpression));
-            foreach (OWLEquivalentClasses eqAxm in eqClsAxms)
-                referencedObjHasValues.AddRange(eqAxm.ClassExpressions.OfType<OWLObjectHasValue>());
-
-            //ObjectPropertyAssertion(P,I1,V) ^ ObjectHasValue(P,V) [referenced] -> ClassAssertion(ObjectHasValue(P,V),I1)
-            //ObjectPropertyAssertion(P,V,I1) ^ ObjectHasValue(inverse(P),V) [referenced] -> ClassAssertion(ObjectHasValue(inverse(P),V),I1)
-            foreach (OWLObjectHasValue objHasValue in OWLExpressionHelper.RemoveDuplicates(referencedObjHasValues))
-            {
+                //ObjectPropertyAssertion(OP,I1,I2) ^ ObjectHasValue(OP,I2) -> ClassAssertion(ObjectHasValue(OP,I2),I1)
+                //ObjectPropertyAssertion(OP,I2,I1) ^ ObjectHasValue(ObjectInverseOf(OP),I2) -> ClassAssertion(ObjectHasValue(ObjectInverseOf(OP),I2),I1)
                 bool isInverse = objHasValue.ObjectPropertyExpression is OWLObjectInverseOf;
                 RDFResource hasValueIRI = objHasValue.IndividualExpression.GetIRI();
                 foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(objHasValue.ObjectPropertyExpression))
                 {
-                    //The knowledge context gives every assertion on its direct property: inverse(P)(A,B) comes as P(B,A)
-                    //For ObjectHasValue(P,v):          need P(subject,v)  -> target == v's IRI, infer ClassAssertion for source
-                    //For ObjectHasValue(inverse(P),v): need P(v,subject)  -> source == v's IRI (post-swap), infer ClassAssertion for target
-                    if (isInverse)
-                    {
-                        if (opAsn.SourceIndividualExpression.GetIRI().Equals(hasValueIRI))
-                        {
-                            OWLClassAssertion inference = new OWLClassAssertion(objHasValue) { IndividualExpression=opAsn.TargetIndividualExpression, IsInference=true };
-                            inference.GetXML();
-                            inferences.Add(new OWLInference(rulename, inference));
-                        }
-                    }
-                    else
-                    {
-                        if (opAsn.TargetIndividualExpression.GetIRI().Equals(hasValueIRI))
-                        {
-                            OWLClassAssertion inference = new OWLClassAssertion(objHasValue) { IndividualExpression=opAsn.SourceIndividualExpression, IsInference=true };
-                            inference.GetXML();
-                            inferences.Add(new OWLInference(rulename, inference));
-                        }
-                    }
+                    //The knowledge context gives every assertion on its named property, so the value sits on the target for OP
+                    //and on the source for ObjectInverseOf(OP), while the member of the restriction sits on the other side
+                    (OWLIndividualExpression valueIdv, OWLIndividualExpression memberIdv) = isInverse
+                        ? (opAsn.SourceIndividualExpression, opAsn.TargetIndividualExpression)
+                        : (opAsn.TargetIndividualExpression, opAsn.SourceIndividualExpression);
+                    if (!valueIdv.GetIRI().Equals(hasValueIRI))
+                        continue;
+
+                    //The individual reaching the value of the restriction through its property belongs to the restriction (cls-hv2)
+                    OWLClassAssertion inference = new OWLClassAssertion(objHasValue) { IndividualExpression=memberIdv, IsInference=true };
+                    inference.GetXML();
+                    inferences.Add(new OWLInference(rulename, inference));
                 }
             }
 
-            //Collect all DataHasValue expressions referenced anywhere in the ontology (SubClassOf, EquivalentClasses)
-            List<OWLDataHasValue> referencedDataHasValues = new List<OWLDataHasValue>();
-            referencedDataHasValues.AddRange(scofAxms.Where(ax => ax.SuperClassExpression is OWLDataHasValue).Select(ax => (OWLDataHasValue)ax.SuperClassExpression));
-            referencedDataHasValues.AddRange(scofAxms.Where(ax => ax.SubClassExpression is OWLDataHasValue).Select(ax => (OWLDataHasValue)ax.SubClassExpression));
-            foreach (OWLEquivalentClasses eqAxm in eqClsAxms)
-                referencedDataHasValues.AddRange(eqAxm.ClassExpressions.OfType<OWLDataHasValue>());
-
-            //DataPropertyAssertion(DP,I,LIT) ^ DataHasValue(DP,LIT) [referenced] -> ClassAssertion(DataHasValue(DP,LIT),I)
-            foreach (OWLDataHasValue dataHasValue in OWLExpressionHelper.RemoveDuplicates(referencedDataHasValues))
+            //Every DataHasValue the ontology writes, even nested in another class expression, for the same reason (#163)
+            foreach (OWLDataHasValue dtHasValue in knowledgeContext.GetClassExpressionsOfType<OWLDataHasValue>())
             {
-                RDFLiteral hasValueLiteral = dataHasValue.Literal.GetLiteral();
-                foreach (OWLDataPropertyAssertion dpAsn in knowledgeContext.GetDataAssertions(dataHasValue.DataProperty))
+                //ClassAssertion(DataHasValue(DP,LIT),I) -> DataPropertyAssertion(DP,I,LIT), with the individuals of its equivalent classes
+                //and of its subclasses bound at once: SubClassOf(C,DataHasValue(DP,LIT)) ^ ClassAssertion(C,I) -> DataPropertyAssertion(DP,I,LIT)
+                foreach (OWLIndividualExpression individual in knowledgeContext.GetAssertedMembers(dtHasValue))
                 {
-                    if (dpAsn.Literal.GetLiteral().Equals(hasValueLiteral))
-                    {
-                        OWLClassAssertion inference = new OWLClassAssertion(dataHasValue) { IndividualExpression=dpAsn.IndividualExpression, IsInference=true };
-                        inference.GetXML();
-                        inferences.Add(new OWLInference(rulename, inference));
-                    }
+                    //The literal of the restriction becomes the value of DP for the bound individual
+                    OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(dtHasValue.DataProperty, dtHasValue.Literal) { IndividualExpression=individual, IsInference=true };
+                    inference.GetXML();
+                    inferences.Add(new OWLInference(rulename, inference));
+                }
+
+                //DataPropertyAssertion(DP,I,LIT) ^ DataHasValue(DP,LIT) -> ClassAssertion(DataHasValue(DP,LIT),I)
+                RDFLiteral hasValueLiteral = dtHasValue.Literal.GetLiteral();
+                foreach (OWLDataPropertyAssertion dpAsn in knowledgeContext.GetDataAssertions(dtHasValue.DataProperty))
+                {
+                    //Another literal of the same property leaves the individual out of the restriction
+                    if (!dpAsn.Literal.GetLiteral().Equals(hasValueLiteral))
+                        continue;
+
+                    //The individual having the literal of the restriction through its property belongs to the restriction (cls-hv2)
+                    OWLClassAssertion inference = new OWLClassAssertion(dtHasValue) { IndividualExpression=dpAsn.IndividualExpression, IsInference=true };
+                    inference.GetXML();
+                    inferences.Add(new OWLInference(rulename, inference));
                 }
             }
 

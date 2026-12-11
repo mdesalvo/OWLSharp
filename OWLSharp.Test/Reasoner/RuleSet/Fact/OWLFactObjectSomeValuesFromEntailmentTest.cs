@@ -206,5 +206,38 @@ public class OWLFactObjectSomeValuesFromEntailmentTest
         Assert.IsFalse(inferences.Any(inf => inf.Axiom is OWLClassAssertion clsAsn && clsAsn.ClassExpression is OWLObjectSomeValuesFrom));
     }
 
+    [TestMethod]
+    public void ShouldEntailObjectSomeValuesFromMembershipOnRestrictionNestedInComplementCase()
+    {
+        //#163: the restriction is written only under the complement asserted to the individual, which still gets its membership (cls-svf1)
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [
+                new OWLDeclaration(new OWLClass(new RDFResource("ex:C"))),
+                new OWLDeclaration(new OWLObjectProperty(new RDFResource("ex:p"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:a"))),
+                new OWLDeclaration(new OWLNamedIndividual(new RDFResource("ex:b")))
+            ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(
+                    new OWLObjectProperty(new RDFResource("ex:p")),
+                    new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:C")), new OWLNamedIndividual(new RDFResource("ex:b"))),
+                new OWLClassAssertion(
+                    new OWLObjectComplementOf(new OWLObjectSomeValuesFrom(new OWLObjectProperty(new RDFResource("ex:p")), new OWLClass(new RDFResource("ex:C")))),
+                    new OWLNamedIndividual(new RDFResource("ex:a")))
+            ]
+        };
+        List<OWLInference> inferences = OWLFactObjectSomeValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsNotNull(inferences);
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf
+                                          && inf.ClassExpression is OWLObjectSomeValuesFrom svf
+                                          && string.Equals(svf.ClassExpression.GetIRI().ToString(), "ex:C")
+                                          && string.Equals(inf.IndividualExpression.GetIRI().ToString(), "ex:a")));
+    }
+
     #endregion
 }
