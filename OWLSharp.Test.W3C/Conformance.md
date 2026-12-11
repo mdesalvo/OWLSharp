@@ -1,13 +1,13 @@
 # OWLSharp conformance to the W3C test suite
 
-Run of December 10, 2026 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of 2026-12-11 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 215 | 51 | 80.8% |
-| Reasoner | Positive entailment, Negative entailment | 84 | 44 | 40 | 52.4% |
+| Reasoner | Positive entailment, Negative entailment | 84 | 46 | 38 | 54.8% |
 | Validator | Consistency, Inconsistency | 266 | 188 | 78 | 70.7% |
-| **All** | | **616** | **447** | **169** | **72.6%** |
+| **All** | | **616** | **449** | **167** | **72.9%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
@@ -301,16 +301,15 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 
 ## Reasoner
 
-OWLSharp passes 44 of the 84 checks of the reasoner (52.4%).
+OWLSharp passes 46 of the 84 checks of the reasoner (54.8%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Positive entailment | 75 | 35 | 40 |
+| Positive entailment | 75 | 37 | 38 |
 | Negative entailment | 9 | 9 | 0 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| E8 | restrictions nested in another class expression get no members, #163 | 2 |
 | N1 | scm-eqp2, #155 | 1 |
 | N3 | referenced min cardinalities from counted fillers, #157 | 2 |
 | N4 | equivalent forms of transitivity, symmetry, domain and range, #158 | 5 |
@@ -324,8 +323,6 @@ OWLSharp passes 44 of the 84 checks of the reasoner (52.4%).
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| bnode2somevaluesfrom | Baselined | E8 |
-| New-Feature-SelfRestriction-002 | Baselined | E8 |
 | WebOnt-equivalentProperty-003 | Baselined | N1 |
 | New-Feature-DataQCR-001 | Baselined | N3 |
 | New-Feature-ObjectQCR-001 | Baselined | N3 |
@@ -364,6 +361,7 @@ OWLSharp passes 44 of the 84 checks of the reasoner (52.4%).
 | WebOnt-imports-011 | Baselined | S1 |
 | WebOnt-unionOf-003 | Baselined | S1 |
 | WebOnt-unionOf-004 | Baselined | S1 |
+| bnode2somevaluesfrom | Pass |  |
 | DisjointClasses-001 | Pass |  |
 | DisjointClasses-003 | Pass |  |
 | New-Feature-DisjointDataProperties-002 | Pass |  |
@@ -376,6 +374,7 @@ OWLSharp passes 44 of the 84 checks of the reasoner (52.4%).
 | New-Feature-ObjectQCR-002 | Pass |  |
 | New-Feature-ReflexiveProperty-001 | Pass |  |
 | New-Feature-SelfRestriction-001 | Pass |  |
+| New-Feature-SelfRestriction-002 | Pass |  |
 | owl2-rl-rules-fp-differentFrom | Pass |  |
 | owl2-rl-rules-ifp-differentFrom | Pass |  |
 | WebOnt-allValuesFrom-001 | Pass |  |
