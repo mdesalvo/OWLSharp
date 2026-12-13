@@ -87,18 +87,34 @@ namespace OWLSharp.Profiler
             CheckAssertionAxiomTypes(ontology, violations);
             CheckKeyAxioms(ontology, violations);
 
-            //§3.2.1: QL has no anonymous individuals, whichever axiom mentions them
-            foreach (OWLAxiom axiom in OWLProfileWalker.WalkAnonymousIndividuals(ontology))
-                AddViolation(violations, AnonymousIndividualRule, axiom,
-                    "Anonymous individuals are not admitted by the QL profile (§3.2.1)",
-                    "Replace each anonymous individual with a named one");
+            //One walk over what every axiom holds, at any depth, serves all the checks on individuals, properties and literals
+            HashSet<string> axiomDatatypeIRIs = new HashSet<string>();
+            foreach ((OWLAxiom axiom, List<OWLExpression> expressions) in OWLProfileWalker.WalkAxiomExpressions(ontology))
+            {
+                //What was reported for the previous axiom says nothing about this one
+                bool hasAnonymousIndividual = false;
+                axiomDatatypeIRIs.Clear();
 
-            //§3.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges
-            foreach ((OWLAxiom axiom, string datatypeIRI) in OWLProfileWalker.WalkLiteralDatatypes(ontology))
-                if (!AllowedDatatypeIRIs.Contains(datatypeIRI))
-                    AddViolation(violations, DatatypeRule, axiom,
-                        $"Literal datatype '{datatypeIRI}' is not part of the QL profile's allowed datatype map (§3.2.1)",
-                        "Use one of the datatypes admitted by the QL profile (e.g. xsd:string, xsd:integer, xsd:dateTime, owl:real...)");
+                //Each expression is tested once against every check; the ones the profile admits fall through
+                foreach (OWLExpression expression in expressions)
+                    switch (expression)
+                    {
+                    //§3.2.1: QL has no anonymous individuals, wherever an axiom mentions them; the axiom is reported once
+                    case OWLAnonymousIndividual _ when !hasAnonymousIndividual:
+                        hasAnonymousIndividual = true;
+                        AddViolation(violations, AnonymousIndividualRule, axiom,
+                            "Anonymous individuals are not admitted by the QL profile (§3.2.1)",
+                            "Replace each anonymous individual with a named one");
+                        break;
+                    //§3.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges; the axiom is reported once per datatype
+                    case OWLLiteral literal when literal.DatatypeIRI != null && !AllowedDatatypeIRIs.Contains(literal.DatatypeIRI):
+                        if (axiomDatatypeIRIs.Add(literal.DatatypeIRI))
+                            AddViolation(violations, DatatypeRule, axiom,
+                                $"Literal datatype '{literal.DatatypeIRI}' is not part of the QL profile's allowed datatype map (§3.2.1)",
+                                "Use one of the datatypes admitted by the QL profile (e.g. xsd:string, xsd:integer, xsd:dateTime, owl:real...)");
+                        break;
+                    }
+            }
 
             return Task.FromResult(violations);
         }

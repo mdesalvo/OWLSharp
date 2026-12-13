@@ -89,68 +89,9 @@ namespace OWLSharp.Profiler
         }
 
         /// <summary>
-        /// Walks the logical axioms, yielding each distinct datatype of the literals written in an axiom
-        /// </summary>
-        internal static IEnumerable<(OWLAxiom Axiom, string DatatypeIRI)> WalkLiteralDatatypes(OWLOntology ontology)
-        {
-            //An axiom is reported once per datatype, however many of its literals share it: the datatypes already met are kept per axiom
-            HashSet<string> axiomDatatypeIRIs = new HashSet<string>();
-            foreach ((OWLAxiom axiom, List<OWLExpression> expressions) in WalkAxiomExpressions(ontology))
-            {
-                //The datatypes met in the previous axiom say nothing about this one
-                axiomDatatypeIRIs.Clear();
-
-                //A literal of an assertion, of a DataHasValue, of a DataOneOf or of a facet brings its datatype wherever it stands; plain literals have none
-                foreach (OWLExpression expression in expressions)
-                    if (expression is OWLLiteral literal && literal.DatatypeIRI != null && axiomDatatypeIRIs.Add(literal.DatatypeIRI))
-                        yield return (axiom, literal.DatatypeIRI);
-            }
-        }
-
-        /// <summary>
-        /// Walks the logical axioms, yielding those that mention an anonymous individual
-        /// </summary>
-        internal static IEnumerable<OWLAxiom> WalkAnonymousIndividuals(OWLOntology ontology)
-            //An anonymous individual can stand in an assertion as in an ObjectHasValue or an ObjectOneOf
-            => WalkAxiomExpressions(ontology).Where(axiomExpressions => axiomExpressions.Expressions.Exists(expression => expression is OWLAnonymousIndividual))
-                                             .Select(axiomExpressions => axiomExpressions.Axiom);
-
-        /// <summary>
-        /// Walks the logical axioms, yielding those that read an object property backwards
-        /// </summary>
-        internal static IEnumerable<OWLAxiom> WalkInverseObjectProperties(OWLOntology ontology)
-            //An inverse can stand in a restriction, in a property axiom, in a chain, in a key or in an assertion
-            => WalkAxiomExpressions(ontology).Where(axiomExpressions => axiomExpressions.Expressions.Exists(expression => expression is OWLObjectInverseOf))
-                                             .Select(axiomExpressions => axiomExpressions.Axiom);
-
-        /// <summary>
-        /// Walks the logical axioms, yielding each distinct object or data property written in an axiom
-        /// </summary>
-        internal static IEnumerable<(OWLAxiom Axiom, string PropertyIRI)> WalkPropertyIRIs(OWLOntology ontology)
-        {
-            //An axiom is reported once per property, however many times it mentions it: the properties already met are kept per axiom
-            HashSet<string> axiomPropertyIRIs = new HashSet<string>();
-            foreach ((OWLAxiom axiom, List<OWLExpression> expressions) in WalkAxiomExpressions(ontology))
-            {
-                //The properties met in the previous axiom say nothing about this one
-                axiomPropertyIRIs.Clear();
-
-                //A property can stand in a restriction, in a property axiom, in a key or in an assertion, even inside an inverse:
-                //its IRI comes from the model, which expands the ones built from a qualified name
-                foreach (OWLExpression expression in expressions)
-                    if (expression is OWLObjectProperty || expression is OWLDataProperty)
-                    {
-                        string propertyIRI = expression.GetIRI().ToString();
-                        if (axiomPropertyIRIs.Add(propertyIRI))
-                            yield return (axiom, propertyIRI);
-                    }
-            }
-        }
-
-        /// <summary>
         /// Walks the logical axioms, yielding each one with the expressions written in it outside its annotations
         /// </summary>
-        private static IEnumerable<(OWLAxiom Axiom, List<OWLExpression> Expressions)> WalkAxiomExpressions(OWLOntology ontology)
+        internal static IEnumerable<(OWLAxiom Axiom, List<OWLExpression> Expressions)> WalkAxiomExpressions(OWLOntology ontology)
         {
             //Declarations and annotation axioms are left out: they state nothing about the individuals of the domain
             IEnumerable<OWLAxiom> logicalAxioms = ontology.ClassAxioms.Cast<OWLAxiom>()
@@ -160,7 +101,7 @@ namespace OWLSharp.Profiler
                 .Concat(ontology.KeyAxioms)
                 .Concat(ontology.AssertionAxioms);
 
-            //Checking the 3 profiles walks every axiom 7 times: one list serves all the axioms of a walk, so that the profiler allocates
+            //Checking the 3 profiles walks every axiom 3 times: one list serves all the axioms of a walk, so that the profiler allocates
             //as little as before these checks. Each caller reads the expressions of an axiom before asking for the next one
             List<OWLExpression> axiomExpressions = new List<OWLExpression>();
 

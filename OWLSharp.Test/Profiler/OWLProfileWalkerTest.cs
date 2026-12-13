@@ -255,47 +255,49 @@ public class OWLProfileWalkerTest
     [TestMethod]
     public void ShouldWalkDeeplyNestedExpressionsWithoutOverflowing()
     {
-        OWLClassExpression nested = new OWLObjectOneOf([new OWLAnonymousIndividual("x")]);
+        OWLAnonymousIndividual individual = new OWLAnonymousIndividual("x");
+        OWLClassExpression nested = new OWLObjectOneOf([individual]);
         for (int depth = 0; depth < 100_000; depth++)
             nested = new OWLObjectComplementOf(nested);
         OWLClassAssertion classAssertion = new OWLClassAssertion(nested, new OWLNamedIndividual(new RDFResource("ex:a")));
 
-        List<OWLAxiom> axioms = OWLProfileWalker.WalkAnonymousIndividuals(new OWLOntology { AssertionAxioms = [classAssertion] }).ToList();
+        List<(OWLAxiom Axiom, List<OWLExpression> Expressions)> walk = OWLProfileWalker.WalkAxiomExpressions(new OWLOntology { AssertionAxioms = [classAssertion] })
+            .Select(axiomExpressions => (axiomExpressions.Axiom, axiomExpressions.Expressions.ToList())).ToList();
 
-        Assert.HasCount(1, axioms);
-        Assert.AreSame(classAssertion, axioms[0]);
+        Assert.HasCount(1, walk);
+        Assert.AreSame(classAssertion, walk[0].Axiom);
+        //Every complement, the enumeration, its anonymous individual and the individual of the assertion
+        Assert.HasCount(100_000 + 3, walk[0].Expressions);
+        Assert.Contains(individual, walk[0].Expressions);
     }
 
-    //Two literals of one datatype give one entry for their axiom, while the boolean literal of the annotation gives none
+    //The annotations of an axiom are not entered: their boolean literal stays out, while the literals of the axiom are gathered
     [TestMethod]
-    public void ShouldWalkLiteralDatatypesOnceEachOutsideAnnotations()
+    public void ShouldWalkExpressionsOutsideAnnotations()
     {
-        OWLDataProperty age = new OWLDataProperty(new RDFResource("ex:age"));
+        OWLLiteral one = new OWLLiteral(new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+        OWLLiteral yes = new OWLLiteral(new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN));
         OWLSubClassOf subClassOf = new OWLSubClassOf(new OWLClass(new RDFResource("ex:A")),
-            new OWLDataSomeValuesFrom(age, new OWLDataOneOf([
-                new OWLLiteral(new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)),
-                new OWLLiteral(new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER))])));
-        subClassOf.Annotations.Add(new OWLAnnotation(new OWLAnnotationProperty(RDFVocabulary.RDFS.COMMENT),
-            new OWLLiteral(new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN))));
+            new OWLDataSomeValuesFrom(new OWLDataProperty(new RDFResource("ex:age")), new OWLDataOneOf([one])));
+        subClassOf.Annotations.Add(new OWLAnnotation(new OWLAnnotationProperty(RDFVocabulary.RDFS.COMMENT), yes));
 
-        List<(OWLAxiom Axiom, string DatatypeIRI)> literalDatatypes = OWLProfileWalker.WalkLiteralDatatypes(new OWLOntology { ClassAxioms = [subClassOf] }).ToList();
+        List<OWLExpression> expressions = OWLProfileWalker.WalkAxiomExpressions(new OWLOntology { ClassAxioms = [subClassOf] }).Single().Expressions.ToList();
 
-        Assert.HasCount(1, literalDatatypes);
-        Assert.AreEqual(RDFVocabulary.XSD.INTEGER.ToString(), literalDatatypes[0].DatatypeIRI);
+        Assert.Contains(one, expressions);
+        Assert.DoesNotContain(yes, expressions);
     }
 
-    //A property built from a qualified name is walked by the IRI the model expands, even inside an inverse
+    //A property built from a qualified name is reached even inside an inverse: the model gives its full IRI
     [TestMethod]
-    public void ShouldWalkPropertiesBuiltFromQualifiedNamesByTheirFullIRI()
+    public void ShouldWalkPropertiesBuiltFromQualifiedNames()
     {
-        OWLSubObjectPropertyOf subObjectPropertyOf = new OWLSubObjectPropertyOf(
-            new OWLObjectInverseOf(new OWLObjectProperty(new System.Xml.XmlQualifiedName("bottomObjectProperty", RDFVocabulary.OWL.BASE_URI))),
-            new OWLObjectProperty(new RDFResource("ex:p")));
+        OWLObjectProperty bottom = new OWLObjectProperty(new System.Xml.XmlQualifiedName("bottomObjectProperty", RDFVocabulary.OWL.BASE_URI));
+        OWLSubObjectPropertyOf subObjectPropertyOf = new OWLSubObjectPropertyOf(new OWLObjectInverseOf(bottom), new OWLObjectProperty(new RDFResource("ex:p")));
 
-        List<string> propertyIRIs = OWLProfileWalker.WalkPropertyIRIs(new OWLOntology { ObjectPropertyAxioms = [subObjectPropertyOf] }).Select(walk => walk.PropertyIRI).ToList();
+        List<OWLExpression> expressions = OWLProfileWalker.WalkAxiomExpressions(new OWLOntology { ObjectPropertyAxioms = [subObjectPropertyOf] }).Single().Expressions.ToList();
 
-        CollectionAssert.AreEquivalent(new[] { RDFVocabulary.OWL.BOTTOM_OBJECT_PROPERTY.ToString(), "ex:p" }, propertyIRIs);
-        Assert.HasCount(1, OWLProfileWalker.WalkInverseObjectProperties(new OWLOntology { ObjectPropertyAxioms = [subObjectPropertyOf] }).ToList());
+        Assert.Contains(bottom, expressions);
+        Assert.AreEqual(RDFVocabulary.OWL.BOTTOM_OBJECT_PROPERTY, bottom.GetIRI());
     }
     #endregion
 }

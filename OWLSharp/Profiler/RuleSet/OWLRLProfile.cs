@@ -119,19 +119,37 @@ namespace OWLSharp.Profiler
             CheckObjectPropertyAxiomTypes(ontology, violations);
             CheckDataPropertyAxiomTypes(ontology, violations);
 
-            //§4.2.1: a top or bottom property is out of the profile wherever it stands
-            foreach ((OWLAxiom axiom, string propertyIRI) in OWLProfileWalker.WalkPropertyIRIs(ontology))
-                if (TopBottomPropertyIRIs.Contains(propertyIRI))
-                    AddViolation(violations, PropertyExpressionRule, axiom,
-                        $"Property '{propertyIRI}' is not supported by the RL profile (§4.2.1)",
-                        "Remove the use of the top and bottom properties");
+            //One walk over what every axiom holds, at any depth, serves all the checks on individuals, properties and literals
+            HashSet<string> axiomDatatypeIRIs = new HashSet<string>();
+            HashSet<string> axiomPropertyIRIs = new HashSet<string>();
+            foreach ((OWLAxiom axiom, List<OWLExpression> expressions) in OWLProfileWalker.WalkAxiomExpressions(ontology))
+            {
+                //What was reported for the previous axiom says nothing about this one
+                axiomPropertyIRIs.Clear();
+                axiomDatatypeIRIs.Clear();
 
-            //§4.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges
-            foreach ((OWLAxiom axiom, string datatypeIRI) in OWLProfileWalker.WalkLiteralDatatypes(ontology))
-                if (!AllowedDatatypeIRIs.Contains(datatypeIRI))
-                    AddViolation(violations, DatatypeRule, axiom,
-                        $"Literal datatype '{datatypeIRI}' is not part of the RL profile's allowed datatype map (§4.2.1)",
-                        "Use one of the datatypes admitted by the RL profile (e.g. xsd:string, xsd:integer, xsd:boolean, xsd:double...)");
+                //Each expression is tested once against every check; the ones the profile admits fall through
+                foreach (OWLExpression expression in expressions)
+                    switch (expression)
+                    {
+                    //§4.2.1: a top or bottom property is out of the profile wherever it stands, even inside an inverse; the axiom is reported once per property
+                    case OWLObjectProperty _:
+                    case OWLDataProperty _:
+                        string propertyIRI = expression.GetIRI().ToString();
+                        if (TopBottomPropertyIRIs.Contains(propertyIRI) && axiomPropertyIRIs.Add(propertyIRI))
+                            AddViolation(violations, PropertyExpressionRule, axiom,
+                                $"Property '{propertyIRI}' is not supported by the RL profile (§4.2.1)",
+                                "Remove the use of the top and bottom properties");
+                        break;
+                    //§4.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges; the axiom is reported once per datatype
+                    case OWLLiteral literal when literal.DatatypeIRI != null && !AllowedDatatypeIRIs.Contains(literal.DatatypeIRI):
+                        if (axiomDatatypeIRIs.Add(literal.DatatypeIRI))
+                            AddViolation(violations, DatatypeRule, axiom,
+                                $"Literal datatype '{literal.DatatypeIRI}' is not part of the RL profile's allowed datatype map (§4.2.1)",
+                                "Use one of the datatypes admitted by the RL profile (e.g. xsd:string, xsd:integer, xsd:boolean, xsd:double...)");
+                        break;
+                    }
+            }
 
             return Task.FromResult(violations);
         }
