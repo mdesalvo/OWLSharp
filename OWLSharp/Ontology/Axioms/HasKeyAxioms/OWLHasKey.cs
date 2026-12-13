@@ -111,6 +111,15 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A HasKey holds the class it keys and every property of the key
+            nestedExpressions.Push(ClassExpression);
+            OWLExpression.PushEach(nestedExpressions, ObjectPropertyExpressions);
+            OWLExpression.PushEach(nestedExpressions, DataProperties);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLHasKey to the OWL2/Manchester rendering of the ontology
         /// (null if the keyed class expression is anonymous, since Manchester class frames require named entities)

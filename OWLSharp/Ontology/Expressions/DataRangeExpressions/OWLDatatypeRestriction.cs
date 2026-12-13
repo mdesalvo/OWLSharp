@@ -65,6 +65,18 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A datatype restriction holds its datatype and the literal of each of its facets, which a restriction read without facets lacks
+            nestedExpressions.Push(Datatype);
+            if (FacetRestrictions != null)
+            {
+                foreach (OWLFacetRestriction facetRestriction in FacetRestrictions)
+                    nestedExpressions.Push(facetRestriction.Literal);
+            }
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this datatype restriction
         /// </summary>

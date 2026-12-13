@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.Text;
 using System.Xml.Serialization;
 using RDFSharp.Model;
@@ -54,6 +55,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A complement of a data range holds the range it denies
+            nestedExpressions.Push(DataRangeExpression);
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this OWLDataComplementOf expression
         /// </summary>

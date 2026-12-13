@@ -1,88 +1,49 @@
 # OWLSharp conformance to the W3C test suite
 
-Run of 2026-12-11 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of 2026-12-13 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
-| Profiler | Profile identification | 266 | 215 | 51 | 80.8% |
+| Profiler | Profile identification | 266 | 251 | 15 | 94.4% |
 | Reasoner | Positive entailment, Negative entailment | 84 | 46 | 38 | 54.8% |
 | Validator | Consistency, Inconsistency | 266 | 188 | 78 | 70.7% |
-| **All** | | **616** | **449** | **167** | **72.9%** |
+| **All** | | **616** | **485** | **131** | **78.7%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
 ## Profiler
 
-OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
+OWLSharp passes 251 of the 266 checks of the profiler (94.4%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Profile identification | 266 | 215 | 51 |
+| Profile identification | 266 | 251 | 15 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| P1 | ClassAssertion in the EL and RL profilers, #145 | 35 |
-| P2 | HasKey in the RL profiler, #146 | 2 |
-| P3 | anonymous individuals in the EL and QL profilers, #162 | 9 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
 | N9 | blank node class expressions without rdf:type owl:Class, #168 | 1 |
-| M1 | the manifest contradicts the OWL 2 Profiles specification | 3 |
+| M1 | the manifest contradicts the OWL 2 Profiles specification | 13 |
 
 ### Profile identification
 
 | Test | Status | Cause |
 | --- | --- | --- |
+| bnode2somevaluesfrom | Baselined | M1 |
+| consistent-integer-filler | Baselined | M1 |
 | functionality-clash | Baselined | M1 |
+| inconsistent-integer-filler | Baselined | M1 |
 | New-Feature-ReflexiveProperty-001 | Baselined | M1 |
+| Plus and Minus Zero are Distinct | Baselined | M1 |
+| somevaluesfrom2bnode | Baselined | M1 |
+| WebOnt-description-logic-104 | Baselined | M1 |
 | WebOnt-I4.6-004 | Baselined | M1 |
+| WebOnt-I5.26-001 | Baselined | M1 |
+| WebOnt-I5.26-002 | Baselined | M1 |
+| WebOnt-Nothing-001 | Baselined | M1 |
+| WebOnt-someValuesFrom-003 | Baselined | M1 |
 | WebOnt-I5.5-005 | Baselined | N8 |
 | owl2-rl-valid-oneof | Baselined | N9 |
-| bnode2somevaluesfrom | Baselined | P1 |
-| consistent-integer-filler | Baselined | P1 |
-| Datatype-Float-Discrete-001 | Baselined | P1 |
-| DisjointClasses-001 | Baselined | P1 |
-| DisjointClasses-003 | Baselined | P1 |
-| Inconsistent Byte Filler | Baselined | P1 |
-| inconsistent-integer-filler | Baselined | P1 |
-| New-Feature-BottomDataProperty-001 | Baselined | P1 |
-| New-Feature-BottomObjectProperty-001 | Baselined | P1 |
-| New-Feature-DataQCR-001 | Baselined | P1 |
-| New-Feature-Keys-007 | Baselined | P1 |
-| New-Feature-ObjectQCR-001 | Baselined | P1 |
-| New-Feature-ObjectQCR-002 | Baselined | P1 |
-| New-Feature-Rational-001 | Baselined | P1 |
-| New-Feature-Rational-002 | Baselined | P1 |
-| New-Feature-Rational-003 | Baselined | P1 |
-| New-Feature-SelfRestriction-001 | Baselined | P1 |
-| New-Feature-SelfRestriction-002 | Baselined | P1 |
-| New-Feature-TopObjectProperty-001 | Baselined | P1 |
-| somevaluesfrom2bnode | Baselined | P1 |
-| WebOnt-allValuesFrom-001 | Baselined | P1 |
-| WebOnt-allValuesFrom-002 | Baselined | P1 |
-| WebOnt-disjointWith-001 | Baselined | P1 |
-| WebOnt-equivalentClass-001 | Baselined | P1 |
-| WebOnt-equivalentProperty-001 | Baselined | P1 |
-| WebOnt-equivalentProperty-004 | Baselined | P1 |
-| WebOnt-I5.8-010 | Baselined | P1 |
-| WebOnt-maxCardinality-001 | Baselined | P1 |
-| WebOnt-miscellaneous-102 | Baselined | P1 |
-| WebOnt-miscellaneous-103 | Baselined | P1 |
-| WebOnt-miscellaneous-302-Direct | Baselined | P1 |
-| WebOnt-oneOf-004 | Baselined | P1 |
-| WebOnt-Ontology-001 | Baselined | P1 |
-| WebOnt-Restriction-001 | Baselined | P1 |
-| WebOnt-Restriction-002 | Baselined | P1 |
-| New-Feature-Keys-001 | Baselined | P2 |
-| New-Feature-Keys-002 | Baselined | P2 |
-| owl2-rl-anonymous-individual | Baselined | P3 |
-| WebOnt-AnnotationProperty-002 | Baselined | P3 |
-| WebOnt-I5.3-006 | Baselined | P3 |
-| WebOnt-I5.3-008 | Baselined | P3 |
-| WebOnt-I5.3-010 | Baselined | P3 |
-| WebOnt-I5.3-011 | Baselined | P3 |
-| WebOnt-miscellaneous-202 | Baselined | P3 |
-| WebOnt-miscellaneous-203 | Baselined | P3 |
-| WebOnt-miscellaneous-204 | Baselined | P3 |
 | chain2trans1 | Pass |  |
 | Consistent Datatype restrictions with Different Types | Pass |  |
 | Consistent owl:real range with DataOneOf | Pass |  |
@@ -92,13 +53,17 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | Contradicting datatype Restrictions | Pass |  |
 | Contradicting-dateTime-restrictions | Pass |  |
 | Datatype-DataComplementOf-001 | Pass |  |
+| Datatype-Float-Discrete-001 | Pass |  |
 | datatype-restriction-min-max-inconsistency | Pass |  |
 | Different types in Datatype Restrictions and Complement | Pass |  |
+| DisjointClasses-001 | Pass |  |
 | DisjointClasses-002 | Pass |  |
+| DisjointClasses-003 | Pass |  |
 | FS2RDF-different-individuals-2-ar | Pass |  |
 | FS2RDF-different-individuals-3-ar | Pass |  |
 | FS2RDF-no-builtin-prefixes-ar | Pass |  |
 | FS2RDF-same-individual-2-ar | Pass |  |
+| Inconsistent Byte Filler | Pass |  |
 | Inconsistent Data Complement with the Restrictions | Pass |  |
 | Inconsistent Disjoint Dataproperties | Pass |  |
 | inconsistent_datatypes | Pass |  |
@@ -106,22 +71,37 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | New-Feature-AnnotationAnnotations-001 | Pass |  |
 | New-Feature-AsymmetricProperty-001 | Pass |  |
 | New-Feature-AxiomAnnotations-001 | Pass |  |
+| New-Feature-BottomDataProperty-001 | Pass |  |
+| New-Feature-BottomObjectProperty-001 | Pass |  |
+| New-Feature-DataQCR-001 | Pass |  |
 | New-Feature-DisjointDataProperties-001 | Pass |  |
 | New-Feature-DisjointDataProperties-002 | Pass |  |
 | New-Feature-DisjointObjectProperties-001 | Pass |  |
 | New-Feature-DisjointObjectProperties-002 | Pass |  |
 | New-Feature-DisjointUnion-001 | Pass |  |
 | New-Feature-IrreflexiveProperty-001 | Pass |  |
+| New-Feature-Keys-001 | Pass |  |
+| New-Feature-Keys-002 | Pass |  |
 | New-Feature-Keys-003 | Pass |  |
 | New-Feature-Keys-004 | Pass |  |
 | New-Feature-Keys-005 | Pass |  |
 | New-Feature-Keys-006 | Pass |  |
+| New-Feature-Keys-007 | Pass |  |
 | New-Feature-NegativeDataPropertyAssertion-001 | Pass |  |
 | New-Feature-NegativeObjectPropertyAssertion-001 | Pass |  |
 | New-Feature-ObjectPropertyChain-001 | Pass |  |
 | New-Feature-ObjectPropertyChain-BJP-003 | Pass |  |
 | New-Feature-ObjectPropertyChain-BJP-004 | Pass |  |
+| New-Feature-ObjectQCR-001 | Pass |  |
+| New-Feature-ObjectQCR-002 | Pass |  |
+| New-Feature-Rational-001 | Pass |  |
+| New-Feature-Rational-002 | Pass |  |
+| New-Feature-Rational-003 | Pass |  |
+| New-Feature-SelfRestriction-001 | Pass |  |
+| New-Feature-SelfRestriction-002 | Pass |  |
+| New-Feature-TopObjectProperty-001 | Pass |  |
 | one=two | Pass |  |
+| owl2-rl-anonymous-individual | Pass |  |
 | owl2-rl-invalid-leftside-allvaluesfrom | Pass |  |
 | owl2-rl-invalid-leftside-maxcard | Pass |  |
 | owl2-rl-invalid-oneof | Pass |  |
@@ -133,10 +113,12 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | owl2-rl-rules-ifp-differentFrom | Pass |  |
 | owl2-rl-valid-mincard | Pass |  |
 | owl2-rl-valid-rightside-allvaluesfrom | Pass |  |
-| Plus and Minus Zero are Distinct | Pass |  |
 | Plus and Minus Zero Integer | Pass |  |
 | Qualified-cardinality-boolean | Pass |  |
 | string-integer-clash | Pass |  |
+| WebOnt-allValuesFrom-001 | Pass |  |
+| WebOnt-allValuesFrom-002 | Pass |  |
+| WebOnt-AnnotationProperty-002 | Pass |  |
 | WebOnt-AnnotationProperty-003 | Pass |  |
 | WebOnt-AnnotationProperty-004 | Pass |  |
 | WebOnt-backwardCompatibleWith-002 | Pass |  |
@@ -183,7 +165,6 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | WebOnt-description-logic-101 | Pass |  |
 | WebOnt-description-logic-102 | Pass |  |
 | WebOnt-description-logic-103 | Pass |  |
-| WebOnt-description-logic-104 | Pass |  |
 | WebOnt-description-logic-105 | Pass |  |
 | WebOnt-description-logic-106 | Pass |  |
 | WebOnt-description-logic-107 | Pass |  |
@@ -242,6 +223,7 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | WebOnt-description-logic-905 | Pass |  |
 | WebOnt-description-logic-908 | Pass |  |
 | WebOnt-differentFrom-001 | Pass |  |
+| WebOnt-disjointWith-001 | Pass |  |
 | WebOnt-disjointWith-003 | Pass |  |
 | WebOnt-disjointWith-004 | Pass |  |
 | WebOnt-disjointWith-005 | Pass |  |
@@ -249,6 +231,7 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | WebOnt-disjointWith-007 | Pass |  |
 | WebOnt-disjointWith-008 | Pass |  |
 | WebOnt-disjointWith-009 | Pass |  |
+| WebOnt-equivalentClass-001 | Pass |  |
 | WebOnt-equivalentClass-002 | Pass |  |
 | WebOnt-equivalentClass-003 | Pass |  |
 | WebOnt-equivalentClass-004 | Pass |  |
@@ -256,8 +239,10 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | WebOnt-equivalentClass-006 | Pass |  |
 | WebOnt-equivalentClass-008-Direct | Pass |  |
 | WebOnt-equivalentClass-009 | Pass |  |
+| WebOnt-equivalentProperty-001 | Pass |  |
 | WebOnt-equivalentProperty-002 | Pass |  |
 | WebOnt-equivalentProperty-003 | Pass |  |
+| WebOnt-equivalentProperty-004 | Pass |  |
 | WebOnt-I4.5-001 | Pass |  |
 | WebOnt-I4.5-002 | Pass |  |
 | WebOnt-I4.6-005-Direct | Pass |  |
@@ -270,28 +255,40 @@ OWLSharp passes 215 of the 266 checks of the profiler (80.8%).
 | WebOnt-I5.21-002 | Pass |  |
 | WebOnt-I5.24-003 | Pass |  |
 | WebOnt-I5.24-004 | Pass |  |
-| WebOnt-I5.26-001 | Pass |  |
-| WebOnt-I5.26-002 | Pass |  |
 | WebOnt-I5.26-003 | Pass |  |
 | WebOnt-I5.26-004 | Pass |  |
 | WebOnt-I5.26-005 | Pass |  |
 | WebOnt-I5.26-009 | Pass |  |
 | WebOnt-I5.26-010 | Pass |  |
+| WebOnt-I5.3-006 | Pass |  |
+| WebOnt-I5.3-008 | Pass |  |
+| WebOnt-I5.3-010 | Pass |  |
+| WebOnt-I5.3-011 | Pass |  |
 | WebOnt-I5.8-006 | Pass |  |
 | WebOnt-I5.8-007 | Pass |  |
 | WebOnt-I5.8-008 | Pass |  |
 | WebOnt-I5.8-009 | Pass |  |
+| WebOnt-I5.8-010 | Pass |  |
 | WebOnt-I5.8-011 | Pass |  |
 | WebOnt-imports-011 | Pass |  |
+| WebOnt-maxCardinality-001 | Pass |  |
 | WebOnt-miscellaneous-001 | Pass |  |
 | WebOnt-miscellaneous-002 | Pass |  |
+| WebOnt-miscellaneous-102 | Pass |  |
+| WebOnt-miscellaneous-103 | Pass |  |
+| WebOnt-miscellaneous-202 | Pass |  |
+| WebOnt-miscellaneous-203 | Pass |  |
+| WebOnt-miscellaneous-204 | Pass |  |
+| WebOnt-miscellaneous-302-Direct | Pass |  |
 | WebOnt-miscellaneous-303 | Pass |  |
-| WebOnt-Nothing-001 | Pass |  |
 | WebOnt-oneOf-001 | Pass |  |
+| WebOnt-oneOf-004 | Pass |  |
+| WebOnt-Ontology-001 | Pass |  |
+| WebOnt-Restriction-001 | Pass |  |
+| WebOnt-Restriction-002 | Pass |  |
 | WebOnt-Restriction-003 | Pass |  |
 | WebOnt-Restriction-004 | Pass |  |
 | WebOnt-sameAs-001 | Pass |  |
-| WebOnt-someValuesFrom-003 | Pass |  |
 | WebOnt-SymmetricProperty-002 | Pass |  |
 | WebOnt-Thing-003 | Pass |  |
 | WebOnt-Thing-004 | Pass |  |

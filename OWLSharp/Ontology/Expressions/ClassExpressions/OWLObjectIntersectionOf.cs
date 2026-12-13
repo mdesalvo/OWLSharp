@@ -79,6 +79,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An intersection holds each of its members
+            PushEach(nestedExpressions, ClassExpressions);
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this OWLObjectIntersectionOf expression
         /// </summary>

@@ -34,6 +34,16 @@ namespace OWLSharp.Profiler
         private const string ObjectPropertyAxiomTypeRule = nameof(OWLEnums.OWLProfiles.RL) + ".ObjectPropertyAxiomType"; //§4.2.5
         private const string DataPropertyAxiomTypeRule = nameof(OWLEnums.OWLProfiles.RL) + ".DataPropertyAxiomType";     //§4.2.5
         private const string DatatypeRule = nameof(OWLEnums.OWLProfiles.RL) + ".Datatype";                               //§4.2.1
+        private const string PropertyExpressionRule = nameof(OWLEnums.OWLProfiles.RL) + ".PropertyExpression";           //§4.2.1
+
+        //§4.2.1: RL has no rules for the properties that relate every pair or no pair at all
+        private static readonly HashSet<string> TopBottomPropertyIRIs = new HashSet<string>
+        {
+            RDFVocabulary.OWL.TOP_OBJECT_PROPERTY.ToString(),
+            RDFVocabulary.OWL.BOTTOM_OBJECT_PROPERTY.ToString(),
+            RDFVocabulary.OWL.TOP_DATA_PROPERTY.ToString(),
+            RDFVocabulary.OWL.BOTTOM_DATA_PROPERTY.ToString()
+        };
 
         //§4.2.1: RL's datatype allowlist DERIVES from EL's shared base (OWLELProfile.AllowedDatatypeIRIs) rather
         //than being re-declared from scratch: the two sets actually share ~17 of EL's 19 entries verbatim (every
@@ -78,27 +88,50 @@ namespace OWLSharp.Profiler
             //§4.2.3: every top-level class expression slot from SubClassOf/EquivalentClasses/DisjointClasses,
             //already tagged with the correct grammar (Sub/Super/Equiv) by the shared walker — RL is the one
             //profile where that tag actually changes which constructs are admitted.
-            foreach ((OWLClassAxiom axiom, OWLClassExpression classExpression, OWLEnums.OWLClassExpressionPosition position) in OWLClassAxiomWalker.WalkClassAxioms(ontology))
+            foreach ((OWLClassAxiom axiom, OWLClassExpression classExpression, OWLEnums.OWLClassExpressionPosition position) in OWLProfileWalker.WalkClassAxioms(ontology))
                 CheckClassExpression(axiom, classExpression, position, violations);
 
-            //...plus the class expressions embedded in property domain/range axioms (not enumerated by
-            //OWLClassAxiomWalker, whose scope is ClassAxioms only), via the shared OWLPropertyAxiomWalker.
-            //Structurally, ObjectPropertyDomain(OP,C) is equivalent to SubClassOf(ObjectSomeValuesFrom(OP,owl:Thing),C)
-            //and ObjectPropertyRange(OP,C) to SubClassOf(ObjectSomeValuesFrom(ObjectInverseOf(OP),owl:Thing),C):
-            //in both cases C plays the SUPERclass role, never the subclass one — the walker itself stays
-            //position-agnostic (see its XML-doc), so RL supplies SuperClass explicitly here at the call site.
-            foreach ((OWLAxiom axiom, OWLClassExpression classExpression) in OWLPropertyAxiomWalker.WalkPropertyDomainRangeClassExpressions(ontology))
+            //...plus the class expressions of property domains and ranges. Structurally, ObjectPropertyDomain(OP,C) is
+            //SubClassOf(ObjectSomeValuesFrom(OP,owl:Thing),C) and ObjectPropertyRange(OP,C) is
+            //SubClassOf(ObjectSomeValuesFrom(ObjectInverseOf(OP),owl:Thing),C): C plays the SUPERclass role in both
+            foreach ((OWLAxiom axiom, OWLClassExpression classExpression) in OWLProfileWalker.WalkPropertyDomainRangeClassExpressions(ontology))
                 CheckClassExpression(axiom, classExpression, OWLEnums.OWLClassExpressionPosition.SuperClass, violations);
 
             //§4.2.4 DataRange grammar, for DataPropertyRange(DP,DR), which states its range directly as a DR
             //rather than reaching one through a class expression (see OWLELProfile for the identical rationale).
-            foreach ((OWLAxiom axiom, OWLDataRangeExpression dataRange) in OWLPropertyAxiomWalker.WalkPropertyRangeDataRanges(ontology))
+            foreach ((OWLAxiom axiom, OWLDataRangeExpression dataRange) in OWLProfileWalker.WalkPropertyRangeDataRanges(ontology))
                 CheckDataRange(axiom, dataRange, violations);
+
+            //§4.2.4: a datatype definition gives a data range a name, so the range obeys the same grammar as the range of a data property
+            foreach (OWLDatatypeDefinition definition in ontology.DatatypeDefinitionAxioms)
+                CheckDataRange(definition, definition.DataRangeExpression, violations);
+
+            //§4.2.5 Assertions: a rule can only conclude the class asserted about an individual, as it does with a superclass
+            foreach (OWLClassAssertion classAssertion in ontology.GetAssertionAxiomsOfType<OWLClassAssertion>())
+                CheckClassExpression(classAssertion, classAssertion.ClassExpression, OWLEnums.OWLClassExpressionPosition.SuperClass, violations);
+
+            //§4.2.5 Keys: a rule tests the membership in the keyed class before matching the key, as it does with a subclass
+            foreach (OWLHasKey hasKey in ontology.KeyAxioms)
+                CheckClassExpression(hasKey, hasKey.ClassExpression, OWLEnums.OWLClassExpressionPosition.SubClass, violations);
 
             //§4.2.5 allowed axiom types, independent of grammar shape.
             CheckClassAxiomTypes(ontology, violations);
             CheckObjectPropertyAxiomTypes(ontology, violations);
             CheckDataPropertyAxiomTypes(ontology, violations);
+
+            //§4.2.1: a top or bottom property is out of the profile wherever it stands
+            foreach ((OWLAxiom axiom, string propertyIRI) in OWLProfileWalker.WalkPropertyIRIs(ontology))
+                if (TopBottomPropertyIRIs.Contains(propertyIRI))
+                    AddViolation(violations, PropertyExpressionRule, axiom,
+                        $"Property '{propertyIRI}' is not supported by the RL profile (§4.2.1)",
+                        "Remove the use of the top and bottom properties");
+
+            //§4.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges
+            foreach ((OWLAxiom axiom, string datatypeIRI) in OWLProfileWalker.WalkLiteralDatatypes(ontology))
+                if (!AllowedDatatypeIRIs.Contains(datatypeIRI))
+                    AddViolation(violations, DatatypeRule, axiom,
+                        $"Literal datatype '{datatypeIRI}' is not part of the RL profile's allowed datatype map (§4.2.1)",
+                        "Use one of the datatypes admitted by the RL profile (e.g. xsd:string, xsd:integer, xsd:boolean, xsd:double...)");
 
             return Task.FromResult(violations);
         }
@@ -430,7 +463,7 @@ namespace OWLSharp.Profiler
 
         //Shared by every "the filler must be owl:Thing OR a subCE" check above (ObjectSomeValuesFrom in
         //CheckSubClassExpression, ObjectMaxCardinality's optional qualifying class in CheckSuperClassExpression):
-        //factored out so both call sites test the exact same condition instead of duplicating the IRI comparison,
+        //factored out so both call sites test the exact same condition instead of duplicating the IRI comparison
         //and so a future third call site (if the grammar ever grows another such exception) has one place to reuse.
         private static bool IsOwlThing(OWLClassExpression classExpression)
             => classExpression is OWLClass classExpr && classExpr.GetIRI().Equals(RDFVocabulary.OWL.THING);

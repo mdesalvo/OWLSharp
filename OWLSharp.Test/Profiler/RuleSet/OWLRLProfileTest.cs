@@ -14,6 +14,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using OWLSharp.Profiler;
@@ -531,7 +532,7 @@ public class OWLRLProfileTest
         Assert.Contains("ObjectMinCardinality", violations[0].Description);
     }
 
-    //ObjectPropertyDomain/Range are reached via OWLPropertyAxiomWalker.WalkPropertyDomainRangeClassExpressions,
+    //ObjectPropertyDomain/Range are reached via OWLProfileWalker.WalkPropertyDomainRangeClassExpressions,
     //DataPropertyDomain via the same walker method, and DataPropertyRange via WalkPropertyRangeDataRanges — the
     //ObjectPropertyDomain case above already covers that walker's first branch; these two cover the remaining ones.
     [TestMethod]
@@ -833,6 +834,119 @@ public class OWLRLProfileTest
         Assert.IsTrue(violations.Any(v => v.RuleName.EndsWith(".ClassExpression")));
         Assert.IsTrue(violations.Any(v => v.RuleName.EndsWith(".ClassAxiomType")));
         Assert.IsTrue(violations.Any(v => v.RuleName.EndsWith(".ObjectPropertyAxiomType")));
+    }
+
+    [TestMethod]
+    public async Task ShouldCheckClassAssertionAsSuperClassExpressionAsync()
+    {
+        OWLClass person = new OWLClass(new RDFResource("ex:Person"));
+        OWLObjectProperty likes = new OWLObjectProperty(new RDFResource("ex:likes"));
+        OWLNamedIndividual peter = new OWLNamedIndividual(new RDFResource("ex:Peter"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                //Admitted as superclass, not as subclass
+                new OWLClassAssertion(new OWLObjectAllValuesFrom(likes, person), peter),
+                //Admitted as subclass, not as superclass
+                new OWLClassAssertion(new OWLObjectSomeValuesFrom(likes, person), peter)
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLRLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(1, violations);
+        Assert.Contains("ObjectSomeValuesFrom", violations[0].Description);
+    }
+
+    [TestMethod]
+    public async Task ShouldAllowAnonymousIndividualsAsync()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:Person")), new OWLAnonymousIndividual("someone"))
+            ]
+        };
+
+        Assert.IsEmpty(await OWLRLProfile.ExecuteRuleAsync(ontology));
+    }
+
+    [TestMethod]
+    public async Task ShouldCheckHasKeyClassAsSubClassExpressionAsync()
+    {
+        OWLDataProperty hasSSN = new OWLDataProperty(new RDFResource("ex:hasSSN"));
+        OWLOntology ontology = new OWLOntology
+        {
+            KeyAxioms = [
+                //Union is admitted as subclass only
+                new OWLHasKey(new OWLObjectUnionOf([new OWLClass(new RDFResource("ex:Man")), new OWLClass(new RDFResource("ex:Woman"))]), [hasSSN]),
+                new OWLHasKey(new OWLClass(RDFVocabulary.OWL.THING), [hasSSN])
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLRLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(1, violations);
+        Assert.Contains("owl:Thing", violations[0].Description);
+    }
+
+    [TestMethod]
+    public async Task ShouldReportTopAndBottomPropertiesAsync()
+    {
+        OWLObjectProperty knows = new OWLObjectProperty(new RDFResource("ex:knows"));
+        OWLOntology ontology = new OWLOntology
+        {
+            ObjectPropertyAxioms = [
+                //Written in full
+                new OWLSubObjectPropertyOf(knows, new OWLObjectProperty(RDFVocabulary.OWL.TOP_OBJECT_PROPERTY)),
+                //Written abbreviated
+                new OWLSubObjectPropertyOf(new OWLObjectProperty(new XmlQualifiedName("bottomObjectProperty", RDFVocabulary.OWL.BASE_URI)), knows)
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(new OWLDataProperty(RDFVocabulary.OWL.BOTTOM_DATA_PROPERTY), new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLLiteral(new RDFPlainLiteral("value")))
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLRLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(3, violations);
+        Assert.IsTrue(violations.All(violation => violation.RuleName == "RL.PropertyExpression"));
+    }
+
+    [TestMethod]
+    public async Task ShouldCheckDatatypesOfLiteralsAsync()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("ex:dp")), new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLLiteral(new RDFTypedLiteral("1/2", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)))
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLRLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(1, violations);
+        Assert.AreEqual("RL.Datatype", violations[0].RuleName);
+    }
+
+    [TestMethod]
+    public async Task ShouldCheckDataRangeOfDatatypeDefinitionsAsync()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DatatypeDefinitionAxioms = [
+                //RL has no enumeration of literals among its data ranges
+                new OWLDatatypeDefinition(new OWLDatatype(new RDFResource("ex:d")),
+                    new OWLDataOneOf([new OWLLiteral(new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER))]))
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLRLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(1, violations);
+        Assert.AreEqual("RL.DataRange", violations[0].RuleName);
     }
     #endregion
 }

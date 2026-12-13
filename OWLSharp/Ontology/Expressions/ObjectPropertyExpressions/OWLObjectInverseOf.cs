@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.Text;
 using System.Xml.Serialization;
 using RDFSharp.Model;
@@ -48,6 +49,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An inverse holds the property it reads backwards
+            nestedExpressions.Push(ObjectProperty);
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this OWLObjectInverseOf expression
         /// </summary>

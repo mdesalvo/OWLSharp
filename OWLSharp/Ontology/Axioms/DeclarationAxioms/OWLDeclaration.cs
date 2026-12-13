@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Linq;
 using System.Xml.Serialization;
@@ -90,6 +91,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A declaration holds the entity it declares
+            nestedExpressions.Push(Entity);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLDeclaration to the OWL2/Manchester rendering of the ontology:
         /// the bare frame of the declared entity (Class:, ObjectProperty:, ...)

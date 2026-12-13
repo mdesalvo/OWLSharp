@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml;
 using System.Xml.Serialization;
@@ -76,6 +77,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An annotation property range holds its property, the range being an IRI
+            nestedExpressions.Push(AnnotationProperty);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLAnnotationPropertyRange to the OWL2/Manchester rendering of the ontology
         /// </summary>

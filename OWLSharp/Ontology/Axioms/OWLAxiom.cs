@@ -106,6 +106,14 @@ namespace OWLSharp.Ontology
             => AxiomXML ?? (AxiomXML = OWLSerializer.SerializeObject(this));
 
         /// <summary>
+        /// Puts on the given stack the expressions this axiom holds at its top, its annotations left out
+        /// </summary>
+        internal virtual void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //Every axiom type declares the expressions it holds: the annotations stay out, since they say something about the axiom and not about the domain
+        }
+
+        /// <summary>
         /// Exports this axiom to an equivalent RDFGraph object
         /// </summary>
         public virtual RDFGraph ToRDFGraph()

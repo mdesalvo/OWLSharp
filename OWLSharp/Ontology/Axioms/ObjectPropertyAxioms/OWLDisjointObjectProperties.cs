@@ -63,6 +63,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A DisjointObjectProperties holds every property it keeps apart
+            OWLExpression.PushEach(nestedExpressions, ObjectPropertyExpressions);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLDisjointObjectProperties to the OWL2/Manchester rendering of the ontology
         /// </summary>

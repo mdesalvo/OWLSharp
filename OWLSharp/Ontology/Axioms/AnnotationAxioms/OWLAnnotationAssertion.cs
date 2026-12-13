@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -88,6 +89,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An annotation assertion holds its property and, when the value is not an IRI, its literal
+            nestedExpressions.Push(AnnotationProperty);
+            nestedExpressions.Push(ValueLiteral);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLAnnotationAssertion to the OWL2/Manchester rendering of the ontology
         /// (the serializer resolves the subject IRI against the declared entity frames)

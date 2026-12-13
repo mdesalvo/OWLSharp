@@ -62,6 +62,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An enumeration holds each of its individuals
+            PushEach(nestedExpressions, IndividualExpressions);
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this OWLObjectOneOf expression
         /// </summary>

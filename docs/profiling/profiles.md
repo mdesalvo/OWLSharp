@@ -20,11 +20,13 @@ Reasoning on the whole of OWL 2 DL is decidable, but expensive in the worst case
 
 ## What each profile leaves out
 
-**OWL 2 EL** keeps existential restrictions (`some`), intersections, `hasValue`, `Self`, property chains and transitive properties: what a large hierarchy of classes defined by their parts needs. It leaves out universal restrictions (`only`), cardinalities, unions and complements, inverse properties, functional object properties, enumerations of more than one individual, plus the datatypes whose values are finite or hard to compare, such as `xsd:boolean` and `xsd:double`.
+**OWL 2 EL** keeps existential restrictions (`some`), intersections, `hasValue`, `Self`, property chains and transitive properties: what a large hierarchy of classes defined by their parts needs. It leaves out universal restrictions (`only`), cardinalities, unions and complements, inverse properties, functional object properties, anonymous individuals, enumerations of more than one individual, plus the datatypes whose values are finite or hard to compare, such as `xsd:boolean` and `xsd:double`.
 
-**OWL 2 QL** keeps what can be translated into a query on a relational database: subclasses, existential restrictions on the superclass side, inverse properties, domains and ranges, disjointness. It leaves out property chains, transitive and functional properties, keys, `hasValue`, enumerations, unions, universal restrictions, cardinalities and the equality of individuals (`SameIndividual`).
+**OWL 2 QL** keeps what can be translated into a query on a relational database: subclasses, existential restrictions on the superclass side, inverse properties, domains and ranges, disjointness. It leaves out property chains, transitive and functional properties, keys, `hasValue`, enumerations, unions, universal restrictions, cardinalities, anonymous individuals and the equality of individuals (`SameIndividual`).
 
-**OWL 2 RL** keeps what a rule can compute, which depends on the side of the axiom: a subclass may be a union, an existential restriction, a `hasValue` or an enumeration, because a rule can test them; a superclass may be a universal restriction, a cardinality of 0 or 1, a `hasValue` or a complement, because a rule can conclude them. It leaves out the expressions that would need the reasoner to invent individuals, such as an existential restriction as superclass. It allows no datatype restriction either: a data range is a datatype or an intersection of datatypes.
+**OWL 2 RL** keeps what a rule can compute, which depends on the side of the axiom: a subclass may be a union, an existential restriction, a `hasValue` or an enumeration, because a rule can test them; a superclass may be a universal restriction, a cardinality of 0 or 1, a `hasValue` or a complement, because a rule can conclude them. It leaves out the expressions that would need the reasoner to invent individuals, such as an existential restriction as superclass. It allows no datatype restriction either: a data range is a datatype or an intersection of datatypes. The properties `owl:topObjectProperty`, `owl:bottomObjectProperty`, `owl:topDataProperty` and `owl:bottomDataProperty` are out too. `owl:Thing` is no superclass in RL, nor the class of an assertion: an individual typed `owl:Thing` in RDF becomes `ClassAssertion(owl:Thing :a)`, which takes the ontology out of the profile although it says nothing that is not true of every individual.
+
+A datatype counts wherever it is written: in the range of a property, in a restriction, in a definition or in the value of an assertion.
 
 ## The Vallerosa ontology in the 3 profiles
 
@@ -42,11 +44,11 @@ foreach (KeyValuePair<OWLEnums.OWLProfiles, OWLProfileReport> report in await va
 <div class="result" markdown="1">
 
 ```
-EL: 4 violations (EL.Datatype, EL.ObjectPropertyAxiomType)
-QL: 17 violations (QL.ClassExpression, QL.Datatype, QL.ObjectPropertyAxiomType, QL.DataPropertyAxiomType, QL.AssertionAxiomType)
-RL: 1 violation (RL.Datatype)
+EL: 12 violations (EL.Datatype, EL.DataRange, EL.ObjectPropertyAxiomType)
+QL: 25 violations (QL.ClassExpression, QL.Datatype, QL.DataRange, QL.ObjectPropertyAxiomType, QL.DataPropertyAxiomType, QL.AssertionAxiomType)
+RL: 2 violations (RL.Datatype, RL.DataRange)
 ```
 
 </div>
 
-The ontology is written for the rules of the reasoner: the chain of `vr:comesFrom`, the transitive `vr:partOf`, the inverse and functional `vr:producedBy` and the definitions by `hasValue` are all at home in OWL 2 RL. The one axiom that RL refuses is the range of `vr:alcohol`: `vr:abv` is a datatype of the cooperative, outside the datatypes that OWL 2 RL admits. EL refuses the datatypes `xsd:boolean` and `vr:abv`, the inverse properties and the functional `vr:producedBy`. QL refuses the same datatypes, the 2 class definitions (an intersection where QL admits none), the chain, the transitive `vr:partOf`, every functional property and the `SameIndividual` that links the grapes to DBpedia. The ontology was never meant for those 2 profiles.
+The ontology is written for the rules of the reasoner: the chain of `vr:comesFrom`, the transitive `vr:partOf`, the inverse and functional `vr:producedBy` and the definitions by `hasValue` are all at home in OWL 2 RL. RL refuses 2 axioms, both about `vr:abv`: the range of `vr:alcohol`, since a datatype of the cooperative is outside the datatypes that OWL 2 RL admits, plus the definition of that datatype, a datatype restriction. EL refuses the same 2 axioms, the datatype `xsd:boolean` (the range of `vr:organic` and each of its 7 values), the inverse properties and the functional `vr:producedBy`. QL refuses the same datatypes and values, the 2 class definitions (an intersection where QL admits none), the chain, the transitive `vr:partOf`, every functional property and the `SameIndividual` that links the grapes to DBpedia. The ontology was never meant for those 2 profiles.

@@ -31,6 +31,8 @@ namespace OWLSharp.Profiler
         private const string ObjectPropertyAxiomTypeRule = nameof(OWLEnums.OWLProfiles.EL) + ".ObjectPropertyAxiomType"; //§2.2.5
         private const string DataPropertyAxiomTypeRule = nameof(OWLEnums.OWLProfiles.EL) + ".DataPropertyAxiomType";     //§2.2.5
         private const string DatatypeRule = nameof(OWLEnums.OWLProfiles.EL) + ".Datatype";                               //§2.2.1
+        private const string AnonymousIndividualRule = nameof(OWLEnums.OWLProfiles.EL) + ".AnonymousIndividual";         //§2.2.1
+        private const string PropertyExpressionRule = nameof(OWLEnums.OWLProfiles.EL) + ".PropertyExpression";           //§2.2.2
 
         //§2.2.1: the exact datatype allowlist transcribed from the spec extract (see owl2_profiles_w3c_spec memory
         //note). Matched against OWLDatatype.GetIRI().ToString(), i.e. the full absolute IRI, not a prefixed name,
@@ -66,21 +68,28 @@ namespace OWLSharp.Profiler
             List<OWLProfileViolation> violations = new List<OWLProfileViolation>();
 
             //§2.2.3 ClassExpression grammar: every top-level slot inside SubClassOf/EquivalentClasses/DisjointClasses...
-            foreach ((OWLClassAxiom axiom, OWLClassExpression classExpression, OWLEnums.OWLClassExpressionPosition _) in OWLClassAxiomWalker.WalkClassAxioms(ontology))
+            foreach ((OWLClassAxiom axiom, OWLClassExpression classExpression, OWLEnums.OWLClassExpressionPosition _) in OWLProfileWalker.WalkClassAxioms(ontology))
                 CheckClassExpression(axiom, classExpression, violations);
 
-            //...plus the class expressions embedded in property domain/range axioms, which are NOT enumerated by
-            //OWLClassAxiomWalker (that walker's documented scope is ClassAxioms only) but still carry a class
-            //expression that must conform to the same §2.2.3 grammar. Delegated to OWLPropertyAxiomWalker so this
-            //iteration is written once and shared by OWLRLProfile/OWLQLProfile instead of being re-hand-rolled here.
-            foreach ((OWLAxiom axiom, OWLClassExpression classExpression) in OWLPropertyAxiomWalker.WalkPropertyDomainRangeClassExpressions(ontology))
+            //...plus the class expressions of property domains and ranges, which obey the same §2.2.3 grammar
+            foreach ((OWLAxiom axiom, OWLClassExpression classExpression) in OWLProfileWalker.WalkPropertyDomainRangeClassExpressions(ontology))
                 CheckClassExpression(axiom, classExpression, violations);
 
             //§2.2.4 DataRange grammar, for the one axiom family that carries a data range without going through
             //a class expression first (DataPropertyRange(DP,DR) states the range of DP directly as a DR, unlike
             //DataSomeValuesFrom/DataHasValue whose data range is reached via CheckClassExpression's recursion).
-            foreach ((OWLAxiom axiom, OWLDataRangeExpression dataRange) in OWLPropertyAxiomWalker.WalkPropertyRangeDataRanges(ontology))
+            foreach ((OWLAxiom axiom, OWLDataRangeExpression dataRange) in OWLProfileWalker.WalkPropertyRangeDataRanges(ontology))
                 CheckDataRange(axiom, dataRange, violations);
+
+            //§2.2.4: a datatype definition gives a data range a name, so the range obeys the same grammar as the range of a data property
+            foreach (OWLDatatypeDefinition definition in ontology.DatatypeDefinitionAxioms)
+                CheckDataRange(definition, definition.DataRangeExpression, violations);
+
+            //§2.2.5 admits every assertion and key: the class they mention obeys the grammar of the class axioms
+            foreach (OWLClassAssertion classAssertion in ontology.GetAssertionAxiomsOfType<OWLClassAssertion>())
+                CheckClassExpression(classAssertion, classAssertion.ClassExpression, violations);
+            foreach (OWLHasKey hasKey in ontology.KeyAxioms)
+                CheckClassExpression(hasKey, hasKey.ClassExpression, violations);
 
             //§2.2.5 allowed axiom types, checked independently of grammar shape: an axiom can use only
             //EL-admitted class/data expressions internally (checked above) AND still be of a type EL disallows
@@ -88,6 +97,25 @@ namespace OWLSharp.Profiler
             CheckClassAxiomTypes(ontology, violations);
             CheckObjectPropertyAxiomTypes(ontology, violations);
             CheckDataPropertyAxiomTypes(ontology, violations);
+
+            //§2.2.1: EL has no anonymous individuals, whether an assertion or a class expression mentions them
+            foreach (OWLAxiom axiom in OWLProfileWalker.WalkAnonymousIndividuals(ontology))
+                AddViolation(violations, AnonymousIndividualRule, axiom,
+                    "Anonymous individuals are not admitted by the EL profile (§2.2.1)",
+                    "Replace each anonymous individual with a named one");
+
+            //§2.2.2: EL names its object properties, so reading one backwards is out of the profile wherever it happens
+            foreach (OWLAxiom axiom in OWLProfileWalker.WalkInverseObjectProperties(ontology))
+                AddViolation(violations, PropertyExpressionRule, axiom,
+                    "ObjectInverseOf is not admitted by the EL profile (§2.2.2)",
+                    "Use a named object property instead of the inverse of one");
+
+            //§2.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges
+            foreach ((OWLAxiom axiom, string datatypeIRI) in OWLProfileWalker.WalkLiteralDatatypes(ontology))
+                if (!AllowedDatatypeIRIs.Contains(datatypeIRI))
+                    AddViolation(violations, DatatypeRule, axiom,
+                        $"Literal datatype '{datatypeIRI}' is not part of the EL profile's allowed datatype map (§2.2.1)",
+                        "Use one of the datatypes admitted by the EL profile (e.g. xsd:string, xsd:integer, xsd:dateTime, owl:real...)");
 
             return Task.FromResult(violations);
         }
@@ -187,9 +215,7 @@ namespace OWLSharp.Profiler
                     break;
 
                 //DataOneOf (an enumeration of literals) is admitted as-is by §2.2.4: unlike ObjectOneOf, EL does
-                //not restrict it to a singleton. NOTE: the datatype allowlist is not currently re-checked against
-                //each enumerated literal's own datatype here (a scope call, not verified against the spec text --
-                //see owl2_profiles_w3c_spec memory note on double-checking fragile QL/EL edge cases before relying on them).
+                //not restrict it to a singleton. The datatypes of its literals are checked with the other literals in ExecuteRuleAsync.
                 case OWLDataOneOf _:
                     break;
 

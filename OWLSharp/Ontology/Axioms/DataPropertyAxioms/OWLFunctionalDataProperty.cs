@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -50,6 +51,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A FunctionalDataProperty holds the property alone
+            nestedExpressions.Push(DataProperty);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLFunctionalDataProperty to the OWL2/Manchester rendering of the ontology
         /// </summary>

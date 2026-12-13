@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Text;
 using System.Xml.Serialization;
@@ -59,6 +60,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A value restriction holds its property and its individual
+            nestedExpressions.Push(ObjectPropertyExpression);
+            nestedExpressions.Push(IndividualExpression);
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this OWLObjectHasValue expression
         /// </summary>

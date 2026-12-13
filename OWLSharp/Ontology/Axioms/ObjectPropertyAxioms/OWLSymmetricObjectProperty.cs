@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -57,6 +58,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A characteristic of an object property holds the property alone
+            nestedExpressions.Push(ObjectPropertyExpression);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLSymmetricObjectProperty to the OWL2/Manchester rendering of the ontology
         /// </summary>

@@ -1287,7 +1287,7 @@ public class OWLManchesterParserTest
     [TestMethod]
     public void ShouldRoundTripThroughSerializerAndParser()
     {
-        OWLOntology original = new OWLOntology(new System.Uri("http://example.org/pz"));
+        OWLOntology original = new OWLOntology(new Uri("http://example.org/pz"));
         original.Prefixes.Add(new OWLPrefix(new RDFSharp.Model.RDFNamespace("pz", "http://example.org/pz#")));
 
         OWLClass pizza = new OWLClass(new RDFSharp.Model.RDFResource("http://example.org/pz#Pizza"));

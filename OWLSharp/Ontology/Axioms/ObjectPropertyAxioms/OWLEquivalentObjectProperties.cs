@@ -62,6 +62,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An EquivalentObjectProperties holds every property it equates
+            OWLExpression.PushEach(nestedExpressions, ObjectPropertyExpressions);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLEquivalentObjectProperties to the OWL2/Manchester rendering of the ontology
         /// </summary>

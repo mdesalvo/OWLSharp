@@ -28,7 +28,7 @@ public class OWLQLProfileTest
 
     //QL's textbook realm is OBDA/data integration (DL-Lite): thin TBoxes over large relational-like ABoxes,
     //answered via query rewriting. Fully QL-compliant on purpose: both ObjectPropertyDomain/Range use plain
-    //atomic classes (the only shape admitted in superclass position for a bare Class, no existential involved),
+    //atomic classes (the only shape admitted in superclass position for a bare Class, no existential involved)
     //and the single SubClassOf uses atomic classes on both sides.
     private static OWLOntology BuildEmployeeDepartmentOntology()
     {
@@ -781,7 +781,7 @@ public class OWLQLProfileTest
     //--- Class/data expressions embedded in property domain/range axioms (the walker's other two branches) -----
     //--- (ObjectPropertyDomain/Range are already exercised by the qualification tests above via SubClassOf; -----
     //--- these two specifically pin down DataPropertyDomain and DataPropertyRange, reached via the SAME shared ---
-    //--- OWLPropertyAxiomWalker but never yet exercised for QL specifically.) ------------------------------------
+    //--- OWLProfileWalker but never yet exercised for QL specifically.) ------------------------------------
 
     [TestMethod]
     public async Task ShouldFlagDisallowedClassExpressionInDataPropertyDomainAsync()
@@ -851,6 +851,49 @@ public class OWLQLProfileTest
         Assert.IsTrue(violations.Any(v => v.RuleName.EndsWith(".ClassAxiomType")));
         Assert.IsTrue(violations.Any(v => v.RuleName.EndsWith(".ObjectPropertyAxiomType")));
         Assert.IsTrue(violations.Any(v => v.RuleName.EndsWith(".AssertionAxiomType")));
+    }
+
+    [TestMethod]
+    public async Task ShouldReportAssertionsOnAnonymousIndividualsAsync()
+    {
+        OWLObjectProperty knows = new OWLObjectProperty(new RDFResource("ex:knows"));
+        OWLDataProperty name = new OWLDataProperty(new RDFResource("ex:name"));
+        OWLAnonymousIndividual someone = new OWLAnonymousIndividual("someone");
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLClass(new RDFResource("ex:Person")), someone),
+                new OWLObjectPropertyAssertion(knows, someone, new OWLAnonymousIndividual("somebody")),
+                new OWLDataPropertyAssertion(name, someone, new OWLLiteral(new RDFPlainLiteral("value")))
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLQLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(3, violations);
+        Assert.IsTrue(violations.All(violation => violation.RuleName == "QL.AnonymousIndividual"));
+    }
+
+    [TestMethod]
+    public async Task ShouldCheckDatatypesOfLiteralsAndDatatypeDefinitionsAsync()
+    {
+        OWLOntology ontology = new OWLOntology
+        {
+            DatatypeDefinitionAxioms = [
+                new OWLDatatypeDefinition(new OWLDatatype(new RDFResource("ex:d")),
+                    new OWLDataUnionOf([new OWLDatatype(RDFVocabulary.XSD.INTEGER), new OWLDatatype(RDFVocabulary.XSD.STRING)]))
+            ],
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(new OWLDataProperty(new RDFResource("ex:dp")), new OWLNamedIndividual(new RDFResource("ex:a")),
+                    new OWLLiteral(new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN)))
+            ]
+        };
+
+        List<OWLProfileViolation> violations = await OWLQLProfile.ExecuteRuleAsync(ontology);
+
+        Assert.HasCount(2, violations);
+        Assert.IsTrue(violations.Any(violation => violation.RuleName == "QL.DataRange"));
+        Assert.IsTrue(violations.Any(violation => violation.RuleName == "QL.Datatype"));
     }
     #endregion
 }

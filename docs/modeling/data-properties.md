@@ -161,7 +161,7 @@ False
 
 The named datatype answers like its definition. A definition can use other defined datatypes. OWL 2 DL forbids cycles among them; on a cyclic definition `CheckIsLiteralOf` answers `false` rather than loop.
 
-2 things to know about datatypes outside the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps). A datatype of your own, such as `vr:abv`, is fine as long as a definition says what it is. A datatype of XML Schema outside the map, such as `xsd:gYear` or `xsd:date`, is not allowed in OWL 2 DL, which is why the Vallerosa ontology counts its vintages as integers ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }})). The [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}) are stricter still: none of them admits a datatype restriction, so `vr:abv` is the one axiom that keeps the Vallerosa ontology out of OWL 2 RL.
+2 things to know about datatypes outside the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps). A datatype of your own, such as `vr:abv`, is fine as long as a definition says what it is. A datatype of XML Schema outside the map, such as `xsd:gYear` or `xsd:date`, is not allowed in OWL 2 DL, which is why the Vallerosa ontology counts its vintages as integers ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative_url }})). The [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}) are stricter still: none of them admits a datatype restriction, so the definition of `vr:abv` and the range that uses it are what keeps the Vallerosa ontology out of OWL 2 RL.
 
 ## Keys
 

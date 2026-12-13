@@ -19,7 +19,7 @@ using OWLSharp.Ontology;
 namespace OWLSharp.Profiler
 {
     /// <summary>
-    /// OWLProfiler checks an ontology's T-BOX and R-BOX against the syntactic grammars of the OWL2 profiles
+    /// OWLProfiler checks the axioms of an ontology (T-BOX, R-BOX and A-BOX) against the syntactic grammars of the OWL2 profiles
     /// (EL, QL, RL) defined at https://www.w3.org/TR/owl2-profiles/, reporting the constructs that fall outside
     /// a given profile's restricted expressivity. Unlike OWLReasoner and OWLValidator, profiling performs no
     /// semantic reasoning: it is a purely syntactic classification of the ontology's axioms and expressions.

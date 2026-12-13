@@ -16,6 +16,7 @@
 
 using RDFSharp.Model;
 using System;
+using System.Collections.Generic;
 using System.Xml;
 using System.Xml.Serialization;
 
@@ -92,6 +93,28 @@ namespace OWLSharp.Ontology
         /// </summary>
         public string GetXML()
             => ExpressionXML ?? (ExpressionXML = OWLSerializer.SerializeObject(this));
+
+        /// <summary>
+        /// Puts on the given stack the expressions this expression holds one level down
+        /// </summary>
+        internal virtual void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An entity, an individual or a literal holds no other expression: composite expressions declare their own
+        }
+
+        /// <summary>
+        /// Puts on the given stack each expression of the given list
+        /// </summary>
+        internal static void PushEach<T>(Stack<OWLExpression> nestedExpressions, List<T> expressions) where T : OWLExpression
+        {
+            //A list with no members in an OWL2/XML document is not built when the document is read
+            if (expressions == null)
+                return;
+
+            //Each member is an expression of its own, to be opened in turn
+            foreach (T expression in expressions)
+                nestedExpressions.Push(expression);
+        }
 
         /// <summary>
         /// Gets the SWRL representation of this expression

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Text;
 using System.Xml.Serialization;
@@ -89,6 +90,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A cardinality restriction holds its property and, when qualified, its filler
+            nestedExpressions.Push(ObjectPropertyExpression);
+            nestedExpressions.Push(ClassExpression);
+        }
+
         /// <summary>
         /// Gets the SWRL representation of this OWLObjectMinCardinality expression
         /// </summary>

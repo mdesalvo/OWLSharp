@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -91,6 +92,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A SubClassOf holds its two sides
+            nestedExpressions.Push(SubClassExpression);
+            nestedExpressions.Push(SuperClassExpression);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLSubClassOf to the OWL2/Manchester rendering of the ontology
         /// (null in case of GCI, since Manchester class frames require a named subclass)

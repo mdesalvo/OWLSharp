@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -58,6 +59,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A subproperty axiom of annotation properties holds both of them
+            nestedExpressions.Push(SubAnnotationProperty);
+            nestedExpressions.Push(SuperAnnotationProperty);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLSubAnnotationPropertyOf to the OWL2/Manchester rendering of the ontology
         /// </summary>

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -60,6 +61,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //An InverseObjectProperties holds the two properties it pairs
+            nestedExpressions.Push(LeftObjectPropertyExpression);
+            nestedExpressions.Push(RightObjectPropertyExpression);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLInverseObjectProperties to the OWL2/Manchester rendering of the ontology
         /// (anchored to whichever of the two property expressions is named, or to the left one when both are inverse)

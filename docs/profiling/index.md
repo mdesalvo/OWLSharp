@@ -22,4 +22,4 @@ The first chapter explains the 3 profiles: what each one leaves out and what it 
 
 ## Where the ontology comes from
 
-The examples profile [vallerosa.owx]({{ '/assets/data/vallerosa.owx' | relative_url }}), which stays inside OWL2 RL but for one axiom: the chapters show which one and why.
+The examples profile [vallerosa.owx]({{ '/assets/data/vallerosa.owx' | relative_url }}), which stays inside OWL2 RL but for its datatype `vr:abv`: the chapters show which axioms mention it and why RL refuses them.

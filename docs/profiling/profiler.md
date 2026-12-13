@@ -19,7 +19,7 @@ lede: The profiler checks the axioms of an ontology against the grammar of a pro
 
 The profiler leaves the inferred axioms out: a profile is a property of what was written, so an ontology keeps its profile after the reasoner, although some deductions of the reasoner (every class a subclass of `owl:Thing`, for one) would not fit the grammar. `ToString()` of a violation gives it in one line.
 
-## The one RL violation
+## The 2 RL violations
 
 ```csharp
 using OWLSharp;
@@ -31,10 +31,12 @@ using RDFSharp.Model;
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
 OWLProfileReport rl = await vallerosa.CheckProfileAsync(OWLEnums.OWLProfiles.RL);
-OWLProfileViolation violation = rl.Violations.Single();
-Console.WriteLine(violation.RuleName);
-Console.WriteLine(violation.Description.Split(" — ")[0]);
-Console.WriteLine(violation.Suggestion);
+foreach (OWLProfileViolation violation in rl.Violations)
+{
+    Console.WriteLine(violation.RuleName);
+    Console.WriteLine(violation.Description.Split(" — ")[0]);
+    Console.WriteLine(violation.Suggestion);
+}
 ```
 
 <div class="result" markdown="1">
@@ -43,20 +45,24 @@ Console.WriteLine(violation.Suggestion);
 RL.Datatype
 Datatype 'https://vallerosa.example/vocab#abv' is not part of the RL profile's allowed datatype map (§4.2.1)
 Use one of the datatypes admitted by the RL profile (e.g. xsd:string, xsd:integer, xsd:boolean, xsd:double...)
+RL.DataRange
+Data range construct 'OWLDatatypeRestriction' is not admitted by the RL profile grammar (§4.2.4)
+Remove or rewrite this construct using only Datatype or DataIntersectionOf
 ```
 
 </div>
 
-The description goes on with the XML of the offending axiom, the range of `vr:alcohol`. OWL 2 RL admits a fixed list of datatypes ([OWL 2 Profiles, 4.2.1](https://www.w3.org/TR/owl2-profiles/#Entities_3)) and `vr:abv`, a datatype of the cooperative, is not in it.
+Each description goes on with the XML of the offending axiom: the range of `vr:alcohol` for the first, the definition of `vr:abv` for the second. OWL 2 RL admits a fixed list of datatypes ([OWL 2 Profiles, 4.2.1](https://www.w3.org/TR/owl2-profiles/#Entities_3)) and `vr:abv`, a datatype of the cooperative, is not in it. Nor does RL admit the facets that define it: a data range can only be a datatype or an intersection of datatypes.
 
 ## Into RL
 
-The cooperative can keep `vr:abv` for the [validator]({{ '/validation/' | relative_url }}) and still give the reasoner an RL ontology: a copy without the range is in the profile; asked to converge, the reasoner runs to the real fixpoint:
+The cooperative can keep `vr:abv` for the [validator]({{ '/validation/' | relative_url }}) and still give the reasoner an RL ontology: a copy without the range and the definition is in the profile; asked to converge, the reasoner runs to the real fixpoint:
 
 ```csharp
 RDFResource alcoholIRI = new RDFResource("https://vallerosa.example/vocab#alcohol");
 OWLOntology forRules = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 forRules.DataPropertyAxioms.RemoveAll(axiom => axiom is OWLDataPropertyRange range && range.DataProperty.GetIRI().Equals(alcoholIRI));
+forRules.DatatypeDefinitionAxioms.Clear();
 
 Console.WriteLine($"RL compliant: {(await forRules.CheckProfileAsync(OWLEnums.OWLProfiles.RL)).IsCompliant}");
 OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(forRules, new OWLReasonerOptions { ForceRLFixpointConvergence = true });
@@ -78,7 +84,7 @@ The reasoner no longer needs a cap chosen by hand: on an RL ontology the closure
 
 ## All 3 profiles
 
-`CheckProfilesAsync` is the way to see at once where an ontology stands. On the copy without the range:
+`CheckProfilesAsync` is the way to see at once where an ontology stands. On the copy:
 
 ```csharp
 foreach (KeyValuePair<OWLEnums.OWLProfiles, OWLProfileReport> profile in await forRules.CheckProfilesAsync())
@@ -88,11 +94,11 @@ foreach (KeyValuePair<OWLEnums.OWLProfiles, OWLProfileReport> profile in await f
 <div class="result" markdown="1">
 
 ```
-EL: 3 violations
-QL: 16 violations
+EL: 10 violations
+QL: 23 violations
 RL: 0 violations
 ```
 
 </div>
 
-One violation less in each profile than for the whole ontology in [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}): the range of `vr:alcohol` was outside all 3. EL and QL still refuse the constructs that the ontology uses on purpose.
+2 violations less in each profile than for the whole ontology in [OWL2 profiles]({{ '/profiling/profiles/' | relative_url }}): the range of `vr:alcohol` and the definition of `vr:abv` were outside all 3. EL and QL still refuse the constructs that the ontology uses on purpose.

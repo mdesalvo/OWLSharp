@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -63,6 +64,14 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A DatatypeDefinition holds the datatype it names and the data range it gives it
+            nestedExpressions.Push(Datatype);
+            nestedExpressions.Push(DataRangeExpression);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLDatatypeDefinition to the OWL2/Manchester rendering of the ontology
         /// </summary>

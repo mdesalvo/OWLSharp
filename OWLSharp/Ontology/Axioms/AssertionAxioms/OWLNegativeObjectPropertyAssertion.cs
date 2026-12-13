@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -67,6 +68,15 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A negative object property assertion holds its property and the two individuals it denies to relate
+            nestedExpressions.Push(ObjectPropertyExpression);
+            nestedExpressions.Push(SourceIndividualExpression);
+            nestedExpressions.Push(TargetIndividualExpression);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLNegativeObjectPropertyAssertion to the OWL2/Manchester rendering of the ontology
         /// (Manchester facts only admit named properties, so ObjectInverseOf assertions are normalized by swapping individuals)

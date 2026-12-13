@@ -38,6 +38,7 @@ namespace OWLSharp.Profiler
         private const string DataPropertyAxiomTypeRule = nameof(OWLEnums.OWLProfiles.QL) + ".DataPropertyAxiomType";     //§3.2.5
         private const string AssertionAxiomTypeRule = nameof(OWLEnums.OWLProfiles.QL) + ".AssertionAxiomType";           //§3.2.5
         private const string DatatypeRule = nameof(OWLEnums.OWLProfiles.QL) + ".Datatype";                               //§3.2.1
+        private const string AnonymousIndividualRule = nameof(OWLEnums.OWLProfiles.QL) + ".AnonymousIndividual";         //§3.2.1
 
         //§3.2.1: the spec extract records QL's datatype allowlist as IDENTICAL to EL's (both share the same
         //"OWL 2 EL and QL datatype map" table in the spec, distinct from RL's — see OWLRLProfile.AllowedDatatypeIRIs
@@ -62,23 +63,22 @@ namespace OWLSharp.Profiler
             //takes "subClassExpression subClassExpression {subClassExpression}"), so the walker's generic
             //EquivalentClass tag is folded back onto the SubClass grammar here, not given its own method the
             //way OWLRLProfile.CheckEquivClassExpression does.
-            foreach ((OWLClassAxiom axiom, OWLClassExpression classExpression, OWLEnums.OWLClassExpressionPosition position) in OWLClassAxiomWalker.WalkClassAxioms(ontology))
+            foreach ((OWLClassAxiom axiom, OWLClassExpression classExpression, OWLEnums.OWLClassExpressionPosition position) in OWLProfileWalker.WalkClassAxioms(ontology))
                 CheckClassExpression(axiom, classExpression, position, violations);
 
-            //...plus the class expressions embedded in property domain/range axioms, which OWLClassAxiomWalker
-            //does not enumerate (its documented scope is ClassAxioms only). As in OWLRLProfile, the domain/range
-            //class of a property axiom plays the SUPERclass role (ObjectPropertyDomain(OP,C) is structurally
-            //SubClassOf(∃OP.owl:Thing,C), i.e. C is the consequent).
-            //Delegated to the shared OWLPropertyAxiomWalker (see OWLRLProfile for the identical structural
-            //"domain/range class always plays the superclass role" rationale, and the walker's own XML-doc for
-            //why it stays position-agnostic and lets each profiler apply SuperClass at the call site).
-            foreach ((OWLAxiom axiom, OWLClassExpression classExpression) in OWLPropertyAxiomWalker.WalkPropertyDomainRangeClassExpressions(ontology))
+            //...plus the class expressions of property domains and ranges, which play the SUPERclass role
+            //(ObjectPropertyDomain(OP,C) is structurally SubClassOf(∃OP.owl:Thing,C), i.e. C is the consequent)
+            foreach ((OWLAxiom axiom, OWLClassExpression classExpression) in OWLProfileWalker.WalkPropertyDomainRangeClassExpressions(ontology))
                 CheckClassExpression(axiom, classExpression, OWLEnums.OWLClassExpressionPosition.SuperClass, violations);
 
             //§3.2.4 DataRange grammar, for DataPropertyRange(DP,DR), which states its range directly as a DR
             //rather than reaching one through a class expression (identical rationale to OWLELProfile/OWLRLProfile).
-            foreach ((OWLAxiom axiom, OWLDataRangeExpression dataRange) in OWLPropertyAxiomWalker.WalkPropertyRangeDataRanges(ontology))
+            foreach ((OWLAxiom axiom, OWLDataRangeExpression dataRange) in OWLProfileWalker.WalkPropertyRangeDataRanges(ontology))
                 CheckDataRange(axiom, dataRange, violations);
+
+            //§3.2.4: a datatype definition gives a data range a name, so the range obeys the same grammar as the range of a data property
+            foreach (OWLDatatypeDefinition definition in ontology.DatatypeDefinitionAxioms)
+                CheckDataRange(definition, definition.DataRangeExpression, violations);
 
             //§3.2.5 allowed axiom types, independent of grammar shape.
             CheckClassAxiomTypes(ontology, violations);
@@ -86,6 +86,19 @@ namespace OWLSharp.Profiler
             CheckDataPropertyAxiomTypes(ontology, violations);
             CheckAssertionAxiomTypes(ontology, violations);
             CheckKeyAxioms(ontology, violations);
+
+            //§3.2.1: QL has no anonymous individuals, whichever axiom mentions them
+            foreach (OWLAxiom axiom in OWLProfileWalker.WalkAnonymousIndividuals(ontology))
+                AddViolation(violations, AnonymousIndividualRule, axiom,
+                    "Anonymous individuals are not admitted by the QL profile (§3.2.1)",
+                    "Replace each anonymous individual with a named one");
+
+            //§3.2.1: a literal brings its datatype with it, which must belong to the same map as the data ranges
+            foreach ((OWLAxiom axiom, string datatypeIRI) in OWLProfileWalker.WalkLiteralDatatypes(ontology))
+                if (!AllowedDatatypeIRIs.Contains(datatypeIRI))
+                    AddViolation(violations, DatatypeRule, axiom,
+                        $"Literal datatype '{datatypeIRI}' is not part of the QL profile's allowed datatype map (§3.2.1)",
+                        "Use one of the datatypes admitted by the QL profile (e.g. xsd:string, xsd:integer, xsd:dateTime, owl:real...)");
 
             return Task.FromResult(violations);
         }
@@ -344,7 +357,7 @@ namespace OWLSharp.Profiler
         /// answer binding, and negative assertions require closed-world reasoning that FO-rewriting cannot
         /// express. ClassAssertion additionally carries a narrower-than-usual restriction (confirmed by the
         /// second verification fetch): the class being asserted must be a plain atomic Class, never a composite
-        /// class expression — unlike EL/RL, which impose no such restriction on ClassAssertion at all.
+        /// class expression — unlike EL/RL, which admit composite class expressions there.
         /// </summary>
         private static void CheckAssertionAxiomTypes(OWLOntology ontology, List<OWLProfileViolation> violations)
         {

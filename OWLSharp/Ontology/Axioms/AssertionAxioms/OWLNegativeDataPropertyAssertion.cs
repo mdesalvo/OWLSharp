@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using RDFSharp.Model;
 using System.Xml.Serialization;
 
@@ -78,6 +79,15 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A negative data property assertion holds its property, its individual and the value it denies
+            nestedExpressions.Push(DataProperty);
+            nestedExpressions.Push(IndividualExpression);
+            nestedExpressions.Push(Literal);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLNegativeDataPropertyAssertion to the OWL2/Manchester rendering of the ontology
         /// </summary>

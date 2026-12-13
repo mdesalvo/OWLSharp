@@ -63,6 +63,13 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Methods
+        /// <inheritdoc/>
+        internal override void PushNestedExpressions(Stack<OWLExpression> nestedExpressions)
+        {
+            //A DifferentIndividuals holds every individual it tells apart
+            OWLExpression.PushEach(nestedExpressions, IndividualExpressions);
+        }
+
         /// <summary>
         /// Gets the contribution of this OWLDifferentIndividuals to the OWL2/Manchester rendering of the ontology
         /// </summary>
