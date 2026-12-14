@@ -18,6 +18,7 @@ using OWLSharp.Reasoner;
 using OWLSharp.Validator;
 using RDFSharp.Model;
 using RDFSharp.Query;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -79,6 +80,39 @@ public class OWLReasonerTest
         Assert.IsTrue(inferences.Any(i => i.Axiom is OWLClassAssertion inf1
                                           && string.Equals(inf1.ClassExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Feline")
                                           && string.Equals(inf1.IndividualExpression.GetIRI().ToString(), "http://xmlns.com/foaf/0.1/Felix")));
+    }
+
+    [TestMethod]
+    public async Task ShouldEntailAnnotationAssertionBySWRLRuleAsync()
+    {
+        OWLOntology ontology = new OWLOntology();
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLNamedIndividual(new RDFResource("ex:Mark"))));
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLNamedIndividual(new RDFResource("ex:Steve"))));
+        ontology.DeclareAnnotationAxiom(new OWLAnnotationAssertion(
+            new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL), new RDFResource("ex:Steve"), new OWLLiteral(new RDFPlainLiteral("person"))));
+        ontology.DeclareRule(new SWRLRule(
+            new RDFPlainLiteral("SWRL1"),
+            new RDFPlainLiteral("Every person is labeled as such"),
+            new SWRLAntecedent { Atoms = [ new SWRLClassAtom(new OWLClass(RDFVocabulary.FOAF.PERSON), new SWRLVariableArgument(new RDFVariable("?P"))) ] },
+            new SWRLConsequent { Atoms = [ new SWRLAnnotationPropertyAtom(
+                new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL), new SWRLVariableArgument(new RDFVariable("?P")), new SWRLLiteralArgument(new RDFPlainLiteral("person"))) ] }));
+        OWLReasoner reasoner = new OWLReasoner();
+
+        List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
+
+        //Mark gets the label from the rule as inferred knowledge, while Steve already has it
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences[0].Axiom is OWLAnnotationAssertion annotationAssertion
+                       && string.Equals(annotationAssertion.SubjectIRI, "ex:Mark", StringComparison.Ordinal)
+                       && annotationAssertion.IsInference);
+        Assert.HasCount(2, ontology.AnnotationAxioms);
+
+        //The materialized label follows the inferences in and out of the export, like any inferred axiom
+        RDFGraph assertedGraph = await ontology.ToRDFGraphAsync(includeInferences: false);
+        RDFGraph reasonedGraph = await ontology.ToRDFGraphAsync(includeInferences: true);
+        Assert.IsEmpty(assertedGraph.SelectTriples(s: new RDFResource("ex:Mark"), p: RDFVocabulary.RDFS.LABEL));
+        Assert.HasCount(1, assertedGraph.SelectTriples(s: new RDFResource("ex:Steve"), p: RDFVocabulary.RDFS.LABEL));
+        Assert.HasCount(1, reasonedGraph.SelectTriples(s: new RDFResource("ex:Mark"), p: RDFVocabulary.RDFS.LABEL));
     }
 
     [TestMethod]

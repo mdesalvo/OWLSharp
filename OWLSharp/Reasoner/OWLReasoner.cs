@@ -282,6 +282,7 @@ namespace OWLSharp.Reasoner
             Task<HashSet<string>> opRangeAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>().Select(asn => asn.GetXML())));
             Task<HashSet<string>> dtDomainAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>().Select(asn => asn.GetXML())));
             Task<HashSet<string>> dtRangeAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>().Select(asn => asn.GetXML())));
+            Task<HashSet<string>> annAsnAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().Select(asn => asn.GetXML())));
             #endregion
 
             #region Process rules
@@ -451,7 +452,7 @@ namespace OWLSharp.Reasoner
             // Deduplicate inferences (in order to not state already known knowledge)
             await Task.WhenAll(clsAsnAxiomsTask, dtPropAsnAxiomsTask, opPropAsnAxiomsTask, sameIdvsAxiomsTask, diffIdvsAxiomsTask, dsjClsAxiomsTask, eqvClsAxiomsTask, subClsAxiomsTask,
                 dsjDtPropAxiomsTask, eqvDtPropAxiomsTask, subDtPropAxiomsTask, dsjOpPropAxiomsTask, eqvOpPropAxiomsTask, subOpPropAxiomsTask, invOpPropAxiomsTask, opDomainAxiomsTask, opRangeAxiomsTask,
-                dtDomainAxiomsTask, dtRangeAxiomsTask);
+                dtDomainAxiomsTask, dtRangeAxiomsTask, annAsnAxiomsTask);
             foreach (KeyValuePair<string, List<OWLInference>> inferenceRegistryEntry in inferenceRegistry.Where(ir => ir.Value?.Count > 0))
                 inferenceRegistryEntry.Value.RemoveAll(inf =>
                 {
@@ -495,8 +496,10 @@ namespace OWLSharp.Reasoner
                             return dtDomainAxiomsTask.Result.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDataPropertyRange):
                             return dtRangeAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                        case nameof(OWLAnnotationAssertion):
+                            return annAsnAxiomsTask.Result.Contains(inf.Axiom.GetXML());
                         // Not explicitly handled inference type: just keep it
-                        default: return true;
+                        default: return false;
                     }
                 });
 
