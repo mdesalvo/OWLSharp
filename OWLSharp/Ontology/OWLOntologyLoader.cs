@@ -104,7 +104,7 @@ namespace OWLSharp.Ontology
         /// </summary>
         /// <exception cref="OWLException"></exception>
         internal static Task<OWLOntology> LoadAsync(RDFGraph graph)
-            => Task.Run(() =>
+            => Task.Run(async () =>
                 {
                     if (graph == null)
                         throw new OWLException($"Cannot read ontology from graph because: given '{nameof(graph)}' parameter is null");
@@ -2791,6 +2791,8 @@ namespace OWLSharp.Ontology
                     //Rules
                     LoadRules(ontology);
 
+                    //Ensure to deduplicate ontology aspects before proceeding
+                    await ontology.DeduplicateAsync();
                     return ontology;
                 });
         #endregion

@@ -77,7 +77,10 @@ namespace OWLSharp.Ontology
         /// Indicates to the XML serializer if this atoms predicate should be serialized or not
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public bool ShouldSerializePredicate() => Predicate.GetType() != typeof(OWLExpression);
+        public bool ShouldSerializePredicate()
+            //A SameIndividual or DifferentIndividuals atom read from OWL2/XML has no predicate. One built in code has only the owl:sameAs
+            //or owl:differentFrom marker: neither is written, since the element name of the atom already says it
+            => Predicate != null && Predicate.GetType() != typeof(OWLExpression);
 
         /// <summary>
         /// The left argument of the atom

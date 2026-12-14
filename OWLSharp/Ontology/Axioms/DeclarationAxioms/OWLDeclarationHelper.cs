@@ -54,8 +54,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare entity because given '{nameof(entityIRI)}' parameter is null");
             #endregion
 
-            if (!CheckHasEntity(ontology, entityIRI))
-                ontology?.DeclarationAxioms.Add(new OWLDeclaration { Entity = entityIRI });
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.DeclarationAxioms.Add(new OWLDeclaration { Entity = entityIRI });
         }
         #endregion
     }

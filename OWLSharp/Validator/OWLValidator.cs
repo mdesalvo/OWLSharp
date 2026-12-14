@@ -56,7 +56,7 @@ namespace OWLSharp.Validator
         /// Applies the validator on the given ontology
         /// </summary>
         /// <returns>The report collecting the detected issues</returns>
-        public Task<OWLValidatorReport> ApplyToOntologyAsync(OWLOntology ontology)
+        public async Task<OWLValidatorReport> ApplyToOntologyAsync(OWLOntology ontology)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -64,13 +64,16 @@ namespace OWLSharp.Validator
             {
                 OWLEvents.RaiseInfo($"Launching validator on ontology '{ontology.IRI}'...");
 
+                //Ensure to deduplicate ontology aspects before proceeding
+                await ontology.DeduplicateAsync();
+
                 #region Init registry & context
                 //Initialize issue registry
                 Dictionary<string, List<OWLIssue>> issueRegistry = new Dictionary<string, List<OWLIssue>>(Rules.Count);
                 Rules = Rules.Distinct().ToList();
                 Rules.ForEach(rule => issueRegistry.Add(rule.ToString(), null));
 
-                //The validator reads the ontology without changing it, so what one analysis learns about it holds for all the others
+                //The analyses read the ontology without changing it, so what one analysis learns about it holds for all the others
                 OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
                 #endregion
 
@@ -188,7 +191,7 @@ namespace OWLSharp.Validator
                 OWLEvents.RaiseInfo($"Completed validator on ontology {ontology.IRI} => {issues.Count} issues");
             }
 
-            return Task.FromResult(new OWLValidatorReport { Issues = issues });
+            return new OWLValidatorReport { Issues = issues };
         }
         #endregion
     }

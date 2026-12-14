@@ -41,8 +41,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare has key because given '{nameof(hasKey)}' parameter is null");
             #endregion
 
-            if (!CheckHasKey(ontology, hasKey))
-                ontology?.KeyAxioms.Add(hasKey);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.KeyAxioms.Add(hasKey);
         }
         #endregion
     }

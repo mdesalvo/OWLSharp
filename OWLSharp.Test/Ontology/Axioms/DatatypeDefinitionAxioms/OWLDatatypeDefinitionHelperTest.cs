@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -25,7 +26,7 @@ public class OWLDatatypeDefinitionHelperTest
 {
     #region Tests
     [TestMethod]
-    public void ShouldDeclareDatatypeDefinition()
+    public async Task ShouldDeclareDatatypeDefinitionAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareDatatypeDefinition(new OWLDatatypeDefinition(
@@ -49,7 +50,9 @@ public class OWLDatatypeDefinitionHelperTest
             new OWLDatatypeRestriction(
                 new OWLDatatype(RDFVocabulary.XSD.STRING),
                 [new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("6", RDFModelEnums.RDFDatatypes.XSD_INT)), RDFVocabulary.XSD.MIN_LENGTH),
-                    new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("10", RDFModelEnums.RDFDatatypes.XSD_INT)), RDFVocabulary.XSD.MAX_LENGTH)]))); //will be discarded, since duplicates are not allowed
+                    new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("10", RDFModelEnums.RDFDatatypes.XSD_INT)), RDFVocabulary.XSD.MAX_LENGTH)]))); //kept as a copy until the ontology is next used
+        Assert.HasCount(2, ontology.DatatypeDefinitionAxioms);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.DatatypeDefinitionAxioms);
     }
     #endregion

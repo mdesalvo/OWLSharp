@@ -51,8 +51,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare assertion axiom because given '{nameof(assertionAxiom)}' parameter is null");
             #endregion
 
-            if (!CheckHasAssertionAxiom(ontology, assertionAxiom))
-                ontology?.AssertionAxioms.Add(assertionAxiom);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.AssertionAxioms.Add(assertionAxiom);
         }
 
         /// <summary>

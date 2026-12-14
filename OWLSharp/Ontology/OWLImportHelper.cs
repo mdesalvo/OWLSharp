@@ -111,6 +111,9 @@ namespace OWLSharp.Ontology
                             //Rules
                             importedOntology.Rules.ForEach(rl => { rl.IsImport=true; ontology.Rules.Add(rl); });
                         }
+
+                        //Ensure to deduplicate ontology aspects before proceeding
+                        await ontology.DeduplicateAsync();
                         #endregion
                     }
                     catch (Exception ex)

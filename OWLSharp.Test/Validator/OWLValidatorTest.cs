@@ -611,6 +611,26 @@ public class OWLValidatorTest
     }
 
     [TestMethod]
+    public async Task ShouldNotReportDisjointDataPropertiesForAssertionStatedTwiceAsync()
+    {
+        OWLOntology ontology = new OWLOntology();
+        ontology.DeclareDataPropertyAxiom(new OWLDisjointDataProperties([new OWLDataProperty(RDFVocabulary.FOAF.AGE), new OWLDataProperty(RDFVocabulary.FOAF.NAME)]));
+        ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(
+            new OWLDataProperty(RDFVocabulary.FOAF.AGE), new OWLNamedIndividual(new RDFResource("ex:Mark")),
+            new OWLLiteral(new RDFTypedLiteral("36", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+        ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(
+            new OWLDataProperty(RDFVocabulary.FOAF.AGE), new OWLNamedIndividual(new RDFResource("ex:Mark")),
+            new OWLLiteral(new RDFTypedLiteral("36", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+        OWLValidator validator = new OWLValidator { Rules = [OWLEnums.OWLValidatorRules.DisjointDataPropertiesAnalysis] };
+
+        List<OWLIssue> issues = (await validator.ApplyToOntologyAsync(ontology)).Issues;
+
+        //One fact stated twice is one fact: no two disjoint properties relate Mark to 36
+        Assert.IsEmpty(issues);
+        Assert.HasCount(1, ontology.AssertionAxioms);
+    }
+
+    [TestMethod]
     public async Task ShouldAnalyzeDisjointObjectPropertiesAsync()
     {
         OWLOntology ontology = new OWLOntology

@@ -49,8 +49,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare data property axiom because given '{nameof(dataPropertyAxiom)}' parameter is null");
             #endregion
 
-            if (!CheckHasDataPropertyAxiom(ontology, dataPropertyAxiom))
-                ontology?.DataPropertyAxioms.Add(dataPropertyAxiom);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.DataPropertyAxioms.Add(dataPropertyAxiom);
         }
 
         /// <summary>

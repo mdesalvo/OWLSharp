@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -25,7 +26,7 @@ public class OWLHasKeyHelperTest
 {
     #region Tests
     [TestMethod]
-    public void ShouldDeclareHasKey()
+    public async Task ShouldDeclareHasKeyAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareHasKey(new OWLHasKey(
@@ -46,10 +47,12 @@ public class OWLHasKeyHelperTest
 
         ontology.DeclareHasKey(new OWLHasKey(
             new OWLClass(RDFVocabulary.FOAF.AGENT),
-            [new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS)])); //will be discarded, since duplicates are not allowed
+            [new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS)])); //kept as a copy until the ontology is next used
         ontology.DeclareHasKey(new OWLHasKey(
             new OWLClass(RDFVocabulary.FOAF.AGENT),
-            [new OWLDataProperty(RDFVocabulary.FOAF.AGE)])); //will be discarded, since duplicates are not allowed
+            [new OWLDataProperty(RDFVocabulary.FOAF.AGE)])); //kept as a copy until the ontology is next used
+        Assert.HasCount(4, ontology.KeyAxioms);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(2, ontology.KeyAxioms);
     }
     #endregion

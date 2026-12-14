@@ -49,8 +49,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare class axiom because given '{nameof(classAxiom)}' parameter is null");
             #endregion
 
-            if (!CheckHasClassAxiom(ontology, classAxiom))
-                ontology?.ClassAxioms.Add(classAxiom);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.ClassAxioms.Add(classAxiom);
         }
 
         /// <summary>

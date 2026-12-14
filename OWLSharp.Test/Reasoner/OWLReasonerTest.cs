@@ -82,6 +82,23 @@ public class OWLReasonerTest
     }
 
     [TestMethod]
+    public async Task ShouldRemoveCopiesBeforeReasoningAsync()
+    {
+        OWLOntology ontology = new OWLOntology();
+        ontology.DeclareClassAxiom(new OWLSubClassOf(new OWLClass(new RDFResource("ex:Cat")), new OWLClass(new RDFResource("ex:Feline"))));
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(new RDFResource("ex:Cat")), new OWLNamedIndividual(new RDFResource("ex:Felix"))));
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(new RDFResource("ex:Cat")), new OWLNamedIndividual(new RDFResource("ex:Felix"))));
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment ] };
+
+        List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology)).Inferences;
+
+        //The copy of the asserted fact goes away and the inferred one joins it
+        Assert.HasCount(1, inferences);
+        Assert.HasCount(2, ontology.AssertionAxioms);
+        Assert.HasCount(1, ontology.AssertionAxioms.FindAll(asn => asn.IsInference));
+    }
+
+    [TestMethod]
     [DataRow("ObjectHasValue")]
     [DataRow("ObjectSomeValuesFrom")]
     [DataRow("ObjectHasSelf")]

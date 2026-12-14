@@ -39,6 +39,39 @@ namespace OWLSharp.Profiler
                 throw new OWLException($"Cannot check profile because given '{nameof(ontology)}' parameter is null");
             #endregion
 
+            //Ensure to deduplicate ontology aspects before proceeding
+            await ontology.DeduplicateAsync();
+            return await CheckAssertedAxiomsAsync(ontology, profile);
+        }
+
+        /// <summary>
+        /// Checks the given ontology against every OWL2 profile
+        /// </summary>
+        /// <exception cref="OWLException"></exception>
+        public static async Task<Dictionary<OWLEnums.OWLProfiles, OWLProfileReport>> CheckProfilesAsync(this OWLOntology ontology)
+        {
+            #region Guards
+            if (ontology == null)
+                throw new OWLException($"Cannot check profiles because given '{nameof(ontology)}' parameter is null");
+            #endregion
+
+            //Ensure to deduplicate ontology aspects before proceeding
+            await ontology.DeduplicateAsync();
+
+            //Iterate every enum value of OWLEnums.OWLProfiles (currently EL, QL, RL) instead of hardcoding
+            //the three cases, so a future profile addition to the enum is picked up here automatically.
+            Dictionary<OWLEnums.OWLProfiles, OWLProfileReport> reports = new Dictionary<OWLEnums.OWLProfiles, OWLProfileReport>();
+            foreach (OWLEnums.OWLProfiles profile in (OWLEnums.OWLProfiles[])Enum.GetValues(typeof(OWLEnums.OWLProfiles)))
+                reports[profile] = await CheckAssertedAxiomsAsync(ontology, profile);
+
+            return reports;
+        }
+
+        /// <summary>
+        /// Checks the asserted and imported axioms of the given ontology against the given OWL2 profile
+        /// </summary>
+        private static async Task<OWLProfileReport> CheckAssertedAxiomsAsync(OWLOntology ontology, OWLEnums.OWLProfiles profile)
+        {
             OWLEvents.RaiseInfo($"Launching profiler on ontology '{ontology.IRI}' for profile {profile}...");
 
             //A profile is a grammar for the axioms of the ontology, not for the consequences the reasoner materializes in it:
@@ -62,26 +95,6 @@ namespace OWLSharp.Profiler
             OWLEvents.RaiseInfo($"Completed profiler on ontology '{ontology.IRI}' for profile {profile} => {report.Violations.Count} violations");
 
             return report;
-        }
-
-        /// <summary>
-        /// Checks the given ontology against every OWL2 profile
-        /// </summary>
-        /// <exception cref="OWLException"></exception>
-        public static async Task<Dictionary<OWLEnums.OWLProfiles, OWLProfileReport>> CheckProfilesAsync(this OWLOntology ontology)
-        {
-            #region Guards
-            if (ontology == null)
-                throw new OWLException($"Cannot check profiles because given '{nameof(ontology)}' parameter is null");
-            #endregion
-
-            //Iterate every enum value of OWLEnums.OWLProfiles (currently EL, QL, RL) instead of hardcoding
-            //the three cases, so a future profile addition to the enum is picked up here automatically.
-            Dictionary<OWLEnums.OWLProfiles, OWLProfileReport> reports = new Dictionary<OWLEnums.OWLProfiles, OWLProfileReport>();
-            foreach (OWLEnums.OWLProfiles profile in (OWLEnums.OWLProfiles[])Enum.GetValues(typeof(OWLEnums.OWLProfiles)))
-                reports[profile] = await ontology.CheckProfileAsync(profile);
-
-            return reports;
         }
 
         //Dispatches to the RuleSet class implementing the requested profile's grammar, returning its Task

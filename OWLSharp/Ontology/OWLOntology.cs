@@ -331,8 +331,11 @@ namespace OWLSharp.Ontology
         public Task<RDFGraph> ToRDFGraphAsync(bool includeInferences=true)
             => ToRDFGraphAsync(includeInferences, false);
         internal Task<RDFGraph> ToRDFGraphAsync(bool includeInferences, bool includeImports)
-            => Task.Run(() =>
+            => Task.Run(async () =>
                 {
+                    //Ensure to deduplicate ontology aspects before proceeding
+                    await this.DeduplicateAsync();
+
                     RDFGraph graph = new RDFGraph();
 
                     //IRI
@@ -411,10 +414,13 @@ namespace OWLSharp.Ontology
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public Task ToStreamAsync(OWLEnums.OWLFormats owlFormat, Stream outputStream, bool includeInferences=true)
-            => Task.Run(() =>
+            => Task.Run(async () =>
                 {
                     if (outputStream == null)
                         throw new OWLException($"Cannot write ontology to stream because given '{nameof(outputStream)}' parameter is null");
+
+                    //Ensure to deduplicate ontology aspects before proceeding
+                    await this.DeduplicateAsync();
 
                     #region Exclude Imports/Inferences
                     OWLOntology exportOntology = new OWLOntology(this);
@@ -485,39 +491,48 @@ namespace OWLSharp.Ontology
         /// </summary>
         /// <exception cref="OWLException"></exception>
         public static Task<OWLOntology> FromStreamAsync(OWLEnums.OWLFormats owlFormat, Stream inputStream)
-            => Task.Run(() =>
+            => Task.Run(async () =>
                 {
                     if (inputStream == null)
                         throw new OWLException($"Cannot read ontology from stream because given '{nameof(inputStream)}' parameter is null");
 
                     try
                     {
+                        //The document is read by the parser of its format
+                        OWLOntology ontology;
                         switch (owlFormat)
                         {
                             // OWL2/XML
                             case OWLEnums.OWLFormats.OWL2XML:
                             {
                                 using (StreamReader streamReader = new StreamReader(inputStream, RDFModelUtilities.UTF8_NoBOM))
-                                    return OWLSerializer.DeserializeOntology(streamReader.ReadToEnd());
+                                    ontology = OWLSerializer.DeserializeOntology(streamReader.ReadToEnd());
+                                break;
                             }
 
                             // OWL2/Manchester
                             case OWLEnums.OWLFormats.OWL2Manchester:
                             {
                                 using (StreamReader streamReader = new StreamReader(inputStream, RDFModelUtilities.UTF8_NoBOM))
-                                    return OWLManchesterParser.DeserializeOntology(streamReader.ReadToEnd());
+                                    ontology = OWLManchesterParser.DeserializeOntology(streamReader.ReadToEnd());
+                                break;
                             }
 
                             // OWL2/Functional
                             case OWLEnums.OWLFormats.OWL2Functional:
                             {
                                 using (StreamReader streamReader = new StreamReader(inputStream, RDFModelUtilities.UTF8_NoBOM))
-                                    return OWLFunctionalParser.DeserializeOntology(streamReader.ReadToEnd());
+                                    ontology = OWLFunctionalParser.DeserializeOntology(streamReader.ReadToEnd());
+                                break;
                             }
 
                             default:
                                 throw new NotSupportedException($"{owlFormat} format is not supported");
                         }
+
+                        //Ensure to deduplicate ontology aspects before proceeding
+                        await ontology.DeduplicateAsync();
+                        return ontology;
                     }
                     catch (Exception ex)
                     {

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -55,7 +56,7 @@ public class OWLClassAxiomHelperTest
     }
 
     [TestMethod]
-    public void ShouldDeclareClassAxiom()
+    public async Task ShouldDeclareClassAxiomAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareClassAxiom(new OWLSubClassOf(
@@ -70,7 +71,9 @@ public class OWLClassAxiomHelperTest
 
         ontology.DeclareClassAxiom(new OWLSubClassOf(
             new OWLClass(RDFVocabulary.FOAF.PERSON),
-            new OWLClass(RDFVocabulary.FOAF.AGENT))); //will be discarded, since duplicates are not allowed
+            new OWLClass(RDFVocabulary.FOAF.AGENT))); //kept as a copy until the ontology is next used
+        Assert.HasCount(2, ontology.ClassAxioms);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.ClassAxioms);
     }
 

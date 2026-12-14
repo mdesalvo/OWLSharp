@@ -15,8 +15,10 @@
 */
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -2580,6 +2582,78 @@ public class OWLOntologyTest
         Assert.HasCount(1, ontology.Annotations);
         Assert.IsNull(ontology.Annotations[0].ValueIRI);
         Assert.AreEqual("http://example.org/:seeThis", ontology.Annotations[0].ValueAbbreviatedIRI.ToString());
+    }
+    #endregion
+
+    #region Tests (deduplication)
+    [TestMethod]
+    public async Task ShouldRemoveCopiesBeforeConvertingToGraphAsync()
+    {
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        ontology.DeclareClassAxiom(new OWLDisjointClasses([new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLClass(RDFVocabulary.FOAF.ORGANIZATION), new OWLClass(RDFVocabulary.FOAF.DOCUMENT)]));
+        ontology.DeclareClassAxiom(new OWLDisjointClasses([new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLClass(RDFVocabulary.FOAF.ORGANIZATION), new OWLClass(RDFVocabulary.FOAF.DOCUMENT)]));
+
+        RDFGraph graph = await ontology.ToRDFGraphAsync();
+
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.HasCount(1, graph.SelectTriples(p: RDFVocabulary.RDF.TYPE, o: RDFVocabulary.OWL.ALL_DISJOINT_CLASSES));
+    }
+
+    [TestMethod]
+    public async Task ShouldRemoveCopiesBeforeWritingToStreamAsync()
+    {
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLNamedIndividual(new RDFResource("ex:Mark"))) { IsImport = true });
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLNamedIndividual(new RDFResource("ex:Mark"))));
+        ontology.DeclareAssertionAxiom(new OWLClassAssertion(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLNamedIndividual(new RDFResource("ex:Mark"))));
+
+        using MemoryStream stream = new MemoryStream();
+        await ontology.ToStreamAsync(OWLEnums.OWLFormats.OWL2XML, stream);
+        string writtenOntology = Encoding.UTF8.GetString(stream.ToArray());
+
+        //The asserted copy survives, so the axiom is written even though the export leaves imported axioms out
+        Assert.HasCount(1, ontology.AssertionAxioms);
+        Assert.IsFalse(ontology.AssertionAxioms[0].IsImport);
+        Assert.AreEqual(1, writtenOntology.Split("<ClassAssertion>").Length - 1);
+    }
+
+    [TestMethod]
+    public async Task ShouldRemoveCopiesReadingFromStreamAsync()
+    {
+        using MemoryStream stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <Ontology ontologyIRI="ex:ont">
+              <Declaration><Class IRI="http://xmlns.com/foaf/0.1/Person" /></Declaration>
+              <Declaration><Class IRI="http://xmlns.com/foaf/0.1/Person" /></Declaration>
+              <DLSafeRule>
+                <Body><SameIndividualAtom><Variable IRI="urn:swrl:var#P" /><Variable IRI="urn:swrl:var#Q" /></SameIndividualAtom></Body>
+                <Head><DifferentIndividualsAtom><Variable IRI="urn:swrl:var#P" /><Variable IRI="urn:swrl:var#Q" /></DifferentIndividualsAtom></Head>
+              </DLSafeRule>
+              <DLSafeRule>
+                <Body><SameIndividualAtom><Variable IRI="urn:swrl:var#P" /><Variable IRI="urn:swrl:var#Q" /></SameIndividualAtom></Body>
+                <Head><DifferentIndividualsAtom><Variable IRI="urn:swrl:var#P" /><Variable IRI="urn:swrl:var#Q" /></DifferentIndividualsAtom></Head>
+              </DLSafeRule>
+            </Ontology>
+            """));
+
+        OWLOntology ontology = await OWLOntology.FromStreamAsync(OWLEnums.OWLFormats.OWL2XML, stream);
+
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+        Assert.HasCount(1, ontology.Rules);
+    }
+
+    [TestMethod]
+    public async Task ShouldRemoveCopiesReadingFromGraphAsync()
+    {
+        RDFGraph graph = new RDFGraph()
+            .AddTriple(new RDFTriple(new RDFResource("ex:ont"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY))
+            .AddTriple(new RDFTriple(RDFVocabulary.FOAF.PERSON, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.CLASS))
+            .AddTriple(new RDFTriple(RDFVocabulary.FOAF.PERSON, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDFS.CLASS));
+
+        OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
+
+        Assert.HasCount(1, ontology.DeclarationAxioms);
     }
     #endregion
 

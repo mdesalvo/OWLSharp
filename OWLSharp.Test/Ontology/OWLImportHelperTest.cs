@@ -78,7 +78,8 @@ public class OWLImportHelperTest
         //time:DayOfWeek, time:TemporalEntity and foaf:OnlineAccount are subclasses of owl:Thing, which neither vocabulary declares
         Assert.HasCount(90, ontology.ClassAxioms);
         Assert.IsTrue(ontology.ClassAxioms.TrueForAll(ax => ax.IsImport));
-        Assert.HasCount(238, ontology.DeclarationAxioms);
+        //FOAF types 13 of its classes both owl:Class and rdfs:Class: each of its terms stated twice is declared once
+        Assert.HasCount(223, ontology.DeclarationAxioms);
         Assert.IsTrue(ontology.DeclarationAxioms.TrueForAll(ax => ax.IsImport));
         //FOAF gives owl:Thing, which it does not declare, as domain or range of 20 object properties
         Assert.HasCount(222, ontology.ObjectPropertyAxioms);
@@ -163,6 +164,36 @@ public class OWLImportHelperTest
 
         //The cache is keyed by the requested Uri
         Assert.IsTrue(OWLImportHelper.OntologyCache.ContainsKey(importUri.ToString()));
+    }
+
+    [TestMethod]
+    public async Task ShouldKeepAssertedAxiomOverImportedCopyAsync()
+    {
+        using WireMockServer server = WireMockServer.Start();
+        server
+            .Given(Request.Create().WithPath("/import-asserted-copy").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/owl+xml")
+                .WithBody("""
+                          <?xml version="1.0" encoding="utf-8"?>
+                          <Ontology ontologyIRI="ex:imported-asserted-copy">
+                            <SubClassOf><Class IRI="ex:Dog" /><Class IRI="ex:Animal" /></SubClassOf>
+                            <SubClassOf><Class IRI="ex:Cat" /><Class IRI="ex:Animal" /></SubClassOf>
+                          </Ontology>
+                          """));
+
+        //The path is distinct per test so that the static cache never serves the document of another test
+        Uri importUri = new Uri($"{server.Urls[0]}/import-asserted-copy");
+        OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+        ontology.DeclareClassAxiom(new OWLSubClassOf(new OWLClass(new RDFResource("ex:Dog")), new OWLClass(new RDFResource("ex:Animal"))));
+        await ontology.ImportAsync(importUri);
+
+        //The axiom the working ontology states stays as its own, while the other one comes in as imported
+        Assert.HasCount(2, ontology.ClassAxioms);
+        Assert.HasCount(1, ontology.ClassAxioms.FindAll(ax => ax.IsImport));
+        Assert.IsTrue(ontology.ClassAxioms.Exists(ax => !ax.IsImport && ax is OWLSubClassOf subClassOf
+                                                         && subClassOf.SubClassExpression.GetIRI().Equals(new RDFResource("ex:Dog"))));
     }
 
     [TestMethod]

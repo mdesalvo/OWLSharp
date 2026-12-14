@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -62,7 +63,7 @@ public class OWLDataPropertyAxiomHelperTest
     }
 
     [TestMethod]
-    public void ShouldDeclareDataPropertyAxiom()
+    public async Task ShouldDeclareDataPropertyAxiomAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareDataPropertyAxiom(new OWLSubDataPropertyOf(
@@ -77,7 +78,9 @@ public class OWLDataPropertyAxiomHelperTest
 
         ontology.DeclareDataPropertyAxiom(new OWLSubDataPropertyOf(
             new OWLDataProperty(RDFVocabulary.FOAF.SHA1),
-            new OWLDataProperty(RDFVocabulary.FOAF.TITLE))); //will be discarded, since duplicates are not allowed
+            new OWLDataProperty(RDFVocabulary.FOAF.TITLE))); //kept as a copy until the ontology is next used
+        Assert.HasCount(2, ontology.DataPropertyAxioms);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.DataPropertyAxioms);
     }
 

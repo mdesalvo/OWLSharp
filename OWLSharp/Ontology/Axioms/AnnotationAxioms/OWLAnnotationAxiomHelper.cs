@@ -49,8 +49,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare annotation axiom because given '{nameof(annotationAxiom)}' parameter is null");
             #endregion
 
-            if (!CheckHasAnnotationAxiom(ontology, annotationAxiom))
-                ontology?.AnnotationAxioms.Add(annotationAxiom);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.AnnotationAxioms.Add(annotationAxiom);
         }
 
         /// <summary>

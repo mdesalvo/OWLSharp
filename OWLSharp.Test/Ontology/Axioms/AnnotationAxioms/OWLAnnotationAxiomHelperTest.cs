@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -130,7 +131,7 @@ public class OWLAnnotationAxiomHelperTest
     }
 
     [TestMethod]
-    public void ShouldDeclareAnnotationAxiom()
+    public async Task ShouldDeclareAnnotationAxiomAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareAnnotationAxiom(new OWLAnnotationAssertion(
@@ -148,7 +149,9 @@ public class OWLAnnotationAxiomHelperTest
         ontology.DeclareAnnotationAxiom(new OWLAnnotationAssertion(
             new OWLAnnotationProperty(RDFVocabulary.RDFS.LABEL),
             RDFVocabulary.FOAF.PERSON,
-            new OWLLiteral(new RDFPlainLiteral("Person", "en-US")))); //will be discarded, since duplicates are not allowed
+            new OWLLiteral(new RDFPlainLiteral("Person", "en-US")))); //kept as a copy until the ontology is next used
+        Assert.HasCount(2, ontology.AnnotationAxioms);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.AnnotationAxioms);
     }
     #endregion

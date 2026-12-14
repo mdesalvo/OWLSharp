@@ -70,7 +70,7 @@ public class OWLAssertionAxiomHelperTest
     }
 
     [TestMethod]
-    public void ShouldDeclareAssertionAxiom()
+    public async Task ShouldDeclareAssertionAxiomAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareAssertionAxiom(new OWLClassAssertion(
@@ -85,7 +85,9 @@ public class OWLAssertionAxiomHelperTest
 
         ontology.DeclareAssertionAxiom(new OWLClassAssertion(
             new OWLClass(RDFVocabulary.FOAF.PERSON),
-            new OWLNamedIndividual(new RDFResource("ex:Mark")))); //will be discarded, since duplicates are not allowed
+            new OWLNamedIndividual(new RDFResource("ex:Mark")))); //kept as a copy until the ontology is next used
+        Assert.HasCount(2, ontology.AssertionAxioms);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.AssertionAxioms);
     }
 

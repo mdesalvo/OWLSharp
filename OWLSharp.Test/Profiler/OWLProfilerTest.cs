@@ -12,6 +12,7 @@
 */
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
@@ -41,6 +42,33 @@ public class OWLProfilerTest
     //One test per profile enum value, instead of a single parametrized test, so that once each RuleSet phase
     //(EL, then RL, then QL) lands with real predicates, its dedicated test starts asserting real violations
     //without touching the other two.
+    [TestMethod]
+    public async Task ShouldRemoveCopiesBeforeCheckingProfileAsync()
+    {
+        OWLOntology ontology = new OWLOntology();
+        ontology.DeclareClassAxiom(new OWLSubClassOf(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLObjectUnionOf([new OWLClass(RDFVocabulary.FOAF.AGENT), new OWLClass(RDFVocabulary.FOAF.ORGANIZATION)])));
+        ontology.DeclareClassAxiom(new OWLSubClassOf(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLObjectUnionOf([new OWLClass(RDFVocabulary.FOAF.AGENT), new OWLClass(RDFVocabulary.FOAF.ORGANIZATION)])));
+
+        OWLProfileReport report = await ontology.CheckProfileAsync(OWLEnums.OWLProfiles.EL);
+
+        //EL admits no union: the axiom stated twice is one violation
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.HasCount(1, report.Violations);
+    }
+
+    [TestMethod]
+    public async Task ShouldRemoveCopiesBeforeCheckingProfilesAsync()
+    {
+        OWLOntology ontology = new OWLOntology();
+        ontology.DeclareClassAxiom(new OWLSubClassOf(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLClass(RDFVocabulary.FOAF.AGENT)));
+        ontology.DeclareClassAxiom(new OWLSubClassOf(new OWLClass(RDFVocabulary.FOAF.PERSON), new OWLClass(RDFVocabulary.FOAF.AGENT)));
+
+        Dictionary<OWLEnums.OWLProfiles, OWLProfileReport> reports = await ontology.CheckProfilesAsync();
+
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.IsTrue(reports.Values.All(report => report.IsCompliant));
+    }
+
     [TestMethod]
     public async Task ShouldCheckELProfileOfOntologyAsync()
     {

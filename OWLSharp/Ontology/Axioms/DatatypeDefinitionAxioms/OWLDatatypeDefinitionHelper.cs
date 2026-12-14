@@ -41,8 +41,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare datatype definition because given '{nameof(datatypeDefinition)}' parameter is null");
             #endregion
 
-            if (!CheckHasDatatypeDefinition(ontology, datatypeDefinition))
-                ontology?.DatatypeDefinitionAxioms.Add(datatypeDefinition);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.DatatypeDefinitionAxioms.Add(datatypeDefinition);
         }
         #endregion
     }

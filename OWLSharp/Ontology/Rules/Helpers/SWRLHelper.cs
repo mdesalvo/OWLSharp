@@ -64,8 +64,8 @@ namespace OWLSharp.Ontology
                 throw new OWLException($"Cannot declare SWRL rule because given '{nameof(rule)}' parameter is null");
             #endregion
 
-            if (!CheckHasRule(ontology, rule))
-                ontology?.Rules.Add(rule);
+            //Looking for a copy at each declaration would make populating an ontology quadratic (#171): the uses of the ontology drop the copies in one pass
+            ontology?.Rules.Add(rule);
         }
         #endregion
 

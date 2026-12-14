@@ -16,6 +16,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -83,11 +84,11 @@ public class OWLDeclarationHelperTest
     }
 
     [TestMethod]
-    public void ShouldDeclareEntities()
+    public async Task ShouldDeclareEntitiesAsync()
     {
         OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
         ontology.DeclareEntity(new OWLClass(RDFVocabulary.FOAF.PERSON));
-        ontology.DeclareEntity(new OWLClass(RDFVocabulary.FOAF.PERSON)); //will be discarded, since duplicates are not allowed
+        ontology.DeclareEntity(new OWLClass(RDFVocabulary.FOAF.PERSON)); //kept as a copy until the ontology is next used
         ontology.DeclareEntity(new OWLDatatype(RDFVocabulary.FOAF.IMG));
         ontology.DeclareEntity(new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS));
         ontology.DeclareEntity(new OWLDataProperty(RDFVocabulary.FOAF.AGE));
@@ -95,6 +96,8 @@ public class OWLDeclarationHelperTest
         ontology.DeclareEntity(new OWLNamedIndividual(RDFVocabulary.FOAF.SHA1));
         (null as OWLOntology).DeclareEntity(new OWLClass(RDFVocabulary.FOAF.AGENT)); //will be discarded, since null ontology
 
+        Assert.HasCount(2, ontology.GetDeclarationAxiomsOfType<OWLClass>());
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.GetDeclarationAxiomsOfType<OWLClass>());
         Assert.HasCount(1, ontology.GetDeclarationAxiomsOfType<OWLDatatype>());
         Assert.HasCount(1, ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>());

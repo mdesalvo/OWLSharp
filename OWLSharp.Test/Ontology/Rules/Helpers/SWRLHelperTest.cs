@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -25,7 +26,7 @@ public class SWRLHelperTest
 {
     #region Tests
     [TestMethod]
-    public void ShouldDeclareRule()
+    public async Task ShouldDeclareRuleAsync()
     {
         OWLOntology ontology = new OWLOntology();
         ontology.DeclareRule(new SWRLRule(
@@ -46,7 +47,9 @@ public class SWRLHelperTest
             new RDFPlainLiteral("SWRL1"),
             new RDFPlainLiteral("This is a test SWRL rule"),
             new SWRLAntecedent(),
-            new SWRLConsequent())); //will be discarded, since duplicates are not allowed
+            new SWRLConsequent())); //kept as a copy until the ontology is next used
+        Assert.HasCount(2, ontology.Rules);
+        await ontology.DeduplicateAsync();
         Assert.HasCount(1, ontology.Rules);
     }
     #endregion

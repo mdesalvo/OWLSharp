@@ -91,6 +91,9 @@ namespace OWLSharp.Reasoner
             {
                 OWLEvents.RaiseInfo($"Launching two-phase reasoner on ontology '{ontology.IRI}'...");
 
+                // Ensure to deduplicate ontology aspects before proceeding
+                await ontology.DeduplicateAsync();
+
                 // What the rules learn about the ontology is kept across rounds and phases: each merge tells the context what changed
                 OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
 
@@ -506,39 +509,33 @@ namespace OWLSharp.Reasoner
         }
 
         /// <summary>
-        /// Merges the given round's inferences back into the ontology's axiom lists (deduplicating per axiom type),
-        /// so that the next round (whether the next TBox-closure round or the next ABox-phase iteration) reasons
-        /// over the enriched ontology state. Shared by both phases since the merge logic itself does not depend on
-        /// which tier produced the inferences -- only the axiom's own base type matters.
+        /// Merges the given round's inferences back into the ontology's axiom lists, so that the next round reasons over the enriched ontology
         /// </summary>
         private static void MergeInferences(OWLOntology ontology, OWLKnowledgeContext knowledgeContext, List<OWLInference> inferences)
         {
             // The knowledge context keeps its T-Box views unless a T-Box axiom comes in, which only the TBox phase derives
             bool tboxChanged = inferences.Any(inf => !(inf.Axiom is OWLAssertionAxiom));
 
+            // Each inference joins the list of its family as it is: the round already dropped what the ontology states
+            // and what more than one rule found, so no copy comes in
             foreach (IGrouping<Type,OWLInference> inferenceGroupType in inferences.GroupBy(inf => inf.Axiom.GetType()))
             {
                 switch (inferenceGroupType.Key.BaseType?.Name)
                 {
                     case nameof(OWLAssertionAxiom):
                         ontology.AssertionAxioms.AddRange(inferenceGroupType.Select(g => (OWLAssertionAxiom)g.Axiom));
-                        ontology.AssertionAxioms = OWLAxiomHelper.RemoveDuplicates(ontology.AssertionAxioms);
                         break;
                     case nameof(OWLClassAxiom):
                         ontology.ClassAxioms.AddRange(inferenceGroupType.Select(g => (OWLClassAxiom)g.Axiom));
-                        ontology.ClassAxioms = OWLAxiomHelper.RemoveDuplicates(ontology.ClassAxioms);
                         break;
                     case nameof(OWLDataPropertyAxiom):
                         ontology.DataPropertyAxioms.AddRange(inferenceGroupType.Select(g => (OWLDataPropertyAxiom)g.Axiom));
-                        ontology.DataPropertyAxioms = OWLAxiomHelper.RemoveDuplicates(ontology.DataPropertyAxioms);
                         break;
                     case nameof(OWLObjectPropertyAxiom):
                         ontology.ObjectPropertyAxioms.AddRange(inferenceGroupType.Select(g => (OWLObjectPropertyAxiom)g.Axiom));
-                        ontology.ObjectPropertyAxioms = OWLAxiomHelper.RemoveDuplicates(ontology.ObjectPropertyAxioms);
                         break;
                     case nameof(OWLAnnotationAxiom):
                         ontology.AnnotationAxioms.AddRange(inferenceGroupType.Select(g => (OWLAnnotationAxiom)g.Axiom));
-                        ontology.AnnotationAxioms = OWLAxiomHelper.RemoveDuplicates(ontology.AnnotationAxioms);
                         break;
                 }
             }
