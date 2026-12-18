@@ -1,13 +1,13 @@
 # OWLSharp conformance to the W3C test suite
 
-Run of 2026-12-14 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of 2026-12-18 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 251 | 15 | 94.4% |
-| Reasoner | Positive entailment, Negative entailment | 84 | 46 | 38 | 54.8% |
+| Reasoner | Positive entailment, Negative entailment | 84 | 65 | 19 | 77.4% |
 | Validator | Consistency, Inconsistency | 266 | 188 | 78 | 70.7% |
-| **All** | | **616** | **485** | **131** | **78.7%** |
+| **All** | | **616** | **504** | **112** | **81.8%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
@@ -298,51 +298,27 @@ OWLSharp passes 251 of the 266 checks of the profiler (94.4%).
 
 ## Reasoner
 
-OWLSharp passes 46 of the 84 checks of the reasoner (54.8%).
+OWLSharp passes 65 of the 84 checks of the reasoner (77.4%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Positive entailment | 75 | 37 | 38 |
+| Positive entailment | 75 | 56 | 19 |
 | Negative entailment | 9 | 9 | 0 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| N1 | scm-eqp2, #155 | 1 |
-| N3 | referenced min cardinalities from counted fillers, #157 | 2 |
-| N4 | equivalent forms of transitivity, symmetry, domain and range, #158 | 5 |
+| N3 | referenced min cardinalities from counted fillers, #157 | 1 |
 | N5 | data ranges combined on one individual, #164 | 2 |
-| N6 | entailment of class and property axioms by refutation, #165 | 10 |
-| N7 | anonymous individuals of the conclusion as existential variables, #166 | 3 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
-| S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 14 |
+| S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 15 |
 
 ### Positive entailment
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| WebOnt-equivalentProperty-003 | Baselined | N1 |
 | New-Feature-DataQCR-001 | Baselined | N3 |
-| New-Feature-ObjectQCR-001 | Baselined | N3 |
-| chain2trans1 | Baselined | N4 |
-| WebOnt-I5.24-003 | Baselined | N4 |
-| WebOnt-I5.24-004 | Baselined | N4 |
-| WebOnt-SymmetricProperty-002 | Baselined | N4 |
-| WebOnt-TransitiveProperty-002 | Baselined | N4 |
 | WebOnt-I5.8-010 | Baselined | N5 |
 | WebOnt-oneOf-004 | Baselined | N5 |
-| WebOnt-cardinality-001 | Baselined | N6 |
-| WebOnt-cardinality-002 | Baselined | N6 |
-| WebOnt-cardinality-003 | Baselined | N6 |
-| WebOnt-cardinality-004 | Baselined | N6 |
-| WebOnt-equivalentProperty-004 | Baselined | N6 |
-| WebOnt-I5.21-002 | Baselined | N6 |
-| WebOnt-I5.26-009 | Baselined | N6 |
-| WebOnt-I5.8-006 | Baselined | N6 |
-| WebOnt-I5.8-008 | Baselined | N6 |
-| WebOnt-I5.8-009 | Baselined | N6 |
-| somevaluesfrom2bnode | Baselined | N7 |
-| WebOnt-AnnotationProperty-002 | Baselined | N7 |
-| WebOnt-someValuesFrom-003 | Baselined | N7 |
 | WebOnt-I5.5-005 | Baselined | N8 |
 | Consistent-but-all-unsat | Baselined | S1 |
 | New-Feature-DisjointUnion-001 | Baselined | S1 |
@@ -352,13 +328,15 @@ OWLSharp passes 46 of the 84 checks of the reasoner (54.8%).
 | WebOnt-description-logic-208 | Baselined | S1 |
 | WebOnt-description-logic-901 | Baselined | S1 |
 | WebOnt-equivalentClass-006 | Baselined | S1 |
-| WebOnt-I5.2-002 | Baselined | S1 |
 | WebOnt-I5.2-004 | Baselined | S1 |
 | WebOnt-I5.2-006 | Baselined | S1 |
 | WebOnt-imports-011 | Baselined | S1 |
+| WebOnt-SymmetricProperty-002 | Baselined | S1 |
+| WebOnt-TransitiveProperty-002 | Baselined | S1 |
 | WebOnt-unionOf-003 | Baselined | S1 |
 | WebOnt-unionOf-004 | Baselined | S1 |
 | bnode2somevaluesfrom | Pass |  |
+| chain2trans1 | Pass |  |
 | DisjointClasses-001 | Pass |  |
 | DisjointClasses-003 | Pass |  |
 | New-Feature-DisjointDataProperties-002 | Pass |  |
@@ -368,13 +346,20 @@ OWLSharp passes 46 of the 84 checks of the reasoner (54.8%).
 | New-Feature-Keys-003 | Pass |  |
 | New-Feature-ObjectPropertyChain-001 | Pass |  |
 | New-Feature-ObjectPropertyChain-BJP-003 | Pass |  |
+| New-Feature-ObjectQCR-001 | Pass |  |
 | New-Feature-ObjectQCR-002 | Pass |  |
 | New-Feature-ReflexiveProperty-001 | Pass |  |
 | New-Feature-SelfRestriction-001 | Pass |  |
 | New-Feature-SelfRestriction-002 | Pass |  |
 | owl2-rl-rules-fp-differentFrom | Pass |  |
 | owl2-rl-rules-ifp-differentFrom | Pass |  |
+| somevaluesfrom2bnode | Pass |  |
 | WebOnt-allValuesFrom-001 | Pass |  |
+| WebOnt-AnnotationProperty-002 | Pass |  |
+| WebOnt-cardinality-001 | Pass |  |
+| WebOnt-cardinality-002 | Pass |  |
+| WebOnt-cardinality-003 | Pass |  |
+| WebOnt-cardinality-004 | Pass |  |
 | WebOnt-description-logic-207 | Pass |  |
 | WebOnt-description-logic-661 | Pass |  |
 | WebOnt-description-logic-665 | Pass |  |
@@ -388,13 +373,24 @@ OWLSharp passes 46 of the 84 checks of the reasoner (54.8%).
 | WebOnt-equivalentClass-008-Direct | Pass |  |
 | WebOnt-equivalentProperty-001 | Pass |  |
 | WebOnt-equivalentProperty-002 | Pass |  |
+| WebOnt-equivalentProperty-003 | Pass |  |
+| WebOnt-equivalentProperty-004 | Pass |  |
 | WebOnt-I4.5-001 | Pass |  |
 | WebOnt-I4.6-005-Direct | Pass |  |
+| WebOnt-I5.2-002 | Pass |  |
+| WebOnt-I5.21-002 | Pass |  |
+| WebOnt-I5.24-003 | Pass |  |
+| WebOnt-I5.24-004 | Pass |  |
+| WebOnt-I5.26-009 | Pass |  |
 | WebOnt-I5.26-010 | Pass |  |
+| WebOnt-I5.8-006 | Pass |  |
+| WebOnt-I5.8-008 | Pass |  |
+| WebOnt-I5.8-009 | Pass |  |
 | WebOnt-I5.8-011 | Pass |  |
 | WebOnt-miscellaneous-302-Direct | Pass |  |
 | WebOnt-Ontology-001 | Pass |  |
 | WebOnt-sameAs-001 | Pass |  |
+| WebOnt-someValuesFrom-003 | Pass |  |
 
 ### Negative entailment
 

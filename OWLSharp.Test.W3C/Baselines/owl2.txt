@@ -6,13 +6,9 @@
 # Codes: K checks are not run. R, P and E checks fail on a defect, of RDFSharp (R) or of OWLSharp (P, E); N checks wait for an OWLSharp enhancement.
 # S checks need reasoning beyond the rules, M checks depend on the manifest. Every code but M1 cites its issue.
 #   R5 rdf:XMLLiteral not canonicalized, mdesalvo/RDFSharp#519
-#   N1 scm-eqp2, #155
 #   N2 top and bottom properties inside asserted class expressions, #156
 #   N3 referenced min cardinalities from counted fillers, #157
-#   N4 equivalent forms of transitivity, symmetry, domain and range, #158
 #   N5 data ranges combined on one individual, #164
-#   N6 entailment of class and property axioms by refutation, #165
-#   N7 anonymous individuals of the conclusion as existential variables, #166
 #   N8 RDF import without owl:Ontology header, #167
 #   N9 blank node class expressions without rdf:type owl:Class, #168
 #   S1 case reasoning, new individuals, cardinality counting or nominals, #169
@@ -115,14 +111,9 @@ inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlo
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D650 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.5-2D005 N8 the RDF import requires an owl:Ontology header (#167)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D003 N1 scm-eqp2 is not implemented (#155)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDataQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
-positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DObjectQCR-2D001 N3 the reasoner does not materialize referenced min cardinalities from counted fillers (#157)
-positive-entailment http://owl.semanticweb.org/id/Chain2trans N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D003 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.24-2D004 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 N4 the reasoner does not materialize the equivalent forms of transitivity, symmetry, domain and range (#158)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricProperty-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
+positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D010 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
@@ -130,7 +121,6 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DoneOf-2D00
 positive-entailment http://owl.semanticweb.org/id/Consistent-2Dbut-2Dall-2Dunsat S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
@@ -139,16 +129,3 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dequivalent
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dimports-2D011 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DunionOf-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.21-2D002 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.26-2D009 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D006 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D008 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D009 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D001 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D002 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D003 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Dcardinality-2D004 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DequivalentProperty-2D004 N6 the reasoner does not check class and property axioms by refutation (#165)
-positive-entailment http://owl.semanticweb.org/id/Somevaluesfrom2bnode N7 an anonymous individual of the conclusion is an existential variable, which the runner cannot match (#166)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DAnnotationProperty-2D002 N7 an anonymous individual of the conclusion is an existential variable, which the runner cannot match (#166)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DsomeValuesFrom-2D003 N7 an anonymous individual of the conclusion is an existential variable, which the runner cannot match (#166)

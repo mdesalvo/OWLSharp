@@ -105,3 +105,7 @@ Console.WriteLine($"{Axioms(vallerosa).Count} axioms after taking the inferences
 </div>
 
 The ontology is back to what was written, ready for the correction and for a new run of the reasoner.
+
+## What is not among the inferences
+
+An axiom that the reasoner did not write may still follow from the ontology. The colours are disjoint, so a red wine is not a white one, yet no rule writes what each wine is not. To know whether one axiom follows, searching the inferences is not enough: [Asking the ontology]({{ '/entailment/' | relative_url }}) is the chapter for that question.

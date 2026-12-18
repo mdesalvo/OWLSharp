@@ -60,7 +60,7 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// The ontology whose knowledge the context keeps.
         /// </summary>
-        internal OWLOntology Ontology { get; }
+        internal OWLOntology Ontology { get; private set; }
 
         /// <summary>
         /// The expressions met by the queries of GetIndividualsOf, under the key equivalences use: between two queries they are all answered.
@@ -154,6 +154,22 @@ namespace OWLSharp.Ontology
             OWLKnowledgeContext ruleContext = (OWLKnowledgeContext)MemberwiseClone();
             ruleContext.IndividualsOfNodes = new Dictionary<string, IndividualsOfNode>();
             return ruleContext;
+        }
+
+        /// <summary>
+        /// Gives the context of another ontology having the same T-Box: the T-Box knowledge of this context, with the A-Box read anew.
+        /// </summary>
+        internal OWLKnowledgeContext ForOntology(OWLOntology ontology)
+        {
+            //The entailment checker tries many assertions against one T-Box: what one attempt learns of the classes serves all the others,
+            //while the views are keyed by expression and say nothing of which ontology asked for them
+            OWLKnowledgeContext ontologyContext = (OWLKnowledgeContext)MemberwiseClone();
+            ontologyContext.Ontology = ontology;
+
+            //The assertions are what the two ontologies differ in, so nothing read from them can be shared
+            ontologyContext.IndividualsOfNodes = new Dictionary<string, IndividualsOfNode>();
+            ontologyContext.ResetABox();
+            return ontologyContext;
         }
 
         /// <summary>

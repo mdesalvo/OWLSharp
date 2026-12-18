@@ -74,7 +74,13 @@ namespace OWLSharp.Reasoner
         /// Every inference of the report is merged into the given ontology.
         /// </summary>
         /// <returns>The report collecting the discovered inferences and the ABox-phase fixpoint iteration metrics</returns>
-        public async Task<OWLReasonerReport> ApplyToOntologyAsync(OWLOntology ontology, OWLReasonerOptions reasonerOptions=null)
+        public Task<OWLReasonerReport> ApplyToOntologyAsync(OWLOntology ontology, OWLReasonerOptions reasonerOptions=null)
+            => ApplyToOntologyAsync(ontology, reasonerOptions, null);
+
+        /// <summary>
+        /// Applies the reasoner to the given ontology, starting from what the given context already knows of it (nothing, if null)
+        /// </summary>
+        internal async Task<OWLReasonerReport> ApplyToOntologyAsync(OWLOntology ontology, OWLReasonerOptions reasonerOptions, OWLKnowledgeContext knowledgeContext)
         {
             if (reasonerOptions == null)
                 reasonerOptions = new OWLReasonerOptions();
@@ -95,7 +101,8 @@ namespace OWLSharp.Reasoner
                 await ontology.DeduplicateAsync();
 
                 // What the rules learn about the ontology is kept across rounds and phases: each merge tells the context what changed
-                OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
+                if (knowledgeContext == null)
+                    knowledgeContext = new OWLKnowledgeContext(ontology);
 
                 // Deduplicate the rule set
                 Rules = Rules.Distinct().ToList();

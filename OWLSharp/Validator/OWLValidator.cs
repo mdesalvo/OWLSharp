@@ -56,7 +56,13 @@ namespace OWLSharp.Validator
         /// Applies the validator on the given ontology
         /// </summary>
         /// <returns>The report collecting the detected issues</returns>
-        public async Task<OWLValidatorReport> ApplyToOntologyAsync(OWLOntology ontology)
+        public Task<OWLValidatorReport> ApplyToOntologyAsync(OWLOntology ontology)
+            => ApplyToOntologyAsync(ontology, null);
+
+        /// <summary>
+        /// Applies the validator on the given ontology, starting from what the given context already knows of it (nothing, if null)
+        /// </summary>
+        internal async Task<OWLValidatorReport> ApplyToOntologyAsync(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
@@ -74,7 +80,8 @@ namespace OWLSharp.Validator
                 Rules.ForEach(rule => issueRegistry.Add(rule.ToString(), null));
 
                 //The analyses read the ontology without changing it, so what one analysis learns about it holds for all the others
-                OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
+                if (knowledgeContext == null)
+                    knowledgeContext = new OWLKnowledgeContext(ontology);
                 #endregion
 
                 #region Process rules

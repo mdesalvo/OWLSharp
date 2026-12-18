@@ -23,6 +23,11 @@ OWLSharp is a .NET library built atop <a href="https://github.com/mdesalvo/RDFSh
 <ul>
     <li>Detect pitfalls, structural inconsistencies and constraint violations (<b>30 rules</b>)</li>
 </ul>
+
+<b><a href="https://mdesalvo.github.io/OWLSharp/entailment/">Entailment</a></b>
+<ul>
+    <li>Ask whether an axiom <b>follows from an ontology</b>, with a proof by contradiction on top of reasoner and validator</li>
+</ul>
 <hr />
 
 Along with core features, it also includes a set of <a href="https://github.com/mdesalvo/OWLSharp.Extensions">extensions</a> for working with <b>LinkedData ontologies</b>!

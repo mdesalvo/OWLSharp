@@ -108,3 +108,5 @@ consistent False
 </div>
 
 A wine both red and white is in 2 disjoint classes. A wine with 2 producers breaks the functional property. The reasoner concludes from it that the 2 wineries are one ([ABox rules]({{ '/reasoning/abox-rules/' | relative_url }})) and runs into the `DifferentIndividuals` that the cooperative stated: 3 rules say the same mistake from 3 sides. These are the mistakes that need the meaning of the vocabulary; the meaning is what an ontology adds to the data.
+
+A contradiction is also a way to prove something. If supposing that a wine is white breaks the ontology, then the wine is not white: the next chapter, [Asking the ontology]({{ '/entailment/' | relative_url }}), turns this remark into a tool.

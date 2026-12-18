@@ -49,6 +49,13 @@ Both `OWLReasoner` (`Reasoner/OWLReasoner.cs`) and `OWLValidator` (`Validator/OW
 
 `ApplyToOntologyAsync` returns `Task<OWLReasonerReport>` (`Inferences`, `IterationsPerformed`/`ReachedFixpoint` scoped to the ABox phase, `TBoxClosureRounds`) for the Reasoner and `Task<OWLValidatorReport>` (`Issues`, `IsConsistent` — true iff no `Error`-severity issue) for the Validator — mirroring the `OWLProfileReport` pattern already used by the Profiler (`Profiler/OWLProfiler.cs`).
 
+### Entailment checker
+
+`Ontology/Entailment/` answers whether the axioms of an `OWLEntailmentQuestion` follow from an ontology. `OWLEntailmentChecker` sits above reasoner and validator, which it receives in its constructor together with the question; `ApplyToOntologyAsync` works on copies and returns an `OWLEntailmentReport`. It proves by refutation: `OWLEntailmentTranslator` turns each axiom into goals and each goal into `OWLEntailmentRefutation`s, negations made of assertions on named or fresh individuals; a goal holds when every refutation makes the validator find a contradiction. The question is first looked up in the reasoned copy (the closure).
+
+- **Soundness first**: what cannot be proven is reported in `UnprovenAxioms`, never guessed. Structural errors of the validator (OWL 2 DL simple roles, chains) are not contradictions: a new one must join `structuralErrorSuggestions`. SWRL rules and keys never fire on fresh individuals. Data properties have no arbitrary literal, so their axioms are answered from the closure. Expressions counting object fillers are not evaluated through `GetIndividualsOf`, which does not check that the fillers are different.
+- **Cost**: the T-Box views are shared by all refutations through `OWLKnowledgeContext.ForOntology`; each refutation takes from the closure only the assertions its individuals can reach.
+
 ### SWRL engine
 
 `Ontology/Rules/` implements SWRL: `SWRLAntecedent`/`SWRLConsequent` combine `SWRLAtom`s (`Atoms/`) and evaluate `SWRLBuiltIn`s (`BuiltIns/`, one file per built-in, e.g. `swrlb:greaterThan`, `swrlb:substring`). Antecedent evaluation builds and combines binding tables by calling directly into Mirella (RDFSharp's query engine) internals: `RDFTable`/`RDFTableRow`/`RDFTableColumn`.
@@ -65,7 +72,7 @@ Those RDFSharp types are `internal`: RDFSharp's `InternalsVisibleTo` grant (`RDF
 
 ### W3C conformance suite
 
-`OWLSharp.Test.W3C` runs the approved test cases of the OWL 2 Test Case Repository (verbatim copy in `Suites/owl2`, see `Suites/README.md`) against OWLSharp: one test method per area (profile, consistency, inconsistency, positive and negative entailment), limited to the cases of species DL under the Direct Semantics. `Baselines/owl2.txt` lists the known failures as `<area> <test IRI> <code> <reason>`: a listed check that fails is inconclusive, one that passes fails the run. Codes starting with `K` mark checks that are not run at all, because they overflow the stack or never finish and either would bring the test host down. CI runs only `OWLSharp.Test`: run the W3C suite with `dotnet test OWLSharp.Test.W3C -c Release`. After a fix, rerun only the test cases it concerns by naming their identifiers in `W3C_CASES`: `dotnet test OWLSharp.Test.W3C -c Release -e W3C_CASES="New-Feature-DisjointObjectProperties-001 WebOnt-disjointWith-001"`.
+`OWLSharp.Test.W3C` runs the approved test cases of the OWL 2 Test Case Repository (verbatim copy in `Suites/owl2`, see `Suites/README.md`) against OWLSharp: one test method per area (profile, consistency, inconsistency, positive and negative entailment), limited to the cases of species DL under the Direct Semantics. The entailment areas go through `OWLEntailmentChecker`. `Baselines/owl2.txt` lists the known failures as `<area> <test IRI> <code> <reason>`: a listed check that fails is inconclusive, one that passes fails the run. Codes starting with `K` mark checks that are not run at all, because they overflow the stack or never finish and either would bring the test host down. CI runs only `OWLSharp.Test`: run the W3C suite with `dotnet test OWLSharp.Test.W3C -c Release`. After a fix, rerun only the test cases it concerns by naming their identifiers in `W3C_CASES`: `dotnet test OWLSharp.Test.W3C -c Release -e W3C_CASES="New-Feature-DisjointObjectProperties-001 WebOnt-disjointWith-001"`.
 
 ### Test project layout
 

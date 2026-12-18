@@ -20,7 +20,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using OWLSharp.Profiler;
@@ -161,95 +160,23 @@ public class OWL2Test
     }
 
     /// <summary>
-    /// Reasons over the premise ontology and looks for the axioms of the conclusion among the asserted and inferred ones.
+    /// Asks the entailment checker whether the axioms of the conclusion follow from the premise ontology.
     /// </summary>
     private static async Task<string> CheckEntailment(W3CTestCase testCase, bool expectsEntailment)
     {
-        // The reasoner merges its inferences into the premise: afterwards the premise holds every axiom that OWLSharp knows to follow from it
-        OWLOntology premise = await LoadPremiseAsync(testCase);
-        bool isConsistent = await ReasonAndValidateAsync(premise);
-        HashSet<string> premiseAxiomKeys = LogicalAxioms(premise).Select(AxiomKey).ToHashSet(StringComparer.Ordinal);
-
         // A positive test states its conclusion and a negative one the ontology that must not follow
-        W3COntologyDocument conclusionDocument = SelectDocument(testCase, expectsEntailment ? testCase.Conclusions : testCase.NonConclusions);
-        OWLOntology conclusion = await LoadOntologyAsync(conclusionDocument);
-        List<OWLAxiom> missingAxioms = LogicalAxioms(conclusion).Where(axiom => !premiseAxiomKeys.Contains(AxiomKey(axiom))).ToList();
+        OWLOntology premise = await LoadPremiseAsync(testCase);
+        OWLOntology conclusion = await LoadOntologyAsync(SelectDocument(testCase, expectsEntailment ? testCase.Conclusions : testCase.NonConclusions));
 
-        // The reasoner writes only some forms of the axioms it knows to follow: an assertion it did not write is still entailed
-        // when the premise cannot hold together with its negation, which the validator finds as an inconsistency
-        if (isConsistent)
-        {
-            List<OWLAxiom> refutedAxioms = new List<OWLAxiom>();
-            foreach (OWLAxiom missingAxiom in missingAxioms)
-                if (await IsEntailedByRefutationAsync(testCase, missingAxiom))
-                    refutedAxioms.Add(missingAxiom);
-            missingAxioms.RemoveAll(refutedAxioms.Contains);
-        }
+        // The axioms make one question, since they may share the anonymous individuals of the conclusion
+        OWLEntailmentQuestion question = new OWLEntailmentQuestion(LogicalAxioms(conclusion).ToList());
+        OWLEntailmentReport report = await new OWLEntailmentChecker(CreateReasoner(), CreateValidator(), question).ApplyToOntologyAsync(premise);
 
-        // An inconsistent ontology entails every axiom: the conclusion follows when all of its axioms were found or when the premise has a contradiction
-        bool isEntailed = missingAxioms.Count == 0 || !isConsistent;
-        return isEntailed == expectsEntailment ? null
-            : expectsEntailment ? $"{missingAxioms.Count} axiom(s) of the conclusion not entailed: {AxiomKey(missingAxioms.First())}"
-            : isConsistent ? "Every axiom of the non-conclusion is entailed."
+        // An inconsistent premise entails every axiom, so the non-conclusion follows from it as well
+        return report.IsEntailed == expectsEntailment ? null
+            : expectsEntailment ? $"{report.UnprovenAxioms.Count} axiom(s) of the conclusion not entailed: {report.UnprovenAxioms.First().GetXML()}"
+            : report.IsOntologyConsistent ? "Every axiom of the non-conclusion is entailed."
             : "The validator reports an inconsistency, so the non-conclusion would follow.";
-    }
-
-    /// <summary>
-    /// Tells whether the premise entails the given assertion because it becomes inconsistent with every negation of the assertion.
-    /// </summary>
-    private static async Task<bool> IsEntailedByRefutationAsync(W3CTestCase testCase, OWLAxiom assertion)
-    {
-        // Each group of axioms negates the assertion as a whole: an n-ary assertion holds when every pair of its members does
-        List<List<OWLAxiom>> negations = Negations(assertion);
-        if (negations == null)
-            return false;
-
-        // The assertion follows only when the premise refutes every negation, each tried on a fresh copy of the premise
-        foreach (List<OWLAxiom> negation in negations)
-        {
-            OWLOntology premise = await LoadPremiseAsync(testCase);
-            premise.AssertionAxioms.AddRange(negation.Cast<OWLAssertionAxiom>());
-            if (await ReasonAndValidateAsync(premise))
-                return false;
-        }
-        return true;
-
-        #region Utilities
-        // Gives the negations of an assertion on named individuals, null for any other axiom: an anonymous individual of a conclusion
-        // stands for some individual, so negating it as if it were a known one would refute the wrong statement
-        static List<List<OWLAxiom>> Negations(OWLAxiom axiom)
-        {
-            switch (axiom)
-            {
-                //A class assertion is negated by the complement of its class, a double complement being the class itself
-                case OWLClassAssertion { IndividualExpression: OWLNamedIndividual individual } classAssertion:
-                    return [[ new OWLClassAssertion(classAssertion.ClassExpression is OWLObjectComplementOf complementOf
-                                                        ? complementOf.ClassExpression : new OWLObjectComplementOf(classAssertion.ClassExpression), individual) ]];
-
-                //An object property assertion is negated by the negative assertion on the same individuals
-                case OWLObjectPropertyAssertion { SourceIndividualExpression: OWLNamedIndividual, TargetIndividualExpression: OWLNamedIndividual } objectAssertion:
-                    return [[ new OWLNegativeObjectPropertyAssertion(objectAssertion.ObjectPropertyExpression, objectAssertion.SourceIndividualExpression, objectAssertion.TargetIndividualExpression) ]];
-
-                //A data property assertion is negated by the negative assertion on the same individual and value
-                case OWLDataPropertyAssertion { IndividualExpression: OWLNamedIndividual individual } dataAssertion:
-                    return [[ new OWLNegativeDataPropertyAssertion(dataAssertion.DataProperty, individual, dataAssertion.Literal) ]];
-
-                //Sameness and difference negate each other: each pair of members is refuted on its own
-                case OWLSameIndividual sameIndividual when sameIndividual.IndividualExpressions.All(member => member is OWLNamedIndividual):
-                    return Pairs(sameIndividual.IndividualExpressions).Select(pair => new List<OWLAxiom> { new OWLDifferentIndividuals(pair) }).ToList();
-                case OWLDifferentIndividuals differentIndividuals when differentIndividuals.IndividualExpressions.All(member => member is OWLNamedIndividual):
-                    return Pairs(differentIndividuals.IndividualExpressions).Select(pair => new List<OWLAxiom> { new OWLSameIndividual(pair) }).ToList();
-
-                //A schema axiom has no assertion that negates it
-                default:
-                    return null;
-            }
-        }
-
-        // Gives every pair of distinct members of an n-ary assertion
-        static IEnumerable<List<OWLIndividualExpression>> Pairs(List<OWLIndividualExpression> members)
-            => members.SelectMany((first, firstIndex) => members.Skip(firstIndex + 1).Select(second => new List<OWLIndividualExpression> { first, second }));
-        #endregion
     }
     #endregion
 
@@ -348,18 +275,34 @@ public class OWL2Test
     /// </summary>
     private static async Task<bool> ReasonAndValidateAsync(OWLOntology ontology)
     {
-        // The reasoner and the validator are built per check with every rule: the shared default instances rewrite their rule lists on every run
+        // The verdict comes from the validator on the reasoned ontology, where the contradictions that the premise only implies are explicit
+        await CreateReasoner().ApplyToOntologyAsync(ontology);
+        OWLValidatorReport validatorReport = await CreateValidator().ApplyToOntologyAsync(ontology);
+        return validatorReport.IsConsistent;
+    }
+
+    /// <summary>
+    /// Gives a reasoner with every rule of OWLSharp.
+    /// </summary>
+    private static OWLReasoner CreateReasoner()
+    {
+        // Each check gets its own, since the shared default instance rewrites its rule list on every run
         OWLReasoner reasoner = new OWLReasoner();
         foreach (OWLEnums.OWLReasonerRules reasonerRule in Enum.GetValues<OWLEnums.OWLReasonerRules>())
             reasoner.AddRule(reasonerRule);
+        return reasoner;
+    }
+
+    /// <summary>
+    /// Gives a validator with every rule of OWLSharp.
+    /// </summary>
+    private static OWLValidator CreateValidator()
+    {
+        // Each check gets its own, as for the reasoner
         OWLValidator validator = new OWLValidator();
         foreach (OWLEnums.OWLValidatorRules validatorRule in Enum.GetValues<OWLEnums.OWLValidatorRules>())
             validator.AddRule(validatorRule);
-
-        // The verdict comes from the validator on the reasoned ontology, where the contradictions that the premise only implies are explicit
-        await reasoner.ApplyToOntologyAsync(ontology);
-        OWLValidatorReport validatorReport = await validator.ApplyToOntologyAsync(ontology);
-        return validatorReport.IsConsistent;
+        return validator;
     }
 
     /// <summary>
@@ -373,24 +316,5 @@ public class OWL2Test
                    .Concat(ontology.DatatypeDefinitionAxioms)
                    .Concat(ontology.KeyAxioms)
                    .Concat(ontology.AssertionAxioms);
-
-    /// <summary>
-    /// Gives the OWL2/XML form of an axiom without its annotations, which is what the conclusion and the premise are compared on.
-    /// </summary>
-    private static string AxiomKey(OWLAxiom axiom)
-    {
-        // Annotations on an axiom do not change what it means: a conclusion axiom is found even when the premise annotates it differently
-        XElement axiomElement = XElement.Parse(axiom.GetXML());
-        axiomElement.Elements().Where(element => element.Name.LocalName == "Annotation").Remove();
-
-        // The members of an n-ary axiom form a set: DifferentIndividuals(b a) is the same axiom as DifferentIndividuals(a b)
-        if (axiom is OWLEquivalentClasses or OWLDisjointClasses or OWLSameIndividual or OWLDifferentIndividuals
-                  or OWLEquivalentObjectProperties or OWLDisjointObjectProperties or OWLEquivalentDataProperties or OWLDisjointDataProperties)
-        {
-            List<XElement> memberElements = axiomElement.Elements().OrderBy(element => element.ToString(SaveOptions.DisableFormatting), StringComparer.Ordinal).ToList();
-            axiomElement.ReplaceNodes(memberElements);
-        }
-        return axiomElement.ToString(SaveOptions.DisableFormatting);
-    }
     #endregion
 }

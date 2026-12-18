@@ -46,8 +46,9 @@ namespace OWLSharp.Reasoner
             //with C2 never directly asserted/declared elsewhere). RemoveDuplicates here only dedupes the iteration source, not inScopeClsExprs itself.
             foreach (OWLClassExpression inScopeClsExpr in OWLExpressionHelper.RemoveDuplicates(inScopeClsExprs))
             {
-                inScopeClsExprs.AddRange(ontology.GetSuperClassesOf(inScopeClsExpr));
-                inScopeClsExprs.AddRange(ontology.GetEquivalentClasses(inScopeClsExpr));
+                //The T-Box stands still during the ABox phase, so the context answers the same classes again at each iteration
+                inScopeClsExprs.AddRange(knowledgeContext.GetSuperClassesView(inScopeClsExpr));
+                inScopeClsExprs.AddRange(knowledgeContext.GetTBoxView(inScopeClsExpr).EquivClsExprs);
             }
 
             //ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)

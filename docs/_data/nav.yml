@@ -39,6 +39,9 @@
     - { title: Running the validator, url: /validation/validator/, blurb: "Rules, severities and the report: is the ontology consistent?" }
     - { title: Analysis rules, url: /validation/analysis-rules/, blurb: "The 30 checks, from disjoint classes to deprecated terms." }
     - { title: A bad import, url: /validation/bad-import/, blurb: "Find and fix what a sloppy import breaks." }
+- group: Entailment
+  pages:
+    - { title: Asking the ontology, url: /entailment/, blurb: "Does an axiom follow from the ontology? Prove it by contradiction." }
 - group: Beyond
   pages:
     - { title: Going further, url: /going-further/ }
