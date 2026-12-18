@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using RDFSharp.Model;
+using RDFSharp.Query;
 
 namespace OWLSharp.Ontology
 {
@@ -773,32 +774,27 @@ namespace OWLSharp.Ontology
                                 continue;
                             }
 
-                            //Bound facets are signed numbers with an optional fractional part
-                            if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString())
-                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString())
-                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString())
-                                 || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()))
-                                   && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralBF
-                                   && dtRestrFacetTypedLiteralBF.HasDecimalDatatype()
-                                   && double.TryParse(dtRestrFacetTypedLiteralBF.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double dtRestrFacetBoundValue))
+                            //Bound facets restrict numbers and instants by comparing their value with the one of the bound:
+                            //a bound that cannot be compared with them, such as a string, restricts nothing
+                            if (((RDFTypedLiteral)rdfLiteral).HasDecimalDatatype()
+                                 || ((RDFTypedLiteral)rdfLiteral).HasDatetimeDatatype())
                             {
-                                if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString()))
-                                    drExprDatatype.Facets.Add(new RDFMinExclusiveFacet(dtRestrFacetBoundValue));
-                                else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString()))
-                                    drExprDatatype.Facets.Add(new RDFMinInclusiveFacet(dtRestrFacetBoundValue));
-                                else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString()))
-                                    drExprDatatype.Facets.Add(new RDFMaxExclusiveFacet(dtRestrFacetBoundValue));
-                                else
-                                    drExprDatatype.Facets.Add(new RDFMaxInclusiveFacet(dtRestrFacetBoundValue));
-                                continue;
+                                int boundComparison = RDFQueryUtilities.CompareRDFPatternMembers(rdfLiteral, dtRestrFacet.Literal.GetLiteral());
+                                if (boundComparison != RDFQueryUtilities.ComparisonTypeError
+                                     && ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString()) && boundComparison < 0)
+                                          || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString()) && boundComparison <= 0)
+                                          || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()) && boundComparison > 0)
+                                          || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString()) && boundComparison >= 0)))
+                                    return false;
                             }
 
-                            //Pattern
+                            //Pattern: it is the only facet on how a value is written ("14.50" has 2 decimals, "14.5" has not), so it reads the literal as it is
                             if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.PATTERN.ToString())
                                  && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralPF
-                                 && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI))
+                                 && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI)
+                                 && !new RDFPatternFacet(dtRestrFacetTypedLiteralPF.Value).Validate(literal.Value))
                             {
-                                drExprDatatype.Facets.Add(new RDFPatternFacet(dtRestrFacetTypedLiteralPF.Value));
+                                return false;
                             }
                         }
 

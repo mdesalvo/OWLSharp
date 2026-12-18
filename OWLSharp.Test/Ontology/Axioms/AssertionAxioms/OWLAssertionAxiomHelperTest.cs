@@ -1984,5 +1984,40 @@ public class OWLAssertionAxiomHelperTest
         ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(dataProperty, individual, new OWLLiteral(new RDFPlainLiteral("red", "en"))));
         Assert.IsTrue(ontology.CheckIsIndividualOf(new OWLDataMinCardinality(dataProperty, 2), individual));
     }
+
+    [TestMethod]
+    [DataRow("decimal", "14.50", true)]
+    [DataRow("decimal", "14.5", false)]
+    [DataRow("string", "14.50", true)]
+    public void ShouldMatchPatternsAgainstLiteralsAsWritten(string datatype, string value, bool expectsMember)
+    {
+        RDFDatatype rdfDatatype = RDFDatatypeRegister.GetDatatype($"{RDFVocabulary.XSD.BASE_URI}{datatype}");
+        OWLDatatypeRestriction twoDecimals = new OWLDatatypeRestriction(new OWLDatatype(new RDFResource(rdfDatatype.ToString())),
+            [ new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral(@"^\d+\.\d\d$", RDFModelEnums.RDFDatatypes.XSD_STRING)), RDFVocabulary.XSD.PATTERN) ]);
+
+        Assert.AreEqual(expectsMember, new OWLOntology().CheckIsLiteralOf(twoDecimals, new OWLLiteral(new RDFTypedLiteral(value, rdfDatatype))));
+    }
+
+    [TestMethod]
+    [DataRow("dateTime", "2020-01-01T00:00:00Z", "2019-12-31T23:59:59Z", "2020-01-01T00:00:00Z", "2020-01-01T00:00:01Z")]
+    [DataRow("dateTimeStamp", "2020-01-01T00:00:00Z", "2019-12-31T23:59:59Z", "2020-01-01T02:00:00+02:00", "2020-01-01T00:00:01Z")]
+    [DataRow("date", "2020-01-01Z", "2019-12-31Z", "2020-01-01Z", "2020-01-02Z")]
+    [DataRow("integer", "9007199254740993", "9007199254740992", "9007199254740993", "9007199254740994")]
+    [DataRow("decimal", "-1.5", "-1.50001", "-1.50", "-1.49999")]
+    [DataRow("double", "1000", "9.99E2", "1E3", "1.001E3")]
+    public void ShouldCompareBoundsByValue(string datatype, string bound, string lowerValue, string sameValue, string higherValue)
+    {
+        OWLLiteral Literal(string value) => new OWLLiteral(new RDFTypedLiteral(value, RDFDatatypeRegister.GetDatatype($"{RDFVocabulary.XSD.BASE_URI}{datatype}")));
+        string Accepted(RDFResource facet)
+        {
+            OWLDatatypeRestriction restriction = new OWLDatatypeRestriction(new OWLDatatype(new RDFResource($"{RDFVocabulary.XSD.BASE_URI}{datatype}")), [ new OWLFacetRestriction(Literal(bound), facet) ]);
+            return string.Join(" ", new[] { lowerValue, sameValue, higherValue }.Select(value => new OWLOntology().CheckIsLiteralOf(restriction, Literal(value)) ? "in" : "out"));
+        }
+
+        Assert.AreEqual("out in in", Accepted(RDFVocabulary.XSD.MIN_INCLUSIVE));
+        Assert.AreEqual("out out in", Accepted(RDFVocabulary.XSD.MIN_EXCLUSIVE));
+        Assert.AreEqual("in in out", Accepted(RDFVocabulary.XSD.MAX_INCLUSIVE));
+        Assert.AreEqual("in out out", Accepted(RDFVocabulary.XSD.MAX_EXCLUSIVE));
+    }
     #endregion
 }
