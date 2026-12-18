@@ -5,9 +5,9 @@ Run of 2026-12-18 on branch `main` with `OWLSharp.Test.W3C`, against the approve
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 251 | 15 | 94.4% |
-| Reasoner | Positive entailment, Negative entailment | 84 | 65 | 19 | 77.4% |
+| Reasoner | Positive entailment, Negative entailment | 84 | 66 | 18 | 78.6% |
 | Validator | Consistency, Inconsistency | 266 | 188 | 78 | 70.7% |
-| **All** | | **616** | **504** | **112** | **81.8%** |
+| **All** | | **616** | **505** | **111** | **82.0%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
@@ -298,16 +298,15 @@ OWLSharp passes 251 of the 266 checks of the profiler (94.4%).
 
 ## Reasoner
 
-OWLSharp passes 65 of the 84 checks of the reasoner (77.4%).
+OWLSharp passes 66 of the 84 checks of the reasoner (78.6%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Positive entailment | 75 | 56 | 19 |
+| Positive entailment | 75 | 57 | 18 |
 | Negative entailment | 9 | 9 | 0 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| N3 | referenced min cardinalities from counted fillers, #157 | 1 |
 | N5 | data ranges combined on one individual, #164 | 2 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
 | S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 15 |
@@ -316,7 +315,6 @@ OWLSharp passes 65 of the 84 checks of the reasoner (77.4%).
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| New-Feature-DataQCR-001 | Baselined | N3 |
 | WebOnt-I5.8-010 | Baselined | N5 |
 | WebOnt-oneOf-004 | Baselined | N5 |
 | WebOnt-I5.5-005 | Baselined | N8 |
@@ -339,6 +337,7 @@ OWLSharp passes 65 of the 84 checks of the reasoner (77.4%).
 | chain2trans1 | Pass |  |
 | DisjointClasses-001 | Pass |  |
 | DisjointClasses-003 | Pass |  |
+| New-Feature-DataQCR-001 | Pass |  |
 | New-Feature-DisjointDataProperties-002 | Pass |  |
 | New-Feature-DisjointObjectProperties-001 | Pass |  |
 | New-Feature-DisjointObjectProperties-002 | Pass |  |

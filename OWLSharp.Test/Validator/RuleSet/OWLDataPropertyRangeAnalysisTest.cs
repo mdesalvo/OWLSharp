@@ -346,5 +346,23 @@ public class OWLDataPropertyRangeAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLDataPropertyRangeAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLDataPropertyRangeAnalysis.rulesugg)));
     }
+
+    [TestMethod]
+    [DataRow(null, 0)]
+    [DataRow("en", 1)]
+    public void ShouldAnalyzeDataPropertyRangeOfStringsOnPlainLiterals(string language, int expectedIssues)
+    {
+        OWLDataProperty dataProperty = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLDataPropertyAssertion(dataProperty, new OWLNamedIndividual(new RDFResource("ex:Mark")),
+                    new OWLLiteral(language == null ? new RDFPlainLiteral("red") : new RDFPlainLiteral("red", language)))
+            ],
+            DataPropertyAxioms = [ new OWLDataPropertyRange(dataProperty, new OWLDatatype(RDFVocabulary.XSD.STRING)) ]
+        };
+
+        Assert.HasCount(expectedIssues, OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

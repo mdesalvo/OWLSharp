@@ -669,12 +669,19 @@ namespace OWLSharp.Ontology
         public static bool CheckIsLiteralOf(this OWLOntology ontology, OWLDataRangeExpression drExpr, OWLLiteral literal)
         {
             #region Utilities
+            //Gives the given literal as RDF 1.1 reads it (Concepts 3.3): a plain literal without language is written short for the xsd:string one,
+            //so both forms are the same value and belong to the same data ranges
+            RDFLiteral GetStringTypedLiteral(OWLLiteral owlLiteral)
+                => owlLiteral.GetLiteral() is RDFPlainLiteral simpleLiteral && !simpleLiteral.HasLanguage()
+                    ? new RDFTypedLiteral(simpleLiteral.Value, RDFModelEnums.RDFDatatypes.XSD_STRING)
+                    : owlLiteral.GetLiteral();
+
             //The set holds the defined datatypes under resolution on the current path: meeting one again means a cyclic definition
             bool CheckIsLiteralOfDataRange(OWLDataRangeExpression currentDrExpr, HashSet<string> resolvingDatatypeIRIs)
             {
                 if (ontology != null && currentDrExpr != null && literal != null)
                 {
-                    RDFLiteral rdfLiteral = literal.GetLiteral();
+                    RDFLiteral rdfLiteral = GetStringTypedLiteral(literal);
                     RDFResource drExprIRI = currentDrExpr.GetIRI();
 
                     #region Datatype
@@ -686,13 +693,14 @@ namespace OWLSharp.Ontology
 
                         //Plain literals are instances of rdf:langString when having language,
                         //are instances of rdf:dirLangString when having direction language,
-                        //otherwise they are instances of rdf:PlainLiteral
+                        //otherwise they are instances of rdf:PlainLiteral, whose values are the strings with and without language
                         if (drExprIRI.Equals(RDFVocabulary.RDF.LANG_STRING))
                             return rdfLiteral is RDFPlainLiteral rdfPlainLiteral && rdfPlainLiteral.HasLanguage();
                         if (drExprIRI.Equals(RDFVocabulary.RDF.DIR_LANG_STRING))
                             return rdfLiteral is RDFPlainLiteral rdfPlainLiteral && rdfPlainLiteral.HasDirection();
                         if (drExprIRI.Equals(RDFVocabulary.RDF.PLAIN_LITERAL))
-                            return rdfLiteral is RDFPlainLiteral;
+                            return rdfLiteral is RDFPlainLiteral
+                                    || (rdfLiteral is RDFTypedLiteral rdfStringLiteral && string.Equals(rdfStringLiteral.Datatype.ToString(), RDFVocabulary.XSD.STRING.ToString()));
 
                         //Typed literals are instances of their explicit datatype
                         if (rdfLiteral is RDFTypedLiteral rdfTypedDatatypeLiteral
@@ -716,7 +724,7 @@ namespace OWLSharp.Ontology
 
                     #region Enumerate
                     if (currentDrExpr.IsEnumerate)
-                        return ((OWLDataOneOf)currentDrExpr).Literals.Any(lit => lit.GetLiteral().Equals(rdfLiteral));
+                        return ((OWLDataOneOf)currentDrExpr).Literals.Any(lit => GetStringTypedLiteral(lit).Equals(rdfLiteral));
                     #endregion
 
                     #region Composite
@@ -737,7 +745,7 @@ namespace OWLSharp.Ontology
                     #region DatatypeRestriction
                     if (currentDrExpr.IsDatatypeRestriction)
                     {
-                        //No way to check a plain literal against a datarange expression
+                        //A literal with language belongs to rdf:langString, which has no facets to restrict
                         if (rdfLiteral is RDFPlainLiteral)
                             return false;
 
@@ -797,8 +805,11 @@ namespace OWLSharp.Ontology
                         //Then we try validate the given literal against the reconstructed RDF datatype
                         try
                         {
-                            _ = new RDFTypedLiteral(rdfTypedLiteral.Value, drExprDatatype);
-                            return true;
+                            RDFTypedLiteral restrictedLiteral = new RDFTypedLiteral(rdfTypedLiteral.Value, drExprDatatype);
+
+                            //The validation reads the text of the literal alone, so a string spelling a number would pass for that number:
+                            //a string is a value of the restrictions on strings only
+                            return !rdfTypedLiteral.HasStringDatatype() || restrictedLiteral.HasStringDatatype();
                         }
                         catch { /* NO-OP */ }
                     }

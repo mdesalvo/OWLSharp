@@ -1512,7 +1512,7 @@ public class OWLAssertionAxiomHelperTest
         Assert.IsFalse(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.RDF.DIR_LANG_STRING), new OWLLiteral(new RDFTypedLiteral("hello", RDFModelEnums.RDFDatatypes.XSD_STRING))));
         Assert.IsTrue(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.RDF.PLAIN_LITERAL), new OWLLiteral(new RDFPlainLiteral("hello"))));
         Assert.IsTrue(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.RDF.PLAIN_LITERAL), new OWLLiteral(new RDFPlainLiteral("hello", "en-US"))));
-        Assert.IsFalse(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.RDF.PLAIN_LITERAL), new OWLLiteral(new RDFTypedLiteral("hello", RDFModelEnums.RDFDatatypes.XSD_STRING))));
+        Assert.IsTrue(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.RDF.PLAIN_LITERAL), new OWLLiteral(new RDFTypedLiteral("hello", RDFModelEnums.RDFDatatypes.XSD_STRING))));
         Assert.IsFalse(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.XSD.DOUBLE), new OWLLiteral(new RDFPlainLiteral("hello"))));
         Assert.IsFalse(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.XSD.DOUBLE), new OWLLiteral(new RDFPlainLiteral("hello", "en-US"))));
         Assert.IsFalse(new OWLOntology().CheckIsLiteralOf(new OWLDatatype(RDFVocabulary.XSD.DOUBLE), new OWLLiteral(new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
@@ -1610,13 +1610,13 @@ public class OWLAssertionAxiomHelperTest
             new OWLDatatypeRestriction(
                 new OWLDatatype(RDFVocabulary.XSD.STRING), null),
             new OWLLiteral(new RDFTypedLiteral("abc", RDFModelEnums.RDFDatatypes.XSD_STRING))));
-        Assert.IsFalse(new OWLOntology().CheckIsLiteralOf(
+        Assert.IsTrue(new OWLOntology().CheckIsLiteralOf(
             new OWLDatatypeRestriction(
                 new OWLDatatype(RDFVocabulary.XSD.STRING),
                 [
                     new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("3", RDFModelEnums.RDFDatatypes.XSD_INTEGER)), RDFVocabulary.XSD.LENGTH)
                 ]),
-            new OWLLiteral(new RDFPlainLiteral("abc")))); //Plain literals have no chances against datatype restrictions (even if virtually compatible)
+            new OWLLiteral(new RDFPlainLiteral("abc")))); //A plain literal without language is a string
         Assert.IsTrue(new OWLOntology().CheckIsLiteralOf(
             new OWLDatatypeRestriction(
                 new OWLDatatype(RDFVocabulary.XSD.DOUBLE),
@@ -1678,6 +1678,7 @@ public class OWLAssertionAxiomHelperTest
         Assert.IsTrue(ontology.CheckIsLiteralOf(alcoholByVolume, Decimal("13.5")));
         Assert.IsFalse(ontology.CheckIsLiteralOf(alcoholByVolume, Decimal("135")));
         Assert.IsFalse(ontology.CheckIsLiteralOf(alcoholByVolume, new OWLLiteral(new RDFPlainLiteral("13.5"))));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(alcoholByVolume, new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_STRING))));
 
         //The range of a data property is a defined datatype: the value in range is no violation
         OWLValidatorReport validReport = await OWLValidator.Default.ApplyToOntologyAsync(ontology);
@@ -1913,6 +1914,34 @@ public class OWLAssertionAxiomHelperTest
         Assert.IsTrue(calibratedDenials[0].SourceIndividualExpression.GetIRI().Equals(bob.GetIRI()));
         Assert.IsInstanceOfType<OWLObjectInverseOf>(inverseDenial.ObjectPropertyExpression);
         Assert.IsTrue(inverseDenial.SourceIndividualExpression.GetIRI().Equals(alice.GetIRI()));
+    }
+
+    [TestMethod]
+    public void ShouldReadPlainLiteralAsString()
+    {
+        OWLOntology ontology = new OWLOntology();
+        OWLDatatype xsdString = new OWLDatatype(RDFVocabulary.XSD.STRING);
+        OWLLiteral plainLiteral = new OWLLiteral(new RDFPlainLiteral("hello"));
+        OWLLiteral languagedLiteral = new OWLLiteral(new RDFPlainLiteral("hello", "en-US"));
+        OWLLiteral typedLiteral = new OWLLiteral(new RDFTypedLiteral("hello", RDFModelEnums.RDFDatatypes.XSD_STRING));
+
+        //Only the language keeps a literal out of xsd:string
+        Assert.IsTrue(ontology.CheckIsLiteralOf(xsdString, plainLiteral));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(xsdString, languagedLiteral));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(new OWLDataComplementOf(xsdString), plainLiteral));
+        Assert.IsTrue(ontology.CheckIsLiteralOf(new OWLDataComplementOf(xsdString), languagedLiteral));
+
+        //Both forms are the same value of an enumeration
+        Assert.IsTrue(ontology.CheckIsLiteralOf(new OWLDataOneOf([ typedLiteral ]), plainLiteral));
+        Assert.IsTrue(ontology.CheckIsLiteralOf(new OWLDataOneOf([ plainLiteral ]), typedLiteral));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(new OWLDataOneOf([ plainLiteral ]), languagedLiteral));
+
+        //The facets of xsd:string apply to it
+        OWLLiteral five = new OWLLiteral(new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+        OWLLiteral six = new OWLLiteral(new RDFTypedLiteral("6", RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+        Assert.IsTrue(ontology.CheckIsLiteralOf(new OWLDatatypeRestriction(xsdString, [ new OWLFacetRestriction(five, RDFVocabulary.XSD.LENGTH) ]), plainLiteral));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(new OWLDatatypeRestriction(xsdString, [ new OWLFacetRestriction(six, RDFVocabulary.XSD.MIN_LENGTH) ]), plainLiteral));
+        Assert.IsFalse(ontology.CheckIsLiteralOf(new OWLDatatypeRestriction(xsdString, [ new OWLFacetRestriction(five, RDFVocabulary.XSD.LENGTH) ]), languagedLiteral));
     }
     #endregion
 }
