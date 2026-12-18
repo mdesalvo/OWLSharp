@@ -132,6 +132,8 @@ public class OWLEntailmentCheckerTest
     [TestMethod]
     public async Task ShouldNotTakeStructuralErrorsForContradictionsAsync()
         => await AssertVerdictsAsync(false,
+            //A property both symmetric and asymmetric is empty, which is no contradiction
+            ([ new OWLSymmetricObjectProperty(P), new OWLAsymmetricObjectProperty(P) ], new OWLClassAssertion(A, I)),
             ([ new OWLTransitiveObjectProperty(P), new OWLSubClassOf(A, new OWLObjectMaxCardinality(P, 1)) ], new OWLSubClassOf(A, B)),
             ([ new OWLTransitiveObjectProperty(P), new OWLFunctionalObjectProperty(P), new OWLIrreflexiveObjectProperty(P) ], new OWLClassAssertion(A, I)));
 
@@ -211,6 +213,7 @@ public class OWLEntailmentCheckerTest
             ([ new OWLSubObjectPropertyOf(P, Q), new OWLReflexiveObjectProperty(P) ], new OWLReflexiveObjectProperty(Q)),
             ([ new OWLSubObjectPropertyOf(P, Q), new OWLFunctionalObjectProperty(Q) ], new OWLFunctionalObjectProperty(P)),
             ([ new OWLSubObjectPropertyOf(P, Q), new OWLInverseFunctionalObjectProperty(Q) ], new OWLInverseFunctionalObjectProperty(P)),
+            ([ new OWLSymmetricObjectProperty(P), new OWLAsymmetricObjectProperty(P) ], new OWLSubObjectPropertyOf(P, Q)),
             ([ new OWLSubClassOf(new OWLObjectSomeValuesFrom(P, Thing), A) ], new OWLObjectPropertyDomain(P, A)),
             ([ new OWLSubClassOf(Thing, new OWLObjectAllValuesFrom(P, A)) ], new OWLObjectPropertyRange(P, A)));
 
@@ -249,6 +252,28 @@ public class OWLEntailmentCheckerTest
             ([ new OWLDataPropertyDomain(DP, A) ], new OWLDataPropertyDomain(DP, B)),
             ([ new OWLDataPropertyRange(DP, Datatype(RDFVocabulary.XSD.SHORT)) ], new OWLDataPropertyRange(DP, Datatype(RDFVocabulary.XSD.BYTE))),
             ([ new OWLDataPropertyRange(DP, Datatype(RDFVocabulary.XSD.DECIMAL)) ], new OWLDataPropertyRange(DP, Datatype(RDFVocabulary.XSD.INTEGER))));
+
+    [TestMethod]
+    public async Task ShouldCompareLiteralsByValueAsync()
+    {
+        OWLLiteral typedRed = new OWLLiteral(new RDFTypedLiteral("red", RDFModelEnums.RDFDatatypes.XSD_STRING));
+        OWLLiteral byteFive = new OWLLiteral(new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_BYTE));
+        OWLLiteral decimalFive = new OWLLiteral(new RDFTypedLiteral("5.0", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLDataPropertyAssertion red = new OWLDataPropertyAssertion(DP, I, Red);
+
+        //Different literals of one value make none of these ontologies inconsistent
+        await AssertVerdictsAsync(false,
+            ([ new OWLFunctionalDataProperty(DP), red, new OWLDataPropertyAssertion(DP, I, typedRed) ], new OWLClassAssertion(A, I)),
+            ([ new OWLSubClassOf(Thing, new OWLDataMaxCardinality(DP, 1)), new OWLDataPropertyAssertion(DP, I, byteFive), new OWLDataPropertyAssertion(DP, I, decimalFive) ], new OWLClassAssertion(A, I)),
+            ([ new OWLDisjointDataProperties([ DP, DQ ]), red, new OWLDataPropertyAssertion(DP, I, typedRed) ], new OWLClassAssertion(A, I)),
+            ([ new OWLDataPropertyRange(DP, Datatype(RDFVocabulary.XSD.INTEGER)), new OWLDataPropertyAssertion(DP, I, byteFive) ], new OWLClassAssertion(A, I)));
+        //The value is what the ontology knows, under any of its literals
+        await AssertVerdictsAsync(true,
+            ([ red ], new OWLDataPropertyAssertion(DP, I, typedRed)),
+            ([ new OWLDataPropertyAssertion(DP, I, byteFive) ], new OWLDataPropertyAssertion(DP, I, decimalFive)),
+            ([ new OWLDisjointDataProperties([ DP, DQ ]), red ], new OWLNegativeDataPropertyAssertion(DQ, I, typedRed)),
+            ([ new OWLHasKey(Thing, [ DP ]), red, new OWLDataPropertyAssertion(DP, J, typedRed) ], new OWLSameIndividual([ I, J ])));
+    }
 
     [TestMethod]
     public async Task ShouldCheckHasKeyAsync()

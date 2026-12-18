@@ -40,24 +40,24 @@ namespace OWLSharp.Validator
             if (disjDtPropsAxms.Count > 0)
             {
                 //Temporary working variables
-                List<OWLDataPropertyAssertion> disjDtPropAsns = new List<OWLDataPropertyAssertion>();
+                List<(int MemberIndex, OWLDataPropertyAssertion Assertion)> disjDtPropAsns = new List<(int, OWLDataPropertyAssertion)>();
 
                 //DisjointDataProperties(DP1,DP2) ^ DataPropertyAssertion(DP1,IDV,LIT) ^ DataPropertyAssertion(DP2,IDV,LIT) -> ERROR
                 foreach (OWLDisjointDataProperties disjDtProps in disjDtPropsAxms)
                 {
                     disjDtPropAsns.Clear();
                     //Flatten the assertions of ALL member data properties of this (possibly n-ary) disjoint set into one list,
-                    //losing track of which specific property each assertion came from -- irrelevant for this check, since any
-                    //two members relating the same (individual,literal) pair violate disjointness regardless of which pair it is
-                    foreach (OWLDataProperty disjDtProp in disjDtProps.DataProperties)
-                        disjDtPropAsns.AddRange(knowledgeContext.GetDataAssertions(disjDtProp));
+                    //each with the member it came from: one property may give the same value twice, written with different literals
+                    for (int memberIndex = 0; memberIndex < disjDtProps.DataProperties.Count; memberIndex++)
+                        foreach (OWLDataPropertyAssertion memberAsn in knowledgeContext.GetDataAssertions(disjDtProps.DataProperties[memberIndex]))
+                            disjDtPropAsns.Add((memberIndex, memberAsn));
 
-                    //Grouping by (individual,literal) and looking for groups with more than one assertion is what generalizes
+                    //Grouping by (individual,value) and looking for groups with more than one member is what generalizes
                     //the pairwise prp-adp check to the n-ary AllDisjointProperties case without an explicit nested property loop
                     disjDtPropAsns.GroupBy(dtAsn => new {
-                                        Idv = dtAsn.IndividualExpression.GetIRI().ToString(),
-                                        Lit = dtAsn.Literal.GetLiteral().ToString() })
-                                  .Where(g => g.Count() > 1)
+                                        Idv = dtAsn.Assertion.IndividualExpression.GetIRI().ToString(),
+                                        Lit = dtAsn.Assertion.Literal.GetValueLiteral().ToString() })
+                                  .Where(g => g.Select(dtAsn => dtAsn.MemberIndex).Distinct().Count() > 1)
                                   .ToList()
                                   .ForEach(dtAsn =>
                                   {

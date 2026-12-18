@@ -156,7 +156,7 @@ namespace OWLSharp.Validator
                     RDFResource dtExactCardinalityIRI = dtExactCardinality.DataProperty.GetIRI();
 
                     //Distinct literals are distinct values (no unique name assumption applies to data), so only their number matters:
-                    //the same literal asserted twice is one value and the string form keeps lexical form, language and datatype apart
+                    //literals written differently for the same value are one value
                     HashSet<string> distinctLiterals = new HashSet<string>(StringComparer.Ordinal);
                     foreach (OWLDataPropertyAssertion dpAsn in dpAsns)
                     {
@@ -164,7 +164,7 @@ namespace OWLSharp.Validator
                              && dpAsn.DataProperty.GetIRI().Equals(dtExactCardinalityIRI)
                              && (!isQualified || ontology.CheckIsLiteralOf(dtExactCardinality.DataRangeExpression, dpAsn.Literal)))
                         {
-                            distinctLiterals.Add(dpAsn.Literal.GetLiteral().ToString());
+                            distinctLiterals.Add(dpAsn.Literal.GetValueLiteral().ToString());
                         }
                     }
 
@@ -190,7 +190,7 @@ namespace OWLSharp.Validator
                     RDFResource dtMaxCardinalityIRI = dtMaxCardinality.DataProperty.GetIRI();
 
                     //Distinct literals are distinct values (no unique name assumption applies to data), so only their number matters:
-                    //the same literal asserted twice is one value and the string form keeps lexical form, language and datatype apart
+                    //literals written differently for the same value are one value
                     HashSet<string> distinctLiterals = new HashSet<string>(StringComparer.Ordinal);
                     foreach (OWLDataPropertyAssertion dpAsn in dpAsns)
                     {
@@ -198,7 +198,7 @@ namespace OWLSharp.Validator
                              && dpAsn.DataProperty.GetIRI().Equals(dtMaxCardinalityIRI)
                              && (!isQualified || ontology.CheckIsLiteralOf(dtMaxCardinality.DataRangeExpression, dpAsn.Literal)))
                         {
-                            distinctLiterals.Add(dpAsn.Literal.GetLiteral().ToString());
+                            distinctLiterals.Add(dpAsn.Literal.GetValueLiteral().ToString());
                         }
                     }
 
@@ -239,9 +239,10 @@ namespace OWLSharp.Validator
             //ObjectInverseOf(OP) bounds the individuals pointing to the constrained one, not those it points to
             bool isInverse = objectPropertyExpression is OWLObjectInverseOf;
 
-            //Fillers asserted for the same individual are grouped in equality classes: the same filler asserted twice
+            //Fillers asserted for the same individual are counted by their equality class: the same filler asserted twice
             //or fillers related by SameIndividual denote one individual only, so they must count once
-            Dictionary<string, List<OWLIndividualExpression>> equalityClasses = new Dictionary<string, List<OWLIndividualExpression>>();
+            List<OWLIndividualExpression> fillerIndividuals = new List<OWLIndividualExpression>();
+            HashSet<string> equalityClassKeys = new HashSet<string>(StringComparer.Ordinal);
             foreach (OWLObjectPropertyAssertion opAsn in knowledgeContext.GetObjectAssertions(objectPropertyExpression))
             {
                 //Under ObjectInverseOf(OP) the constrained individual is the target of the assertion and its filler the source
@@ -262,20 +263,19 @@ namespace OWLSharp.Validator
                                                             .Select(sameIndividual => sameIndividual.GetIRI().ToString())
                                                             .OrderBy(iri => iri, StringComparer.Ordinal)
                                                             .First();
-                if (!equalityClasses.ContainsKey(equalityClassKey))
-                    equalityClasses.Add(equalityClassKey, new List<OWLIndividualExpression>());
-                equalityClasses[equalityClassKey].Add(fillerIndividual);
+                if (equalityClassKeys.Add(equalityClassKey))
+                    fillerIndividuals.Add(fillerIndividual);
             }
 
             //Not more equality classes than the upper bound allows: the restriction is satisfied
             int upperBound = int.Parse(cardinality, CultureInfo.InvariantCulture);
-            if (equalityClasses.Count <= upperBound)
+            if (fillerIndividuals.Count <= upperBound)
                 return null;
 
             //N+1 pairwise different equality classes can never be unified down to N: inconsistency
             //(the search is exact for small bounds only, so beyond them the finding stays a Warning)
             if (upperBound <= maxCardinalityExactSearchLimit
-                 && knowledgeContext.CheckContainsDifferentIndividuals(equalityClasses.Values.SelectMany(equalityClass => equalityClass).ToList(), upperBound + 1))
+                 && knowledgeContext.CheckContainsDifferentIndividuals(fillerIndividuals, upperBound + 1))
             {
                 return new OWLIssue(
                     OWLEnums.OWLIssueSeverity.Error,

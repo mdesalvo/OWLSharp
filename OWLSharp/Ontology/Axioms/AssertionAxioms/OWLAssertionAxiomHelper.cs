@@ -508,7 +508,7 @@ namespace OWLSharp.Ontology
                         {
                             case OWLDataHasValue dtHasValue:
                             {
-                                RDFLiteral dtHasValueLiteral = dtHasValue.Literal.GetLiteral();
+                                RDFLiteral dtHasValueLiteral = dtHasValue.Literal.GetValueLiteral();
 
                                 //Compute object property assertions in scope of OHV restriction
 
@@ -516,7 +516,7 @@ namespace OWLSharp.Ontology
                                 //Compute individuals satisfying OHV restriction
                                 foreach (OWLDataPropertyAssertion inScopeDtPropAssertion in knowledgeContext.GetDataAssertions(dtHasValue.DataProperty))
                                 {
-                                    if (inScopeDtPropAssertion.Literal.GetLiteral().Equals(dtHasValueLiteral))
+                                    if (inScopeDtPropAssertion.Literal.GetValueLiteral().Equals(dtHasValueLiteral))
                                         foundVisitingClsExprIndividuals.Add(inScopeDtPropAssertion.IndividualExpression);
                                 }
                                 continue;
@@ -550,26 +550,26 @@ namespace OWLSharp.Ontology
                                     inScopeDtPropAssertions.AddRange(knowledgeContext.GetDataAssertions(onProp));
 
                                 //Compute individuals participating to DMNC/DSVF restriction
-                                Dictionary<long, (OWLIndividualExpression, long)> occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
+                                Dictionary<long, (OWLIndividualExpression Individual, HashSet<string> Values)> valuesRegistry = new Dictionary<long, (OWLIndividualExpression Individual, HashSet<string> Values)>();
                                 foreach (OWLDataPropertyAssertion inScopeDtPropAssertion in inScopeDtPropAssertions)
                                 {
-                                    //Initialize individual counter
-                                    RDFResource inScopeDtPropAsnIdvExprIRI = inScopeDtPropAssertion.IndividualExpression.GetIRI();
-                                    if (!occurrenceRegistry.ContainsKey(inScopeDtPropAsnIdvExprIRI.PatternMemberID))
-                                        occurrenceRegistry.Add(inScopeDtPropAsnIdvExprIRI.PatternMemberID, (inScopeDtPropAssertion.IndividualExpression, 0));
-                                    long occurrencyCounter = occurrenceRegistry[inScopeDtPropAsnIdvExprIRI.PatternMemberID].Item2;
+                                    //An individual enters the registry at its first assertion, whatever its literal: a minimum of zero asks no literal of it
+                                    long inScopeDtPropAsnIdvID = inScopeDtPropAssertion.IndividualExpression.GetIRI().PatternMemberID;
+                                    if (!valuesRegistry.TryGetValue(inScopeDtPropAsnIdvID, out (OWLIndividualExpression Individual, HashSet<string> Values) valuesEntry))
+                                    {
+                                        valuesEntry = (inScopeDtPropAssertion.IndividualExpression, new HashSet<string>(StringComparer.Ordinal));
+                                        valuesRegistry.Add(inScopeDtPropAsnIdvID, valuesEntry);
+                                    }
 
-                                    //Collect occurrence of individual
+                                    //A literal outside the qualifying data range does not count, while literals having the same value count once
                                     if (!isQualified || CheckIsLiteralOf(ontology, onDataRangeExpr, inScopeDtPropAssertion.Literal))
-                                        occurrenceRegistry[inScopeDtPropAsnIdvExprIRI.PatternMemberID] = (inScopeDtPropAssertion.IndividualExpression, occurrencyCounter + 1);
+                                        valuesEntry.Values.Add(inScopeDtPropAssertion.Literal.GetValueLiteral().ToString());
                                 }
 
                                 //Filter individuals satisfying DMNC/DSVF restriction
-                                foreach ((OWLIndividualExpression participatingIdvExpr, long literalsCount) in occurrenceRegistry.Values)
-                                {
-                                    if (literalsCount >= dtMinCardValue)
-                                        foundVisitingClsExprIndividuals.Add(participatingIdvExpr);
-                                }
+                                foreach ((OWLIndividualExpression Individual, HashSet<string> Values) valuesEntry in valuesRegistry.Values)
+                                    if (valuesEntry.Values.Count >= dtMinCardValue)
+                                        foundVisitingClsExprIndividuals.Add(valuesEntry.Individual);
                                 continue;
                             }
                         }
@@ -669,19 +669,13 @@ namespace OWLSharp.Ontology
         public static bool CheckIsLiteralOf(this OWLOntology ontology, OWLDataRangeExpression drExpr, OWLLiteral literal)
         {
             #region Utilities
-            //Gives the given literal as RDF 1.1 reads it (Concepts 3.3): a plain literal without language is written short for the xsd:string one,
-            //so both forms are the same value and belong to the same data ranges
-            RDFLiteral GetStringTypedLiteral(OWLLiteral owlLiteral)
-                => owlLiteral.GetLiteral() is RDFPlainLiteral simpleLiteral && !simpleLiteral.HasLanguage()
-                    ? new RDFTypedLiteral(simpleLiteral.Value, RDFModelEnums.RDFDatatypes.XSD_STRING)
-                    : owlLiteral.GetLiteral();
-
             //The set holds the defined datatypes under resolution on the current path: meeting one again means a cyclic definition
             bool CheckIsLiteralOfDataRange(OWLDataRangeExpression currentDrExpr, HashSet<string> resolvingDatatypeIRIs)
             {
                 if (ontology != null && currentDrExpr != null && literal != null)
                 {
-                    RDFLiteral rdfLiteral = GetStringTypedLiteral(literal);
+                    //The value of the literal decides where it belongs, whichever datatype and digits it is written with
+                    RDFLiteral rdfLiteral = literal.GetValueLiteral();
                     RDFResource drExprIRI = currentDrExpr.GetIRI();
 
                     #region Datatype
@@ -703,9 +697,17 @@ namespace OWLSharp.Ontology
                                     || (rdfLiteral is RDFTypedLiteral rdfStringLiteral && string.Equals(rdfStringLiteral.Datatype.ToString(), RDFVocabulary.XSD.STRING.ToString()));
 
                         //Typed literals are instances of their explicit datatype
-                        if (rdfLiteral is RDFTypedLiteral rdfTypedDatatypeLiteral
-                             && string.Equals(rdfTypedDatatypeLiteral.Datatype.ToString(), drExprIRI.ToString()))
+                        if (string.Equals(literal.DatatypeIRI, drExprIRI.ToString()))
                             return true;
+
+                        //Typed literals are also instances of every datatype of the OWL 2 datatype map whose value space holds their value:
+                        //an unknown datatype is read as rdfs:Literal, which says nothing of its values
+                        RDFModelEnums.RDFDatatypes drExprBuiltInDatatype = drExprIRI.ToString().GetEnumFromDatatype();
+                        if (drExprBuiltInDatatype != RDFModelEnums.RDFDatatypes.RDFS_LITERAL)
+                            return HasValueSpaceOf(rdfLiteral, drExprBuiltInDatatype)
+                                    && (drExprBuiltInDatatype == RDFModelEnums.RDFDatatypes.OWL_REAL
+                                         || drExprBuiltInDatatype == RDFModelEnums.RDFDatatypes.OWL_RATIONAL
+                                         || RDFModelUtilities.ValidateTypedLiteral(rdfLiteral.Value, drExprBuiltInDatatype).Item1);
 
                         //A defined datatype has exactly the values of its definition (also plain ones):
                         //a datatype already under resolution on this path is a cyclic definition and has no values
@@ -724,7 +726,7 @@ namespace OWLSharp.Ontology
 
                     #region Enumerate
                     if (currentDrExpr.IsEnumerate)
-                        return ((OWLDataOneOf)currentDrExpr).Literals.Any(lit => GetStringTypedLiteral(lit).Equals(rdfLiteral));
+                        return ((OWLDataOneOf)currentDrExpr).Literals.Any(lit => lit.GetValueLiteral().Equals(rdfLiteral));
                     #endregion
 
                     #region Composite
@@ -745,12 +747,10 @@ namespace OWLSharp.Ontology
                     #region DatatypeRestriction
                     if (currentDrExpr.IsDatatypeRestriction)
                     {
-                        //A literal with language belongs to rdf:langString, which has no facets to restrict
-                        if (rdfLiteral is RDFPlainLiteral)
-                            return false;
-
+                        //The facets restrict the values of their datatype, so a value of another space is out of them however it is written
                         OWLDatatypeRestriction dtRestr = (OWLDatatypeRestriction)currentDrExpr;
-                        RDFTypedLiteral rdfTypedLiteral = (RDFTypedLiteral)rdfLiteral;
+                        if (!HasValueSpaceOf(rdfLiteral, dtRestr.Datatype.GetIRI().ToString().GetEnumFromDatatype()))
+                            return false;
 
                         //We must build the RDF datatype corresponding to the OWL datatype restriction
                         RDFDatatype drExprDatatype = new RDFDatatype(drExprIRI.URI, dtRestr.Datatype.GetIRI().ToString().GetEnumFromDatatype(), null);
@@ -805,11 +805,8 @@ namespace OWLSharp.Ontology
                         //Then we try validate the given literal against the reconstructed RDF datatype
                         try
                         {
-                            RDFTypedLiteral restrictedLiteral = new RDFTypedLiteral(rdfTypedLiteral.Value, drExprDatatype);
-
-                            //The validation reads the text of the literal alone, so a string spelling a number would pass for that number:
-                            //a string is a value of the restrictions on strings only
-                            return !rdfTypedLiteral.HasStringDatatype() || restrictedLiteral.HasStringDatatype();
+                            _ = new RDFTypedLiteral(rdfLiteral.Value, drExprDatatype);
+                            return true;
                         }
                         catch { /* NO-OP */ }
                     }
@@ -817,6 +814,11 @@ namespace OWLSharp.Ontology
                 }
                 return false;
             }
+
+            //Tells whether the given literal has a value in the same space as those of the given datatype
+            bool HasValueSpaceOf(RDFLiteral valueLiteral, RDFModelEnums.RDFDatatypes datatype)
+                => valueLiteral is RDFTypedLiteral valueTypedLiteral
+                    && OWLExpressionHelper.GetValueSpace(valueTypedLiteral.Datatype.TargetDatatype) == OWLExpressionHelper.GetValueSpace(datatype);
             #endregion
 
             return CheckIsLiteralOfDataRange(drExpr, new HashSet<string>(StringComparer.Ordinal));

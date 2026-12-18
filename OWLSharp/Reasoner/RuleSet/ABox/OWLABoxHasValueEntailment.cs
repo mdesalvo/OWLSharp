@@ -76,11 +76,11 @@ namespace OWLSharp.Reasoner
                 }
 
                 //DataPropertyAssertion(DP,I,LIT) ^ DataHasValue(DP,LIT) -> ClassAssertion(DataHasValue(DP,LIT),I)
-                RDFLiteral hasValueLiteral = dtHasValue.Literal.GetLiteral();
+                RDFLiteral hasValueLiteral = dtHasValue.Literal.GetValueLiteral();
                 foreach (OWLDataPropertyAssertion dpAsn in knowledgeContext.GetDataAssertions(dtHasValue.DataProperty))
                 {
                     //Another literal of the same property leaves the individual out of the restriction
-                    if (!dpAsn.Literal.GetLiteral().Equals(hasValueLiteral))
+                    if (!dpAsn.Literal.GetValueLiteral().Equals(hasValueLiteral))
                         continue;
 
                     //The individual having the literal of the restriction through its property belongs to the restriction (cls-hv2)

@@ -78,7 +78,7 @@ namespace OWLSharp.Reasoner
                         continue;
 
                     //Both restrictions must be pinned on the very same literal value
-                    if (!dataHasValue1.Literal.GetLiteral().Equals(dataHasValue2.Literal.GetLiteral()))
+                    if (!dataHasValue1.Literal.GetValueLiteral().Equals(dataHasValue2.Literal.GetValueLiteral()))
                         continue;
 
                     //DP1 must be the same property as DP2, or a (transitive) sub-property of it

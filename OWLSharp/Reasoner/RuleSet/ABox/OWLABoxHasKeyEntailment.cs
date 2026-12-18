@@ -99,7 +99,8 @@ namespace OWLSharp.Reasoner
                         List<OWLDataPropertyAssertion> keyDataPropertyAsns = knowledgeContext.GetDataAssertions(keyDataProperty);
                         if (keyDataPropertyAsns.Count > 0)
                             dtSB.Append(string.Join("§§", keyDataPropertyAsns.Where(asn => asn.IndividualExpression.GetIRI().Equals(idvExprIRI))
-                                                                             .Select(asn => asn.Literal.GetLiteral().ToString())));
+                                                                             .Select(asn => asn.Literal.GetValueLiteral().ToString())
+                                                                             .Distinct()));
                     }
 
                     //Collect the data key values of the current individual into the register

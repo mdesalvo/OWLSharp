@@ -33,14 +33,14 @@ namespace OWLSharp.Validator
             if (fdpAxms.Count > 0)
             {
                 //FunctionalDataProperty(FDP) ^ DataPropertyAssertion(FDP,IDV,LIT1) ^ DataPropertyAssertion(FDP,IDV,LIT2) -> ERROR
-                //Group this property's assertions by individual, then RemoveDuplicates the per-individual literal set: literals can't be
+                //Group this property's assertions by individual, then count the distinct values of each individual: literals can't be
                 //merged via sameAs (unlike individuals), so >1 DISTINCT literal for one individual is a direct, unrecoverable violation
-                //(repeating the identical literal twice, e.g. from redundant axioms, must not be flagged -- hence the dedup before the count check)
+                //(literals written differently for the same value, such as "red" and "red"^^xsd:string, must not be flagged)
                 foreach (OWLFunctionalDataProperty fdp in fdpAxms)
                     knowledgeContext.GetDataAssertions(fdp.DataProperty)
                         .GroupBy(dpax => dpax.IndividualExpression.GetIRI().ToString())
                         .ToDictionary(grp => grp.Key, grp => grp.Select(g => g.Literal))
-                        .Where(dict => OWLExpressionHelper.RemoveDuplicates(dict.Value.ToList()).Count > 1)
+                        .Where(dict => dict.Value.Select(literal => literal.GetValueLiteral().ToString()).Distinct().Count() > 1)
                         .ToList()
                         .ForEach(fdpAsn =>
                         {

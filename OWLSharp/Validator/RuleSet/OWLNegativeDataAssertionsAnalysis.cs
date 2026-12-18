@@ -37,10 +37,10 @@ namespace OWLSharp.Validator
                 foreach (OWLNegativeDataPropertyAssertion ndpAsn in ndpAxms)
                 {
                     RDFResource ndpAsnIndividualIRI = ndpAsn.IndividualExpression.GetIRI();
-                    RDFLiteral ndpAsnLiteral = ndpAsn.Literal.GetLiteral();
+                    RDFLiteral ndpAsnLiteral = ndpAsn.Literal.GetValueLiteral();
                     knowledgeContext.GetDataAssertions(ndpAsn.DataProperty)
                         .Where(dpAsn => dpAsn.IndividualExpression.GetIRI().Equals(ndpAsnIndividualIRI)
-                                         && dpAsn.Literal.GetLiteral().Equals(ndpAsnLiteral))
+                                         && dpAsn.Literal.GetValueLiteral().Equals(ndpAsnLiteral))
                         .ToList()
                         .ForEach(dpAsn =>
                         {

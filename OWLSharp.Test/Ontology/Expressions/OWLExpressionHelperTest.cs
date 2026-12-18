@@ -46,5 +46,32 @@ public class OWLExpressionHelperTest
         Assert.IsEmpty(OWLExpressionHelper.RemoveDuplicates(new List<OWLExpression>()));
         Assert.IsEmpty(OWLExpressionHelper.RemoveDuplicates<OWLExpression>(null));
     }
+
+    [TestMethod]
+    [DataRow("5", "byte", "5", "decimal")]
+    [DataRow("+05", "integer", "5", "decimal")]
+    [DataRow("-5.50", "decimal", "-5.5", "decimal")]
+    [DataRow("-0.0", "decimal", "0", "decimal")]
+    [DataRow(".5", "decimal", "0.5", "decimal")]
+    [DataRow("100", "integer", "100", "decimal")]
+    [DataRow("0.0000010", "decimal", "0.000001", "decimal")]
+    [DataRow("1234567890123456789012345678", "integer", "1234567890123456789012345678", "decimal")]
+    [DataRow("0.1234567890123456789012345678", "decimal", "0.1234567890123456789012345678", "decimal")]
+    [DataRow("red", "token", "red", "string")]
+    [DataRow("5", "double", "5", "double")]
+    [DataRow("true", "boolean", "true", "boolean")]
+    public void ShouldGetValueLiteral(string value, string datatype, string expectedValue, string expectedDatatype)
+    {
+        RDFDatatype Datatype(string name) => RDFDatatypeRegister.GetDatatype($"{RDFVocabulary.XSD.BASE_URI}{name}");
+
+        Assert.IsTrue(new OWLLiteral(new RDFTypedLiteral(value, Datatype(datatype))).GetValueLiteral().Equals(new RDFTypedLiteral(expectedValue, Datatype(expectedDatatype))));
+    }
+
+    [TestMethod]
+    public void ShouldGetValueLiteralOfPlainLiterals()
+    {
+        Assert.IsTrue(new OWLLiteral(new RDFPlainLiteral("red")).GetValueLiteral().Equals(new RDFTypedLiteral("red", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(new OWLLiteral(new RDFPlainLiteral("red", "en")).GetValueLiteral().Equals(new RDFPlainLiteral("red", "en")));
+    }
     #endregion
 }
