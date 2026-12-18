@@ -163,6 +163,7 @@ public class OWLEntailmentCheckerTest
             ([ new OWLObjectPropertyAssertion(P, I, J) ], new OWLClassAssertion(new OWLObjectAllValuesFrom(P, new OWLObjectOneOf([ J ])), I)),
             //Without a unique name assumption J and K may be one individual
             ([ new OWLObjectPropertyAssertion(P, I, J), new OWLObjectPropertyAssertion(P, I, K) ], new OWLClassAssertion(new OWLObjectMinCardinality(P, 2), I)),
+            ([ new OWLEquivalentClasses([ A, new OWLObjectMinCardinality(P, 2) ]), new OWLObjectPropertyAssertion(P, I, J), new OWLObjectPropertyAssertion(P, I, K) ], new OWLClassAssertion(A, I)),
             ([ new OWLObjectPropertyAssertion(P, I, J), new OWLObjectPropertyAssertion(P, I, K) ], new OWLDifferentIndividuals([ J, K ])),
             ([ new OWLObjectPropertyAssertion(P, I, J) ], new OWLObjectPropertyAssertion(P, J, I)),
             ([ new OWLDataPropertyAssertion(DP, I, Red) ], new OWLNegativeDataPropertyAssertion(DP, I, Blue)));

@@ -1320,7 +1320,7 @@ namespace OWLSharp.Ontology
                                                                                                && !triple.Subject.Equals(ontologyIRI)))
                             {
                                 RDFResource subjectIRI = NormalizeBlankNode((RDFResource)annPropTriple.Subject);
-                                var annAsn = annPropTriple.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO
+                                OWLAnnotationAssertion annAsn = annPropTriple.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO
                                     ? new OWLAnnotationAssertion(annProp, subjectIRI, NormalizeBlankNode((RDFResource)annPropTriple.Object))
                                     : new OWLAnnotationAssertion(annProp, subjectIRI, new OWLLiteral((RDFLiteral)annPropTriple.Object));
 

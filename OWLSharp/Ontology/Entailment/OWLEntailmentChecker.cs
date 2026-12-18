@@ -260,9 +260,7 @@ namespace OWLSharp.Ontology
                     //Otherwise the expression is evaluated on the facts at hand
                     if (!deniedMembers.TryGetValue(deniedClsExprKey, out HashSet<long> deniedMemberIDs))
                     {
-                        deniedMemberIDs = OWLEntailmentRefutation.CountsFillers(deniedClsExpr)
-                            ? new HashSet<long>()
-                            : new HashSet<long>(reasonedContext.Ontology.GetIndividualsOf(deniedClsExpr, true, deniedContext).Select(idvExpr => idvExpr.GetIRI().PatternMemberID));
+                        deniedMemberIDs = new HashSet<long>(reasonedContext.Ontology.GetIndividualsOf(deniedClsExpr, true, deniedContext).Select(idvExpr => idvExpr.GetIRI().PatternMemberID));
                         deniedMembers.Add(deniedClsExprKey, deniedMemberIDs);
                     }
                     if (deniedMemberIDs.Contains(clsAsn.IndividualExpression.GetIRI().PatternMemberID))

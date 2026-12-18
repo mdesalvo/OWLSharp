@@ -342,26 +342,6 @@ namespace OWLSharp.Ontology
             => uint.Parse(cardinality, CultureInfo.InvariantCulture);
 
         /// <summary>
-        /// Checks whether the given expression asks somewhere for more than one filler
-        /// </summary>
-        internal static bool CountsFillers(OWLExpression expression)
-        {
-            //An unqualified cardinality has no filler class to open
-            if (expression == null)
-                return false;
-
-            //Evaluating such a minimum counts fillers that could be the same individual, which proves nothing without a unique name assumption:
-            //its denial as a maximum cardinality compares them properly instead
-            if (expression is OWLObjectMinCardinality objMinCardinality && GetCardinality(objMinCardinality.Cardinality) > 1)
-                return true;
-
-            //A minimum nested in another expression decides its members as well
-            Stack<OWLExpression> nestedExpressions = new Stack<OWLExpression>();
-            expression.PushNestedExpressions(nestedExpressions);
-            return nestedExpressions.Any(CountsFillers);
-        }
-
-        /// <summary>
         /// Puts the given individual under observation, with a round of fillers for each level of restrictions nested in the given class expression
         /// </summary>
         private void Observe(OWLClassExpression clsExpr, OWLIndividualExpression idvExpr)

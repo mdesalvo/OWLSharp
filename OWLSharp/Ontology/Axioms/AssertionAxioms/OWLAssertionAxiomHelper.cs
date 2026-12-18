@@ -460,8 +460,8 @@ namespace OWLSharp.Ontology
                                             qualifiedIdvIDs.UnionWith(knowledgeContext.GetEqualityClass(qualifiedIdvExpr).Select(sameIdvExpr => sameIdvExpr.GetIRI().PatternMemberID));
                                 }
 
-                                //Compute individuals participating to OMNC/OSVF restriction
-                                var occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
+                                //Gather the fillers of each individual participating to OMNC/OSVF restriction
+                                Dictionary<long, (OWLIndividualExpression Individual, List<OWLIndividualExpression> Fillers)> fillersRegistry = new Dictionary<long, (OWLIndividualExpression Individual, List<OWLIndividualExpression> Fillers)>();
                                 foreach (OWLObjectPropertyAssertion inScopeObjPropAssertion in inScopeObjPropAssertions)
                                 {
                                     //The assertions come oriented on the named property: a restriction on its inverse reads them backwards
@@ -470,24 +470,23 @@ namespace OWLSharp.Ontology
                                     if (shouldSwitchObjPropIdvs)
                                         (inScopeObjPropAsnTargetIdvExpr, inScopeObjPropAsnSourceIdvExpr) = (inScopeObjPropAsnSourceIdvExpr, inScopeObjPropAsnTargetIdvExpr);
 
-                                    //Initialize individual counter
-                                    RDFResource inScopeObjPropAsnSourceIdvExprIRI = inScopeObjPropAsnSourceIdvExpr.GetIRI();
-                                    if (!occurrenceRegistry.ContainsKey(inScopeObjPropAsnSourceIdvExprIRI.PatternMemberID))
-                                        occurrenceRegistry.Add(inScopeObjPropAsnSourceIdvExprIRI.PatternMemberID, (inScopeObjPropAsnSourceIdvExpr, 0));
-                                    long occurrencyCounter = occurrenceRegistry[inScopeObjPropAsnSourceIdvExprIRI.PatternMemberID].Item2;
+                                    //An individual enters the registry at its first assertion, whatever its filler: a minimum of zero asks no filler of it
+                                    long inScopeObjPropAsnSourceIdvID = inScopeObjPropAsnSourceIdvExpr.GetIRI().PatternMemberID;
+                                    if (!fillersRegistry.TryGetValue(inScopeObjPropAsnSourceIdvID, out (OWLIndividualExpression Individual, List<OWLIndividualExpression> Fillers) fillersEntry))
+                                    {
+                                        fillersEntry = (inScopeObjPropAsnSourceIdvExpr, new List<OWLIndividualExpression>());
+                                        fillersRegistry.Add(inScopeObjPropAsnSourceIdvID, fillersEntry);
+                                    }
 
-                                    //Collect occurrence of individual
+                                    //A filler outside the qualifying class does not count
                                     if (!isQualified || qualifiedIdvIDs.Contains(inScopeObjPropAsnTargetIdvExpr.GetIRI().PatternMemberID))
-                                        occurrenceRegistry[inScopeObjPropAsnSourceIdvExprIRI.PatternMemberID] = (inScopeObjPropAsnSourceIdvExpr, occurrencyCounter + 1);
+                                        fillersEntry.Fillers.Add(inScopeObjPropAsnTargetIdvExpr);
                                 }
 
-                                //Filter individuals satisfying OMNC/OSVF restriction
-                                var occurrenceRegistryEnumerator = occurrenceRegistry.Values.GetEnumerator();
-                                while (occurrenceRegistryEnumerator.MoveNext())
-                                {
-                                    if (occurrenceRegistryEnumerator.Current.Item2 >= objMinCardValue)
-                                        foundVisitingClsExprIndividuals.Add(occurrenceRegistryEnumerator.Current.Item1);
-                                }
+                                //Two names may denote one individual (no unique name assumption), so a minimum above one is reached only by fillers known to be different
+                                foreach ((OWLIndividualExpression Individual, List<OWLIndividualExpression> Fillers) fillersEntry in fillersRegistry.Values)
+                                    if (knowledgeContext.CheckContainsDifferentIndividuals(fillersEntry.Fillers, objMinCardValue))
+                                        foundVisitingClsExprIndividuals.Add(fillersEntry.Individual);
                                 continue;
                             }
                         }
@@ -551,7 +550,7 @@ namespace OWLSharp.Ontology
                                     inScopeDtPropAssertions.AddRange(knowledgeContext.GetDataAssertions(onProp));
 
                                 //Compute individuals participating to DMNC/DSVF restriction
-                                var occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
+                                Dictionary<long, (OWLIndividualExpression, long)> occurrenceRegistry = new Dictionary<long, (OWLIndividualExpression, long)>();
                                 foreach (OWLDataPropertyAssertion inScopeDtPropAssertion in inScopeDtPropAssertions)
                                 {
                                     //Initialize individual counter
@@ -566,11 +565,10 @@ namespace OWLSharp.Ontology
                                 }
 
                                 //Filter individuals satisfying DMNC/DSVF restriction
-                                var occurrenceRegistryEnumerator = occurrenceRegistry.Values.GetEnumerator();
-                                while (occurrenceRegistryEnumerator.MoveNext())
+                                foreach ((OWLIndividualExpression participatingIdvExpr, long literalsCount) in occurrenceRegistry.Values)
                                 {
-                                    if (occurrenceRegistryEnumerator.Current.Item2 >= dtMinCardValue)
-                                        foundVisitingClsExprIndividuals.Add(occurrenceRegistryEnumerator.Current.Item1);
+                                    if (literalsCount >= dtMinCardValue)
+                                        foundVisitingClsExprIndividuals.Add(participatingIdvExpr);
                                 }
                                 continue;
                             }

@@ -550,7 +550,7 @@ namespace OWLSharp.Ontology
                     continue;
 
                 //A single known member settles the question, without denying the description to every individual
-                if (!OWLEntailmentRefutation.CountsFillers(rootDescription) && Closure.GetIndividualsOf(rootDescription, false, ClosureContext).Count > 0)
+                if (Closure.GetIndividualsOf(rootDescription, false, ClosureContext).Count > 0)
                     continue;
 
                 //Nobody answers the description when no individual does, neither those of the ontology nor an arbitrary one

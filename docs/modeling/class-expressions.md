@@ -293,7 +293,7 @@ vrd:poggio-alto
 
 </div>
 
-Cardinalities count the links. The blends, wines of 2 grapes or more, against the wines of exactly one grape:
+Cardinalities count the individuals at the other end of the links. The blends, wines of 2 grapes or more, against the wines of exactly one grape:
 
 <div class="pair" markdown="1">
 
@@ -329,13 +329,32 @@ PrintMembers(new OWLObjectExactCardinality(grape, 1));
 <div class="result" markdown="1">
 
 ```
+(none)
+(none)
+```
+
+</div>
+
+No blend, though the catalog gives the Rosso both Sangiovese and Canaiolo. OWL2 makes no unique name assumption: 2 names may well stand for the same grape, as it happens among winemakers, so 2 links do not prove 2 grapes. The cooperative knows that its 5 varieties are different and says so with one axiom, which [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) explains:
+
+```csharp
+vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(
+    new[] { "sangiovese", "canaiolo", "trebbiano", "malvasia", "vermentino" }
+        .Select(name => (OWLIndividualExpression)new RDFResource(vrd + name).ToEntity<OWLNamedIndividual>()).ToList()));
+PrintMembers(new OWLObjectMinCardinality(grape, 2));
+PrintMembers(new OWLObjectExactCardinality(grape, 1));
+```
+
+<div class="result" markdown="1">
+
+```
 vrd:bianco-2023 vrd:rosso-2021 vrd:vinsanto-2015
 (none)
 ```
 
 </div>
 
-The open world again: the ontology knows that the Vallerosa Reserve has the grape Sangiovese, not that it has no other grape, so "exactly one" cannot be proved. `OWLObjectMaxCardinality`, `OWLObjectExactCardinality` and `OWLObjectAllValuesFrom`, like their data counterparts, get from `GetIndividualsOf` only the individuals asserted to them; the reasoner uses them the other way round, to deduce facts about the individuals that belong to them ([ABox rules]({{ '/reasoning/abox-rules/' | relative_url }})).
+Now the blends are there, while "exactly one" still has no member. The open world again: the ontology knows that the Vallerosa Reserve has the grape Sangiovese, not that it has no other grape, so "exactly one" cannot be proved. `OWLObjectMaxCardinality`, `OWLObjectExactCardinality` and `OWLObjectAllValuesFrom`, like their data counterparts, get from `GetIndividualsOf` only the individuals asserted to them; the reasoner uses them the other way round, to deduce facts about the individuals that belong to them ([ABox rules]({{ '/reasoning/abox-rules/' | relative_url }})).
 
 ## Data restrictions
 

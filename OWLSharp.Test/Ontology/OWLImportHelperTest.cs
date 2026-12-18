@@ -54,7 +54,7 @@ public class OWLImportHelperTest
         Assert.HasCount(5, ontology.Prefixes);
         Assert.IsEmpty(ontology.Rules);
 
-        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.SKOS.DEREFERENCE_URI, out var cachedSKOSOntology)
+        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.SKOS.DEREFERENCE_URI, out (OWLOntology Ontology, DateTime ExpireTimestamp) cachedSKOSOntology)
                       && cachedSKOSOntology.ExpireTimestamp > DateTime.UtcNow);
     }
 
@@ -93,11 +93,11 @@ public class OWLImportHelperTest
         Assert.HasCount(5, ontology.Prefixes);
         Assert.IsEmpty(ontology.Rules);
 
-        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.SKOS.DEREFERENCE_URI, out var cachedSKOSOntology)
+        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.SKOS.DEREFERENCE_URI, out (OWLOntology Ontology, DateTime ExpireTimestamp) cachedSKOSOntology)
                        && cachedSKOSOntology.ExpireTimestamp > DateTime.UtcNow);
-        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.TIME.DEREFERENCE_URI, out var cachedTIMEOntology)
+        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.TIME.DEREFERENCE_URI, out (OWLOntology Ontology, DateTime ExpireTimestamp) cachedTIMEOntology)
                        && cachedTIMEOntology.ExpireTimestamp > DateTime.UtcNow);
-        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.FOAF.DEREFERENCE_URI, out var cachedFOAFOntology)
+        Assert.IsTrue(OWLImportHelper.OntologyCache.TryGetValue(RDFVocabulary.FOAF.DEREFERENCE_URI, out (OWLOntology Ontology, DateTime ExpireTimestamp) cachedFOAFOntology)
                        && cachedFOAFOntology.ExpireTimestamp > DateTime.UtcNow);
     }
 

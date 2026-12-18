@@ -275,7 +275,7 @@ namespace OWLSharp.Validator
             //N+1 pairwise different equality classes can never be unified down to N: inconsistency
             //(the search is exact for small bounds only, so beyond them the finding stays a Warning)
             if (upperBound <= maxCardinalityExactSearchLimit
-                 && ContainsPairwiseDifferentClasses(ontology, equalityClasses.Values.ToList(), upperBound + 1))
+                 && knowledgeContext.CheckContainsDifferentIndividuals(equalityClasses.Values.SelectMany(equalityClass => equalityClass).ToList(), upperBound + 1))
             {
                 return new OWLIssue(
                     OWLEnums.OWLIssueSeverity.Error,
@@ -290,51 +290,6 @@ namespace OWLSharp.Validator
                 rulename,
                 $"Unifiable fillers under {boundingAxiomKind} axiom with signature: '{boundingAxiom.GetXML()}' (the Reasoner will unify them unless they are declared as DifferentIndividuals)",
                 rulesugg4);
-        }
-
-        /// <summary>
-        /// Checks whether the given equality classes contain a selection of the given size made of classes that are pairwise declared different
-        /// </summary>
-        private static bool ContainsPairwiseDifferentClasses(OWLOntology ontology, List<List<OWLIndividualExpression>> equalityClasses, int selectionSize)
-        {
-            //Two equality classes are different when any member of one is declared different from any member of the other;
-            //pairs are memoized because the backtracking below asks for the same pair along several candidate selections
-            Dictionary<long, bool> differenceCache = new Dictionary<long, bool>();
-            bool AreDifferentClasses(int leftIndex, int rightIndex)
-            {
-                long pairKey = (long)leftIndex * equalityClasses.Count + rightIndex;
-                if (!differenceCache.TryGetValue(pairKey, out bool areDifferent))
-                {
-                    areDifferent = equalityClasses[leftIndex].Any(leftMember => equalityClasses[rightIndex].Any(rightMember => ontology.CheckAreDifferentIndividuals(leftMember, rightMember)));
-                    differenceCache.Add(pairKey, areDifferent);
-                }
-                return areDifferent;
-            }
-
-            //Backtracking extends the selection one class at a time: only classes different from all the already selected ones can join it
-            bool ExtendSelection(List<int> selectedIndexes, int firstCandidateIndex)
-            {
-                //A complete selection proves the existence of enough pairwise different classes
-                if (selectedIndexes.Count == selectionSize)
-                    return true;
-
-                for (int candidateIndex = firstCandidateIndex; candidateIndex < equalityClasses.Count; candidateIndex++)
-                {
-                    //A candidate equal-or-unknown to a selected class cannot join: the pairwise difference would not hold
-                    if (!selectedIndexes.All(selectedIndex => AreDifferentClasses(selectedIndex, candidateIndex)))
-                        continue;
-
-                    selectedIndexes.Add(candidateIndex);
-                    if (ExtendSelection(selectedIndexes, candidateIndex + 1))
-                        return true;
-
-                    //The candidate led to no complete selection: it is dropped to try the following ones
-                    selectedIndexes.RemoveAt(selectedIndexes.Count - 1);
-                }
-                return false;
-            }
-
-            return ExtendSelection(new List<int>(), 0);
         }
     }
 }

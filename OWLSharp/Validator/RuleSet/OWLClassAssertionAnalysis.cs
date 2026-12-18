@@ -35,8 +35,8 @@ namespace OWLSharp.Validator
             //ClassAssertion(CLS,IDV) ^ ClassAssertion(ObjectComplementOf(CLS),IDV) -> ERROR
             //Group all ClassAssertion axioms by individual, so each individual's full set of asserted class expressions
             //can be cross-checked against itself for a complement pair (an individual can be typed with many classes at once)
-            foreach (var classAsnMap in clsAsns.GroupBy(clax => clax.IndividualExpression.GetIRI().ToString())
-                                               .ToDictionary(grp => grp.Key, grp => grp.Select(g => g.ClassExpression)))
+            foreach (KeyValuePair<string, IEnumerable<OWLClassExpression>> classAsnMap in clsAsns.GroupBy(clax => clax.IndividualExpression.GetIRI().ToString())
+                                                                                                                  .ToDictionary(grp => grp.Key, grp => grp.Select(g => g.ClassExpression)))
             {
                 //Look for a class expression CLS and, among the SAME individual's other class expressions, an ObjectComplementOf(CLS):
                 //asserting both means the individual is stated to belong and NOT belong to the same class, which is a contradiction

@@ -659,6 +659,7 @@ public class OWLAssertionAxiomHelperTest
         OWLOntology ontology = new OWLOntology
         {
             AssertionAxioms = [
+                new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:Stiv")), new OWLNamedIndividual(new RDFResource("ex:John")) ]),
                 new OWLObjectPropertyAssertion(
                     new OWLObjectProperty(new RDFResource("ex:hasFriend")),
                     new OWLNamedIndividual(new RDFResource("ex:Mark")),
@@ -690,6 +691,7 @@ public class OWLAssertionAxiomHelperTest
         OWLOntology ontology = new OWLOntology
         {
             AssertionAxioms = [
+                new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:Stiv")), new OWLNamedIndividual(new RDFResource("ex:John")) ]),
                 new OWLObjectPropertyAssertion(
                     new OWLObjectInverseOf(new OWLObjectProperty(new RDFResource("ex:hasFriend"))),
                     new OWLNamedIndividual(new RDFResource("ex:Stiv")),
@@ -721,6 +723,7 @@ public class OWLAssertionAxiomHelperTest
         OWLOntology ontology = new OWLOntology
         {
             AssertionAxioms = [
+                new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:Stiv")), new OWLNamedIndividual(new RDFResource("ex:John")) ]),
                 new OWLObjectPropertyAssertion(
                     new OWLObjectProperty(new RDFResource("ex:hasFriend")),
                     new OWLNamedIndividual(new RDFResource("ex:Stiv")),
@@ -744,6 +747,33 @@ public class OWLAssertionAxiomHelperTest
         List<OWLIndividualExpression> havingAtLeast2Friends = ontology.GetIndividualsOf(new OWLClass(new RDFResource("ex:HasAtLeast2Friends")));
         Assert.HasCount(1, havingAtLeast2Friends);
         Assert.IsTrue(havingAtLeast2Friends.Any(iex => iex.GetIRI().Equals(new RDFResource("ex:Mark"))));
+    }
+
+    [TestMethod]
+    [DataRow(2, "", "", false)] //Nothing tells the fillers apart
+    [DataRow(2, "a b", "", true)]
+    [DataRow(2, "a b", "a b", false)] //One filler with two names, whatever else is said of it
+    [DataRow(2, "a b", "b c", true)]
+    [DataRow(2, "a z", "z b", true)] //The other name of b is the one declared different
+    [DataRow(3, "a b|b c", "", false)] //a and c may be the same
+    [DataRow(3, "a b|b c|a c", "", true)]
+    [DataRow(3, "a b|b c|c d|b d", "", true)] //a goes with b alone, so the selection has to leave it out
+    [DataRow(5, "a b c d e", "", true)]
+    public void ShouldCountOnlyDifferentFillersForObjectMinCardinality(int cardinality, string differentNames, string sameNames, bool expectsMember)
+    {
+        OWLNamedIndividual Individual(string name) => new OWLNamedIndividual(new RDFResource($"ex:{name}"));
+        List<OWLIndividualExpression> Individuals(string names) => names.Split(' ').Select(name => (OWLIndividualExpression)Individual(name)).ToList();
+        OWLObjectProperty property = new OWLObjectProperty(new RDFResource("ex:p"));
+
+        OWLOntology ontology = new OWLOntology();
+        foreach (string filler in new[] { "a", "b", "c", "d", "e" })
+            ontology.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(property, Individual("i"), Individual(filler)));
+        foreach (string names in differentNames.Split('|', StringSplitOptions.RemoveEmptyEntries))
+            ontology.DeclareAssertionAxiom(new OWLDifferentIndividuals(Individuals(names)));
+        if (sameNames.Length > 0)
+            ontology.DeclareAssertionAxiom(new OWLSameIndividual(Individuals(sameNames)));
+
+        Assert.AreEqual(expectsMember, ontology.CheckIsIndividualOf(new OWLObjectMinCardinality(property, (uint)cardinality), Individual("i")));
     }
 
     [TestMethod]
@@ -1365,6 +1395,7 @@ public class OWLAssertionAxiomHelperTest
         OWLOntology ontology = new OWLOntology
         {
             AssertionAxioms = [
+                new OWLDifferentIndividuals([ new OWLNamedIndividual(new RDFResource("ex:b")), new OWLNamedIndividual(new RDFResource("ex:c")) ]),
                 new OWLObjectPropertyAssertion(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:b"))),
                 new OWLObjectPropertyAssertion(new OWLObjectProperty(new RDFResource("ex:p")), new OWLNamedIndividual(new RDFResource("ex:a")), new OWLNamedIndividual(new RDFResource("ex:c"))),
                 new OWLClassAssertion(new OWLClass(new RDFResource("ex:C")), new OWLNamedIndividual(new RDFResource("ex:b"))),

@@ -114,6 +114,13 @@ namespace OWLSharp.Ontology
         //the reasoner materializes the equalities pairwise, so walking the axioms for each individual would cost far more than reading them once
         private Lazy<Dictionary<long, List<OWLIndividualExpression>>> equalityClasses;
 
+        //The DifferentIndividuals axioms naming each individual, by their position: two individuals are different when one axiom names both,
+        //which a restriction counting fillers asks of every pair of them
+        private Lazy<Dictionary<long, HashSet<int>>> differenceAxioms;
+
+        //Finding the largest set of different individuals explores their combinations: beyond this number it would grow too much
+        private const int exactDifferenceSearchLimit = 4;
+
         //Every individual of the ontology, gathered by the first query reaching owl:Thing
         private Lazy<List<OWLIndividualExpression>> individuals;
 
@@ -259,6 +266,74 @@ namespace OWLSharp.Ontology
                 ? equalityClass : new List<OWLIndividualExpression> { idvExpr };
 
         /// <summary>
+        /// Checks whether at least the given number of the given individuals are known to be different from each other.
+        /// </summary>
+        internal bool CheckContainsDifferentIndividuals(List<OWLIndividualExpression> idvExprs, int differentIdvsCount)
+        {
+            //Individuals stated to be the same count once, taking part in the DifferentIndividuals axioms of all their names
+            List<HashSet<int>> differenceAxiomsByClass = new List<HashSet<int>>();
+            HashSet<long> metIdvIDs = new HashSet<long>();
+            foreach (OWLIndividualExpression idvExpr in idvExprs)
+            {
+                //An individual met before came with its whole equality class
+                if (metIdvIDs.Contains(idvExpr.GetIRI().PatternMemberID))
+                    continue;
+
+                //The equality class gathers the axioms naming any of its members
+                HashSet<int> classDifferenceAxioms = new HashSet<int>();
+                foreach (OWLIndividualExpression sameIdvExpr in GetEqualityClass(idvExpr))
+                {
+                    long sameIdvExprID = sameIdvExpr.GetIRI().PatternMemberID;
+                    metIdvIDs.Add(sameIdvExprID);
+                    if (differenceAxioms.Value.TryGetValue(sameIdvExprID, out HashSet<int> idvDifferenceAxioms))
+                        classDifferenceAxioms.UnionWith(idvDifferenceAxioms);
+                }
+                differenceAxiomsByClass.Add(classDifferenceAxioms);
+            }
+
+            //Without a unique name assumption one individual is all that different names guarantee, while too few classes cannot be enough
+            if (differentIdvsCount <= 1 || differenceAxiomsByClass.Count < differentIdvsCount)
+                return differenceAxiomsByClass.Count >= differentIdvsCount;
+
+            //Taking each class different from all those taken so far answers at once the usual case, where one axiom names all the individuals
+            List<HashSet<int>> takenClasses = new List<HashSet<int>>();
+            foreach (HashSet<int> candidateClass in differenceAxiomsByClass)
+                if (takenClasses.TrueForAll(takenClass => takenClass.Overlaps(candidateClass)))
+                    takenClasses.Add(candidateClass);
+            if (takenClasses.Count >= differentIdvsCount)
+                return true;
+
+            //A class taken too early may keep better ones out, which only trying the other combinations tells:
+            //for a larger number the answer stays negative, since nothing false may be concluded from it
+            return differentIdvsCount <= exactDifferenceSearchLimit && ExtendSelection(new List<HashSet<int>>(), 0);
+
+            #region Utilities
+            //Tells whether the given selection of different classes can grow to the requested number with the classes from the given position on
+            bool ExtendSelection(List<HashSet<int>> selectedClasses, int firstCandidateIndex)
+            {
+                //The requested number of different individuals is reached
+                if (selectedClasses.Count == differentIdvsCount)
+                    return true;
+
+                for (int candidateIndex = firstCandidateIndex; candidateIndex < differenceAxiomsByClass.Count; candidateIndex++)
+                {
+                    //A candidate that may be the same as a selected one would not count apart from it
+                    HashSet<int> candidateClass = differenceAxiomsByClass[candidateIndex];
+                    if (!selectedClasses.TrueForAll(selectedClass => selectedClass.Overlaps(candidateClass)))
+                        continue;
+
+                    //The candidate stays only if the following ones complete the selection
+                    selectedClasses.Add(candidateClass);
+                    if (ExtendSelection(selectedClasses, candidateIndex + 1))
+                        return true;
+                    selectedClasses.RemoveAt(selectedClasses.Count - 1);
+                }
+                return false;
+            }
+            #endregion
+        }
+
+        /// <summary>
         /// Gives the class expressions of the given type that the ontology names, those nested inside other class expressions included.
         /// </summary>
         internal List<T> GetClassExpressionsOfType<T>() where T : OWLClassExpression
@@ -362,6 +437,29 @@ namespace OWLSharp.Ontology
 
                 //Individuals named by no SameIndividual axiom stay out: GetEqualityClass answers for them alone
                 return classesByIndividual;
+            }, LazyThreadSafetyMode.PublicationOnly);
+
+            //Each individual collects the positions of the DifferentIndividuals axioms naming it
+            differenceAxioms = new Lazy<Dictionary<long, HashSet<int>>>(() =>
+            {
+                //An axiom naming many individuals costs one entry for each of them, not one for each of their pairs
+                Dictionary<long, HashSet<int>> axiomsByIndividual = new Dictionary<long, HashSet<int>>();
+                List<OWLDifferentIndividuals> diffIdvsAxioms = Ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>();
+                for (int axiomIndex = 0; axiomIndex < diffIdvsAxioms.Count; axiomIndex++)
+                    foreach (OWLIndividualExpression diffIdvExpr in diffIdvsAxioms[axiomIndex].IndividualExpressions)
+                    {
+                        //An individual gets its set at the first axiom naming it
+                        long diffIdvExprID = diffIdvExpr.GetIRI().PatternMemberID;
+                        if (!axiomsByIndividual.TryGetValue(diffIdvExprID, out HashSet<int> idvAxioms))
+                        {
+                            idvAxioms = new HashSet<int>();
+                            axiomsByIndividual.Add(diffIdvExprID, idvAxioms);
+                        }
+                        idvAxioms.Add(axiomIndex);
+                    }
+
+                //Individuals named by no DifferentIndividuals axiom stay out: nothing tells them apart from any other
+                return axiomsByIndividual;
             }, LazyThreadSafetyMode.PublicationOnly);
 
             //Every individual of the ontology is gathered once, by the first query reaching owl:Thing
