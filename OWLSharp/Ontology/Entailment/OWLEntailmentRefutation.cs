@@ -313,7 +313,7 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Gets the class expression holding exactly the individuals out of the given one
         /// </summary>
-        internal static OWLClassExpression GetNegation(OWLClassExpression clsExpr)
+        private static OWLClassExpression GetNegation(OWLClassExpression clsExpr)
         {
             switch (clsExpr)
             {

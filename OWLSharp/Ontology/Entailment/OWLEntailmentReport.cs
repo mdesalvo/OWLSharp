@@ -32,7 +32,7 @@ namespace OWLSharp.Ontology
             => UnprovenAxioms.Count == 0;
 
         /// <summary>
-        /// Indicates that the ontology itself has no contradiction: an inconsistent ontology entails every axiom
+        /// Indicates that no contradiction was found in the ontology itself, which would make every axiom follow from it
         /// </summary>
         public bool IsOntologyConsistent { get; internal set; } = true;
 
