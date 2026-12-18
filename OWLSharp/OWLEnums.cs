@@ -316,7 +316,7 @@ namespace OWLSharp
         public enum OWLValidatorRules
         {
             /// <summary>
-            /// AsymmetricObjectProperty(OP) ^ SymmetricObjectProperty(OP) -> ERROR<br/>
+            /// AsymmetricObjectProperty(OP) ^ SymmetricObjectProperty(OP) -> WARNING<br/>
             /// AsymmetricObjectProperty(OP) ^ ReflexiveObjectProperty(OP) -> ERROR<br/>
             /// AsymmetricObjectProperty(OP) ^ TransitiveObjectProperty(OP) -> ERROR<br/>
             /// AsymmetricObjectProperty(OP) ^ SubObjectPropertyOf(OP2,OP) ^ TransitiveObjectProperty(OP2) -> ERROR<br/>

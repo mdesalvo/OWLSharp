@@ -24,7 +24,7 @@ namespace OWLSharp.Validator
     internal static class OWLAsymmetricObjectPropertyAnalysis
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.AsymmetricObjectPropertyAnalysis);
-        internal const string rulesugg1 = "There should not be object properties at the same time asymmetric and symmetric!";
+        internal const string rulesugg1 = "There should not be object properties at the same time asymmetric and symmetric: this forces them to be equivalent to owl:bottomObjectProperty!";
         internal const string rulesugg2 = "There should not be object assertions switching source/target individuals under the same asymmetric object property!";
         internal const string rulesugg3 = "There should not be object properties at the same time asymmetric and reflexive!";
         internal const string rulesugg4 = "There should not be asymmetric object properties that are non-simple: transitive ones or ones having transitive or chain-defined sub properties!";
@@ -38,7 +38,8 @@ namespace OWLSharp.Validator
             List<OWLSymmetricObjectProperty> symObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLSymmetricObjectProperty>();
             List<OWLReflexiveObjectProperty> refObjProps = ontology.GetObjectPropertyAxiomsOfType<OWLReflexiveObjectProperty>();
 
-            //AsymmetricObjectProperty(OP) ^ SymmetricObjectProperty(OP) -> ERROR
+            //AsymmetricObjectProperty(OP) ^ SymmetricObjectProperty(OP) -> WARNING
+            //The property is forced to be empty, which is a modeling smell and leaves the ontology consistent as long as no assertion uses it
             foreach (OWLAsymmetricObjectProperty asymObjProp in asymObjProps)
             {
                 RDFResource asymObjPropIRI = asymObjProp.ObjectPropertyExpression.GetIRI();
@@ -47,7 +48,7 @@ namespace OWLSharp.Validator
                            .ForEach(symObjProp =>
                            {
                                issues.Add(new OWLIssue(
-                                   OWLEnums.OWLIssueSeverity.Error,
+                                   OWLEnums.OWLIssueSeverity.Warning,
                                    rulename,
                                    $"Violated AsymmetricObjectProperty axiom with signature: '{asymObjProp.GetXML()}'",
                                    rulesugg1));
