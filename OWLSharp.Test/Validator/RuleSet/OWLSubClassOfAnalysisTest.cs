@@ -1113,5 +1113,25 @@ public class OWLSubClassOfAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => iss.Description.StartsWith("Violated ClassAssertion axiom", System.StringComparison.Ordinal)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLSubClassOfAnalysis.rulesugg3)));
     }
+
+    [TestMethod]
+    public void ShouldCountLiteralsOfTheSameValueOnceForDataCardinalities()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        foreach (OWLClassExpression restriction in new OWLClassExpression[] { new OWLDataMaxCardinality(dp, 1), new OWLDataExactCardinality(dp, 1) })
+        {
+            OWLOntology ontology = new OWLOntology
+            {
+                AssertionAxioms = [ new OWLClassAssertion(restriction, mark), new OWLDataPropertyAssertion(dp, mark, shortPrice), new OWLDataPropertyAssertion(dp, mark, longPrice) ]
+            };
+            Assert.IsEmpty(OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+
+            ontology.AssertionAxioms.Add(new OWLDataPropertyAssertion(dp, mark, new OWLLiteral(new RDFTypedLiteral("15", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+            Assert.HasCount(1, OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+        }
+    }
     #endregion
 }

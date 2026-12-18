@@ -225,5 +225,25 @@ public class OWLABoxHasKeyEntailmentTest
                       && inf.IndividualExpressions.Any(iex => iex.GetIRI().Equals(new RDFResource("http://example.org/Peter")))
                       && inf.IndividualExpressions.Any(iex => iex.GetIRI().Equals(new RDFResource("http://example.org/Peter_Griffin"))));
     }
+
+    [TestMethod]
+    public void ShouldCompareKeysByValue()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLNamedIndividual stiv = new OWLNamedIndividual(new RDFResource("ex:Stiv"));
+        OWLClass person = new OWLClass(new RDFResource("ex:Person"));
+        OWLOntology ontology = new OWLOntology
+        {
+            KeyAxioms = [ new OWLHasKey(person, [ dp ]) ],
+            AssertionAxioms = [
+                new OWLClassAssertion(person, mark), new OWLClassAssertion(person, stiv),
+                //Mark has the value under 2 literals, which make one key value and not two
+                new OWLDataPropertyAssertion(dp, mark, shortPrice), new OWLDataPropertyAssertion(dp, mark, longPrice), new OWLDataPropertyAssertion(dp, stiv, longPrice) ]
+        };
+        Assert.IsTrue(OWLABoxHasKeyEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)).Exists(inference => inference.Axiom is OWLSameIndividual));
+    }
     #endregion
 }

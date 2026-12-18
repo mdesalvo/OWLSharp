@@ -56,5 +56,19 @@ public class OWLNegativeDataAssertionsAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLNegativeDataAssertionsAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLNegativeDataAssertionsAnalysis.rulesugg)));
     }
+
+    [TestMethod]
+    public void ShouldMeetTheDeniedValueUnderAnotherLiteral()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [ new OWLNegativeDataPropertyAssertion(dp, mark, shortPrice), new OWLDataPropertyAssertion(dp, mark, longPrice) ]
+        };
+        Assert.HasCount(1, OWLNegativeDataAssertionsAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

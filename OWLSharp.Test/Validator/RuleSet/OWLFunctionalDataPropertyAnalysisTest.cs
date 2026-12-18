@@ -69,5 +69,23 @@ public class OWLFunctionalDataPropertyAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLFunctionalDataPropertyAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLFunctionalDataPropertyAnalysis.rulesugg)));
     }
+
+    [TestMethod]
+    public void ShouldCountLiteralsOfTheSameValueOnce()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLOntology ontology = new OWLOntology
+        {
+            DataPropertyAxioms = [ new OWLFunctionalDataProperty(dp) ],
+            AssertionAxioms = [ new OWLDataPropertyAssertion(dp, mark, shortPrice), new OWLDataPropertyAssertion(dp, mark, longPrice) ]
+        };
+        Assert.IsEmpty(OWLFunctionalDataPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+
+        ontology.AssertionAxioms.Add(new OWLDataPropertyAssertion(dp, mark, new OWLLiteral(new RDFTypedLiteral("15", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+        Assert.HasCount(1, OWLFunctionalDataPropertyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

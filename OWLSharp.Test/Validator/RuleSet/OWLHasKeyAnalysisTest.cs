@@ -229,5 +229,25 @@ public class OWLHasKeyAnalysisTest
         Assert.HasCount(1, issues);
         Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error));
     }
+
+    [TestMethod]
+    public void ShouldCompareKeysByValue()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLNamedIndividual stiv = new OWLNamedIndividual(new RDFResource("ex:Stiv"));
+        OWLClass person = new OWLClass(new RDFResource("ex:Person"));
+        OWLOntology ontology = new OWLOntology
+        {
+            KeyAxioms = [ new OWLHasKey(person, [ dp ]) ],
+            AssertionAxioms = [
+                new OWLClassAssertion(person, mark), new OWLClassAssertion(person, stiv), new OWLDifferentIndividuals([ mark, stiv ]),
+                //Mark has the value under 2 literals, which make one key value and not two
+                new OWLDataPropertyAssertion(dp, mark, shortPrice), new OWLDataPropertyAssertion(dp, mark, longPrice), new OWLDataPropertyAssertion(dp, stiv, longPrice) ]
+        };
+        Assert.IsNotEmpty(OWLHasKeyAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

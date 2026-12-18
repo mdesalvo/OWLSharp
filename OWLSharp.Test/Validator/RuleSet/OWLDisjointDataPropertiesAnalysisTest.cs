@@ -158,5 +158,25 @@ public class OWLDisjointDataPropertiesAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLDisjointDataPropertiesAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLDisjointDataPropertiesAnalysis.rulesugg2)));
     }
+
+    [TestMethod]
+    public void ShouldCompareValuesOfDifferentMembersOnly()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLDataProperty dq = new OWLDataProperty(new RDFResource("ex:dq"));
+        OWLOntology ontology = new OWLOntology
+        {
+            DataPropertyAxioms = [ new OWLDisjointDataProperties([ dp, dq ]) ],
+            AssertionAxioms = [ new OWLDataPropertyAssertion(dp, mark, shortPrice), new OWLDataPropertyAssertion(dp, mark, longPrice) ]
+        };
+        Assert.IsEmpty(OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+
+        ontology.AssertionAxioms.RemoveAt(1);
+        ontology.AssertionAxioms.Add(new OWLDataPropertyAssertion(dq, mark, longPrice));
+        Assert.HasCount(1, OWLDisjointDataPropertiesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

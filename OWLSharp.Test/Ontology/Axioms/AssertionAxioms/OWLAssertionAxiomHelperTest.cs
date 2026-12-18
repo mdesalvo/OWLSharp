@@ -2019,5 +2019,127 @@ public class OWLAssertionAxiomHelperTest
         Assert.AreEqual("in in out", Accepted(RDFVocabulary.XSD.MAX_INCLUSIVE));
         Assert.AreEqual("in out out", Accepted(RDFVocabulary.XSD.MAX_EXCLUSIVE));
     }
+
+    [TestMethod]
+    [DataRow("0", "xsd:double", "NaN", false)]
+    [DataRow("0", "xsd:double", "INF", true)]
+    [DataRow("zero", "xsd:string", "5", true)]
+    public void ShouldCompareBoundsOfNumbersOnlyWithNumbers(string bound, string boundDatatype, string value, bool expectsMember)
+    {
+        OWLLiteral Literal(string lexicalForm, string datatype) => new OWLLiteral(new RDFTypedLiteral(lexicalForm, RDFDatatypeRegister.GetDatatype($"{RDFVocabulary.XSD.BASE_URI}{datatype.Split(':')[1]}")));
+        OWLDatatypeRestriction restriction = new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.DOUBLE), [ new OWLFacetRestriction(Literal(bound, boundDatatype), RDFVocabulary.XSD.MIN_INCLUSIVE) ]);
+
+        Assert.AreEqual(expectsMember, new OWLOntology().CheckIsLiteralOf(restriction, Literal(value, "xsd:double")));
+    }
+
+    //The literals of the grid below, each with the datatypes holding its value and its place in their order (null when it has none):
+    //both are written by hand from OWL 2 Structural Specification 4 and XSD 1.1 Part 2, never computed by the library
+    private static readonly (string Value, string Datatype, string[] Datatypes, IComparable Order)[] GridLiterals =
+    [
+        ("5", "integer", [ "integer", "byte", "nonNegativeInteger", "decimal" ], 5m),
+        ("-5", "integer", [ "integer", "byte", "decimal" ], -5m),
+        ("5", "byte", [ "integer", "byte", "nonNegativeInteger", "decimal" ], 5m),
+        ("500", "nonNegativeInteger", [ "integer", "nonNegativeInteger", "decimal" ], 500m),
+        ("9007199254740993", "integer", [ "integer", "nonNegativeInteger", "decimal" ], 9007199254740993m),
+        ("5.0", "decimal", [ "integer", "byte", "nonNegativeInteger", "decimal" ], 5m),
+        ("14.50", "decimal", [ "decimal" ], 14.5m),
+        ("-0.5", "decimal", [ "decimal" ], -0.5m),
+        ("5", "double", [ "double" ], 5d),
+        ("1E3", "double", [ "double" ], 1000d),
+        ("INF", "double", [ "double" ], double.PositiveInfinity),
+        ("-INF", "double", [ "double" ], double.NegativeInfinity),
+        ("NaN", "double", [ "double" ], null),
+        ("5", "float", [ "float" ], 5d),
+        ("red", "string", [ "string", "token" ], null),
+        ("14.50", "string", [ "string", "token" ], null),
+        ("", "string", [ "string", "token" ], null),
+        ("red", "token", [ "string", "token" ], null),
+        ("true", "boolean", [ "boolean" ], null),
+        ("http://ex.org/", "anyURI", [ "anyURI" ], null),
+        ("2020-01-01T00:00:00Z", "dateTime", [ "dateTime", "dateTimeStamp" ], new DateTime(2020, 1, 1)),
+        ("2019-06-01T12:00:00Z", "dateTimeStamp", [ "dateTime", "dateTimeStamp" ], new DateTime(2019, 6, 1, 12, 0, 0)),
+        ("2020-01-01Z", "date", [ "date" ], new DateTime(2020, 1, 1)),
+        ("12:00:00Z", "time", [ "time" ], null)
+    ];
+    private static readonly string[] GridDatatypes = [ "integer", "byte", "nonNegativeInteger", "decimal", "double", "float", "string", "token", "boolean", "anyURI", "dateTime", "dateTimeStamp", "date", "time" ];
+
+    private static OWLDatatype GridDatatype(string name) => new OWLDatatype(new RDFResource($"{RDFVocabulary.XSD.BASE_URI}{name}"));
+    private static OWLLiteral GridLiteral(string value, string datatype) => new OWLLiteral(new RDFTypedLiteral(value, RDFDatatypeRegister.GetDatatype($"{RDFVocabulary.XSD.BASE_URI}{datatype}")));
+
+    //Checks every literal of the grid against the given range on every datatype, naming all the wrong answers at once
+    private static void AssertGrid(string facets, Func<OWLDatatype, OWLDataRangeExpression> buildRange, Func<(string Value, string Datatype, string[] Datatypes, IComparable Order), bool> respectsFacets, bool isComplement = false)
+    {
+        List<string> wrongAnswers = [];
+        foreach (string datatype in GridDatatypes)
+            foreach ((string Value, string Datatype, string[] Datatypes, IComparable Order) literal in GridLiterals)
+            {
+                bool expectsMember = (literal.Datatypes.Contains(datatype) && respectsFacets(literal)) != isComplement;
+                if (new OWLOntology().CheckIsLiteralOf(buildRange(GridDatatype(datatype)), GridLiteral(literal.Value, literal.Datatype)) != expectsMember)
+                    wrongAnswers.Add($"{datatype}[{facets}] should {(expectsMember ? "hold" : "refuse")} '{literal.Value}'^^{literal.Datatype}");
+            }
+        Assert.IsEmpty(wrongAnswers, string.Join(Environment.NewLine, wrongAnswers));
+    }
+
+    [TestMethod]
+    public void ShouldCheckEveryLiteralAgainstEveryDatatype()
+    {
+        AssertGrid("", datatype => datatype, _ => true);
+        AssertGrid("", datatype => new OWLDatatypeRestriction(datatype, []), _ => true);
+        AssertGrid("not", datatype => new OWLDataComplementOf(datatype), _ => true, isComplement: true);
+    }
+
+    [TestMethod]
+    [DataRow("0", "integer")]
+    [DataRow("5.0", "decimal")]
+    [DataRow("14.5", "decimal")]
+    [DataRow("9007199254740992", "integer")]
+    [DataRow("5", "double")]
+    [DataRow("2020-01-01T00:00:00Z", "dateTime")]
+    [DataRow("2020-01-01Z", "date")]
+    [DataRow("red", "string")]
+    public void ShouldCheckEveryLiteralAgainstEveryBound(string bound, string boundDatatype)
+    {
+        OWLLiteral boundLiteral = GridLiteral(bound, boundDatatype);
+        bool isNumber = boundDatatype is "integer" or "decimal" or "double";
+
+        //A bound orders the numbers with the numbers and the instants with those of its own datatype, restricting nothing else: NaN has no order with any number
+        bool Respects((string Value, string Datatype, string[] Datatypes, IComparable Order) literal, Func<int, bool> isWithin)
+        {
+            if (literal.Value == "NaN")
+                return !isNumber;
+            switch (literal.Order)
+            {
+                case decimal number when isNumber:
+                    return isWithin(number.CompareTo(decimal.Parse(bound, System.Globalization.CultureInfo.InvariantCulture)));
+                case double number when isNumber:
+                    return isWithin(number.CompareTo(double.Parse(bound, System.Globalization.CultureInfo.InvariantCulture)));
+                case DateTime instant when literal.Datatypes.Contains(boundDatatype):
+                    return isWithin(instant.CompareTo(new DateTime(2020, 1, 1)));
+                default:
+                    return true;
+            }
+        }
+        void AssertBound(RDFResource facet, Func<int, bool> isWithin)
+            => AssertGrid($"{facet} {bound}", datatype => new OWLDatatypeRestriction(datatype, [ new OWLFacetRestriction(boundLiteral, facet) ]), literal => Respects(literal, isWithin));
+
+        AssertBound(RDFVocabulary.XSD.MIN_INCLUSIVE, comparison => comparison >= 0);
+        AssertBound(RDFVocabulary.XSD.MIN_EXCLUSIVE, comparison => comparison > 0);
+        AssertBound(RDFVocabulary.XSD.MAX_INCLUSIVE, comparison => comparison <= 0);
+        AssertBound(RDFVocabulary.XSD.MAX_EXCLUSIVE, comparison => comparison < 0);
+    }
+
+    [TestMethod]
+    public void ShouldCheckEveryLiteralAgainstFacetsOnItsText()
+    {
+        //The text is the one kept by the literal, since RDFSharp rewrites some numbers as it builds them ("1E3" becomes "1000")
+        void AssertText(RDFResource facet, string value, string datatype, Func<string, bool> respects)
+            => AssertGrid($"{facet} {value}", baseDatatype => new OWLDatatypeRestriction(baseDatatype, [ new OWLFacetRestriction(GridLiteral(value, datatype), facet) ]), literal => respects(GridLiteral(literal.Value, literal.Datatype).Value));
+
+        AssertText(RDFVocabulary.XSD.LENGTH, "3", "integer", text => text.Length == 3);
+        AssertText(RDFVocabulary.XSD.MIN_LENGTH, "3", "nonNegativeInteger", text => text.Length >= 3);
+        AssertText(RDFVocabulary.XSD.MAX_LENGTH, "3", "integer", text => text.Length <= 3);
+        AssertText(RDFVocabulary.XSD.PATTERN, @"^\d+\.\d\d$", "string", text => text == "14.50");
+        AssertText(RDFVocabulary.XSD.PATTERN, "^red$", "string", text => text == "red");
+    }
     #endregion
 }

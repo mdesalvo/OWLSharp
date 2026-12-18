@@ -423,5 +423,20 @@ public class OWLABoxHasValueEntailmentTest
                                           && string.Equals(inf.SourceIndividualExpression.GetIRI().ToString(), "ex:a")
                                           && string.Equals(inf.TargetIndividualExpression.GetIRI().ToString(), "ex:v")));
     }
+
+    [TestMethod]
+    public void ShouldMeetTheRequiredValueUnderAnotherLiteral()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLNamedIndividual mark = new OWLNamedIndividual(new RDFResource("ex:Mark"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [ new OWLSubClassOf(new OWLDataHasValue(dp, shortPrice), new OWLClass(new RDFResource("ex:C"))) ],
+            AssertionAxioms = [ new OWLDataPropertyAssertion(dp, mark, longPrice) ]
+        };
+        Assert.IsTrue(OWLABoxHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)).Exists(inference => inference.Axiom is OWLClassAssertion { ClassExpression: OWLDataHasValue }));
+    }
     #endregion
 }

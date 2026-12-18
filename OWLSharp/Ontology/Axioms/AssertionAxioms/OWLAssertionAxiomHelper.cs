@@ -748,16 +748,14 @@ namespace OWLSharp.Ontology
                     #region DatatypeRestriction
                     if (currentDrExpr.IsDatatypeRestriction)
                     {
-                        //The facets restrict the values of their datatype, so a value of another space is out of them however it is written
+                        //The facets restrict the values of their datatype, so a literal out of it is out of them as well
                         OWLDatatypeRestriction dtRestr = (OWLDatatypeRestriction)currentDrExpr;
-                        if (!HasValueSpaceOf(rdfLiteral, dtRestr.Datatype.GetIRI().ToString().GetEnumFromDatatype()))
+                        if (!CheckIsLiteralOfDataRange(dtRestr.Datatype, resolvingDatatypeIRIs))
                             return false;
 
-                        //We must build the RDF datatype corresponding to the OWL datatype restriction
-                        RDFDatatype drExprDatatype = new RDFDatatype(drExprIRI.URI, dtRestr.Datatype.GetIRI().ToString().GetEnumFromDatatype(), null);
                         foreach (OWLFacetRestriction dtRestrFacet in dtRestr.FacetRestrictions ?? Enumerable.Empty<OWLFacetRestriction>())
                         {
-                            //Length facets are non-negative integers
+                            //Length facets are non-negative integers counting the characters of the literal as it is written
                             if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString())
                                  || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString())
                                  || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()))
@@ -765,30 +763,31 @@ namespace OWLSharp.Ontology
                                    && dtRestrFacetTypedLiteralLF.HasDecimalDatatype()
                                    && uint.TryParse(dtRestrFacetTypedLiteralLF.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint dtRestrFacetLengthValue))
                             {
-                                if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString()))
-                                    drExprDatatype.Facets.Add(new RDFLengthFacet(dtRestrFacetLengthValue));
-                                else if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString()))
-                                    drExprDatatype.Facets.Add(new RDFMinLengthFacet(dtRestrFacetLengthValue));
-                                else
-                                    drExprDatatype.Facets.Add(new RDFMaxLengthFacet(dtRestrFacetLengthValue));
+                                if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString()) && literal.Value.Length != dtRestrFacetLengthValue)
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString()) && literal.Value.Length < dtRestrFacetLengthValue)
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()) && literal.Value.Length > dtRestrFacetLengthValue))
+                                    return false;
                                 continue;
                             }
 
                             //Bound facets restrict numbers and instants by comparing their value with the one of the bound:
-                            //a bound that cannot be compared with them, such as a string, restricts nothing
-                            if (((RDFTypedLiteral)rdfLiteral).HasDecimalDatatype()
-                                 || ((RDFTypedLiteral)rdfLiteral).HasDatetimeDatatype())
+                            //a bound of another kind, such as a string or a date for a time, restricts nothing
+                            if (rdfLiteral is RDFTypedLiteral rdfTypedLiteral
+                                 && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetBound
+                                 && ((rdfTypedLiteral.HasDecimalDatatype() && dtRestrFacetBound.HasDecimalDatatype())
+                                      || (rdfTypedLiteral.HasDatetimeDatatype() && HasValueSpaceOf(rdfTypedLiteral, dtRestrFacetBound.Datatype.TargetDatatype))))
                             {
-                                int boundComparison = RDFQueryUtilities.CompareRDFPatternMembers(rdfLiteral, dtRestrFacet.Literal.GetLiteral());
-                                if (boundComparison != RDFQueryUtilities.ComparisonTypeError
-                                     && ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString()) && boundComparison < 0)
-                                          || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString()) && boundComparison <= 0)
-                                          || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()) && boundComparison > 0)
-                                          || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString()) && boundComparison >= 0)))
+                                //A value that has no order with the bound, as "NaN"^^xsd:double has with no number, is on neither side of it
+                                int boundComparison = RDFQueryUtilities.CompareRDFPatternMembers(rdfTypedLiteral, dtRestrFacetBound);
+                                bool isUnordered = boundComparison == RDFQueryUtilities.ComparisonTypeError;
+                                if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_INCLUSIVE.ToString()) && (isUnordered || boundComparison < 0))
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_EXCLUSIVE.ToString()) && (isUnordered || boundComparison <= 0))
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_INCLUSIVE.ToString()) && (isUnordered || boundComparison > 0))
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_EXCLUSIVE.ToString()) && (isUnordered || boundComparison >= 0)))
                                     return false;
                             }
 
-                            //Pattern: it is the only facet on how a value is written ("14.50" has 2 decimals, "14.5" has not), so it reads the literal as it is
+                            //Pattern facets restrict how a value is written ("14.50" has 2 decimals, "14.5" has not), so they read the literal as it is
                             if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.PATTERN.ToString())
                                  && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralPF
                                  && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI)
@@ -798,13 +797,8 @@ namespace OWLSharp.Ontology
                             }
                         }
 
-                        //Then we try validate the given literal against the reconstructed RDF datatype
-                        try
-                        {
-                            _ = new RDFTypedLiteral(rdfLiteral.Value, drExprDatatype);
-                            return true;
-                        }
-                        catch { /* NO-OP */ }
+                        //Every facet is respected
+                        return true;
                     }
                     #endregion
                 }

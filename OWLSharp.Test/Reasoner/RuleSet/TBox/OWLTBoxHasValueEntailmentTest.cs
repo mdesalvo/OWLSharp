@@ -134,5 +134,23 @@ public class OWLTBoxHasValueEntailmentTest
                                           && sco.SubClassExpression is OWLDataHasValue subHv && string.Equals(subHv.DataProperty.GetIRI().ToString(), "ex:hasCountryCode")
                                           && sco.SuperClassExpression is OWLDataHasValue supHv && string.Equals(supHv.DataProperty.GetIRI().ToString(), "ex:hasCode")));
     }
+
+    [TestMethod]
+    public void ShouldMeetTheRequiredValueUnderAnotherLiteral()
+    {
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLLiteral shortPrice = new OWLLiteral(new RDFTypedLiteral("14.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLLiteral longPrice = new OWLLiteral(new RDFTypedLiteral("14.50", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+        OWLDataProperty dq = new OWLDataProperty(new RDFResource("ex:dq"));
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [ new OWLDeclaration(dp), new OWLDeclaration(dq) ],
+            DataPropertyAxioms = [ new OWLSubDataPropertyOf(dp, dq) ],
+            ClassAxioms = [
+                new OWLSubClassOf(new OWLClass(new RDFResource("ex:A")), new OWLDataHasValue(dp, shortPrice)),
+                new OWLSubClassOf(new OWLClass(new RDFResource("ex:B")), new OWLDataHasValue(dq, longPrice)) ]
+        };
+        Assert.IsTrue(OWLTBoxHasValueEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)).Exists(inference => inference.Axiom is OWLSubClassOf { SubClassExpression: OWLDataHasValue, SuperClassExpression: OWLDataHasValue }));
+    }
     #endregion
 }
