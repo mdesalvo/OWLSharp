@@ -96,8 +96,8 @@ public class SWRLSubstringBeforeBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["t", "tattoo", "attoo"]);
-        antecedentResults.AddRow(["http://example.org/", "http://example.org/test", "test"]);
+        antecedentResults.AddTextRow(["t", "tattoo", "attoo"]);
+        antecedentResults.AddTextRow(["http://example.org/", "http://example.org/test", "test"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -109,12 +109,12 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(3, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "t"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "tattoo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "attoo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "http://example.org/"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "http://example.org/test"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "test"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "t"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "tattoo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "attoo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "http://example.org/"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "http://example.org/test"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "test"));
 
         //Test with unexisting variables
 
@@ -135,15 +135,15 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.IsNotNull(builtinResults3);
         Assert.HasCount(4, builtinResults3.Columns);
         Assert.HasCount(2, builtinResults3.Rows);
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][0] ?? string.Empty), "t"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][1] ?? string.Empty), "tattoo"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][2] ?? string.Empty), "attoo"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][0]?.ToString() ?? string.Empty), "t"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][1]?.ToString() ?? string.Empty), "tattoo"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][2]?.ToString() ?? string.Empty), "attoo"));
         //The separator never occurs in the source: as in XPath fn:substring-before the result is the zero-length string
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][3] ?? string.Empty), ""));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][0] ?? string.Empty), "http://example.org/"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][1] ?? string.Empty), "http://example.org/test"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][2] ?? string.Empty), "test"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][3] ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][3]?.ToString() ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][0]?.ToString() ?? string.Empty), "http://example.org/"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][1]?.ToString() ?? string.Empty), "http://example.org/test"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][2]?.ToString() ?? string.Empty), "test"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][3]?.ToString() ?? string.Empty), ""));
 
         //Test exception on unknown builtIn
         Assert.ThrowsExactly<SWRLException>(() => _ = new SWRLBuiltIn
@@ -171,8 +171,8 @@ public class SWRLSubstringBeforeBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["t", "attoo"]);
-        antecedentResults.AddRow(["", "tat"]);
+        antecedentResults.AddTextRow(["t", "attoo"]);
+        antecedentResults.AddTextRow(["", "tat"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -184,10 +184,10 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "t"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "attoo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), ""));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "tat"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "t"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "attoo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "tat"));
     }
 
     [TestMethod]
@@ -196,8 +196,8 @@ public class SWRLSubstringBeforeBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["", "attoo"]);
-        antecedentResults.AddRow(["tattoo", "tat"]);
+        antecedentResults.AddTextRow(["", "attoo"]);
+        antecedentResults.AddTextRow(["tattoo", "tat"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -209,8 +209,8 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), ""));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "attoo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "attoo"));
     }
 
     [TestMethod]
@@ -219,8 +219,8 @@ public class SWRLSubstringBeforeBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["t", "tattoo"]);
-        antecedentResults.AddRow(["http://example.org", "http://tattoo.org/test"]);
+        antecedentResults.AddTextRow(["t", "tattoo"]);
+        antecedentResults.AddTextRow(["http://example.org", "http://tattoo.org/test"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -232,8 +232,8 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "t"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "tattoo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "t"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "tattoo"));
     }
 
     [TestMethod]
@@ -242,8 +242,8 @@ public class SWRLSubstringBeforeBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["", "tattoo"]);
-        antecedentResults.AddRow(["http://example.org", "http://tattoo.org/test"]);
+        antecedentResults.AddTextRow(["", "tattoo"]);
+        antecedentResults.AddTextRow(["http://example.org", "http://tattoo.org/test"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -255,8 +255,8 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), ""));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "tattoo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "tattoo"));
     }
 
     [TestMethod]
@@ -265,8 +265,8 @@ public class SWRLSubstringBeforeBuiltInTest
         //A separator that does not occur in the source leaves nothing before it, as in XPath fn:substring-before
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["Vallerosa"]);
-        antecedentResults.AddRow(["Valle Rosa"]);
+        antecedentResults.AddTextRow(["Vallerosa"]);
+        antecedentResults.AddTextRow(["Valle Rosa"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -278,8 +278,8 @@ public class SWRLSubstringBeforeBuiltInTest
 
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.AreEqual("", builtinResults.Rows[0]["?X"]);
-        Assert.AreEqual("Valle", builtinResults.Rows[1]["?X"]);
+        Assert.AreEqual("", builtinResults.Rows[0]["?X"]?.ToString());
+        Assert.AreEqual("Valle", builtinResults.Rows[1]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -289,12 +289,12 @@ public class SWRLSubstringBeforeBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["abracadabra", "bra"]);
-        antecedentResults.AddRow(["hello@EN", "ll"]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "lo"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "x"]);
-        antecedentResults.AddRow([null, "bra"]);
-        antecedentResults.AddRow(["abracadabra", null]);
+        antecedentResults.AddTextRow(["abracadabra", "bra"]);
+        antecedentResults.AddTextRow(["hello@EN", "ll"]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "lo"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "x"]);
+        antecedentResults.AddTextRow([null, "bra"]);
+        antecedentResults.AddTextRow(["abracadabra", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -314,7 +314,7 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.HasCount(3, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
         //The incoming table keeps its own columns
         Assert.HasCount(2, antecedentResults.Columns);
     }
@@ -327,15 +327,15 @@ public class SWRLSubstringBeforeBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["a", "abracadabra", "bra"]);
-        antecedentResults.AddRow(["zzz", "abracadabra", "bra"]);
-        antecedentResults.AddRow(["a@EN", "abracadabra", "bra"]);
-        antecedentResults.AddRow(["a^^http://www.w3.org/2001/XMLSchema#string", "abracadabra", "bra"]);
-        antecedentResults.AddRow(["he", "hello@EN", "ll"]);
-        antecedentResults.AddRow(["zzz", "hello@EN", "ll"]);
-        antecedentResults.AddRow(["hel", "hello^^http://www.w3.org/2001/XMLSchema#string", "lo"]);
-        antecedentResults.AddRow(["zzz", "hello^^http://www.w3.org/2001/XMLSchema#string", "lo"]);
-        antecedentResults.AddRow([null, "abracadabra", "bra"]);
+        antecedentResults.AddTextRow(["a", "abracadabra", "bra"]);
+        antecedentResults.AddTextRow(["zzz", "abracadabra", "bra"]);
+        antecedentResults.AddTextRow(["a@EN", "abracadabra", "bra"]);
+        antecedentResults.AddTextRow(["a^^http://www.w3.org/2001/XMLSchema#string", "abracadabra", "bra"]);
+        antecedentResults.AddTextRow(["he", "hello@EN", "ll"]);
+        antecedentResults.AddTextRow(["zzz", "hello@EN", "ll"]);
+        antecedentResults.AddTextRow(["hel", "hello^^http://www.w3.org/2001/XMLSchema#string", "lo"]);
+        antecedentResults.AddTextRow(["zzz", "hello^^http://www.w3.org/2001/XMLSchema#string", "lo"]);
+        antecedentResults.AddTextRow([null, "abracadabra", "bra"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -355,7 +355,7 @@ public class SWRLSubstringBeforeBuiltInTest
         Assert.HasCount(4, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
     }
 
     [TestMethod]
@@ -365,12 +365,12 @@ public class SWRLSubstringBeforeBuiltInTest
         RDFTable bindingResults = new RDFTable();
         bindingResults.AddColumn("?Y");
         bindingResults.AddColumn("?Z");
-        bindingResults.AddRow(["abracadabra", "bra"]);
+        bindingResults.AddTextRow(["abracadabra", "bra"]);
         RDFTable predicateResults = new RDFTable();
         predicateResults.AddColumn("?X");
         predicateResults.AddColumn("?Y");
         predicateResults.AddColumn("?Z");
-        predicateResults.AddRow(["a", "abracadabra", "bra"]);
+        predicateResults.AddTextRow(["a", "abracadabra", "bra"]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.SubstringBefore(
             new SWRLVariableArgument(new RDFVariable("?X")),

@@ -114,7 +114,7 @@ public class SWRLDataRangeAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(1, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
     }
 
     [TestMethod]

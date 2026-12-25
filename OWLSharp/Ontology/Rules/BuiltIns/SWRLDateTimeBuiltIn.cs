@@ -26,8 +26,6 @@ namespace OWLSharp.Ontology
     /// </summary>
     internal static class SWRLDateTimeBuiltIn
     {
-        internal static readonly RDFDatatype XSD_DATETIME = RDFDatatypeRegister.GetDatatype(RDFModelEnums.RDFDatatypes.XSD_DATETIME);
-
         #region Methods
         /// <summary>
         /// Evaluates the built-in in the context of being part of a SWRL antecedent
@@ -105,7 +103,7 @@ namespace OWLSharp.Ontology
                  && isNumericRightPMMINUTE
                  && isNumericRightPMSECOND
                  && isStringRightPMTZ
-                 && XSD_DATETIME.Validate(((RDFLiteral)leftPatternMember).Value).Item1)
+                 && RDFModelUtilities.ValidateTypedLiteral(((RDFLiteral)leftPatternMember).Value, RDFModelEnums.RDFDatatypes.XSD_DATETIME).Item1)
             {
                 string targetTZ = ((RDFLiteral)rightPatternMemberTZ).Value;
                 TimeZoneInfo rightDateTimeTZ = TimeZoneInfo.FindSystemTimeZoneById(

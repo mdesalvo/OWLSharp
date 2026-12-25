@@ -80,9 +80,7 @@ namespace OWLSharp.Ontology
                 //A variable takes its value from the row: a missing column or an empty cell means no atom has bound it
                 case SWRLVariableArgument argumentVariable:
                     string variableName = argumentVariable.GetVariable().ToString();
-                    return antecedentResultsRow.HasColumn(variableName) && antecedentResultsRow[variableName] != null
-                        ? RDFQueryUtilities.ParseRDFPatternMember(antecedentResultsRow[variableName])
-                        : null;
+                    return antecedentResultsRow.HasColumn(variableName) ? antecedentResultsRow[variableName] : null;
                 //A literal is its own value in every row
                 case SWRLLiteralArgument argumentLiteral:
                     return argumentLiteral.GetLiteral();

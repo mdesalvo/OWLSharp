@@ -125,7 +125,7 @@ public class SWRLBuiltInTest
         };
         RDFTable table = new RDFTable();
         table.AddColumn("?VAR");
-        table.AddRow(["value"]);
+        table.AddTextRow(["value"]);
         Assert.ThrowsExactly<SWRLException>(() => _ = builtin.EvaluateOnAntecedent(table));
     }
 
@@ -140,9 +140,9 @@ public class SWRLBuiltInTest
             new SWRLLiteralArgument(new RDFPlainLiteral("lit")));
         RDFTable table = new RDFTable();
         table.AddColumn("?VAR");
-        table.AddRow(["value"]);
-        table.AddRow(["value2"]);
-        table.AddRow(["value3"]);
+        table.AddTextRow(["value"]);
+        table.AddTextRow(["value2"]);
+        table.AddTextRow(["value3"]);
         SWRLBuiltInRegister.AddBuiltIn(builtin);
 
         Assert.HasCount(1, builtin.EvaluateOnAntecedent(table).Rows);

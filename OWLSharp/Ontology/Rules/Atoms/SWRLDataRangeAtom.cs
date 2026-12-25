@@ -62,10 +62,10 @@ namespace OWLSharp.Ontology
                                                      .ToList();
 
             //Save them into the atom result
-            Dictionary<string, string> atomResultBindings = new Dictionary<string, string>();
+            Dictionary<string, RDFPatternMember> atomResultBindings = new Dictionary<string, RDFPatternMember>();
             foreach (OWLLiteral dpAsnLiteral in dpAsnLiterals)
             {
-                atomResultBindings.Add(leftArgumentString, dpAsnLiteral.GetLiteral().ToString());
+                atomResultBindings.Add(leftArgumentString, dpAsnLiteral.GetLiteral());
 
                 atomResult.AddRow(atomResultBindings);
 

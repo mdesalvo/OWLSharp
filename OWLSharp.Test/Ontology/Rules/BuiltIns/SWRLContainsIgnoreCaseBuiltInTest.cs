@@ -127,21 +127,21 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["hello", "eLlo"]);
-        antecedentResults.AddRow(["hello@EN-US", "EN-US"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
-        antecedentResults.AddRow([null, null]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow(["hello", "eLlo"]);
+        antecedentResults.AddTextRow(["hello@EN-US", "EN-US"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow([null, null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
-        antecedentResults.AddRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["http://example.org/test/", "http://example.org/"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
+        antecedentResults.AddTextRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["http://example.org/test/", "http://example.org/"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.ContainsIgnoreCase(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -152,10 +152,10 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "eLlo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "http://example.org/test/"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "http://example.org/"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "eLlo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "http://example.org/test/"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "http://example.org/"));
 
         //Test with unexisting variables
 
@@ -200,15 +200,15 @@ public class SWRLContainsIgnoreCaseBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["eLlo"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2.0^^http://www.w3.org/2001/XMLSchema#float"]);
-        antecedentResults.AddRow([null]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["hello"]);
-        antecedentResults.AddRow(["heLlo"]);
-        antecedentResults.AddRow(["hello@EN"]);
+        antecedentResults.AddTextRow(["eLlo"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#float"]);
+        antecedentResults.AddTextRow([null]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["hello"]);
+        antecedentResults.AddTextRow(["heLlo"]);
+        antecedentResults.AddTextRow(["hello@EN"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -224,11 +224,11 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(5, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "eLlo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?Y"] ?? string.Empty), "heLlo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[4]["?Y"] ?? string.Empty), "hello@EN"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "eLlo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?Y"]?.ToString() ?? string.Empty), "heLlo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[4]["?Y"]?.ToString() ?? string.Empty), "hello@EN"));
     }
 
     [TestMethod]
@@ -236,15 +236,15 @@ public class SWRLContainsIgnoreCaseBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2.0^^http://www.w3.org/2001/XMLSchema#float"]);
-        antecedentResults.AddRow([null]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["hello"]);
-        antecedentResults.AddRow(["heLlo"]);
-        antecedentResults.AddRow(["hello@EN"]);
-        antecedentResults.AddRow(["http://example.org/hello"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#float"]);
+        antecedentResults.AddTextRow([null]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["hello"]);
+        antecedentResults.AddTextRow(["heLlo"]);
+        antecedentResults.AddTextRow(["hello@EN"]);
+        antecedentResults.AddTextRow(["http://example.org/hello"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -260,11 +260,11 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(5, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?X"] ?? string.Empty), "heLlo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?X"] ?? string.Empty), "hello@EN"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[4]["?X"] ?? string.Empty), "http://example.org/hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?X"]?.ToString() ?? string.Empty), "heLlo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?X"]?.ToString() ?? string.Empty), "hello@EN"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[4]["?X"]?.ToString() ?? string.Empty), "http://example.org/hello"));
     }
 
     [TestMethod]
@@ -272,7 +272,7 @@ public class SWRLContainsIgnoreCaseBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?dummy");
-        antecedentResults.AddRow(["dummy"]);
+        antecedentResults.AddTextRow(["dummy"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.ContainsIgnoreCase(
             new SWRLIndividualArgument(new RDFResource("http://example.org/hello")),
@@ -291,7 +291,7 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["Hello", "ELL"]);
+        antecedentResults.AddTextRow(["Hello", "ELL"]);
 
         SWRLBuiltIn completeBuiltin = SWRLBuiltIn.ContainsIgnoreCase(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -299,8 +299,8 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         RDFTable completeResults = completeBuiltin.EvaluateOnAntecedent(antecedentResults);
         Assert.HasCount(2, completeResults.Columns);
         Assert.HasCount(1, completeResults.Rows);
-        Assert.AreEqual("Hello", completeResults.Rows[0][0]);
-        Assert.AreEqual("ELL", completeResults.Rows[0][1]);
+        Assert.AreEqual("Hello", completeResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("ELL", completeResults.Rows[0][1]?.ToString());
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.ContainsIgnoreCase(
             new SWRLVariableArgument(new RDFVariable("?F")),
@@ -324,9 +324,9 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["Hello", "ELL"]);
-        antecedentResults.AddRow([null, "ELL"]);
-        antecedentResults.AddRow(["Hello", null]);
+        antecedentResults.AddTextRow(["Hello", "ELL"]);
+        antecedentResults.AddTextRow([null, "ELL"]);
+        antecedentResults.AddTextRow(["Hello", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.ContainsIgnoreCase(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -337,8 +337,8 @@ public class SWRLContainsIgnoreCaseBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.AreEqual("Hello", builtinResults.Rows[0][0]);
-        Assert.AreEqual("ELL", builtinResults.Rows[0][1]);
+        Assert.AreEqual("Hello", builtinResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("ELL", builtinResults.Rows[0][1]?.ToString());
     }
     #endregion
 }

@@ -96,17 +96,17 @@ public class SWRLYearMonthDurationBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P2Y7M^^http://www.w3.org/2001/XMLSchema#duration",
             "2^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P0Y0M^^http://www.w3.org/2001/XMLSchema#duration",
             "0^^http://www.w3.org/2001/XMLSchema#int",
             "0^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P2Y7M^^http://www.w3.org/2001/XMLSchema#duration",
             "2^^http://www.w3.org/2001/XMLSchema#int",
             "9^^http://www.w3.org/2001/XMLSchema#int"
@@ -122,12 +122,12 @@ public class SWRLYearMonthDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(3, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P2Y7M^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "P0Y0M^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "0^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "0^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P2Y7M^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "P0Y0M^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "0^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "0^^http://www.w3.org/2001/XMLSchema#int"));
 
         //Test with unexisting variables
 
@@ -175,15 +175,15 @@ public class SWRLYearMonthDurationBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "0^^http://www.w3.org/2001/XMLSchema#int",
             "19^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int"
         ]);
@@ -198,10 +198,10 @@ public class SWRLYearMonthDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "0^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "19^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "0^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "19^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -210,15 +210,15 @@ public class SWRLYearMonthDurationBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration",
             "7^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration",
             "6^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1Y6M^^http://www.w3.org/2001/XMLSchema#duration",
             "7^^http://www.w3.org/2001/XMLSchema#int"
         ]);
@@ -233,8 +233,8 @@ public class SWRLYearMonthDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -243,11 +243,11 @@ public class SWRLYearMonthDurationBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration",
             "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
@@ -262,8 +262,8 @@ public class SWRLYearMonthDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1Y7M^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -274,7 +274,7 @@ public class SWRLYearMonthDurationBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", "2^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", "2^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn completeBuiltin = SWRLBuiltIn.YearMonthDuration(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -283,9 +283,9 @@ public class SWRLYearMonthDurationBuiltInTest
         RDFTable completeResults = completeBuiltin.EvaluateOnAntecedent(antecedentResults);
         Assert.HasCount(3, completeResults.Columns);
         Assert.HasCount(1, completeResults.Rows);
-        Assert.AreEqual("P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", completeResults.Rows[0][0]);
-        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]);
-        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][2]);
+        Assert.AreEqual("P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", completeResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]?.ToString());
+        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][2]?.ToString());
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.YearMonthDuration(
             new SWRLVariableArgument(new RDFVariable("?F")),
@@ -320,10 +320,10 @@ public class SWRLYearMonthDurationBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", "2^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "2^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", null, "7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", "2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", "2^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "2^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", null, "7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", "2^^http://www.w3.org/2001/XMLSchema#int", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.YearMonthDuration(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -335,9 +335,9 @@ public class SWRLYearMonthDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(3, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.AreEqual("P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", builtinResults.Rows[0][0]);
-        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]);
-        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][2]);
+        Assert.AreEqual("P2Y7M^^http://www.w3.org/2001/XMLSchema#duration", builtinResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]?.ToString());
+        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][2]?.ToString());
     }
     #endregion
 }

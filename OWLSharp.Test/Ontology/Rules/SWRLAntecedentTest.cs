@@ -138,7 +138,7 @@ public class SWRLAntecedentTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(1, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
 
     [TestMethod]

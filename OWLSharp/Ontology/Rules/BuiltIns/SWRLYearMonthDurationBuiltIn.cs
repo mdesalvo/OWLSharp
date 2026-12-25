@@ -27,8 +27,6 @@ namespace OWLSharp.Ontology
     /// </summary>
     internal static class SWRLYearMonthDurationBuiltIn
     {
-        internal static readonly RDFDatatype XSD_DURATION = RDFDatatypeRegister.GetDatatype(RDFModelEnums.RDFDatatypes.XSD_DURATION);
-
         #region Methods
         /// <summary>
         /// Evaluates the built-in in the context of being part of a SWRL antecedent
@@ -66,7 +64,7 @@ namespace OWLSharp.Ontology
             if (isDurationLeftPM
                  && isNumericRightPMYEAR
                  && isNumericRightPMMONTH
-                 && XSD_DURATION.Validate(((RDFLiteral)leftPatternMember).Value).Item1)
+                 && RDFModelUtilities.ValidateTypedLiteral(((RDFLiteral)leftPatternMember).Value, RDFModelEnums.RDFDatatypes.XSD_DURATION).Item1)
             {
                 //Get left duration
                 TimeSpan leftDuration = XmlConvert.ToTimeSpan(((RDFLiteral)leftPatternMember).Value);

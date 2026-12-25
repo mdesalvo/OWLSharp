@@ -177,8 +177,8 @@ public class SWRLDataPropertyAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(2, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"] ?? string.Empty), "34^^http://www.w3.org/2001/XMLSchema#positiveInteger"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"]?.ToString() ?? string.Empty), "34^^http://www.w3.org/2001/XMLSchema#positiveInteger"));
     }
 
     [TestMethod]
@@ -207,7 +207,7 @@ public class SWRLDataPropertyAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(1, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
 
     [TestMethod]
@@ -221,7 +221,7 @@ public class SWRLDataPropertyAtomTest
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
         antecedentResult.AddColumn("?Q");
-        antecedentResult.AddRow(["ex:Mark", "34^^http://www.w3.org/2001/XMLSchema#positiveInteger"]);
+        antecedentResult.AddTextRow(["ex:Mark", "34^^http://www.w3.org/2001/XMLSchema#positiveInteger"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 
@@ -243,7 +243,7 @@ public class SWRLDataPropertyAtomTest
 
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
-        antecedentResult.AddRow(["ex:Mark"]);
+        antecedentResult.AddTextRow(["ex:Mark"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 

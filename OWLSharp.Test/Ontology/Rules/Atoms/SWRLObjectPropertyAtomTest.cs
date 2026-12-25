@@ -178,8 +178,8 @@ public class SWRLObjectPropertyAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(2, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"] ?? string.Empty), "ex:John"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"]?.ToString() ?? string.Empty), "ex:John"));
     }
 
     [TestMethod]
@@ -209,7 +209,7 @@ public class SWRLObjectPropertyAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(1, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
 
     [TestMethod]
@@ -239,8 +239,8 @@ public class SWRLObjectPropertyAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(2, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:John"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:John"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
 
     [TestMethod]
@@ -254,7 +254,7 @@ public class SWRLObjectPropertyAtomTest
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
         antecedentResult.AddColumn("?Q");
-        antecedentResult.AddRow(["ex:Mark", "ex:John"]);
+        antecedentResult.AddTextRow(["ex:Mark", "ex:John"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 
@@ -276,7 +276,7 @@ public class SWRLObjectPropertyAtomTest
 
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
-        antecedentResult.AddRow(["ex:Mark"]);
+        antecedentResult.AddTextRow(["ex:Mark"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 

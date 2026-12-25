@@ -119,7 +119,7 @@ public class SWRLClassAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(1, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
 
     [TestMethod]
@@ -131,7 +131,7 @@ public class SWRLClassAtomTest
 
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
-        antecedentResult.AddRow(["ex:Mark"]);
+        antecedentResult.AddTextRow(["ex:Mark"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 

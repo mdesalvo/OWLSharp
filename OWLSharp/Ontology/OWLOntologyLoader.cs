@@ -16,7 +16,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -235,7 +234,7 @@ namespace OWLSharp.Ontology
                                 .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?NIDV")))))
                             .AddProjectionVariable(new RDFVariable("?NIDV"));
                         RDFSelectQueryResult namedIdvQueryResult = namedIdvQuery.ApplyToGraph(typeGraph);
-                        foreach (DataRow nidvRow in namedIdvQueryResult.SelectResults.Rows)
+                        foreach (RDFTableRow nidvRow in namedIdvQueryResult.ResultTable.Rows)
                             namedIndividuals.Add(nidvRow["?NIDV"].ToString());
                         foreach (string namedIndividual in namedIndividuals.Distinct())
                             ont.DeclarationAxioms.Add(new OWLDeclaration((new RDFResource(namedIndividual)).ToEntity<OWLNamedIndividual>()));
@@ -424,11 +423,11 @@ namespace OWLSharp.Ontology
                         RDFSelectQueryResult result = query.ApplyToGraph(graph);
 
                         HashSet<long> ioplLookup = new HashSet<long>();
-                        foreach (DataRow resultRow in result.SelectResults.Rows)
+                        foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
                             //Both members must be object properties, as declared or recovered in the loader's view of the types
-                            if (!IsObjectProperty((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPL"].ToString()))
-                                 || !IsObjectProperty((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPR"].ToString())))
+                            if (!IsObjectProperty((RDFResource)resultRow["?OPL"])
+                                 || !IsObjectProperty((RDFResource)resultRow["?OPR"]))
                                 continue;
 
                             OWLInverseObjectProperties inverseObjectProperties = new OWLInverseObjectProperties();
@@ -437,37 +436,37 @@ namespace OWLSharp.Ontology
                             switch (resultRow["?CASE"].ToString())
                             {
                                 case "OO":
-                                    OPL = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPL"].ToString());
-                                    OPR = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPR"].ToString());
+                                    OPL = (RDFResource)resultRow["?OPL"];
+                                    OPR = (RDFResource)resultRow["?OPR"];
                                     inverseObjectProperties.LeftObjectPropertyExpression = OPL.ToEntity<OWLObjectProperty>();
                                     inverseObjectProperties.RightObjectPropertyExpression = OPR.ToEntity<OWLObjectProperty>();
                                     LoadAxiomAnnotations(ont, new RDFTriple(OPL, RDFVocabulary.OWL.INVERSE_OF, OPR), inverseObjectProperties, annAxiomsGraph);
                                     break;
                                 case "IO":
-                                    IOPL = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?IOPL"].ToString());
+                                    IOPL = (RDFResource)resultRow["?IOPL"];
                                     #region IOPL Guard
                                     if (!ioplLookup.Add(IOPL.PatternMemberID))
                                         continue;
                                     #endregion
-                                    OPL = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPL"].ToString());
-                                    OPR = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPR"].ToString());
+                                    OPL = (RDFResource)resultRow["?OPL"];
+                                    OPR = (RDFResource)resultRow["?OPR"];
                                     inverseObjectProperties.LeftObjectPropertyExpression = new OWLObjectInverseOf(OPL.ToEntity<OWLObjectProperty>());
                                     inverseObjectProperties.RightObjectPropertyExpression = OPR.ToEntity<OWLObjectProperty>();
                                     LoadAxiomAnnotations(ont, new RDFTriple(IOPL, RDFVocabulary.OWL.INVERSE_OF, OPR), inverseObjectProperties, annAxiomsGraph);
                                     break;
                                 case "OI":
-                                    OPL = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPL"].ToString());
-                                    IOPR = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?IOPR"].ToString());
-                                    OPR = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPR"].ToString());
+                                    OPL = (RDFResource)resultRow["?OPL"];
+                                    IOPR = (RDFResource)resultRow["?IOPR"];
+                                    OPR = (RDFResource)resultRow["?OPR"];
                                     inverseObjectProperties.LeftObjectPropertyExpression = OPL.ToEntity<OWLObjectProperty>();
                                     inverseObjectProperties.RightObjectPropertyExpression = new OWLObjectInverseOf(OPR.ToEntity<OWLObjectProperty>());
                                     LoadAxiomAnnotations(ont, new RDFTriple(OPL, RDFVocabulary.OWL.INVERSE_OF, IOPR), inverseObjectProperties, annAxiomsGraph);
                                     break;
                                 case "II":
-                                    IOPL = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?IOPL"].ToString());
-                                    OPL = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPL"].ToString());
-                                    IOPR = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?IOPR"].ToString());
-                                    OPR = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OPR"].ToString());
+                                    IOPL = (RDFResource)resultRow["?IOPL"];
+                                    OPL = (RDFResource)resultRow["?OPL"];
+                                    IOPR = (RDFResource)resultRow["?IOPR"];
+                                    OPR = (RDFResource)resultRow["?OPR"];
                                     inverseObjectProperties.LeftObjectPropertyExpression = new OWLObjectInverseOf(OPL.ToEntity<OWLObjectProperty>());
                                     inverseObjectProperties.RightObjectPropertyExpression = new OWLObjectInverseOf(OPR.ToEntity<OWLObjectProperty>());
                                     LoadAxiomAnnotations(ont, new RDFTriple(IOPL, RDFVocabulary.OWL.INVERSE_OF, IOPR), inverseObjectProperties, annAxiomsGraph);
@@ -1146,19 +1145,19 @@ namespace OWLSharp.Ontology
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.TARGET_INDIVIDUAL, new RDFVariable("?TIDV")))
                                 .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?OBJP")))));
                         RDFSelectQueryResult result = query.ApplyToGraph(graph);
-                        foreach (DataRow resultRow in result.SelectResults.Rows)
+                        foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
                             //The asserted property must be an object property, as declared or recovered in the loader's view of the types
-                            if (!IsObjectProperty((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OBJP"].ToString())))
+                            if (!IsObjectProperty((RDFResource)resultRow["?OBJP"]))
                                 continue;
 
-                            LoadIndividualExpression(ont, (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?SIDV"].ToString()), out OWLIndividualExpression leftIE);
-                            LoadIndividualExpression(ont, (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?TIDV"].ToString()), out OWLIndividualExpression rightIE);
+                            LoadIndividualExpression(ont, (RDFResource)resultRow["?SIDV"], out OWLIndividualExpression leftIE);
+                            LoadIndividualExpression(ont, (RDFResource)resultRow["?TIDV"], out OWLIndividualExpression rightIE);
 
                             if (leftIE != null && rightIE != null)
                             {
-                                RDFResource axiomIRI = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?NASN"].ToString());
-                                OWLObjectProperty objProp = ((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OBJP"].ToString())).ToEntity<OWLObjectProperty>();
+                                RDFResource axiomIRI = (RDFResource)resultRow["?NASN"];
+                                OWLObjectProperty objProp = ((RDFResource)resultRow["?OBJP"]).ToEntity<OWLObjectProperty>();
 
                                 OWLNegativeObjectPropertyAssertion negObjPropAsn = new OWLNegativeObjectPropertyAssertion
                                 {
@@ -1214,10 +1213,10 @@ namespace OWLSharp.Ontology
                                 .AddFilter(new RDFFilter(new RDFNotExpression(new RDFInExpression(new RDFVariable("?CLS"), new List<RDFPatternMember> {
                                     RDFVocabulary.RDF.LIST, RDFVocabulary.RDFS.CLASS, RDFVocabulary.OWL.CLASS, RDFVocabulary.OWL.DEPRECATED_CLASS, RDFVocabulary.OWL.RESTRICTION })))));
                         RDFSelectQueryResult result = query.ApplyToGraph(typeGraph);
-                        foreach (DataRow resultRow in result.SelectResults.Rows)
+                        foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
-                            RDFResource clsIRI = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?CLS"].ToString());
-                            RDFResource idvIRI = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?IDV"].ToString());
+                            RDFResource clsIRI = (RDFResource)resultRow["?CLS"];
+                            RDFResource idvIRI = (RDFResource)resultRow["?IDV"];
                             LoadClassExpression(ont, clsIRI, out OWLClassExpression clsEx);
                             LoadIndividualExpression(ont, idvIRI, out OWLIndividualExpression idvEx);
 
@@ -1244,15 +1243,15 @@ namespace OWLSharp.Ontology
                                 .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?DTP"))))
                                 .AddFilter(new RDFFilter(new RDFIsLiteralExpression(new RDFVariable("?TVAL")))));
                         RDFSelectQueryResult result = query.ApplyToGraph(graph);
-                        foreach (DataRow resultRow in result.SelectResults.Rows)
+                        foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
-                            LoadIndividualExpression(ont, (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?SIDV"].ToString()), out OWLIndividualExpression leftIE);
+                            LoadIndividualExpression(ont, (RDFResource)resultRow["?SIDV"], out OWLIndividualExpression leftIE);
 
                             if (leftIE != null)
                             {
-                                RDFResource axiomIRI = (RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?NASN"].ToString());
-                                OWLDataProperty dtProp = ((RDFResource)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?DTP"].ToString())).ToEntity<OWLDataProperty>();
-                                OWLLiteral litVal = new OWLLiteral((RDFLiteral)RDFQueryUtilities.ParseRDFPatternMember(resultRow["?TVAL"].ToString()));
+                                RDFResource axiomIRI = (RDFResource)resultRow["?NASN"];
+                                OWLDataProperty dtProp = ((RDFResource)resultRow["?DTP"]).ToEntity<OWLDataProperty>();
+                                OWLLiteral litVal = new OWLLiteral((RDFLiteral)resultRow["?TVAL"]);
 
                                 OWLNegativeDataPropertyAssertion negDtPropAsn = new OWLNegativeDataPropertyAssertion
                                 {
@@ -1407,11 +1406,11 @@ namespace OWLSharp.Ontology
                                 .AddPattern(new RDFPattern(new RDFVariable("?AXIOM"), new RDFVariable("?ANNPROP"), new RDFVariable("?ANNVAL")))
                                 .AddPattern(new RDFPattern(new RDFVariable("?ANNPROP"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ANNOTATION_PROPERTY)));
                         RDFSelectQueryResult result = query.ApplyToGraph(annAxiomsGraph);
-                        foreach (DataRow resultRow in result.SelectResults.Rows)
+                        foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
-                            RDFPatternMember axiomIRI = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?AXIOM"].ToString());
-                            RDFPatternMember annProp = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?ANNPROP"].ToString());
-                            RDFPatternMember annVal = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?ANNVAL"].ToString());
+                            RDFPatternMember axiomIRI = resultRow["?AXIOM"];
+                            RDFPatternMember annProp = resultRow["?ANNPROP"];
+                            RDFPatternMember annVal = resultRow["?ANNVAL"];
                             RDFTriple annotationTriple = annVal is RDFResource annValRes
                                 ? new RDFTriple((RDFResource)axiomIRI, (RDFResource)annProp, annValRes)
                                 : new RDFTriple((RDFResource)axiomIRI, (RDFResource)annProp, (RDFLiteral)annVal);
@@ -1470,10 +1469,10 @@ namespace OWLSharp.Ontology
                         RDFSelectQueryResult result = query.ApplyToGraph(annAxiomsGraph);
                         if (result.SelectResultsCount > 0)
                         {
-                            DataRow resultRow = result.SelectResults.Rows[0];
-                            RDFPatternMember axiom = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?AXIOM"].ToString());
-                            RDFPatternMember annProp = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?ANNPROP"].ToString());
-                            RDFPatternMember annVal = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?ANNVAL"].ToString());
+                            RDFTableRow resultRow = result.ResultTable.Rows[0];
+                            RDFPatternMember axiom = resultRow["?AXIOM"];
+                            RDFPatternMember annProp = resultRow["?ANNPROP"];
+                            RDFPatternMember annVal = resultRow["?ANNVAL"];
                             RDFTriple nestedAnnotationTriple = annVal is RDFResource annValRes
                                 ? new RDFTriple((RDFResource)axiom, (RDFResource)annProp, annValRes)
                                 : new RDFTriple((RDFResource)axiom, (RDFResource)annProp, (RDFLiteral)annVal);

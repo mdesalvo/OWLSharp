@@ -18,6 +18,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using RDFSharp.Model;
 using RDFSharp.Query;
 
@@ -791,7 +792,7 @@ namespace OWLSharp.Ontology
                             if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.PATTERN.ToString())
                                  && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralPF
                                  && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI)
-                                 && !new RDFPatternFacet(dtRestrFacetTypedLiteralPF.Value).Validate(literal.Value))
+                                 && !Regex.IsMatch(literal.Value ?? string.Empty, dtRestrFacetTypedLiteralPF.Value))
                             {
                                 return false;
                             }

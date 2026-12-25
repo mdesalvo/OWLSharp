@@ -959,12 +959,12 @@ namespace OWLSharp.Ontology
                     //If current row has satisfied the builtIn, keep it in the filtered result table
                     if (keepRow)
                     {
-                        string[] cells = new string[filteredTable.ColumnsCount];
+                        RDFPatternMember[] cells = new RDFPatternMember[filteredTable.ColumnsCount];
                         for (int c = 0; c < antecedentResults.ColumnsCount; c++)
                             cells[c] = currentRow[c];
                         //In binding mode the computed value fills the new column, which is the last one
                         if (bindingColumnName != null)
-                            cells[cells.Length - 1] = computedLiteral.ToString();
+                            cells[cells.Length - 1] = computedLiteral;
                         filteredTable.AddRow(cells);
                     }
                 }

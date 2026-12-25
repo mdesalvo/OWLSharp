@@ -127,21 +127,21 @@ public class SWRLBooleanNotBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean", "false^^http://www.w3.org/2001/XMLSchema#boolean"
+        antecedentResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean", "false^^http://www.w3.org/2001/XMLSchema#boolean"
         ]);
-        antecedentResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"
+        antecedentResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"
         ]);
-        antecedentResults.AddRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
-        antecedentResults.AddRow([null, null]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow([null, null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
-        antecedentResults.AddRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
+        antecedentResults.AddTextRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.BooleanNot(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -152,10 +152,10 @@ public class SWRLBooleanNotBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
 
         //Test with unexisting variables
 
@@ -174,12 +174,12 @@ public class SWRLBooleanNotBuiltInTest
         Assert.IsNotNull(builtinResults3);
         Assert.HasCount(3, builtinResults3.Columns);
         Assert.HasCount(2, builtinResults3.Rows);
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][0] ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][1] ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][2] ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][0] ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][1] ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][2] ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][0]?.ToString() ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][1]?.ToString() ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][2]?.ToString() ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][0]?.ToString() ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][1]?.ToString() ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][2]?.ToString() ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
 
         //Test exception on unknown builtIn
         Assert.ThrowsExactly<SWRLException>(() => _ = new SWRLBuiltIn
@@ -206,14 +206,14 @@ public class SWRLBooleanNotBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2.0^^http://www.w3.org/2001/XMLSchema#float"]);
-        antecedentResults.AddRow([null]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["hello"]);
-        antecedentResults.AddRow(["hello@EN"]);
+        antecedentResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#float"]);
+        antecedentResults.AddTextRow([null]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["hello"]);
+        antecedentResults.AddTextRow(["hello@EN"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -229,7 +229,7 @@ public class SWRLBooleanNotBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "false^^http://www.w3.org/2001/XMLSchema#boolean"));
     }
 
     [TestMethod]
@@ -237,14 +237,14 @@ public class SWRLBooleanNotBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
-        antecedentResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2.0^^http://www.w3.org/2001/XMLSchema#float"]);
-        antecedentResults.AddRow([null]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["hello"]);
-        antecedentResults.AddRow(["hello@EN"]);
+        antecedentResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#float"]);
+        antecedentResults.AddTextRow([null]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["hello"]);
+        antecedentResults.AddTextRow(["hello@EN"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -260,7 +260,7 @@ public class SWRLBooleanNotBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "true^^http://www.w3.org/2001/XMLSchema#boolean"));
     }
 
     [TestMethod]
@@ -269,12 +269,12 @@ public class SWRLBooleanNotBuiltInTest
         //The first variable has no column: the built-in adds it and fills it with the computed value of the rows it can compute
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["1^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["true"]);
-        antecedentResults.AddRow([null]);
+        antecedentResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["1^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["true"]);
+        antecedentResults.AddTextRow([null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.BooleanNot(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -292,7 +292,7 @@ public class SWRLBooleanNotBuiltInTest
         Assert.HasCount(2, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
         //The incoming table keeps its own columns
         Assert.HasCount(1, antecedentResults.Columns);
     }
@@ -304,11 +304,11 @@ public class SWRLBooleanNotBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean", "false^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "false^^http://www.w3.org/2001/XMLSchema#boolean"]);
-        antecedentResults.AddRow([null, "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean", "false^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "false^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        antecedentResults.AddTextRow([null, "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.BooleanNot(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -325,7 +325,7 @@ public class SWRLBooleanNotBuiltInTest
         Assert.HasCount(2, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
     }
 
     [TestMethod]
@@ -334,11 +334,11 @@ public class SWRLBooleanNotBuiltInTest
         //A non-first variable with no column is unbound: no row can satisfy the built-in whether the first variable is bound or not
         RDFTable bindingResults = new RDFTable();
         bindingResults.AddColumn("?Y");
-        bindingResults.AddRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        bindingResults.AddTextRow(["true^^http://www.w3.org/2001/XMLSchema#boolean"]);
         RDFTable predicateResults = new RDFTable();
         predicateResults.AddColumn("?X");
         predicateResults.AddColumn("?Y");
-        predicateResults.AddRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
+        predicateResults.AddTextRow(["false^^http://www.w3.org/2001/XMLSchema#boolean", "true^^http://www.w3.org/2001/XMLSchema#boolean"]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.BooleanNot(
             new SWRLVariableArgument(new RDFVariable("?X")),

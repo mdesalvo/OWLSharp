@@ -94,10 +94,10 @@ namespace OWLSharp.Ontology
                 List<OWLIndividualExpression> differentIndividuals = ontology.GetDifferentIndividuals(rightArgumentIdvExpr);
 
                 //Save them into the atom result
-                Dictionary<string, string> atomResultBindings = new Dictionary<string, string>();
+                Dictionary<string, RDFPatternMember> atomResultBindings = new Dictionary<string, RDFPatternMember>();
                 foreach (OWLIndividualExpression differentIndividual in differentIndividuals)
                 {
-                    atomResultBindings.Add(leftArgumentString, differentIndividual.GetIRI().ToString());
+                    atomResultBindings.Add(leftArgumentString, differentIndividual.GetIRI());
 
                     atomResult.AddRow(atomResultBindings);
 
@@ -117,12 +117,12 @@ namespace OWLSharp.Ontology
                     List<OWLIndividualExpression> differentIndividuals = ontology.GetDifferentIndividuals(pivotIdv);
 
                     //Save them into the atom result
-                    string pivotIdvIRI = pivotIdv.GetIRI().ToString();
-                    Dictionary<string, string> atomResultBindings = new Dictionary<string, string>();
+                    RDFResource pivotIdvResource = pivotIdv.GetIRI();
+                    Dictionary<string, RDFPatternMember> atomResultBindings = new Dictionary<string, RDFPatternMember>();
                     foreach (OWLIndividualExpression differentIndividual in differentIndividuals)
                     {
-                        atomResultBindings.Add(leftArgumentString, pivotIdvIRI);
-                        atomResultBindings.Add(rightArgumentString, differentIndividual.GetIRI().ToString());
+                        atomResultBindings.Add(leftArgumentString, pivotIdvResource);
+                        atomResultBindings.Add(rightArgumentString, differentIndividual.GetIRI());
 
                         atomResult.AddRow(atomResultBindings);
 
@@ -168,11 +168,11 @@ namespace OWLSharp.Ontology
                     continue;
                 #endregion
 
-                //Parse the value of the column corresponding to the atom's left argument
-                RDFPatternMember leftArgumentValue = RDFQueryUtilities.ParseRDFPatternMember(currentRow[leftArgumentString]);
+                //The term which the antecedent has bound to the atom's left argument
+                RDFPatternMember leftArgumentValue = currentRow[leftArgumentString];
 
-                //Parse the value of the column corresponding to the atom's right argument
-                RDFPatternMember rightArgumentValue = RightArgument is SWRLVariableArgument ? RDFQueryUtilities.ParseRDFPatternMember(currentRow[rightArgumentString])
+                //The term which the antecedent has bound to the atom's right argument
+                RDFPatternMember rightArgumentValue = RightArgument is SWRLVariableArgument ? currentRow[rightArgumentString]
                                                                                             : ((SWRLIndividualArgument)RightArgument).GetResource(); //Resource
 
                 if (leftArgumentValue is RDFResource leftArgumentValueResource

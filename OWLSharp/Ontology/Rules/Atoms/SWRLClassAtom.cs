@@ -57,10 +57,10 @@ namespace OWLSharp.Ontology
             List<OWLIndividualExpression> atomClassIndividuals = ontology.GetIndividualsOf((OWLClassExpression)Predicate);
 
             //Save them into the atom result
-            Dictionary<string, string> atomResultBindings = new Dictionary<string, string>();
+            Dictionary<string, RDFPatternMember> atomResultBindings = new Dictionary<string, RDFPatternMember>();
             foreach (OWLIndividualExpression atomClassIndividual in atomClassIndividuals)
             {
-                atomResultBindings.Add(leftArgumentString, atomClassIndividual.GetIRI().ToString());
+                atomResultBindings.Add(leftArgumentString, atomClassIndividual.GetIRI());
 
                 atomResult.AddRow(atomResultBindings);
 
@@ -95,8 +95,8 @@ namespace OWLSharp.Ontology
                     continue;
                 #endregion
 
-                //Parse the value of the column corresponding to the atom's left argument
-                RDFPatternMember leftArgumentValue = RDFQueryUtilities.ParseRDFPatternMember(currentRow[leftArgumentString]);
+                //The term which the antecedent has bound to the atom's left argument
+                RDFPatternMember leftArgumentValue = currentRow[leftArgumentString];
                 if (leftArgumentValue is RDFResource leftArgumentValueResource)
                 {
                     //Build the inference individual

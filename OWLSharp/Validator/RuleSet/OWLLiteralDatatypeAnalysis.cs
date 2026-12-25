@@ -48,9 +48,20 @@ namespace OWLSharp.Validator
                 if (datatype == null)
                     return true; //Unregistered/custom datatype: no known value space to validate against, so it is out of scope for dt-not-type
 
-                //RDFDatatype.Validate is internal to RDFSharp, exposed to OWLSharp via the InternalsVisibleTo grant
-                //(the same grant gives the SWRL engine its RDFTable* binding tables)
-                return datatype.Validate(literal.Value ?? string.Empty).Item1;
+                //A value outside the lexical space or the facets of its datatype cannot be written as a typed literal
+                try
+                {
+                    //Writing the literal puts its value to the test of the declared datatype
+                    _ = new RDFTypedLiteral(literal.Value ?? string.Empty, datatype);
+
+                    //The value belongs to the datatype
+                    return true;
+                }
+                catch (RDFModelException)
+                {
+                    //The value denotes nothing in the datatype: this is what dt-not-type reports
+                    return false;
+                }
             }
 
             //DataPropertyAssertion(DP,I,LIT) ^ dt-not-type(LIT) -> ERROR

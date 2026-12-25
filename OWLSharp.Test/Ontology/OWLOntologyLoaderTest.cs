@@ -4758,5 +4758,45 @@ public class OWLOntologyLoaderTest
         Assert.IsNull(ontology2.Rules[0].Consequent);
         Assert.IsTrue(string.Equals(ontology2.Rules[0].ToString(), "swrlb:stringConcat(\"hello\"@EN-US,?P,IDV) ^ swrlb:custombuiltin(?P) -> ", StringComparison.Ordinal));
     }
+    [TestMethod]
+    public async Task ShouldKeepLiteralWrittenLikeIRIInNegativeDataPropertyAssertionFromGraphAsync()
+    {
+        RDFGraph graph = new RDFGraph();
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("ex:ont"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY));
+        await graph.AddTripleAsync(new RDFTriple(RDFVocabulary.FOAF.NAME, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.DATATYPE_PROPERTY));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("ex:Alice"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.NAMED_INDIVIDUAL));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:nasn"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.NEGATIVE_PROPERTY_ASSERTION));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:nasn"), RDFVocabulary.OWL.SOURCE_INDIVIDUAL, new RDFResource("ex:Alice")));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:nasn"), RDFVocabulary.OWL.ASSERTION_PROPERTY, RDFVocabulary.FOAF.NAME));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:nasn"), RDFVocabulary.OWL.TARGET_VALUE, new RDFPlainLiteral("https://example.com/page")));
+        OWLOntology ontology = await OWLOntologyLoader.LoadAsync(graph);
+
+        List<OWLNegativeDataPropertyAssertion> assertions = ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>();
+        Assert.HasCount(1, assertions);
+        Assert.IsTrue(assertions[0].Literal.GetLiteral().Equals(new RDFPlainLiteral("https://example.com/page")));
+    }
+
+    [TestMethod]
+    public async Task ShouldKeepLiteralWrittenLikeIRIInAxiomAnnotationFromGraphAsync()
+    {
+        RDFGraph graph = new RDFGraph();
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("ex:ont"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY));
+        await graph.AddTripleAsync(new RDFTriple(RDFVocabulary.FOAF.PERSON, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.CLASS));
+        await graph.AddTripleAsync(new RDFTriple(RDFVocabulary.FOAF.AGENT, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.CLASS));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("ex:note"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ANNOTATION_PROPERTY));
+        await graph.AddTripleAsync(new RDFTriple(RDFVocabulary.FOAF.PERSON, RDFVocabulary.RDFS.SUB_CLASS_OF, RDFVocabulary.FOAF.AGENT));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:axiom"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.AXIOM));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:axiom"), RDFVocabulary.OWL.ANNOTATED_SOURCE, RDFVocabulary.FOAF.PERSON));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:axiom"), RDFVocabulary.OWL.ANNOTATED_PROPERTY, RDFVocabulary.RDFS.SUB_CLASS_OF));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:axiom"), RDFVocabulary.OWL.ANNOTATED_TARGET, RDFVocabulary.FOAF.AGENT));
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("bnode:axiom"), new RDFResource("ex:note"), new RDFPlainLiteral("https://example.com/page")));
+        OWLOntology ontology = await OWLOntologyLoader.LoadAsync(graph);
+
+        List<OWLSubClassOf> axioms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
+        Assert.HasCount(1, axioms);
+        Assert.HasCount(1, axioms[0].Annotations);
+        Assert.IsNull(axioms[0].Annotations[0].ValueIRI);
+        Assert.IsTrue(axioms[0].Annotations[0].ValueLiteral.GetLiteral().Equals(new RDFPlainLiteral("https://example.com/page")));
+    }
     #endregion
 }

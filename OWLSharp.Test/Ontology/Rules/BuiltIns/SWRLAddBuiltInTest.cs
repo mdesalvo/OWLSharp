@@ -117,23 +117,23 @@ public class SWRLAddBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "-2^^http://www.w3.org/2001/XMLSchema#int", "4.0^^http://www.w3.org/2001/XMLSchema#float"
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "-2^^http://www.w3.org/2001/XMLSchema#int", "4^^http://www.w3.org/2001/XMLSchema#float"
         ]);
-        antecedentResults.AddRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null, "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null, "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([null, null, null]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow([null, null, null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello", "hello"]);
-        antecedentResults.AddRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN", "hello@EN"]);
-        antecedentResults.AddRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello", "hello"]);
+        antecedentResults.AddTextRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN", "hello@EN"]);
+        antecedentResults.AddTextRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Add(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -145,9 +145,9 @@ public class SWRLAddBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(3, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "4.0^^http://www.w3.org/2001/XMLSchema#float"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "4^^http://www.w3.org/2001/XMLSchema#float"));
 
         //Test with unexisting variables
 
@@ -186,21 +186,21 @@ public class SWRLAddBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2.0^^http://www.w3.org/2001/XMLSchema#float"
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#float"
         ]);
-        antecedentResults.AddRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([null, "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
-        antecedentResults.AddRow([null, null]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow([null, "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow([null, null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
-        antecedentResults.AddRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
+        antecedentResults.AddTextRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Add(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -211,8 +211,8 @@ public class SWRLAddBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2.0^^http://www.w3.org/2001/XMLSchema#float"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#float"));
     }
 
     [TestMethod]
@@ -221,21 +221,21 @@ public class SWRLAddBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "4.0^^http://www.w3.org/2001/XMLSchema#float"
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "4^^http://www.w3.org/2001/XMLSchema#float"
         ]);
-        antecedentResults.AddRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "-2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "-2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([null, "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
-        antecedentResults.AddRow([null, null]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow([null, "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow([null, null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
-        antecedentResults.AddRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
+        antecedentResults.AddTextRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Add(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -247,8 +247,8 @@ public class SWRLAddBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "4.0^^http://www.w3.org/2001/XMLSchema#float"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "4^^http://www.w3.org/2001/XMLSchema#float"));
     }
 
     [TestMethod]
@@ -258,15 +258,15 @@ public class SWRLAddBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#decimal"]);
-        antecedentResults.AddRow(["0.1^^http://www.w3.org/2001/XMLSchema#decimal", "0.2^^http://www.w3.org/2001/XMLSchema#decimal"]);
-        antecedentResults.AddRow(["1^^http://www.w3.org/2001/XMLSchema#int", "0.5^^http://www.w3.org/2001/XMLSchema#double"]);
-        antecedentResults.AddRow(["1.5^^http://www.w3.org/2001/XMLSchema#float", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#decimal"]);
+        antecedentResults.AddTextRow(["0.1^^http://www.w3.org/2001/XMLSchema#decimal", "0.2^^http://www.w3.org/2001/XMLSchema#decimal"]);
+        antecedentResults.AddTextRow(["1^^http://www.w3.org/2001/XMLSchema#int", "0.5^^http://www.w3.org/2001/XMLSchema#double"]);
+        antecedentResults.AddTextRow(["1.5^^http://www.w3.org/2001/XMLSchema#float", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Add(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -288,7 +288,7 @@ public class SWRLAddBuiltInTest
         Assert.HasCount(5, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
         //The incoming table keeps its own columns
         Assert.HasCount(2, antecedentResults.Columns);
     }
@@ -301,18 +301,18 @@ public class SWRLAddBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["5^^http://www.w3.org/2001/XMLSchema#integer", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["99^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["5.0^^http://www.w3.org/2001/XMLSchema#decimal", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["3.5^^http://www.w3.org/2001/XMLSchema#decimal", "2^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#decimal"]);
-        antecedentResults.AddRow(["99^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#decimal"]);
-        antecedentResults.AddRow(["0.3^^http://www.w3.org/2001/XMLSchema#decimal", "0.1^^http://www.w3.org/2001/XMLSchema#decimal", "0.2^^http://www.w3.org/2001/XMLSchema#decimal"]);
-        antecedentResults.AddRow(["99^^http://www.w3.org/2001/XMLSchema#int", "0.1^^http://www.w3.org/2001/XMLSchema#decimal", "0.2^^http://www.w3.org/2001/XMLSchema#decimal"]);
-        antecedentResults.AddRow(["1.5^^http://www.w3.org/2001/XMLSchema#double", "1^^http://www.w3.org/2001/XMLSchema#int", "0.5^^http://www.w3.org/2001/XMLSchema#double"]);
-        antecedentResults.AddRow(["99^^http://www.w3.org/2001/XMLSchema#int", "1^^http://www.w3.org/2001/XMLSchema#int", "0.5^^http://www.w3.org/2001/XMLSchema#double"]);
-        antecedentResults.AddRow(["3.5^^http://www.w3.org/2001/XMLSchema#double", "1.5^^http://www.w3.org/2001/XMLSchema#float", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["99^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#float", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["5^^http://www.w3.org/2001/XMLSchema#integer", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["99^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["5.0^^http://www.w3.org/2001/XMLSchema#decimal", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["3.5^^http://www.w3.org/2001/XMLSchema#decimal", "2^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#decimal"]);
+        antecedentResults.AddTextRow(["99^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#decimal"]);
+        antecedentResults.AddTextRow(["0.3^^http://www.w3.org/2001/XMLSchema#decimal", "0.1^^http://www.w3.org/2001/XMLSchema#decimal", "0.2^^http://www.w3.org/2001/XMLSchema#decimal"]);
+        antecedentResults.AddTextRow(["99^^http://www.w3.org/2001/XMLSchema#int", "0.1^^http://www.w3.org/2001/XMLSchema#decimal", "0.2^^http://www.w3.org/2001/XMLSchema#decimal"]);
+        antecedentResults.AddTextRow(["1.5^^http://www.w3.org/2001/XMLSchema#double", "1^^http://www.w3.org/2001/XMLSchema#int", "0.5^^http://www.w3.org/2001/XMLSchema#double"]);
+        antecedentResults.AddTextRow(["99^^http://www.w3.org/2001/XMLSchema#int", "1^^http://www.w3.org/2001/XMLSchema#int", "0.5^^http://www.w3.org/2001/XMLSchema#double"]);
+        antecedentResults.AddTextRow(["3.5^^http://www.w3.org/2001/XMLSchema#double", "1.5^^http://www.w3.org/2001/XMLSchema#float", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["99^^http://www.w3.org/2001/XMLSchema#int", "1.5^^http://www.w3.org/2001/XMLSchema#float", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Add(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -334,7 +334,7 @@ public class SWRLAddBuiltInTest
         Assert.HasCount(6, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
     }
 
     [TestMethod]
@@ -344,12 +344,12 @@ public class SWRLAddBuiltInTest
         RDFTable bindingResults = new RDFTable();
         bindingResults.AddColumn("?Y");
         bindingResults.AddColumn("?Z");
-        bindingResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        bindingResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
         RDFTable predicateResults = new RDFTable();
         predicateResults.AddColumn("?X");
         predicateResults.AddColumn("?Y");
         predicateResults.AddColumn("?Z");
-        predicateResults.AddRow(["5^^http://www.w3.org/2001/XMLSchema#integer", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        predicateResults.AddTextRow(["5^^http://www.w3.org/2001/XMLSchema#integer", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.Add(
             new SWRLVariableArgument(new RDFVariable("?X")),

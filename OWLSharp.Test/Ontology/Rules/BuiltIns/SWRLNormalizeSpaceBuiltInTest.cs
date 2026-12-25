@@ -127,20 +127,20 @@ public class SWRLNormalizeSpaceBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["hel lo", " hel   lo "]);
-        antecedentResults.AddRow(["hello@EN-US", "EN-US"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
-        antecedentResults.AddRow([null, null]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
+        antecedentResults.AddTextRow(["hel lo", " hel   lo "]);
+        antecedentResults.AddTextRow(["hello@EN-US", "EN-US"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow([null, null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello^^http://www.w3.org/2001/XMLSchema#string"
         ]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
-        antecedentResults.AddRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["hello", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello@EN"]);
+        antecedentResults.AddTextRow(["hello@EN", "-2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.NormalizeSpace(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -151,8 +151,8 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "hel lo"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), " hel   lo "));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "hel lo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), " hel   lo "));
 
         //Test with unexisting variables
 
@@ -171,21 +171,21 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.IsNotNull(builtinResults3);
         Assert.HasCount(3, builtinResults3.Columns);
         Assert.HasCount(5, builtinResults3.Rows);
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][0] ?? string.Empty), "hel lo"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][1] ?? string.Empty), " hel   lo "));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][2] ?? string.Empty), "hel lo"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][0] ?? string.Empty), "hello@EN-US"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][1] ?? string.Empty), "EN-US"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][2] ?? string.Empty), "EN-US"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[2][0] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[2][1] ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[2][2] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[3][0] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[3][1] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[3][2] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[4][0] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[4][1] ?? string.Empty), "hello@EN"));
-        Assert.IsTrue(string.Equals((builtinResults3.Rows[4][2] ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][0]?.ToString() ?? string.Empty), "hel lo"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][1]?.ToString() ?? string.Empty), " hel   lo "));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[0][2]?.ToString() ?? string.Empty), "hel lo"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][0]?.ToString() ?? string.Empty), "hello@EN-US"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][1]?.ToString() ?? string.Empty), "EN-US"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[1][2]?.ToString() ?? string.Empty), "EN-US"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[2][0]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[2][1]?.ToString() ?? string.Empty), "hello^^http://www.w3.org/2001/XMLSchema#string"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[2][2]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[3][0]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[3][1]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[3][2]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[4][0]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[4][1]?.ToString() ?? string.Empty), "hello@EN"));
+        Assert.IsTrue(string.Equals((builtinResults3.Rows[4][2]?.ToString() ?? string.Empty), "hello"));
 
         //Test exception on unknown builtIn
         Assert.ThrowsExactly<SWRLException>(() => _ = new SWRLBuiltIn
@@ -212,15 +212,15 @@ public class SWRLNormalizeSpaceBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow([" hel    lo  "]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2.0^^http://www.w3.org/2001/XMLSchema#float"]);
-        antecedentResults.AddRow([null]);
-        antecedentResults.AddRow([" hel  lo ^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow([" hel    lo "]);
-        antecedentResults.AddRow(["heLlo"]);
-        antecedentResults.AddRow(["     hel lo @EN"]);
+        antecedentResults.AddTextRow([" hel    lo  "]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#float"]);
+        antecedentResults.AddTextRow([null]);
+        antecedentResults.AddTextRow([" hel  lo ^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow([" hel    lo "]);
+        antecedentResults.AddTextRow(["heLlo"]);
+        antecedentResults.AddTextRow(["     hel lo @EN"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -236,10 +236,10 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(4, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), " hel    lo  "));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), " hel  lo ^^http://www.w3.org/2001/XMLSchema#string"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"] ?? string.Empty), " hel    lo "));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?Y"] ?? string.Empty), "     hel lo @EN"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), " hel    lo  "));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), " hel  lo ^^http://www.w3.org/2001/XMLSchema#string"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"]?.ToString() ?? string.Empty), " hel    lo "));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[3]["?Y"]?.ToString() ?? string.Empty), "     hel lo @EN"));
     }
 
     [TestMethod]
@@ -247,15 +247,15 @@ public class SWRLNormalizeSpaceBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2.0^^http://www.w3.org/2001/XMLSchema#float"]);
-        antecedentResults.AddRow([null]);
-        antecedentResults.AddRow(["h e l lo^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["h e l lo"]);
-        antecedentResults.AddRow([" h e L lo "]);
-        antecedentResults.AddRow([" h e l lo @EN"]);
-        antecedentResults.AddRow(["http://example.org/hello"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#float"]);
+        antecedentResults.AddTextRow([null]);
+        antecedentResults.AddTextRow(["h e l lo^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["h e l lo"]);
+        antecedentResults.AddTextRow([" h e L lo "]);
+        antecedentResults.AddTextRow([" h e l lo @EN"]);
+        antecedentResults.AddTextRow(["http://example.org/hello"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -271,8 +271,8 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "h e l lo^^http://www.w3.org/2001/XMLSchema#string"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "h e l lo"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "h e l lo^^http://www.w3.org/2001/XMLSchema#string"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "h e l lo"));
     }
 
     [TestMethod]
@@ -280,7 +280,7 @@ public class SWRLNormalizeSpaceBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?dummy");
-        antecedentResults.AddRow(["dummy"]);
+        antecedentResults.AddTextRow(["dummy"]);
 
         //An IRI has no whitespace runs to collapse, so normalizing it is a no-op: it equals itself
         SWRLBuiltIn builtin = SWRLBuiltIn.NormalizeSpace(
@@ -299,12 +299,12 @@ public class SWRLNormalizeSpaceBuiltInTest
         //The first variable has no column: the built-in adds it and fills it with the computed value of the rows it can compute
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["a   b"]);
-        antecedentResults.AddRow(["a b"]);
-        antecedentResults.AddRow(["hello@EN"]);
-        antecedentResults.AddRow(["x   y^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null]);
+        antecedentResults.AddTextRow(["a   b"]);
+        antecedentResults.AddTextRow(["a b"]);
+        antecedentResults.AddTextRow(["hello@EN"]);
+        antecedentResults.AddTextRow(["x   y^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.NormalizeSpace(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -324,7 +324,7 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.HasCount(4, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
         //The incoming table keeps its own columns
         Assert.HasCount(1, antecedentResults.Columns);
     }
@@ -336,17 +336,17 @@ public class SWRLNormalizeSpaceBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["a b", "a   b"]);
-        antecedentResults.AddRow(["zzz", "a   b"]);
-        antecedentResults.AddRow(["a b@EN", "a   b"]);
-        antecedentResults.AddRow(["a b^^http://www.w3.org/2001/XMLSchema#string", "a   b"]);
-        antecedentResults.AddRow(["a b", "a b"]);
-        antecedentResults.AddRow(["zzz", "a b"]);
-        antecedentResults.AddRow(["hello", "hello@EN"]);
-        antecedentResults.AddRow(["zzz", "hello@EN"]);
-        antecedentResults.AddRow(["x y", "x   y^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow(["zzz", "x   y^^http://www.w3.org/2001/XMLSchema#string"]);
-        antecedentResults.AddRow([null, "a   b"]);
+        antecedentResults.AddTextRow(["a b", "a   b"]);
+        antecedentResults.AddTextRow(["zzz", "a   b"]);
+        antecedentResults.AddTextRow(["a b@EN", "a   b"]);
+        antecedentResults.AddTextRow(["a b^^http://www.w3.org/2001/XMLSchema#string", "a   b"]);
+        antecedentResults.AddTextRow(["a b", "a b"]);
+        antecedentResults.AddTextRow(["zzz", "a b"]);
+        antecedentResults.AddTextRow(["hello", "hello@EN"]);
+        antecedentResults.AddTextRow(["zzz", "hello@EN"]);
+        antecedentResults.AddTextRow(["x y", "x   y^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow(["zzz", "x   y^^http://www.w3.org/2001/XMLSchema#string"]);
+        antecedentResults.AddTextRow([null, "a   b"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.NormalizeSpace(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -366,7 +366,7 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.HasCount(5, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
     }
 
     [TestMethod]
@@ -375,11 +375,11 @@ public class SWRLNormalizeSpaceBuiltInTest
         //A non-first variable with no column is unbound: no row can satisfy the built-in whether the first variable is bound or not
         RDFTable bindingResults = new RDFTable();
         bindingResults.AddColumn("?Y");
-        bindingResults.AddRow(["a   b"]);
+        bindingResults.AddTextRow(["a   b"]);
         RDFTable predicateResults = new RDFTable();
         predicateResults.AddColumn("?X");
         predicateResults.AddColumn("?Y");
-        predicateResults.AddRow(["a b", "a   b"]);
+        predicateResults.AddTextRow(["a b", "a   b"]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.NormalizeSpace(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -398,12 +398,12 @@ public class SWRLNormalizeSpaceBuiltInTest
         //Only the four characters of the XML production S are whitespace: U+00A0 stays where it is
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["  cherry\tand  violet  "]);
-        antecedentResults.AddRow(["a\nb"]);
-        antecedentResults.AddRow(["a\r\n\tb"]);
-        antecedentResults.AddRow(["a\u00A0b"]);
-        antecedentResults.AddRow([" \u00A0a\u00A0 "]);
-        antecedentResults.AddRow([" \t\r\n "]);
+        antecedentResults.AddTextRow(["  cherry\tand  violet  "]);
+        antecedentResults.AddTextRow(["a\nb"]);
+        antecedentResults.AddTextRow(["a\r\n\tb"]);
+        antecedentResults.AddTextRow(["a\u00A0b"]);
+        antecedentResults.AddTextRow([" \u00A0a\u00A0 "]);
+        antecedentResults.AddTextRow([" \t\r\n "]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.NormalizeSpace(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -415,7 +415,7 @@ public class SWRLNormalizeSpaceBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(expectedValues.Length, builtinResults.Rows);
         for (int i = 0; i < expectedValues.Length; i++)
-            Assert.AreEqual(expectedValues[i], builtinResults.Rows[i]["?X"]);
+            Assert.AreEqual(expectedValues[i], builtinResults.Rows[i]["?X"]?.ToString());
     }
     #endregion
 }

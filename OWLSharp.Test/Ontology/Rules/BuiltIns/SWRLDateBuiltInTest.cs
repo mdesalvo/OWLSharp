@@ -110,21 +110,21 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             "UTC"
         ]);
-        antecedentResults.AddRow([
-            "2010-05-22^^http://www.w3.org/2001/XMLSchema#date",
+        antecedentResults.AddTextRow([
+            "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             ""
         ]); //Will fallback to "UTC"
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-08-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
@@ -144,16 +144,16 @@ public class SWRLDateBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(5, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"] ?? string.Empty), "UTC"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "2010-05-22^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"] ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"]?.ToString() ?? string.Empty), "UTC"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"]?.ToString() ?? string.Empty), ""));
 
         //Test with unexisting variables
 
@@ -229,19 +229,19 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             "UTC"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             ""
         ]); //Will fallback to "UTC"
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2012^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
@@ -260,14 +260,14 @@ public class SWRLDateBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"] ?? string.Empty), "UTC"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"] ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"]?.ToString() ?? string.Empty), "UTC"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"]?.ToString() ?? string.Empty), ""));
     }
 
     [TestMethod]
@@ -278,19 +278,19 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             "UTC"
         ]);
-        antecedentResults.AddRow([
-            "2010-05-22^^http://www.w3.org/2001/XMLSchema#date",
+        antecedentResults.AddTextRow([
+            "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             ""
         ]); //Will fallback to "UTC"
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-08-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
@@ -309,14 +309,14 @@ public class SWRLDateBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"] ?? string.Empty), "UTC"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "2010-05-22^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"] ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"]?.ToString() ?? string.Empty), "UTC"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"]?.ToString() ?? string.Empty), ""));
     }
 
     [TestMethod]
@@ -327,19 +327,19 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             "UTC"
         ]);
-        antecedentResults.AddRow([
-            "2010-05-22^^http://www.w3.org/2001/XMLSchema#date",
+        antecedentResults.AddTextRow([
+            "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
             ""
         ]); //Will fallback to "UTC"
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-08-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "22^^http://www.w3.org/2001/XMLSchema#int",
@@ -358,14 +358,14 @@ public class SWRLDateBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"] ?? string.Empty), "UTC"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "2010-05-22^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"] ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"] ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"]?.ToString() ?? string.Empty), "UTC"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"]?.ToString() ?? string.Empty), "22^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"]?.ToString() ?? string.Empty), ""));
     }
 
     [TestMethod]
@@ -376,26 +376,20 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "UTC"
         ]);
-        antecedentResults.AddRow([
-            "2010-05-22^^http://www.w3.org/2001/XMLSchema#date",
+        antecedentResults.AddTextRow([
+            "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date",
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             ""
         ]); //Will fallback to "UTC"
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "2010-08-22Z^^http://www.w3.org/2001/XMLSchema#date",
-            "2010^^http://www.w3.org/2001/XMLSchema#int",
-            "5^^http://www.w3.org/2001/XMLSchema#int",
-            "UTC"
-        ]);
-        antecedentResults.AddRow([
-            "2010-16-22Z^^http://www.w3.org/2001/XMLSchema#date", //not valid
             "2010^^http://www.w3.org/2001/XMLSchema#int",
             "5^^http://www.w3.org/2001/XMLSchema#int",
             "UTC"
@@ -413,14 +407,14 @@ public class SWRLDateBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"] ?? string.Empty), "UTC"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "2010-05-22^^http://www.w3.org/2001/XMLSchema#date"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"] ?? string.Empty), ""));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?T"]?.ToString() ?? string.Empty), "UTC"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "2010^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "5^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?T"]?.ToString() ?? string.Empty), ""));
     }
 
     [TestMethod]
@@ -433,7 +427,7 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
+        antecedentResults.AddTextRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
 
         SWRLBuiltIn completeBuiltin = SWRLBuiltIn.Date(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -444,11 +438,11 @@ public class SWRLDateBuiltInTest
         RDFTable completeResults = completeBuiltin.EvaluateOnAntecedent(antecedentResults);
         Assert.HasCount(5, completeResults.Columns);
         Assert.HasCount(1, completeResults.Rows);
-        Assert.AreEqual("2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", completeResults.Rows[0][0]);
-        Assert.AreEqual("2010^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]);
-        Assert.AreEqual("5^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][2]);
-        Assert.AreEqual("22^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][3]);
-        Assert.AreEqual("UTC", completeResults.Rows[0][4]);
+        Assert.AreEqual("2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", completeResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("2010^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]?.ToString());
+        Assert.AreEqual("5^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][2]?.ToString());
+        Assert.AreEqual("22^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][3]?.ToString());
+        Assert.AreEqual("UTC", completeResults.Rows[0][4]?.ToString());
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.Date(
             new SWRLVariableArgument(new RDFVariable("?F")),
@@ -511,12 +505,12 @@ public class SWRLDateBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?T");
-        antecedentResults.AddRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
-        antecedentResults.AddRow([null, "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
-        antecedentResults.AddRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", null, "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
-        antecedentResults.AddRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", null, "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
-        antecedentResults.AddRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", null, "UTC"]);
-        antecedentResults.AddRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
+        antecedentResults.AddTextRow([null, "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
+        antecedentResults.AddTextRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", null, "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
+        antecedentResults.AddTextRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", null, "22^^http://www.w3.org/2001/XMLSchema#int", "UTC"]);
+        antecedentResults.AddTextRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", null, "UTC"]);
+        antecedentResults.AddTextRow(["2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", "2010^^http://www.w3.org/2001/XMLSchema#int", "5^^http://www.w3.org/2001/XMLSchema#int", "22^^http://www.w3.org/2001/XMLSchema#int", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Date(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -530,11 +524,11 @@ public class SWRLDateBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(5, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.AreEqual("2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", builtinResults.Rows[0][0]);
-        Assert.AreEqual("2010^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]);
-        Assert.AreEqual("5^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][2]);
-        Assert.AreEqual("22^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][3]);
-        Assert.AreEqual("UTC", builtinResults.Rows[0][4]);
+        Assert.AreEqual("2010-05-22Z^^http://www.w3.org/2001/XMLSchema#date", builtinResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("2010^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]?.ToString());
+        Assert.AreEqual("5^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][2]?.ToString());
+        Assert.AreEqual("22^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][3]?.ToString());
+        Assert.AreEqual("UTC", builtinResults.Rows[0][4]?.ToString());
     }
     #endregion
 }

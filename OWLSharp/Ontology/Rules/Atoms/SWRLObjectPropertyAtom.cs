@@ -85,12 +85,12 @@ namespace OWLSharp.Ontology
                 atomPredicateAssertions = atomPredicateAssertions.Where(asn => asn.TargetIndividualExpression.GetIRI().Equals(rightArgumentIndividual.GetResource())).ToList();
 
             //Save them into the atom result
-            Dictionary<string, string> atomResultBindings = new Dictionary<string, string>();
+            Dictionary<string, RDFPatternMember> atomResultBindings = new Dictionary<string, RDFPatternMember>();
             foreach (OWLObjectPropertyAssertion atomPredicateAssertion in atomPredicateAssertions)
             {
-                atomResultBindings.Add(leftArgumentString, atomPredicateAssertion.SourceIndividualExpression.GetIRI().ToString());
+                atomResultBindings.Add(leftArgumentString, atomPredicateAssertion.SourceIndividualExpression.GetIRI());
                 if (RightArgument is SWRLVariableArgument)
-                    atomResultBindings.Add(rightArgumentString, atomPredicateAssertion.TargetIndividualExpression.GetIRI().ToString());
+                    atomResultBindings.Add(rightArgumentString, atomPredicateAssertion.TargetIndividualExpression.GetIRI());
 
                 atomResult.AddRow(atomResultBindings);
 
@@ -134,11 +134,11 @@ namespace OWLSharp.Ontology
                     continue;
                 #endregion
 
-                //Parse the value of the column corresponding to the atom's left argument
-                RDFPatternMember leftArgumentValue = RDFQueryUtilities.ParseRDFPatternMember(currentRow[leftArgumentString]);
+                //The term which the antecedent has bound to the atom's left argument
+                RDFPatternMember leftArgumentValue = currentRow[leftArgumentString];
 
-                //Parse the value of the column corresponding to the atom's right argument
-                RDFPatternMember rightArgumentValue = RightArgument is SWRLVariableArgument ? RDFQueryUtilities.ParseRDFPatternMember(currentRow[rightArgumentString])
+                //The term which the antecedent has bound to the atom's right argument
+                RDFPatternMember rightArgumentValue = RightArgument is SWRLVariableArgument ? currentRow[rightArgumentString]
                                                                                             : ((SWRLIndividualArgument)RightArgument).GetResource(); //Resource
 
                 if (leftArgumentValue is RDFResource leftArgumentValueResource

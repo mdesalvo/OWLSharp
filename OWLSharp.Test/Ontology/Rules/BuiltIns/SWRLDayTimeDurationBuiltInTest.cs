@@ -110,14 +110,14 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "6^^http://www.w3.org/2001/XMLSchema#int",
             "12^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int",
@@ -137,11 +137,11 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(5, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"] ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"]?.ToString() ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
 
         //Test with unexisting variables
 
@@ -217,13 +217,13 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "6^^http://www.w3.org/2001/XMLSchema#int",
             "12^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "9^^http://www.w3.org/2001/XMLSchema#int",
@@ -242,10 +242,10 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"] ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"]?.ToString() ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -256,13 +256,13 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "6^^http://www.w3.org/2001/XMLSchema#int",
             "12^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "9^^http://www.w3.org/2001/XMLSchema#int",
@@ -281,10 +281,10 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"] ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"]?.ToString() ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -295,13 +295,13 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "6^^http://www.w3.org/2001/XMLSchema#int",
             "12^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "9^^http://www.w3.org/2001/XMLSchema#int",
@@ -320,10 +320,10 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"] ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"]?.ToString() ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -334,13 +334,13 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "12^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "9^^http://www.w3.org/2001/XMLSchema#int",
@@ -359,10 +359,10 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"] ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?U"]?.ToString() ?? string.Empty), "12^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -373,13 +373,13 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "7^^http://www.w3.org/2001/XMLSchema#int",
             "6^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([
+        antecedentResults.AddTextRow([
             "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration",
             "1^^http://www.w3.org/2001/XMLSchema#int",
             "9^^http://www.w3.org/2001/XMLSchema#int",
@@ -398,10 +398,10 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "1^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "7^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "6^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -414,7 +414,7 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn completeBuiltin = SWRLBuiltIn.DayTimeDuration(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -425,11 +425,11 @@ public class SWRLDayTimeDurationBuiltInTest
         RDFTable completeResults = completeBuiltin.EvaluateOnAntecedent(antecedentResults);
         Assert.HasCount(5, completeResults.Columns);
         Assert.HasCount(1, completeResults.Rows);
-        Assert.AreEqual("P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", completeResults.Rows[0][0]);
-        Assert.AreEqual("1^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]);
-        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][2]);
-        Assert.AreEqual("6^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][3]);
-        Assert.AreEqual("12^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][4]);
+        Assert.AreEqual("P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", completeResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("1^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]?.ToString());
+        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][2]?.ToString());
+        Assert.AreEqual("6^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][3]?.ToString());
+        Assert.AreEqual("12^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][4]?.ToString());
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.DayTimeDuration(
             new SWRLVariableArgument(new RDFVariable("?F")),
@@ -492,12 +492,12 @@ public class SWRLDayTimeDurationBuiltInTest
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
         antecedentResults.AddColumn("?U");
-        antecedentResults.AddRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", null, "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", null, "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", null, "12^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", null, "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", null, "6^^http://www.w3.org/2001/XMLSchema#int", "12^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", null, "12^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", "1^^http://www.w3.org/2001/XMLSchema#int", "7^^http://www.w3.org/2001/XMLSchema#int", "6^^http://www.w3.org/2001/XMLSchema#int", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.DayTimeDuration(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -511,11 +511,11 @@ public class SWRLDayTimeDurationBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(5, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.AreEqual("P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", builtinResults.Rows[0][0]);
-        Assert.AreEqual("1^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]);
-        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][2]);
-        Assert.AreEqual("6^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][3]);
-        Assert.AreEqual("12^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][4]);
+        Assert.AreEqual("P1DT7H6M12S^^http://www.w3.org/2001/XMLSchema#duration", builtinResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("1^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]?.ToString());
+        Assert.AreEqual("7^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][2]?.ToString());
+        Assert.AreEqual("6^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][3]?.ToString());
+        Assert.AreEqual("12^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][4]?.ToString());
     }
     #endregion
 }

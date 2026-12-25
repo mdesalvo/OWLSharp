@@ -127,18 +127,18 @@ public class SWRLNotEqualBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2.0^^http://www.w3.org/2001/XMLSchema#float"
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#float"
         ]);
-        antecedentResults.AddRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["-2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, null]);
-        antecedentResults.AddRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow([null, "-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, null]);
+        antecedentResults.AddTextRow(["hello^^http://www.w3.org/2001/XMLSchema#string", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
-        antecedentResults.AddRow(["hello", "hello"]);
-        antecedentResults.AddRow(["hello", "hello@EN-US"]);
-        antecedentResults.AddRow(["http://example.org/idv1", "http://example.org/idv2"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "hello"]);
+        antecedentResults.AddTextRow(["hello", "hello"]);
+        antecedentResults.AddTextRow(["hello", "hello@EN-US"]);
+        antecedentResults.AddTextRow(["http://example.org/idv1", "http://example.org/idv2"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.NotEqual(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -149,12 +149,12 @@ public class SWRLNotEqualBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(3, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "hello@EN-US"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?X"] ?? string.Empty), "http://example.org/idv1"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"] ?? string.Empty), "http://example.org/idv2"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "hello@EN-US"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?X"]?.ToString() ?? string.Empty), "http://example.org/idv1"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[2]["?Y"]?.ToString() ?? string.Empty), "http://example.org/idv2"));
 
         //Test with unexisting variables
 
@@ -199,8 +199,8 @@ public class SWRLNotEqualBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["http://example.org/test"]);
-        antecedentResults.AddRow(["http://example.org/test2"]);
+        antecedentResults.AddTextRow(["http://example.org/test"]);
+        antecedentResults.AddTextRow(["http://example.org/test2"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -216,7 +216,7 @@ public class SWRLNotEqualBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "http://example.org/test2"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "http://example.org/test2"));
     }
 
     [TestMethod]
@@ -224,7 +224,7 @@ public class SWRLNotEqualBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["-2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -240,7 +240,7 @@ public class SWRLNotEqualBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -248,7 +248,7 @@ public class SWRLNotEqualBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
-        antecedentResults.AddRow(["http://example.org/test1"]);
+        antecedentResults.AddTextRow(["http://example.org/test1"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -264,7 +264,7 @@ public class SWRLNotEqualBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "http://example.org/test1"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "http://example.org/test1"));
     }
 
     [TestMethod]
@@ -272,7 +272,7 @@ public class SWRLNotEqualBuiltInTest
     {
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
-        antecedentResults.AddRow(["-2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["-2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = new SWRLBuiltIn
         {
@@ -288,7 +288,7 @@ public class SWRLNotEqualBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(1, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "-2^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -298,7 +298,7 @@ public class SWRLNotEqualBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn completeBuiltin = SWRLBuiltIn.NotEqual(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -306,8 +306,8 @@ public class SWRLNotEqualBuiltInTest
         RDFTable completeResults = completeBuiltin.EvaluateOnAntecedent(antecedentResults);
         Assert.HasCount(2, completeResults.Columns);
         Assert.HasCount(1, completeResults.Rows);
-        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][0]);
-        Assert.AreEqual("3^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]);
+        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("3^^http://www.w3.org/2001/XMLSchema#int", completeResults.Rows[0][1]?.ToString());
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.NotEqual(
             new SWRLVariableArgument(new RDFVariable("?F")),
@@ -331,9 +331,9 @@ public class SWRLNotEqualBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.NotEqual(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -344,8 +344,8 @@ public class SWRLNotEqualBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][0]);
-        Assert.AreEqual("3^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]);
+        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][0]?.ToString());
+        Assert.AreEqual("3^^http://www.w3.org/2001/XMLSchema#int", builtinResults.Rows[0][1]?.ToString());
     }
     #endregion
 }

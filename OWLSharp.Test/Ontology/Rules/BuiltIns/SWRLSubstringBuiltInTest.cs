@@ -105,9 +105,9 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["ello", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["@EN-US", "hello@EN-US", "4^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["example.org/test", "http://example.org/test", "8^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["ello", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["@EN-US", "hello@EN-US", "4^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["example.org/test", "http://example.org/test", "8^^http://www.w3.org/2001/XMLSchema#int"
         ]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
@@ -120,12 +120,12 @@ public class SWRLSubstringBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(3, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "ello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "example.org/test"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "http://example.org/test"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "8^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "ello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "example.org/test"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "http://example.org/test"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "8^^http://www.w3.org/2001/XMLSchema#int"));
 
         //Test with unexisting variables
 
@@ -174,9 +174,9 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Z");
         // 1-based: substring("hello", 2) = "ello"; substring("hello", 4) = "o" ? "@EN-US"
-        antecedentResults.AddRow(["ello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["@EN-US", "4^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["llo", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["@EN-US", "4^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["llo", "2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -188,8 +188,8 @@ public class SWRLSubstringBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "ello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "ello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -199,9 +199,9 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         // 1-based literal index 2: substring("hello", 2) = "ello"
-        antecedentResults.AddRow(["ello", "hello"]);
-        antecedentResults.AddRow(["@EN-US", "hello@EN-US"]);
-        antecedentResults.AddRow(["org/test", "http://example.org/test"]);
+        antecedentResults.AddTextRow(["ello", "hello"]);
+        antecedentResults.AddTextRow(["@EN-US", "hello@EN-US"]);
+        antecedentResults.AddTextRow(["org/test", "http://example.org/test"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -213,8 +213,8 @@ public class SWRLSubstringBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(1, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "ello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "ello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "hello"));
     }
 
     [TestMethod]
@@ -224,9 +224,9 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         // 1-based literal index 2, len 2: substring("hello",2,2)="el"; substring("http://...",2,2)="tt"
-        antecedentResults.AddRow(["el", "hello"]);
-        antecedentResults.AddRow(["@EN-US", "hello@EN-US"]);
-        antecedentResults.AddRow(["tt", "http://example.org/test"]);
+        antecedentResults.AddTextRow(["el", "hello"]);
+        antecedentResults.AddTextRow(["@EN-US", "hello@EN-US"]);
+        antecedentResults.AddTextRow(["tt", "http://example.org/test"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -239,10 +239,10 @@ public class SWRLSubstringBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(2, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "el"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "tt"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "http://example.org/test"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "el"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "tt"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "http://example.org/test"));
     }
 
     [TestMethod]
@@ -255,11 +255,11 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?Q");
         // 1-based: substring("hello",2,2)="el"; substring("hello@EN-US",4,1)="l"?"@EN-US";
         // substring("http://example.org/test",16,3)="org"  (h=1..o=16)
-        antecedentResults.AddRow(["el", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["el", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["@EN-US", "hello@EN-US", "4^^http://www.w3.org/2001/XMLSchema#int", "1^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["@EN-US", "hello@EN-US", "4^^http://www.w3.org/2001/XMLSchema#int", "1^^http://www.w3.org/2001/XMLSchema#int"
         ]);
-        antecedentResults.AddRow(["org", "http://example.org/test", "16^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"
+        antecedentResults.AddTextRow(["org", "http://example.org/test", "16^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"
         ]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
@@ -273,14 +273,14 @@ public class SWRLSubstringBuiltInTest
         Assert.IsNotNull(builtinResults);
         Assert.HasCount(4, builtinResults.Columns);
         Assert.HasCount(2, builtinResults.Rows);
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"] ?? string.Empty), "el"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"] ?? string.Empty), "hello"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"] ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"] ?? string.Empty), "org"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"] ?? string.Empty), "http://example.org/test"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"] ?? string.Empty), "16^^http://www.w3.org/2001/XMLSchema#int"));
-        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"] ?? string.Empty), "3^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?X"]?.ToString() ?? string.Empty), "el"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Y"]?.ToString() ?? string.Empty), "hello"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Z"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[0]["?Q"]?.ToString() ?? string.Empty), "2^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?X"]?.ToString() ?? string.Empty), "org"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Y"]?.ToString() ?? string.Empty), "http://example.org/test"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Z"]?.ToString() ?? string.Empty), "16^^http://www.w3.org/2001/XMLSchema#int"));
+        Assert.IsTrue(string.Equals((builtinResults.Rows[1]["?Q"]?.ToString() ?? string.Empty), "3^^http://www.w3.org/2001/XMLSchema#int"));
     }
 
     [TestMethod]
@@ -290,15 +290,15 @@ public class SWRLSubstringBuiltInTest
         RDFTable antecedentResults = new RDFTable();
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "6^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "7^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "0^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello@EN", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "x"]);
-        antecedentResults.AddRow([null, "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", null]);
+        antecedentResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "6^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "7^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "0^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello@EN", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["2^^http://www.w3.org/2001/XMLSchema#int", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "x"]);
+        antecedentResults.AddTextRow([null, "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -318,7 +318,7 @@ public class SWRLSubstringBuiltInTest
         Assert.HasCount(3, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
         //The incoming table keeps its own columns
         Assert.HasCount(2, antecedentResults.Columns);
     }
@@ -331,13 +331,13 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?X");
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
-        antecedentResults.AddRow(["ello", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["zzz", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["ello@EN", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["ello^^http://www.w3.org/2001/XMLSchema#string", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["ello", "hello@EN", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["zzz", "hello@EN", "2^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ello", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["zzz", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ello@EN", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ello^^http://www.w3.org/2001/XMLSchema#string", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ello", "hello@EN", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["zzz", "hello@EN", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -356,7 +356,7 @@ public class SWRLSubstringBuiltInTest
         Assert.HasCount(3, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
     }
 
     [TestMethod]
@@ -366,12 +366,12 @@ public class SWRLSubstringBuiltInTest
         RDFTable bindingResults = new RDFTable();
         bindingResults.AddColumn("?Y");
         bindingResults.AddColumn("?Z");
-        bindingResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        bindingResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
         RDFTable predicateResults = new RDFTable();
         predicateResults.AddColumn("?X");
         predicateResults.AddColumn("?Y");
         predicateResults.AddColumn("?Z");
-        predicateResults.AddRow(["ello", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
+        predicateResults.AddTextRow(["ello", "hello", "2^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -404,14 +404,14 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
-        antecedentResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "10^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "-1^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "1^^http://www.w3.org/2001/XMLSchema#int", "0^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "x"]);
-        antecedentResults.AddRow([null, "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", null, "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", null]);
+        antecedentResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "10^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "-1^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "1^^http://www.w3.org/2001/XMLSchema#int", "0^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "x"]);
+        antecedentResults.AddTextRow([null, "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", null, "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", null]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -431,7 +431,7 @@ public class SWRLSubstringBuiltInTest
         Assert.HasCount(2, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
         //The incoming table keeps its own columns
         Assert.HasCount(3, antecedentResults.Columns);
     }
@@ -445,11 +445,11 @@ public class SWRLSubstringBuiltInTest
         antecedentResults.AddColumn("?Y");
         antecedentResults.AddColumn("?Z");
         antecedentResults.AddColumn("?Q");
-        antecedentResults.AddRow(["ell", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["zzz", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["ell@EN", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow(["ell^^http://www.w3.org/2001/XMLSchema#string", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
-        antecedentResults.AddRow([null, "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ell", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["zzz", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ell@EN", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow(["ell^^http://www.w3.org/2001/XMLSchema#string", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        antecedentResults.AddTextRow([null, "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),
@@ -468,7 +468,7 @@ public class SWRLSubstringBuiltInTest
         Assert.HasCount(2, builtinResults.Rows);
         for (int i = 0; i < expectedRows.Length; i++)
             for (int j = 0; j < expectedRows[i].Length; j++)
-                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]);
+                Assert.AreEqual(expectedRows[i][j], builtinResults.Rows[i][j]?.ToString());
     }
 
     [TestMethod]
@@ -479,13 +479,13 @@ public class SWRLSubstringBuiltInTest
         bindingResults.AddColumn("?Y");
         bindingResults.AddColumn("?Z");
         bindingResults.AddColumn("?Q");
-        bindingResults.AddRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        bindingResults.AddTextRow(["hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
         RDFTable predicateResults = new RDFTable();
         predicateResults.AddColumn("?X");
         predicateResults.AddColumn("?Y");
         predicateResults.AddColumn("?Z");
         predicateResults.AddColumn("?Q");
-        predicateResults.AddRow(["ell", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
+        predicateResults.AddTextRow(["ell", "hello", "2^^http://www.w3.org/2001/XMLSchema#int", "3^^http://www.w3.org/2001/XMLSchema#int"]);
 
         SWRLBuiltIn builtin1 = SWRLBuiltIn.Substring(
             new SWRLVariableArgument(new RDFVariable("?X")),

@@ -165,10 +165,10 @@ public class SWRLDifferentIndividualsAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(2, antecedentResult.Columns);
         Assert.HasCount(2, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"] ?? string.Empty), "ex:John"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?P"] ?? string.Empty), "ex:John"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?Q"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"]?.ToString() ?? string.Empty), "ex:John"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?P"]?.ToString() ?? string.Empty), "ex:John"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?Q"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
 
     [TestMethod]
@@ -195,7 +195,7 @@ public class SWRLDifferentIndividualsAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(1, antecedentResult.Columns);
         Assert.HasCount(1, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:John"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:John"));
     }
 
     [TestMethod]
@@ -208,7 +208,7 @@ public class SWRLDifferentIndividualsAtomTest
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
         antecedentResult.AddColumn("?Q");
-        antecedentResult.AddRow(["ex:Mark", "ex:John"]);
+        antecedentResult.AddTextRow(["ex:Mark", "ex:John"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 
@@ -228,7 +228,7 @@ public class SWRLDifferentIndividualsAtomTest
 
         RDFTable antecedentResult = new RDFTable();
         antecedentResult.AddColumn("?P");
-        antecedentResult.AddRow(["ex:John"]);
+        antecedentResult.AddTextRow(["ex:John"]);
 
         List<OWLInference> inferences = atom.EvaluateOnConsequent(antecedentResult, null);
 
@@ -290,10 +290,10 @@ public class SWRLDifferentIndividualsAtomTest
         Assert.IsNotNull(antecedentResult);
         Assert.HasCount(2, antecedentResult.Columns);
         Assert.HasCount(2, antecedentResult.Rows);
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"] ?? string.Empty), "ex:Mark"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"] ?? string.Empty), "bnode:x"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?P"] ?? string.Empty), "bnode:x"));
-        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?Q"] ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?P"]?.ToString() ?? string.Empty), "ex:Mark"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[0]["?Q"]?.ToString() ?? string.Empty), "bnode:x"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?P"]?.ToString() ?? string.Empty), "bnode:x"));
+        Assert.IsTrue(string.Equals((antecedentResult.Rows[1]["?Q"]?.ToString() ?? string.Empty), "ex:Mark"));
     }
     #endregion
 }
