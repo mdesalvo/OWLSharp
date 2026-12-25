@@ -28,7 +28,7 @@ namespace OWLSharp.Reasoner
             foreach (OWLObjectPropertyRange objectPropertyRange in ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>())
             {
                 //scm-rng1: ObjectPropertyRange(OP,C1) ^ SubClassOf(C1,C2) -> ObjectPropertyRange(OP,C2)
-                foreach (OWLClassExpression superClassExpression in ontology.GetSuperClassesOf(objectPropertyRange.ClassExpression))
+                foreach (OWLClassExpression superClassExpression in knowledgeContext.GetSuperClassesView(objectPropertyRange.ClassExpression))
                 {
                     OWLObjectPropertyRange inference = new OWLObjectPropertyRange(objectPropertyRange.ObjectPropertyExpression, superClassExpression) { IsInference=true };
                     inference.GetXML();

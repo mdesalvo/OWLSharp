@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using RDFSharp.Model;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,63 +64,8 @@ namespace OWLSharp.Ontology
         /// Enlists the class expressions which are directly or indirectly related as children to the given mother class expression in the T-BOX of the given ontology
         /// </summary>
         public static List<OWLClassExpression> GetSubClassesOf(this OWLOntology ontology, OWLClassExpression classExpr)
-        {
-            #region Utilities
-            //Facility for recursive traversal of the OWLSubClassOf hierarchy
-            List<OWLClassExpression> FindSubClassesOf(string classExprKey, List<OWLSubClassOf> axioms, HashSet<string> visitContext)
-            {
-                List<OWLClassExpression> foundSubClassExprs = new List<OWLClassExpression>();
-
-                #region VisitContext
-                if (!visitContext.Add(classExprKey))
-                    return foundSubClassExprs;
-                #endregion
-
-                #region Discovery
-                //A restriction written in more axioms is one class, which only its structure tells: each copy has a blank node of its own
-                foreach (OWLSubClassOf axiom in axioms.Where(ax => string.Equals(GetEquivalenceKey(ax.SuperClassExpression), classExprKey)))
-                    foundSubClassExprs.Add(axiom.SubClassExpression);
-
-                //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                foreach (OWLClassExpression subClassExpr in foundSubClassExprs.ToList())
-                    foundSubClassExprs.AddRange(FindSubClassesOf(GetEquivalenceKey(subClassExpr), axioms, visitContext));
-                #endregion
-
-                return foundSubClassExprs;
-            }
-            #endregion
-
-            List<OWLClassExpression> subClassExprs = new List<OWLClassExpression>();
-            if (ontology != null && classExpr != null)
-            {
-                string clsExprKey = GetEquivalenceKey(classExpr);
-                HashSet<string> visitContext = new HashSet<string>();
-                List<OWLSubClassOf> subClassOfAxs = GetClassAxiomsOfType<OWLSubClassOf>(ontology);
-                List<OWLClassExpression> equivClassesOfClassExpr = GetEquivalentClasses(ontology, classExpr);
-
-                //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                subClassExprs.AddRange(FindSubClassesOf(clsExprKey, subClassOfAxs, visitContext));
-
-                //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                foreach (OWLClassExpression equivClassExpr in equivClassesOfClassExpr)
-                    subClassExprs.AddRange(FindSubClassesOf(GetEquivalenceKey(equivClassExpr), subClassOfAxs, visitContext));
-
-                //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
-                foreach (OWLClassExpression subClassExpr in subClassExprs.ToList())
-                    subClassExprs.AddRange(GetEquivalentClasses(ontology, subClassExpr));
-
-                //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLDisjointUnion disjointUnion in GetClassAxiomsOfType<OWLDisjointUnion>(ontology).Where(ax => string.Equals(GetEquivalenceKey(ax.ClassIRI), clsExprKey)))
-                    subClassExprs.AddRange(disjointUnion.ClassExpressions);
-
-                //EquivalentClasses(C1,ObjectUnionOf(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLObjectUnionOf objectUnionOf in equivClassesOfClassExpr.OfType<OWLObjectUnionOf>())
-                    subClassExprs.AddRange(objectUnionOf.ClassExpressions);
-
-                return OWLExpressionHelper.RemoveDuplicates(subClassExprs);
-            }
-            return subClassExprs;
-        }
+            //One question reads the class axioms once: who asks many keeps the hierarchy, as the knowledge context does
+            => ontology != null && classExpr != null ? new OWLClassHierarchy(ontology).GetSubClassesOf(classExpr) : new List<OWLClassExpression>();
 
         /// <summary>
         /// Checks for the existence of an OWLSubClassOf axiom directly or indirectly relating the given mother->child class expressions in the T-BOX of the given ontology
@@ -131,58 +77,8 @@ namespace OWLSharp.Ontology
         /// Enlists the class expressions which are directly or indirectly related as mother to the given child class expression in the T-BOX of the given ontology
         /// </summary>
         public static List<OWLClassExpression> GetSuperClassesOf(this OWLOntology ontology, OWLClassExpression classExpr)
-        {
-            #region Utilities
-            //Facility for recursive traversal of the OWLSubClassOf hierarchy
-            List<OWLClassExpression> FindSuperClassesOf(string classExprKey, List<OWLSubClassOf> axioms, HashSet<string> visitContext)
-            {
-                List<OWLClassExpression> foundSuperClassExprs = new List<OWLClassExpression>();
-
-                #region VisitContext
-                if (!visitContext.Add(classExprKey))
-                    return foundSuperClassExprs;
-                #endregion
-
-                #region Discovery
-                //A restriction written in more axioms is one class, which only its structure tells: each copy has a blank node of its own
-                foreach (OWLSubClassOf axiom in axioms.Where(ax => string.Equals(GetEquivalenceKey(ax.SubClassExpression), classExprKey)))
-                    foundSuperClassExprs.Add(axiom.SuperClassExpression);
-
-                //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                foreach (OWLClassExpression superClassExpr in foundSuperClassExprs.ToList())
-                    foundSuperClassExprs.AddRange(FindSuperClassesOf(GetEquivalenceKey(superClassExpr), axioms, visitContext));
-                #endregion
-
-                return foundSuperClassExprs;
-            }
-            #endregion
-
-            List<OWLClassExpression> superClassExprs = new List<OWLClassExpression>();
-            if (ontology != null && classExpr != null)
-            {
-                string clsExprKey = GetEquivalenceKey(classExpr);
-                HashSet<string> visitContext = new HashSet<string>();
-                List<OWLSubClassOf> subClassOfAxs = GetClassAxiomsOfType<OWLSubClassOf>(ontology);
-
-                //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                superClassExprs.AddRange(FindSuperClassesOf(clsExprKey, subClassOfAxs, visitContext));
-
-                //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                foreach (OWLClassExpression equivClassExpr in GetEquivalentClasses(ontology, classExpr))
-                    superClassExprs.AddRange(FindSuperClassesOf(GetEquivalenceKey(equivClassExpr), subClassOfAxs, visitContext));
-
-                //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
-                foreach (OWLClassExpression superClassExpr in superClassExprs.ToList())
-                    superClassExprs.AddRange(GetEquivalentClasses(ontology, superClassExpr));
-
-                //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLDisjointUnion disjointUnion in GetClassAxiomsOfType<OWLDisjointUnion>(ontology).Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), clsExprKey))))
-                    superClassExprs.Add(disjointUnion.ClassIRI);
-
-                return OWLExpressionHelper.RemoveDuplicates(superClassExprs);
-            }
-            return superClassExprs;
-        }
+            //One question reads the class axioms once: who asks many keeps the hierarchy, as the knowledge context does
+            => ontology != null && classExpr != null ? new OWLClassHierarchy(ontology).GetSuperClassesOf(classExpr) : new List<OWLClassExpression>();
 
         /// <summary>
         /// Checks for the existence of an OWLEquivalentClasses axiom directly or indirectly relating the given class expressions in the T-BOX of the given ontology
@@ -194,38 +90,8 @@ namespace OWLSharp.Ontology
         /// Enlists the class expressions which are directly or indirectly related as equivalent classes to the given class expression in the T-BOX of the given ontology
         /// </summary>
         public static List<OWLClassExpression> GetEquivalentClasses(this OWLOntology ontology, OWLClassExpression classExpr)
-        {
-            #region Utilities
-            //Facility for recursive traversal of the OWLEquivalentClasses relations
-            List<OWLClassExpression> FindEquivalentClasses(string classExprKey, List<OWLEquivalentClasses> axioms, HashSet<string> visitContext)
-            {
-                List<OWLClassExpression> foundEquivClassExprs = new List<OWLClassExpression>();
-
-                #region VisitContext
-                if (!visitContext.Add(classExprKey))
-                    return foundEquivClassExprs;
-                #endregion
-
-                #region Discovery
-                foreach (OWLEquivalentClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), classExprKey))))
-                    foundEquivClassExprs.AddRange(axiom.ClassExpressions);
-
-                //EquivalentClass(C1,C2) ^ EquivalentClass(C2,C3) -> EquivalentClass(C1,C3)
-                foreach (OWLClassExpression equivClassExpr in foundEquivClassExprs.ToList())
-                    foundEquivClassExprs.AddRange(FindEquivalentClasses(GetEquivalenceKey(equivClassExpr), axioms, visitContext));
-                #endregion
-
-                //The given expression is not its own equivalent, while copies of one expression met through different axioms are the same equivalent
-                foundEquivClassExprs.RemoveAll(cex => string.Equals(GetEquivalenceKey(cex), classExprKey));
-                return foundEquivClassExprs.GroupBy(GetEquivalenceKey).Select(sameKeyExprs => sameKeyExprs.First()).ToList();
-            }
-            #endregion
-
-            List<OWLClassExpression> equivClassExprs = new List<OWLClassExpression>();
-            if (ontology != null && classExpr != null)
-                equivClassExprs.AddRange(FindEquivalentClasses(GetEquivalenceKey(classExpr), GetClassAxiomsOfType<OWLEquivalentClasses>(ontology), new HashSet<string>()));
-            return equivClassExprs;
-        }
+            //One question reads the class axioms once: who asks many keeps the hierarchy, as the knowledge context does
+            => ontology != null && classExpr != null ? new OWLClassHierarchy(ontology).GetEquivalentClasses(classExpr) : new List<OWLClassExpression>();
 
         /// <summary>
         /// Gets the key under which equivalences meet the given class expression: its IRI if named, its structure if anonymous
@@ -247,49 +113,218 @@ namespace OWLSharp.Ontology
         /// Enlists the class expressions which OWLDisjointClasses or OWLDisjointUnion axioms directly or indirectly relate as disjoint to the given class expression in the T-BOX of the given ontology
         /// </summary>
         public static List<OWLClassExpression> GetDisjointClasses(this OWLOntology ontology, OWLClassExpression classExpr)
+            //One question reads the class axioms once: who asks many keeps the hierarchy, as the knowledge context does
+            => ontology != null && classExpr != null ? new OWLClassHierarchy(ontology).GetDisjointClasses(classExpr) : new List<OWLClassExpression>();
+        #endregion
+    }
+
+    /// <summary>
+    /// OWLClassHierarchy keeps what the class axioms of an ontology say of each class expression, so that moving from one class to the related ones reads no other axiom.
+    /// </summary>
+    /// <remarks>It describes the class axioms as they stand when it is built: whoever adds one builds another.</remarks>
+    internal sealed class OWLClassHierarchy
+    {
+        #region Fields
+        //The classes one SubClassOf axiom below and above each class: the reasoner writes in the T-Box every inclusion it finds,
+        //so looking for those of one class among all the axioms makes each step of a visit cost as much as the whole hierarchy (#185)
+        private readonly Dictionary<string, List<OWLClassExpression>> directSubClsExprs = new Dictionary<string, List<OWLClassExpression>>();
+        private readonly Dictionary<string, List<OWLClassExpression>> directSuperClsExprs = new Dictionary<string, List<OWLClassExpression>>();
+
+        //The parts that DisjointUnion axioms give to each class and the classes having each expression as a part
+        private readonly Dictionary<string, List<OWLClassExpression>> partClsExprs = new Dictionary<string, List<OWLClassExpression>>();
+        private readonly Dictionary<string, List<OWLClassExpression>> wholeClsExprs = new Dictionary<string, List<OWLClassExpression>>();
+
+        //The sets of classes that one axiom declares equivalent or disjoint, under each of their members: the members share the set of the axiom,
+        //since an axiom keeping apart a thousand classes would otherwise cost a million entries
+        private readonly Dictionary<string, List<List<OWLClassExpression>>> equivalentClsExprSets = new Dictionary<string, List<List<OWLClassExpression>>>();
+        private readonly Dictionary<string, List<List<OWLClassExpression>>> disjointClsExprSets = new Dictionary<string, List<List<OWLClassExpression>>>();
+        #endregion
+
+        #region Ctors
+        /// <summary>
+        /// Reads the class axioms of the given ontology.
+        /// </summary>
+        internal OWLClassHierarchy(OWLOntology ontology)
         {
-            #region Utilities
-            List<OWLClassExpression> FindDisjointClasses(string classExprKey, List<OWLDisjointClasses> axioms, List<OWLDisjointUnion> unionAxioms, HashSet<string> visitContext)
+            //A restriction written in more axioms is one class, which only its structure tells (each copy has a blank node of its own):
+            //every relation goes under the key equivalences use
+            foreach (OWLSubClassOf subClassOf in ontology.GetClassAxiomsOfType<OWLSubClassOf>())
             {
-                List<OWLClassExpression> foundDisjClassExprs = new List<OWLClassExpression>();
+                Relate(directSubClsExprs, subClassOf.SuperClassExpression, subClassOf.SubClassExpression);
+                Relate(directSuperClsExprs, subClassOf.SubClassExpression, subClassOf.SuperClassExpression);
+            }
 
-                #region VisitContext
-                if (!visitContext.Add(classExprKey))
-                    return foundDisjClassExprs;
-                #endregion
+            //EquivalentClasses(C1..CN) makes each member equivalent to all the others
+            foreach (OWLEquivalentClasses equivalentClasses in ontology.GetClassAxiomsOfType<OWLEquivalentClasses>())
+                RelateMembers(equivalentClsExprSets, equivalentClasses.ClassExpressions);
 
-                #region Discovery
-                //A restriction written in more axioms is one class, which only its structure tells: each copy has a blank node of its own
-                foreach (OWLDisjointClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), classExprKey))))
-                    foundDisjClassExprs.AddRange(axiom.ClassExpressions);
+            //DisjointClasses(C1..CN) keeps each member apart from all the others
+            foreach (OWLDisjointClasses disjointClasses in ontology.GetClassAxiomsOfType<OWLDisjointClasses>())
+                RelateMembers(disjointClsExprSets, disjointClasses.ClassExpressions);
 
+            foreach (OWLDisjointUnion disjointUnion in ontology.GetClassAxiomsOfType<OWLDisjointUnion>())
+            {
                 //DisjointUnion(C,CE1..CEn) makes only the parts pairwise disjoint: C is their union so it is never disjoint with them
-                foreach (OWLDisjointUnion unionAxiom in unionAxioms.Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), classExprKey))))
-                    foundDisjClassExprs.AddRange(unionAxiom.ClassExpressions);
-                #endregion
+                RelateMembers(disjointClsExprSets, disjointUnion.ClassExpressions);
 
-                foundDisjClassExprs.RemoveAll(cex => string.Equals(GetEquivalenceKey(cex), classExprKey));
-                return OWLExpressionHelper.RemoveDuplicates(foundDisjClassExprs);
+                //The union includes each of its parts
+                foreach (OWLClassExpression partClsExpr in disjointUnion.ClassExpressions)
+                {
+                    Relate(partClsExprs, disjointUnion.ClassIRI, partClsExpr);
+                    Relate(wholeClsExprs, partClsExpr, disjointUnion.ClassIRI);
+                }
+            }
+
+            #region Utilities
+            //Records that the first class expression is related to the second one
+            void Relate(Dictionary<string, List<OWLClassExpression>> relation, OWLClassExpression clsExpr, OWLClassExpression relatedClsExpr)
+            {
+                //A class gets its list at the first axiom relating it
+                string clsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(clsExpr);
+                if (!relation.TryGetValue(clsExprKey, out List<OWLClassExpression> relatedClsExprs))
+                {
+                    relatedClsExprs = new List<OWLClassExpression>();
+                    relation.Add(clsExprKey, relatedClsExprs);
+                }
+                relatedClsExprs.Add(relatedClsExpr);
+            }
+
+            //Records that the given class expressions are related to each other by one axiom
+            void RelateMembers(Dictionary<string, List<List<OWLClassExpression>>> relation, List<OWLClassExpression> memberClsExprs)
+            {
+                //A member named twice by its axiom, as in the reflexive EquivalentClasses(C,C) of scm-cls, holds the set once
+                foreach (string memberClsExprKey in memberClsExprs.Select(OWLClassAxiomHelper.GetEquivalenceKey).Distinct())
+                {
+                    //A class gets its sets at the first axiom naming it
+                    if (!relation.TryGetValue(memberClsExprKey, out List<List<OWLClassExpression>> clsExprSets))
+                    {
+                        clsExprSets = new List<List<OWLClassExpression>>();
+                        relation.Add(memberClsExprKey, clsExprSets);
+                    }
+                    clsExprSets.Add(memberClsExprs);
+                }
             }
             #endregion
+        }
+        #endregion
 
-            List<OWLClassExpression> disjClassExprs = new List<OWLClassExpression>();
-            if (ontology != null && classExpr != null)
+        #region Methods
+        /// <summary>
+        /// Gives the class expressions directly or indirectly included in the given one.
+        /// </summary>
+        internal List<OWLClassExpression> GetSubClassesOf(OWLClassExpression clsExpr)
+        {
+            string clsExprKey = OWLClassAxiomHelper.GetEquivalenceKey(clsExpr);
+            List<OWLClassExpression> equivClsExprs = GetEquivalentClasses(clsExpr);
+
+            //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
+            //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
+            List<OWLClassExpression> subClsExprs = GetReachedClasses(equivClsExprs.Prepend(clsExpr), reachedClsExprKey => GetRelatedTo(reachedClsExprKey, directSubClsExprs));
+
+            //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
+            subClsExprs.AddRange(subClsExprs.SelectMany(GetEquivalentClasses).ToList());
+
+            //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
+            subClsExprs.AddRange(GetRelatedTo(clsExprKey, partClsExprs));
+
+            //EquivalentClasses(C1,ObjectUnionOf(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
+            subClsExprs.AddRange(equivClsExprs.OfType<OWLObjectUnionOf>().SelectMany(objUnOf => objUnOf.ClassExpressions));
+
+            //A class reached along more paths is one subclass
+            return OWLExpressionHelper.RemoveDuplicates(subClsExprs);
+        }
+
+        /// <summary>
+        /// Gives the class expressions directly or indirectly including the given one.
+        /// </summary>
+        internal List<OWLClassExpression> GetSuperClassesOf(OWLClassExpression clsExpr)
+        {
+            //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
+            //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
+            List<OWLClassExpression> superClsExprs = GetReachedClasses(GetEquivalentClasses(clsExpr).Prepend(clsExpr), reachedClsExprKey => GetRelatedTo(reachedClsExprKey, directSuperClsExprs));
+
+            //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
+            superClsExprs.AddRange(superClsExprs.SelectMany(GetEquivalentClasses).ToList());
+
+            //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
+            superClsExprs.AddRange(GetRelatedTo(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), wholeClsExprs));
+
+            //A class reached along more paths is one superclass
+            return OWLExpressionHelper.RemoveDuplicates(superClsExprs);
+        }
+
+        /// <summary>
+        /// Gives the class expressions directly or indirectly equivalent to the given one, which is not among them.
+        /// </summary>
+        internal List<OWLClassExpression> GetEquivalentClasses(OWLClassExpression clsExpr)
+        {
+            //EquivalentClasses(C1,C2) ^ EquivalentClasses(C2,C3) -> EquivalentClasses(C1,C3)
+            List<OWLClassExpression> reachedClsExprs = GetReachedClasses(new[] { clsExpr },
+                clsExprKey => GetRelatedTo(clsExprKey, equivalentClsExprSets).SelectMany(equivClsExprSet => equivClsExprSet));
+
+            //Copies of one expression met through different axioms are the same equivalent, while the given one is not its own
+            HashSet<string> metClsExprKeys = new HashSet<string> { OWLClassAxiomHelper.GetEquivalenceKey(clsExpr) };
+            return reachedClsExprs.Where(reachedClsExpr => metClsExprKeys.Add(OWLClassAxiomHelper.GetEquivalenceKey(reachedClsExpr))).ToList();
+        }
+
+        /// <summary>
+        /// Gives the class expressions directly or indirectly disjoint with the given one.
+        /// </summary>
+        internal List<OWLClassExpression> GetDisjointClasses(OWLClassExpression clsExpr)
+        {
+            List<OWLClassExpression> disjClsExprs = new List<OWLClassExpression>();
+
+            //EquivalentClasses(C1,C2) ^ DisjointClasses(C2,C3) -> DisjointClasses(C1,C3)
+            //SubClassOf(C1,C2) ^ DisjointClasses(C2,C3) -> DisjointClasses(C1,C3)
+            foreach (string includingClsExprKey in GetEquivalentClasses(clsExpr).Prepend(clsExpr)
+                                                    .Concat(GetSuperClassesOf(clsExpr))
+                                                    .Select(OWLClassAxiomHelper.GetEquivalenceKey)
+                                                    .Distinct())
+                //The class an axiom is read for is one of its members, disjoint with the others only
+                disjClsExprs.AddRange(GetRelatedTo(includingClsExprKey, disjointClsExprSets).SelectMany(disjClsExprSet => disjClsExprSet)
+                                       .Where(disjClsExpr => !string.Equals(OWLClassAxiomHelper.GetEquivalenceKey(disjClsExpr), includingClsExprKey)));
+
+            //A class kept apart by more axioms is one disjoint class
+            return OWLExpressionHelper.RemoveDuplicates(disjClsExprs);
+        }
+
+        /// <summary>
+        /// Gives what the given relation says of the class expression having the given key.
+        /// </summary>
+        private static List<T> GetRelatedTo<T>(string clsExprKey, Dictionary<string, List<T>> relation)
+            //A class that no axiom names in this relation is related to nothing
+            => relation.TryGetValue(clsExprKey, out List<T> relatedItems) ? relatedItems : new List<T>();
+
+        /// <summary>
+        /// Gives the class expressions reached from the given ones by following the given relation at any depth.
+        /// </summary>
+        private static List<OWLClassExpression> GetReachedClasses(IEnumerable<OWLClassExpression> startClsExprs, Func<string, IEnumerable<OWLClassExpression>> getRelatedClsExprs)
+        {
+            //The keys already left behind stop the visit on cyclic axioms, while copies of an anonymous expression are all given,
+            //since assertions are found by the blank node of the copy they name
+            HashSet<string> visitedClsExprKeys = new HashSet<string>();
+            HashSet<long> reachedClsExprIDs = new HashSet<long>();
+            List<OWLClassExpression> reachedClsExprs = new List<OWLClassExpression>();
+
+            //A hierarchy may be thousands of classes deep, more than nested calls could follow: the classes to open wait here, the next one on top
+            Stack<string> pendingClsExprKeys = new Stack<string>(startClsExprs.Select(OWLClassAxiomHelper.GetEquivalenceKey).Reverse());
+            while (pendingClsExprKeys.Count > 0)
             {
-                HashSet<string> visitContext = new HashSet<string>();
-                List<OWLDisjointClasses> disjointClassAxioms = GetClassAxiomsOfType<OWLDisjointClasses>(ontology);
-                List<OWLDisjointUnion> disjointUnionAxioms = GetClassAxiomsOfType<OWLDisjointUnion>(ontology);
-                disjClassExprs.AddRange(FindDisjointClasses(GetEquivalenceKey(classExpr), disjointClassAxioms, disjointUnionAxioms, visitContext));
+                //A class waiting from more than one path is opened once
+                string clsExprKey = pendingClsExprKeys.Pop();
+                if (!visitedClsExprKeys.Add(clsExprKey))
+                    continue;
 
-                //EquivalentClasses(C1,C2) ^ DisjointWith(C2,C3) -> DisjointWith(C1,C3)
-                foreach (OWLClassExpression equivClassExpr in GetEquivalentClasses(ontology, classExpr))
-                    disjClassExprs.AddRange(FindDisjointClasses(GetEquivalenceKey(equivClassExpr), disjointClassAxioms, disjointUnionAxioms, visitContext));
+                //After reasoning each class is related to all those its relatives reach too: only the first meeting gives it to the answer
+                List<OWLClassExpression> relatedClsExprs = getRelatedClsExprs(clsExprKey).ToList();
+                reachedClsExprs.AddRange(relatedClsExprs.Where(relatedClsExpr => reachedClsExprIDs.Add(relatedClsExpr.GetIRI().PatternMemberID)));
 
-                //SubClassOf(C1,C2) ^ DisjointWith(C2,C3) -> DisjointWith(C1,C3)
-                foreach (OWLClassExpression superClassExpr in GetSuperClassesOf(ontology, classExpr))
-                    disjClassExprs.AddRange(FindDisjointClasses(GetEquivalenceKey(superClassExpr), disjointClassAxioms, disjointUnionAxioms, visitContext));
+                //The first related class is opened first, so that the answer follows the order of the axioms
+                for (int relatedIndex = relatedClsExprs.Count - 1; relatedIndex >= 0; relatedIndex--)
+                    pendingClsExprKeys.Push(OWLClassAxiomHelper.GetEquivalenceKey(relatedClsExprs[relatedIndex]));
             }
-            return OWLExpressionHelper.RemoveDuplicates(disjClassExprs);
+
+            return reachedClsExprs;
         }
         #endregion
     }

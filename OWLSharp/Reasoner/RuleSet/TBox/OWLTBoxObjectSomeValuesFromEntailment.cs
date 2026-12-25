@@ -37,6 +37,11 @@ namespace OWLSharp.Reasoner
                 referencedSVFs.AddRange(eqAxm.ClassExpressions.OfType<OWLObjectSomeValuesFrom>());
             referencedSVFs = OWLExpressionHelper.RemoveDuplicates(referencedSVFs);
 
+            //Every pair of restrictions compares its fillers, so the subclasses of each filler are gathered once
+            Dictionary<long, HashSet<long>> subFillerIDsByFillerID = OWLExpressionHelper.RemoveDuplicates(referencedSVFs.Select(svf => svf.ClassExpression).ToList())
+                .ToDictionary(filler => filler.GetIRI().PatternMemberID,
+                              filler => new HashSet<long>(knowledgeContext.GetTBoxView(filler).SubClsExprs.Select(subFiller => subFiller.GetIRI().PatternMemberID)));
+
             foreach (OWLObjectSomeValuesFrom svf1 in referencedSVFs)
                 foreach (OWLObjectSomeValuesFrom svf2 in referencedSVFs)
                 {
@@ -49,7 +54,7 @@ namespace OWLSharp.Reasoner
                     if (samePropertyExpression)
                     {
                         bool fillerIsSubClass = svf1.ClassExpression.GetIRI().Equals(svf2.ClassExpression.GetIRI())
-                                                  || ontology.CheckIsSubClassOf(svf1.ClassExpression, svf2.ClassExpression);
+                                                  || subFillerIDsByFillerID[svf2.ClassExpression.GetIRI().PatternMemberID].Contains(svf1.ClassExpression.GetIRI().PatternMemberID);
                         if (fillerIsSubClass)
                         {
                             OWLSubClassOf inference = new OWLSubClassOf(svf1, svf2) { IsInference=true };

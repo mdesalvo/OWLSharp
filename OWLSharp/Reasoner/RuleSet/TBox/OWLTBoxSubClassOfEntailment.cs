@@ -32,7 +32,7 @@ namespace OWLSharp.Reasoner
                 //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
                 //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLClassExpression superClass in ontology.GetSuperClassesOf(declaredClass))
+                foreach (OWLClassExpression superClass in knowledgeContext.GetSuperClassesView(declaredClass))
                 {
                     OWLSubClassOf inference = new OWLSubClassOf(declaredClass, superClass) { IsInference=true };
                     inference.GetXML();

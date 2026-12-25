@@ -33,7 +33,7 @@ namespace OWLSharp.Reasoner
                 foreach (OWLClass declaredClass in ontology.GetDeclarationAxiomsOfType<OWLClass>()
                                                            .Select(ax => (OWLClass)ax.Entity))
                 {
-                    foreach (OWLClassExpression disjointClass in ontology.GetDisjointClasses(declaredClass))
+                    foreach (OWLClassExpression disjointClass in knowledgeContext.GetDisjointClassesView(declaredClass))
                     {
                         OWLDisjointClasses inference = new OWLDisjointClasses(new List<OWLClassExpression> { declaredClass, disjointClass }) { IsInference=true };
                         inference.GetXML();

@@ -31,14 +31,14 @@ namespace OWLSharp.Validator
         {
             List<OWLIssue> issues = new List<OWLIssue>();
 
-            if (ontology.GetSuperClassesOf(RDFVocabulary.OWL.THING.ToEntity<OWLClass>()).Count > 0)
+            if (knowledgeContext.GetSuperClassesView(RDFVocabulary.OWL.THING.ToEntity<OWLClass>()).Count > 0)
                 issues.Add(new OWLIssue(
                     OWLEnums.OWLIssueSeverity.Warning,
                     rulename,
                     "Detected class axioms causing reserved owl:Thing class to not be the root entity of the ontology",
                     rulesuggT1));
 
-            if (ontology.GetSubClassesOf(RDFVocabulary.OWL.NOTHING.ToEntity<OWLClass>()).Count > 0)
+            if (knowledgeContext.GetTBoxView(RDFVocabulary.OWL.NOTHING.ToEntity<OWLClass>()).SubClsExprs.Count > 0)
                 issues.Add(new OWLIssue(
                     OWLEnums.OWLIssueSeverity.Warning,
                     rulename,

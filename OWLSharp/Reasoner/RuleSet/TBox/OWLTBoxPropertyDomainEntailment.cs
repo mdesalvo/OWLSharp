@@ -28,7 +28,7 @@ namespace OWLSharp.Reasoner
             foreach (OWLObjectPropertyDomain objectPropertyDomain in ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>())
             {
                 //scm-dom1: ObjectPropertyDomain(OP,C1) ^ SubClassOf(C1,C2) -> ObjectPropertyDomain(OP,C2)
-                foreach (OWLClassExpression superClassExpression in ontology.GetSuperClassesOf(objectPropertyDomain.ClassExpression))
+                foreach (OWLClassExpression superClassExpression in knowledgeContext.GetSuperClassesView(objectPropertyDomain.ClassExpression))
                 {
                     OWLObjectPropertyDomain inference = new OWLObjectPropertyDomain(objectPropertyDomain.ObjectPropertyExpression, superClassExpression) { IsInference=true };
                     inference.GetXML();
@@ -49,7 +49,7 @@ namespace OWLSharp.Reasoner
             foreach (OWLDataPropertyDomain dataPropertyDomain in ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>())
             {
                 //scm-dom1: DataPropertyDomain(DP,C1) ^ SubClassOf(C1,C2) -> DataPropertyDomain(DP,C2)
-                foreach (OWLClassExpression superClassExpression in ontology.GetSuperClassesOf(dataPropertyDomain.ClassExpression))
+                foreach (OWLClassExpression superClassExpression in knowledgeContext.GetSuperClassesView(dataPropertyDomain.ClassExpression))
                 {
                     OWLDataPropertyDomain inference = new OWLDataPropertyDomain(dataPropertyDomain.DataProperty, superClassExpression) { IsInference=true };
                     inference.GetXML();

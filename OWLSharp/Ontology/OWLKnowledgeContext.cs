@@ -90,13 +90,17 @@ namespace OWLSharp.Ontology
         #endregion
 
         #region Fields
+        //The class axioms gathered by the classes they relate, read by the first view of the T-Box: a visit from class to class then meets
+        //only the axioms of the classes it goes through, while the reasoner fills the T-Box with every inclusion it finds (#185)
+        private Lazy<OWLClassHierarchy> classHierarchy;
+
         //What the T-Box says of each class expression met, its equivalent classes and its subclasses, under the key equivalences use:
-        //every query asks it of the same expressions over and over, while each answer means a walk over all the class axioms.
+        //every query asks it of the same expressions over and over, while each answer means a visit of the hierarchy.
         //Rules running side by side share it: two of them asking for a new view at once both work it out, to the same result.
         private ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)> tboxViews;
 
-        //What the T-Box says above each class expression met, its superclasses: the validator asks it of the classes of the individuals
-        //and of the classes it compares, while the reasoner never does, so it stays apart from the views the reasoner pays for
+        //What the T-Box says above each class expression met, its superclasses: more than one rule of the TBox phase asks it of every
+        //declared class, while the queries of GetIndividualsOf never do, so it stays apart from the views they pay for
         private ConcurrentDictionary<string, List<OWLClassExpression>> superClassViews;
 
         //What the T-Box says against each class expression met, its disjoint classes: the validator compares with them the classes
@@ -152,9 +156,7 @@ namespace OWLSharp.Ontology
             Ontology = ontology ?? throw new OWLException($"Cannot create OWLKnowledgeContext because given '{nameof(ontology)}' parameter is null");
 
             //Nothing is read yet: a query asking one named class pays only for the class assertions
-            tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
-            superClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
-            disjointClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+            ResetTBox();
             ResetABox();
         }
         #endregion
@@ -195,11 +197,7 @@ namespace OWLSharp.Ontology
         {
             //The T-Box views hold until a class axiom comes in, which the ABox phase of the reasoner never brings
             if (tboxChanged)
-            {
-                tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
-                superClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
-                disjointClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
-            }
+                ResetTBox();
 
             //Every answer of GetIndividualsOf and every A-Box view may change with the merged assertions: they are worked out anew when asked
             IndividualsOfNodes = new Dictionary<string, IndividualsOfNode>();
@@ -211,21 +209,21 @@ namespace OWLSharp.Ontology
         /// </summary>
         internal (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs) GetTBoxView(OWLClassExpression clsExpr)
             //An expression is known by the key equivalences use, so that the copies of an anonymous expression share one view
-            => tboxViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => (Ontology.GetEquivalentClasses(clsExpr), Ontology.GetSubClassesOf(clsExpr)));
+            => tboxViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => (classHierarchy.Value.GetEquivalentClasses(clsExpr), classHierarchy.Value.GetSubClassesOf(clsExpr)));
 
         /// <summary>
         /// Gives what the T-Box says above the given class expression, its superclasses.
         /// </summary>
         internal List<OWLClassExpression> GetSuperClassesView(OWLClassExpression clsExpr)
             //An expression is known by the key equivalences use, as in the views of its equivalent classes and subclasses
-            => superClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => Ontology.GetSuperClassesOf(clsExpr));
+            => superClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => classHierarchy.Value.GetSuperClassesOf(clsExpr));
 
         /// <summary>
         /// Gives what the T-Box says against the given class expression, its disjoint classes.
         /// </summary>
         internal List<OWLClassExpression> GetDisjointClassesView(OWLClassExpression clsExpr)
             //An expression is known by the key equivalences use, as in the other views of the T-Box
-            => disjointClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => Ontology.GetDisjointClasses(clsExpr));
+            => disjointClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => classHierarchy.Value.GetDisjointClasses(clsExpr));
 
         /// <summary>
         /// Gives the individuals asserted to the class expression having the given IRI.
@@ -356,6 +354,20 @@ namespace OWLSharp.Ontology
             //An individual whose classes complement no class is a negative individual of none
             => negatedClasses.Value.TryGetValue(idvExpr.GetIRI().PatternMemberID, out HashSet<long> negatedClsExprIDs)
                 && negatedClsExprIDs.Contains(clsExpr.GetIRI().PatternMemberID);
+
+        /// <summary>
+        /// Prepares the T-Box knowledge to be read again from the ontology at its first request.
+        /// </summary>
+        private void ResetTBox()
+        {
+            //Rules racing for the unread hierarchy both read it and one of the results is kept, as for the views of the A-Box
+            classHierarchy = new Lazy<OWLClassHierarchy>(() => new OWLClassHierarchy(Ontology), LazyThreadSafetyMode.PublicationOnly);
+
+            //The views are visits of that hierarchy, so none of them outlives it
+            tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
+            superClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+            disjointClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+        }
 
         /// <summary>
         /// Prepares the A-Box knowledge to be read again from the ontology at its first request.

@@ -37,7 +37,7 @@ namespace OWLSharp.Reasoner
                 //EquivalentClasses(C1,C2) ^ EquivalentClasses(C2,C3) -> EquivalentClasses(C1,C3)
                 foreach (OWLClass declaredClass in declaredClasses)
                 {
-                    foreach (OWLClassExpression equivalentClass in ontology.GetEquivalentClasses(declaredClass))
+                    foreach (OWLClassExpression equivalentClass in knowledgeContext.GetTBoxView(declaredClass).EquivClsExprs)
                     {
                         OWLEquivalentClasses inference = new OWLEquivalentClasses(new List<OWLClassExpression> { declaredClass, equivalentClass }) { IsInference=true };
                         inference.GetXML();
@@ -54,7 +54,7 @@ namespace OWLSharp.Reasoner
                 //and never matches a declared class, which leaves the rule to pairs of named classes
                 Dictionary<string, HashSet<string>> superClassIRIsByClassIRI = declaredClasses.GroupBy(declaredClass => declaredClass.GetIRI().ToString())
                                                                                               .ToDictionary(sameIRIClasses => sameIRIClasses.Key,
-                                                                                                            sameIRIClasses => new HashSet<string>(ontology.GetSuperClassesOf(sameIRIClasses.First())
+                                                                                                            sameIRIClasses => new HashSet<string>(knowledgeContext.GetSuperClassesView(sameIRIClasses.First())
                                                                                                                                                           .Select(superClass => superClass.GetIRI().ToString())));
 
                 //SubClassOf(C1,C2) ^ SubClassOf(C2,C1) -> EquivalentClasses(C1,C2)

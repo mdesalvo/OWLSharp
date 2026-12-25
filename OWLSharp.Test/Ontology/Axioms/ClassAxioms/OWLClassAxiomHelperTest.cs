@@ -525,3 +525,108 @@ public class OWLClassAxiomHelperTest
     }
     #endregion
 }
+
+[TestClass]
+public class OWLClassHierarchyTest
+{
+    #region Utilities
+    private static OWLClass Class(string name) => new OWLClass(new RDFResource($"ex:{name}"));
+
+    //The classes of an answer by their short names, in the order they are given
+    private static string NamesOf(List<OWLClassExpression> clsExprs) => string.Join(" ", clsExprs.Select(clsExpr => clsExpr.GetIRI().ToString().Replace("ex:", string.Empty)));
+    #endregion
+
+    #region Tests
+    [TestMethod]
+    public void ShouldGiveSubAndSuperClasses()
+    {
+        OWLClassHierarchy classHierarchy = new OWLClassHierarchy(new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLSubClassOf(Class("B"), Class("A")),
+                new OWLSubClassOf(Class("D"), Class("A")),
+                new OWLSubClassOf(Class("C"), Class("B")),
+                new OWLEquivalentClasses([ Class("C"), Class("E") ]),
+                new OWLDisjointUnion(Class("A"), [ Class("F"), Class("G") ])
+            ]
+        });
+
+        //The direct subclasses first, then those of each of them, their equivalents and the parts of the union
+        Assert.AreEqual("B D C E F G", NamesOf(classHierarchy.GetSubClassesOf(Class("A"))));
+        Assert.AreEqual("B A", NamesOf(classHierarchy.GetSuperClassesOf(Class("E"))));
+        Assert.AreEqual("A", NamesOf(classHierarchy.GetSuperClassesOf(Class("F"))));
+        Assert.IsEmpty(classHierarchy.GetSuperClassesOf(Class("A")));
+        Assert.IsEmpty(classHierarchy.GetSubClassesOf(Class("Unknown")));
+    }
+
+    [TestMethod]
+    public void ShouldGiveSubClassesThroughEquivalentUnion()
+    {
+        OWLClassHierarchy classHierarchy = new OWLClassHierarchy(new OWLOntology
+        {
+            ClassAxioms = [ new OWLEquivalentClasses([ Class("A"), new OWLObjectUnionOf([ Class("B"), Class("C") ]) ]) ]
+        });
+
+        Assert.AreEqual("B C", NamesOf(classHierarchy.GetSubClassesOf(Class("A"))));
+    }
+
+    [TestMethod]
+    public void ShouldGiveEquivalentClassesEachOnceWithoutTheGivenOne()
+    {
+        //Each call writes a new copy of the same restriction, as reading it from more axioms of a file does
+        OWLObjectSomeValuesFrom Restriction() => new OWLObjectSomeValuesFrom(new OWLObjectProperty(new RDFResource("ex:op")), Class("Z"));
+        OWLClassHierarchy classHierarchy = new OWLClassHierarchy(new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLEquivalentClasses([ Class("A"), Class("A") ]),
+                new OWLEquivalentClasses([ Class("A"), Restriction() ]),
+                new OWLEquivalentClasses([ Restriction(), Class("B") ]),
+                new OWLEquivalentClasses([ Class("B"), Restriction() ])
+            ]
+        });
+
+        List<OWLClassExpression> equivalentClasses = classHierarchy.GetEquivalentClasses(Class("A"));
+        Assert.HasCount(2, equivalentClasses);
+        Assert.IsInstanceOfType<OWLObjectSomeValuesFrom>(equivalentClasses[0]);
+        Assert.AreEqual("B", NamesOf([ equivalentClasses[1] ]));
+        Assert.AreEqual("A B", NamesOf(classHierarchy.GetEquivalentClasses(Restriction())));
+    }
+
+    [TestMethod]
+    public void ShouldGiveDisjointClassesThroughSuperAndEquivalentClasses()
+    {
+        OWLClassHierarchy classHierarchy = new OWLClassHierarchy(new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLSubClassOf(Class("B"), Class("A")),
+                new OWLEquivalentClasses([ Class("B"), Class("C") ]),
+                new OWLDisjointClasses([ Class("A"), Class("D"), Class("E") ]),
+                new OWLDisjointUnion(Class("U"), [ Class("C"), Class("F") ])
+            ]
+        });
+
+        Assert.AreEqual("F D E", NamesOf(classHierarchy.GetDisjointClasses(Class("B"))));
+        Assert.AreEqual("D E", NamesOf(classHierarchy.GetDisjointClasses(Class("A"))));
+        Assert.IsEmpty(classHierarchy.GetDisjointClasses(Class("U")));
+    }
+
+    [TestMethod]
+    public void ShouldVisitCyclicAndDeepHierarchies()
+    {
+        //A class inclusion cycle makes each class a subclass of itself
+        OWLClassHierarchy cyclicHierarchy = new OWLClassHierarchy(new OWLOntology
+        {
+            ClassAxioms = [ new OWLSubClassOf(Class("A"), Class("B")), new OWLSubClassOf(Class("B"), Class("A")) ]
+        });
+        Assert.AreEqual("B A", NamesOf(cyclicHierarchy.GetSubClassesOf(Class("A"))));
+
+        //One class under the other: a visit by nested calls would exhaust the stack
+        OWLClassHierarchy deepHierarchy = new OWLClassHierarchy(new OWLOntology
+        {
+            ClassAxioms = [.. Enumerable.Range(1, 50000).Select(depth => new OWLSubClassOf(Class($"C{depth}"), Class($"C{depth - 1}"))) ]
+        });
+        Assert.HasCount(50000, deepHierarchy.GetSubClassesOf(Class("C0")));
+        Assert.HasCount(50000, deepHierarchy.GetSuperClassesOf(Class("C50000")));
+    }
+    #endregion
+}
