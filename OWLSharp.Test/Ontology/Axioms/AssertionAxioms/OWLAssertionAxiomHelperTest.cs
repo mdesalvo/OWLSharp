@@ -1603,7 +1603,7 @@ public class OWLAssertionAxiomHelperTest
             new OWLDatatypeRestriction(
                 new OWLDatatype(RDFVocabulary.XSD.STRING),
                 [
-                    new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("^a", RDFModelEnums.RDFDatatypes.XSD_STRING)), RDFVocabulary.XSD.PATTERN)
+                    new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("a.*", RDFModelEnums.RDFDatatypes.XSD_STRING)), RDFVocabulary.XSD.PATTERN)
                 ]),
             new OWLLiteral(new RDFTypedLiteral("abc", RDFModelEnums.RDFDatatypes.XSD_STRING))));
         Assert.IsTrue(new OWLOntology().CheckIsLiteralOf(
@@ -2164,6 +2164,23 @@ public class OWLAssertionAxiomHelperTest
         Assert.IsTrue(Respects("\U0001F600", RDFModelEnums.RDFDatatypes.XSD_STRING, RDFVocabulary.XSD.LENGTH, 1));
         Assert.IsFalse(Respects("\U0001F600", RDFModelEnums.RDFDatatypes.XSD_STRING, RDFVocabulary.XSD.MIN_LENGTH, 2));
         Assert.IsTrue(Respects("a\U0001F600", RDFModelEnums.RDFDatatypes.XSD_STRING, RDFVocabulary.XSD.MAX_LENGTH, 2));
+    }
+
+    [TestMethod]
+    [DataRow("b", "abc", false)]
+    [DataRow("a(b|c)", "ab", true)]
+    [DataRow("a(b|c)", "abd", false)]
+    [DataRow("red|green", "green", true)]
+    [DataRow("red|green", "darkred", false)]
+    [DataRow("red", "red\n", false)]
+    [DataRow("^[a-z]+$", "red", true)]
+    [DataRow("^a", "abc", false)]
+    public void ShouldMatchPatternsAgainstTheWholeLiteral(string pattern, string value, bool expectsMember)
+    {
+        OWLDatatypeRestriction restriction = new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.STRING),
+            [ new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral(pattern, RDFModelEnums.RDFDatatypes.XSD_STRING)), RDFVocabulary.XSD.PATTERN) ]);
+
+        Assert.AreEqual(expectsMember, new OWLOntology().CheckIsLiteralOf(restriction, new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING))));
     }
     #endregion
 }

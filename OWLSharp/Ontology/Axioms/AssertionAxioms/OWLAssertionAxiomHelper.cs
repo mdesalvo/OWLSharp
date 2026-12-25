@@ -792,11 +792,12 @@ namespace OWLSharp.Ontology
                                     return false;
                             }
 
-                            //Pattern facets restrict how a value is written ("14.50" has 2 decimals, "14.5" has not), so they read the literal as it is
+                            //Pattern facets restrict how a value is written ("14.50" has 2 decimals, "14.5" has not), so they read the literal as it is:
+                            //as in XSD the expression must cover all of it, since a matching part would let "abc" respect the pattern "b"
                             if (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.PATTERN.ToString())
                                  && dtRestrFacet.Literal.GetLiteral() is RDFTypedLiteral dtRestrFacetTypedLiteralPF
                                  && dtRestrFacetTypedLiteralPF.Datatype.URI.Equals(RDFVocabulary.XSD.STRING.URI)
-                                 && !Regex.IsMatch(literal.Value ?? string.Empty, dtRestrFacetTypedLiteralPF.Value))
+                                 && !Regex.IsMatch(literal.Value ?? string.Empty, $@"\A(?:{dtRestrFacetTypedLiteralPF.Value})\z"))
                             {
                                 return false;
                             }
