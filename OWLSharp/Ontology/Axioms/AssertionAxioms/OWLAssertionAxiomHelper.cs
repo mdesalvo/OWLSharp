@@ -756,7 +756,7 @@ namespace OWLSharp.Ontology
 
                         foreach (OWLFacetRestriction dtRestrFacet in dtRestr.FacetRestrictions ?? Enumerable.Empty<OWLFacetRestriction>())
                         {
-                            //Length facets are non-negative integers counting the characters of the literal as it is written
+                            //Length facets are non-negative integers measuring the literal as it is written
                             if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString())
                                  || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString())
                                  || string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()))
@@ -764,9 +764,13 @@ namespace OWLSharp.Ontology
                                    && dtRestrFacetTypedLiteralLF.HasDecimalDatatype()
                                    && uint.TryParse(dtRestrFacetTypedLiteralLF.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint dtRestrFacetLengthValue))
                             {
-                                if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString()) && literal.Value.Length != dtRestrFacetLengthValue)
-                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString()) && literal.Value.Length < dtRestrFacetLengthValue)
-                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()) && literal.Value.Length > dtRestrFacetLengthValue))
+                                //The unit is the one of the literal's own datatype, octets if binary and characters otherwise, since the restricted one may be wider
+                                RDFModelEnums.RDFDatatypes literalDatatype = (literal.GetLiteral() as RDFTypedLiteral)?.Datatype.TargetDatatype ?? RDFModelEnums.RDFDatatypes.XSD_STRING;
+                                int literalLength = RDFModelUtilities.GetValueLength(literal.Value, literalDatatype);
+
+                                if ((string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.LENGTH.ToString()) && literalLength != dtRestrFacetLengthValue)
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MIN_LENGTH.ToString()) && literalLength < dtRestrFacetLengthValue)
+                                     || (string.Equals(dtRestrFacet.FacetIRI, RDFVocabulary.XSD.MAX_LENGTH.ToString()) && literalLength > dtRestrFacetLengthValue))
                                     return false;
                                 continue;
                             }

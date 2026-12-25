@@ -2141,5 +2141,29 @@ public class OWLAssertionAxiomHelperTest
         AssertText(RDFVocabulary.XSD.PATTERN, @"^\d+\.\d\d$", "string", text => text == "14.50");
         AssertText(RDFVocabulary.XSD.PATTERN, "^red$", "string", text => text == "red");
     }
+
+    [TestMethod]
+    public void ShouldCheckLengthFacetsCountingInTheUnitOfTheDatatype()
+    {
+        OWLOntology ontology = new OWLOntology();
+
+        //Tells whether the value belongs to its datatype restricted by the given length facet
+        bool Respects(string value, RDFModelEnums.RDFDatatypes datatype, RDFResource facet, int length)
+            => ontology.CheckIsLiteralOf(
+                new OWLDatatypeRestriction(new OWLDatatype(new RDFResource(datatype.GetDatatypeFromEnum())),
+                    [ new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral(length.ToString(), RDFModelEnums.RDFDatatypes.XSD_INTEGER)), facet) ]),
+                new OWLLiteral(new RDFTypedLiteral(value, datatype)));
+
+        //Binary values are as long as their octets
+        Assert.IsTrue(Respects("0FB7", RDFModelEnums.RDFDatatypes.XSD_HEXBINARY, RDFVocabulary.XSD.LENGTH, 2));
+        Assert.IsFalse(Respects("0FB7", RDFModelEnums.RDFDatatypes.XSD_HEXBINARY, RDFVocabulary.XSD.MIN_LENGTH, 3));
+        Assert.IsTrue(Respects("cmVk", RDFModelEnums.RDFDatatypes.XSD_BASE64BINARY, RDFVocabulary.XSD.LENGTH, 3));
+        Assert.IsTrue(Respects("cmU=", RDFModelEnums.RDFDatatypes.XSD_BASE64BINARY, RDFVocabulary.XSD.MAX_LENGTH, 2));
+
+        //Strings are as long as their characters, also those outside the basic plane
+        Assert.IsTrue(Respects("\U0001F600", RDFModelEnums.RDFDatatypes.XSD_STRING, RDFVocabulary.XSD.LENGTH, 1));
+        Assert.IsFalse(Respects("\U0001F600", RDFModelEnums.RDFDatatypes.XSD_STRING, RDFVocabulary.XSD.MIN_LENGTH, 2));
+        Assert.IsTrue(Respects("a\U0001F600", RDFModelEnums.RDFDatatypes.XSD_STRING, RDFVocabulary.XSD.MAX_LENGTH, 2));
+    }
     #endregion
 }
