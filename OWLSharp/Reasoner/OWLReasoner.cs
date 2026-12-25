@@ -391,6 +391,9 @@ namespace OWLSharp.Reasoner
                     case OWLEnums.OWLReasonerRules.ABoxInverseObjectPropertiesEntailment:
                         inferenceRegistry[OWLABoxInverseObjectPropertiesEntailment.rulename] = OWLABoxInverseObjectPropertiesEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
+                    case OWLEnums.OWLReasonerRules.ABoxMinCardinalityEntailment:
+                        inferenceRegistry[OWLABoxMinCardinalityEntailment.rulename] = OWLABoxMinCardinalityEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
+                        break;
                     case OWLEnums.OWLReasonerRules.ABoxObjectAllValuesFromEntailment:
                         inferenceRegistry[OWLABoxObjectAllValuesFromEntailment.rulename] = OWLABoxObjectAllValuesFromEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;

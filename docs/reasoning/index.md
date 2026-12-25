@@ -3,7 +3,7 @@ title: Reasoning at a glance
 permalink: /reasoning/
 eyebrow: Reasoning
 tagline: Deduce what nobody wrote down
-lede: "The Reasoner part of OWLSharp applies the meaning of the axioms to the ontology: 42 RDFS and OWL2 entailment rules and the SWRL rules of the ontology produce the facts that follow from what is written."
+lede: "The Reasoner part of OWLSharp applies the meaning of the axioms to the ontology: 43 RDFS and OWL2 entailment rules and the SWRL rules of the ontology produce the facts that follow from what is written."
 ---
 
 ## What you find here

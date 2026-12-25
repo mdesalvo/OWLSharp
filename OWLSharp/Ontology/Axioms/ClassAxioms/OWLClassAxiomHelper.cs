@@ -66,22 +66,23 @@ namespace OWLSharp.Ontology
         {
             #region Utilities
             //Facility for recursive traversal of the OWLSubClassOf hierarchy
-            List<OWLClassExpression> FindSubClassesOf(RDFResource classExprIRI, List<OWLSubClassOf> axioms, HashSet<long> visitContext)
+            List<OWLClassExpression> FindSubClassesOf(string classExprKey, List<OWLSubClassOf> axioms, HashSet<string> visitContext)
             {
                 List<OWLClassExpression> foundSubClassExprs = new List<OWLClassExpression>();
 
                 #region VisitContext
-                if (!visitContext.Add(classExprIRI.PatternMemberID))
+                if (!visitContext.Add(classExprKey))
                     return foundSubClassExprs;
                 #endregion
 
                 #region Discovery
-                foreach (OWLSubClassOf axiom in axioms.Where(ax => ax.SuperClassExpression.GetIRI().Equals(classExprIRI)))
+                //A restriction written in more axioms is one class, which only its structure tells: each copy has a blank node of its own
+                foreach (OWLSubClassOf axiom in axioms.Where(ax => string.Equals(GetEquivalenceKey(ax.SuperClassExpression), classExprKey)))
                     foundSubClassExprs.Add(axiom.SubClassExpression);
 
                 //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 foreach (OWLClassExpression subClassExpr in foundSubClassExprs.ToList())
-                    foundSubClassExprs.AddRange(FindSubClassesOf(subClassExpr.GetIRI(), axioms, visitContext));
+                    foundSubClassExprs.AddRange(FindSubClassesOf(GetEquivalenceKey(subClassExpr), axioms, visitContext));
                 #endregion
 
                 return foundSubClassExprs;
@@ -91,24 +92,24 @@ namespace OWLSharp.Ontology
             List<OWLClassExpression> subClassExprs = new List<OWLClassExpression>();
             if (ontology != null && classExpr != null)
             {
-                RDFResource clsExprIRI = classExpr.GetIRI();
-                HashSet<long> visitContext = new HashSet<long>();
+                string clsExprKey = GetEquivalenceKey(classExpr);
+                HashSet<string> visitContext = new HashSet<string>();
                 List<OWLSubClassOf> subClassOfAxs = GetClassAxiomsOfType<OWLSubClassOf>(ontology);
                 List<OWLClassExpression> equivClassesOfClassExpr = GetEquivalentClasses(ontology, classExpr);
 
                 //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                subClassExprs.AddRange(FindSubClassesOf(clsExprIRI, subClassOfAxs, visitContext));
+                subClassExprs.AddRange(FindSubClassesOf(clsExprKey, subClassOfAxs, visitContext));
 
                 //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 foreach (OWLClassExpression equivClassExpr in equivClassesOfClassExpr)
-                    subClassExprs.AddRange(FindSubClassesOf(equivClassExpr.GetIRI(), subClassOfAxs, visitContext));
+                    subClassExprs.AddRange(FindSubClassesOf(GetEquivalenceKey(equivClassExpr), subClassOfAxs, visitContext));
 
                 //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
                 foreach (OWLClassExpression subClassExpr in subClassExprs.ToList())
                     subClassExprs.AddRange(GetEquivalentClasses(ontology, subClassExpr));
 
                 //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLDisjointUnion disjointUnion in GetClassAxiomsOfType<OWLDisjointUnion>(ontology).Where(ax => ax.ClassIRI.GetIRI().Equals(clsExprIRI)))
+                foreach (OWLDisjointUnion disjointUnion in GetClassAxiomsOfType<OWLDisjointUnion>(ontology).Where(ax => string.Equals(GetEquivalenceKey(ax.ClassIRI), clsExprKey)))
                     subClassExprs.AddRange(disjointUnion.ClassExpressions);
 
                 //EquivalentClasses(C1,ObjectUnionOf(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
@@ -133,22 +134,23 @@ namespace OWLSharp.Ontology
         {
             #region Utilities
             //Facility for recursive traversal of the OWLSubClassOf hierarchy
-            List<OWLClassExpression> FindSuperClassesOf(RDFResource classExprIRI, List<OWLSubClassOf> axioms, HashSet<long> visitContext)
+            List<OWLClassExpression> FindSuperClassesOf(string classExprKey, List<OWLSubClassOf> axioms, HashSet<string> visitContext)
             {
                 List<OWLClassExpression> foundSuperClassExprs = new List<OWLClassExpression>();
 
                 #region VisitContext
-                if (!visitContext.Add(classExprIRI.PatternMemberID))
+                if (!visitContext.Add(classExprKey))
                     return foundSuperClassExprs;
                 #endregion
 
                 #region Discovery
-                foreach (OWLSubClassOf axiom in axioms.Where(ax => ax.SubClassExpression.GetIRI().Equals(classExprIRI)))
+                //A restriction written in more axioms is one class, which only its structure tells: each copy has a blank node of its own
+                foreach (OWLSubClassOf axiom in axioms.Where(ax => string.Equals(GetEquivalenceKey(ax.SubClassExpression), classExprKey)))
                     foundSuperClassExprs.Add(axiom.SuperClassExpression);
 
                 //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 foreach (OWLClassExpression superClassExpr in foundSuperClassExprs.ToList())
-                    foundSuperClassExprs.AddRange(FindSuperClassesOf(superClassExpr.GetIRI(), axioms, visitContext));
+                    foundSuperClassExprs.AddRange(FindSuperClassesOf(GetEquivalenceKey(superClassExpr), axioms, visitContext));
                 #endregion
 
                 return foundSuperClassExprs;
@@ -158,23 +160,23 @@ namespace OWLSharp.Ontology
             List<OWLClassExpression> superClassExprs = new List<OWLClassExpression>();
             if (ontology != null && classExpr != null)
             {
-                RDFResource clsExprIRI = classExpr.GetIRI();
-                HashSet<long> visitContext = new HashSet<long>();
+                string clsExprKey = GetEquivalenceKey(classExpr);
+                HashSet<string> visitContext = new HashSet<string>();
                 List<OWLSubClassOf> subClassOfAxs = GetClassAxiomsOfType<OWLSubClassOf>(ontology);
 
                 //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
-                superClassExprs.AddRange(FindSuperClassesOf(clsExprIRI, subClassOfAxs, visitContext));
+                superClassExprs.AddRange(FindSuperClassesOf(clsExprKey, subClassOfAxs, visitContext));
 
                 //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 foreach (OWLClassExpression equivClassExpr in GetEquivalentClasses(ontology, classExpr))
-                    superClassExprs.AddRange(FindSuperClassesOf(equivClassExpr.GetIRI(), subClassOfAxs, visitContext));
+                    superClassExprs.AddRange(FindSuperClassesOf(GetEquivalenceKey(equivClassExpr), subClassOfAxs, visitContext));
 
                 //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
                 foreach (OWLClassExpression superClassExpr in superClassExprs.ToList())
                     superClassExprs.AddRange(GetEquivalentClasses(ontology, superClassExpr));
 
                 //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLDisjointUnion disjointUnion in GetClassAxiomsOfType<OWLDisjointUnion>(ontology).Where(ax => ax.ClassExpressions.Any(cex => cex.GetIRI().Equals(clsExprIRI))))
+                foreach (OWLDisjointUnion disjointUnion in GetClassAxiomsOfType<OWLDisjointUnion>(ontology).Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), clsExprKey))))
                     superClassExprs.Add(disjointUnion.ClassIRI);
 
                 return OWLExpressionHelper.RemoveDuplicates(superClassExprs);
@@ -247,25 +249,26 @@ namespace OWLSharp.Ontology
         public static List<OWLClassExpression> GetDisjointClasses(this OWLOntology ontology, OWLClassExpression classExpr)
         {
             #region Utilities
-            List<OWLClassExpression> FindDisjointClasses(RDFResource classExprIRI, List<OWLDisjointClasses> axioms, List<OWLDisjointUnion> unionAxioms, HashSet<long> visitContext)
+            List<OWLClassExpression> FindDisjointClasses(string classExprKey, List<OWLDisjointClasses> axioms, List<OWLDisjointUnion> unionAxioms, HashSet<string> visitContext)
             {
                 List<OWLClassExpression> foundDisjClassExprs = new List<OWLClassExpression>();
 
                 #region VisitContext
-                if (!visitContext.Add(classExprIRI.PatternMemberID))
+                if (!visitContext.Add(classExprKey))
                     return foundDisjClassExprs;
                 #endregion
 
                 #region Discovery
-                foreach (OWLDisjointClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => cex.GetIRI().Equals(classExprIRI))))
+                //A restriction written in more axioms is one class, which only its structure tells: each copy has a blank node of its own
+                foreach (OWLDisjointClasses axiom in axioms.Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), classExprKey))))
                     foundDisjClassExprs.AddRange(axiom.ClassExpressions);
 
                 //DisjointUnion(C,CE1..CEn) makes only the parts pairwise disjoint: C is their union so it is never disjoint with them
-                foreach (OWLDisjointUnion unionAxiom in unionAxioms.Where(ax => ax.ClassExpressions.Any(cex => cex.GetIRI().Equals(classExprIRI))))
+                foreach (OWLDisjointUnion unionAxiom in unionAxioms.Where(ax => ax.ClassExpressions.Any(cex => string.Equals(GetEquivalenceKey(cex), classExprKey))))
                     foundDisjClassExprs.AddRange(unionAxiom.ClassExpressions);
                 #endregion
 
-                foundDisjClassExprs.RemoveAll(res => res.GetIRI().Equals(classExprIRI));
+                foundDisjClassExprs.RemoveAll(cex => string.Equals(GetEquivalenceKey(cex), classExprKey));
                 return OWLExpressionHelper.RemoveDuplicates(foundDisjClassExprs);
             }
             #endregion
@@ -273,18 +276,18 @@ namespace OWLSharp.Ontology
             List<OWLClassExpression> disjClassExprs = new List<OWLClassExpression>();
             if (ontology != null && classExpr != null)
             {
-                HashSet<long> visitContext = new HashSet<long>();
+                HashSet<string> visitContext = new HashSet<string>();
                 List<OWLDisjointClasses> disjointClassAxioms = GetClassAxiomsOfType<OWLDisjointClasses>(ontology);
                 List<OWLDisjointUnion> disjointUnionAxioms = GetClassAxiomsOfType<OWLDisjointUnion>(ontology);
-                disjClassExprs.AddRange(FindDisjointClasses(classExpr.GetIRI(), disjointClassAxioms, disjointUnionAxioms, visitContext));
+                disjClassExprs.AddRange(FindDisjointClasses(GetEquivalenceKey(classExpr), disjointClassAxioms, disjointUnionAxioms, visitContext));
 
                 //EquivalentClasses(C1,C2) ^ DisjointWith(C2,C3) -> DisjointWith(C1,C3)
                 foreach (OWLClassExpression equivClassExpr in GetEquivalentClasses(ontology, classExpr))
-                    disjClassExprs.AddRange(FindDisjointClasses(equivClassExpr.GetIRI(), disjointClassAxioms, disjointUnionAxioms, visitContext));
+                    disjClassExprs.AddRange(FindDisjointClasses(GetEquivalenceKey(equivClassExpr), disjointClassAxioms, disjointUnionAxioms, visitContext));
 
                 //SubClassOf(C1,C2) ^ DisjointWith(C2,C3) -> DisjointWith(C1,C3)
                 foreach (OWLClassExpression superClassExpr in GetSuperClassesOf(ontology, classExpr))
-                    disjClassExprs.AddRange(FindDisjointClasses(superClassExpr.GetIRI(), disjointClassAxioms, disjointUnionAxioms, visitContext));
+                    disjClassExprs.AddRange(FindDisjointClasses(GetEquivalenceKey(superClassExpr), disjointClassAxioms, disjointUnionAxioms, visitContext));
             }
             return OWLExpressionHelper.RemoveDuplicates(disjClassExprs);
         }

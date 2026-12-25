@@ -12,7 +12,7 @@ lede: The reasoner applies a set of rules to an ontology and adds to it the axio
 
 | Member | What it does |
 |---|---|
-| `OWLReasoner.Default` | a reasoner with all the 42 rules of `OWLEnums.OWLReasonerRules` |
+| `OWLReasoner.Default` | a reasoner with all the 43 rules of `OWLEnums.OWLReasonerRules` |
 | `new OWLReasoner().AddRule(rule)` | a reasoner with the rules you choose; `AddRule` returns the reasoner, so the calls chain |
 | `Rules` | the rules that the reasoner applies |
 | `ApplyToOntologyAsync(ontology, options)` | applies the rules, adds the inferred axioms to the ontology and returns an `OWLReasonerReport`; `options` is optional |

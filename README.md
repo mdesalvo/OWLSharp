@@ -10,7 +10,7 @@ OWLSharp is a .NET library built atop <a href="https://github.com/mdesalvo/RDFSh
 
 <b><a href="https://mdesalvo.github.io/OWLSharp/reasoning/">Reasoning</a></b>
 <ul>
-    <li>Apply forward-chain inference to derive knowledge that is entailed but not stated (<b>42 rules</b>)</li>
+    <li>Apply forward-chain inference to derive knowledge that is entailed but not stated (<b>43 rules</b>)</li>
     <li>Create, exchange and execute <b>SWRL rules</b> encoding domain-specific logic deductions</li>
 </ul>
 

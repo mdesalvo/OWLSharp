@@ -500,5 +500,28 @@ public class OWLClassAxiomHelperTest
         List<OWLClassExpression> disjointOfCls4 = ontology.GetDisjointClasses(new OWLClass(new RDFResource("ex:Cls4")));
         Assert.HasCount(1, disjointOfCls4);
     }
+
+    [TestMethod]
+    public void ShouldRelateClassesThroughCopiesOfAnonymousExpression()
+    {
+        //Each call writes a new copy of the same restriction, as reading it from more axioms of a file does
+        OWLObjectMaxCardinality Restriction() => new OWLObjectMaxCardinality(new OWLObjectProperty(new RDFResource("ex:op")), 1);
+        OWLClass sub = new OWLClass(new RDFResource("ex:Sub")), super = new OWLClass(new RDFResource("ex:Super")), other = new OWLClass(new RDFResource("ex:Other"));
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [
+                new OWLSubClassOf(sub, Restriction()),
+                new OWLSubClassOf(Restriction(), super),
+                new OWLDisjointClasses([ Restriction(), other ])
+            ]
+        };
+
+        Assert.IsTrue(ontology.CheckIsSubClassOf(sub, super));
+        Assert.IsTrue(ontology.CheckIsSuperClassOf(super, sub));
+        Assert.IsTrue(ontology.GetSuperClassesOf(Restriction()).Any(cls => cls.GetIRI().Equals(super.GetIRI())));
+        Assert.IsTrue(ontology.GetSubClassesOf(Restriction()).Any(cls => cls.GetIRI().Equals(sub.GetIRI())));
+        Assert.IsTrue(ontology.CheckAreDisjointClasses(sub, other));
+        Assert.IsTrue(ontology.CheckAreDisjointClasses(Restriction(), other));
+    }
     #endregion
 }

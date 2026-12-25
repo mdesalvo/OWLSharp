@@ -308,7 +308,13 @@ namespace OWLSharp
             /// TransitiveObjectProperty(OP) ^ ObjectPropertyAssertion(OP,IDV1,IDV2) ^ ObjectPropertyAssertion(OP,IDV2,IDV3) -> ObjectPropertyAssertion(OP,IDV1,IDV3)
             /// <para>W3C OWL2 RL/RDF: prp-trp</para><para>Tier: ABox</para>
             /// </summary>
-            ABoxTransitiveObjectPropertyEntailment = 42
+            ABoxTransitiveObjectPropertyEntailment = 42,
+            /// <summary>
+            /// ObjectMinCardinality(N,OP[,C]) [referenced] ^ [N individuals of C, pairwise DifferentIndividuals, are fillers of OP for I] -> ClassAssertion(ObjectMinCardinality(N,OP[,C]),I)<br/>
+            /// DataMinCardinality(N,DP[,DR]) [referenced] ^ [N distinct values of DR are fillers of DP for I] -> ClassAssertion(DataMinCardinality(N,DP[,DR]),I)
+            /// <para>OWLSharp extension: minimum cardinalities are excluded from the OWL2 RL class-expression grammar. The minimum of one is the counterpart of cls-svf1 and cls-svf2</para><para>Tier: ABox</para>
+            /// </summary>
+            ABoxMinCardinalityEntailment = 43
         }
 
         /// <summary>

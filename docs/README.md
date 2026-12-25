@@ -105,7 +105,7 @@ Add `data-label="vallerosa.omn"` to name it after a file instead of "Result".
 - English, second person, present tense. Plain words first, the term of art right after: "a defined class, one whose members the reasoner finds by itself".
 - The API first: what a member does, its exact semantics and its edge cases, in tables where they help. Vallerosa comes in small doses, in the story and in the examples.
 - Never a comma before "and", never a sentence that opens with "And" or "Or".
-- Numbers in digits: 42 rules, 30 checks, 2 phases. A quotation of another document stays as it was written.
+- Numbers in digits: 43 rules, 30 checks, 2 phases. A quotation of another document stays as it was written.
 - C# uses the helpers of the library rather than the axiom lists: `DeclareEntity` and the `Declare...Axiom` methods to add, `Get...AxiomsOfType<T>()`, the `Check...` methods and the views to read. A list is touched directly only where no helper does the job (`RemoveAll`, counts).
 - C# follows the library: explicit types, entities made with `ToEntity<T>()` (`OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();`), descriptive names, entities declared as locals before the axioms that use them, the `Async` methods. No `var`.
 - Every claim about OWL2 is checked against the W3C recommendation and against the source of the library.
