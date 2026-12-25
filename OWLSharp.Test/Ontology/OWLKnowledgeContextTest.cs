@@ -225,5 +225,30 @@ public class OWLKnowledgeContextTest
         Assert.IsFalse(knowledgeContext.CheckIsNegativeIndividualOf(machine, r2));
         Assert.IsFalse(knowledgeContext.CheckIsNegativeIndividualOf(person, new OWLNamedIndividual(new RDFResource("http://example.org/nobody"))));
     }
+
+    [TestMethod]
+    public void ShouldOpenIntersectionsOfClassAssertionsOnce()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B"));
+        OWLNamedIndividual individual = new OWLNamedIndividual(new RDFResource("ex:i"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectIntersectionOf([a, new OWLObjectIntersectionOf([b, new OWLObjectComplementOf(a)])]), individual),
+                new OWLClassAssertion(b, individual)
+            ]
+        };
+        OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
+
+        //2 asserted memberships, then A, the inner intersection and the complement: B is asserted already
+        Assert.HasCount(5, knowledgeContext.ClassAssertions);
+        Assert.HasCount(1, knowledgeContext.GetClassMembers(a.GetIRI()));
+        Assert.HasCount(1, knowledgeContext.GetClassMembers(b.GetIRI()));
+        Assert.IsTrue(knowledgeContext.CheckIsNegativeIndividualOf(a, individual));
+        Assert.IsTrue(ontology.CheckIsNegativeIndividualOf(a, individual));
+
+        //The ontology keeps the assertions it was given
+        Assert.HasCount(2, ontology.AssertionAxioms);
+    }
     #endregion
 }

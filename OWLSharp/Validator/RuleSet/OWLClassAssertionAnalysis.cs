@@ -30,7 +30,7 @@ namespace OWLSharp.Validator
             List<OWLIssue> issues = new List<OWLIssue>();
 
             //Temporary working variables
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+            List<OWLClassAssertion> clsAsns = knowledgeContext.ClassAssertions;
 
             //ClassAssertion(CLS,IDV) ^ ClassAssertion(ObjectComplementOf(CLS),IDV) -> ERROR
             //Group all ClassAssertion axioms by individual, so each individual's full set of asserted class expressions

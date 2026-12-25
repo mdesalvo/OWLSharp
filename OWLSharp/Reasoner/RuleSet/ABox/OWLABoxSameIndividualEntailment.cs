@@ -32,10 +32,9 @@ namespace OWLSharp.Reasoner
             List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
             ILookup<long, OWLObjectPropertyAssertion> opAsnsBySource = opAsns.ToLookup(asn => asn.SourceIndividualExpression.GetIRI().PatternMemberID);
             ILookup<long, OWLObjectPropertyAssertion> opAsnsByTarget = opAsns.ToLookup(asn => asn.TargetIndividualExpression.GetIRI().PatternMemberID);
-            ILookup<long, OWLDataPropertyAssertion> dpAsnsByIndividual = knowledgeContext.DataPropertyAssertions
-                                                                                 .ToLookup(asn => asn.IndividualExpression.GetIRI().PatternMemberID);
-            ILookup<long, OWLClassAssertion> clsAsnsByIndividual = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>()
-                                                                           .ToLookup(asn => asn.IndividualExpression.GetIRI().PatternMemberID);
+            ILookup<long, OWLDataPropertyAssertion> dpAsnsByIndividual = knowledgeContext.DataPropertyAssertions.ToLookup(asn => asn.IndividualExpression.GetIRI().PatternMemberID);
+            //Only the written class assertions count as held: a membership implied by an intersection would keep its own assertion from being derived
+            ILookup<long, OWLClassAssertion> clsAsnsByIndividual = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().ToLookup(asn => asn.IndividualExpression.GetIRI().PatternMemberID);
 
             //The pairs of individuals already stated the same, in the order an inference would state them: those are not derived again
             HashSet<(long, long)> statedSamePairs = new HashSet<(long, long)>(

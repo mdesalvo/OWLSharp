@@ -238,8 +238,8 @@ namespace OWLSharp.Ontology
             bool HasDeniedMember(OWLEntailmentRefutation refutation, OWLKnowledgeContext reasonedContext)
             {
                 //The memberships under observation are those of the individuals that the negation talks about
-                List<OWLClassAssertion> observedClsAsns = reasonedContext.Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>()
-                                                                          .Where(clsAsn => refutation.Individuals.Contains(clsAsn.IndividualExpression.GetIRI().ToString())).ToList();
+                List<OWLClassAssertion> observedClsAsns = reasonedContext.ClassAssertions
+                                                                         .Where(clsAsn => refutation.Individuals.Contains(clsAsn.IndividualExpression.GetIRI().ToString())).ToList();
                 HashSet<string> observedMemberships = new HashSet<string>(observedClsAsns.Select(clsAsn => $"{clsAsn.IndividualExpression.GetIRI()} {clsAsn.ClassExpression.GetXML()}"), StringComparer.Ordinal);
 
                 //One expression may be denied to every individual of the ontology, so its members are worked out once for all of them

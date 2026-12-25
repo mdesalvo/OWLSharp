@@ -14,7 +14,7 @@ Each rule reads facts and axioms and adds the facts they imply: class assertions
 
 | Rule | Deduces | OWL 2 RL |
 |---|---|---|
-| `ABoxClassAssertionEntailment` | `ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)`<br>`ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)` | cax-sco, cax-eqc1, cax-eqc2 |
+| `ABoxClassAssertionEntailment` | `ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)`<br>`ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)`<br>`ClassAssertion(ObjectIntersectionOf(C1..CN),I) -> ClassAssertion(C1,I) ^ ... ^ ClassAssertion(CN,I)` | cax-sco, cax-eqc1, cax-eqc2, cls-int2 |
 | `ABoxDataPropertyDomainEntailment` | `DataPropertyDomain(DP,C) ^ DataPropertyAssertion(DP, I, LIT) -> ClassAssertion(C,I)` | prp-dom |
 | `ABoxDifferentIndividualsEntailment` | `AllDifferent(I1,I2,...IN) -> DifferentIndividuals(I1,I2) ^ DifferentIndividuals(I1,IN) ^ ...` | OWLSharp extension |
 | `ABoxEquivalentDataPropertiesEntailment` | `EquivalentDataProperties(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)` | prp-eqp1, prp-eqp2 |

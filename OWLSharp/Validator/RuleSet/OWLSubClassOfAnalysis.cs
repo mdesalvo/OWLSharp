@@ -40,7 +40,7 @@ namespace OWLSharp.Validator
             List<OWLIssue> issues = new List<OWLIssue>();
 
             //Temporary working variables
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+            List<OWLClassAssertion> clsAsns = knowledgeContext.ClassAssertions;
             List<OWLDataPropertyAssertion> dpAsns = knowledgeContext.DataPropertyAssertions;
             List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
 

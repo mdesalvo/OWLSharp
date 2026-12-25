@@ -17,6 +17,7 @@ using OWLSharp.Reasoner;
 using RDFSharp.Model;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace OWLSharp.Test.Reasoner;
 
@@ -362,6 +363,45 @@ public class OWLABoxClassAssertionEntailmentTest
                                                                 .ToList();
         Assert.HasCount(1, sweetWineAssertions);
         Assert.AreEqual("ex:vinsanto", sweetWineAssertions[0].IndividualExpression.GetIRI().ToString());
+    }
+
+    [TestMethod]
+    public void ShouldEntailClassAssertionsOnOperandsOfAssertedIntersection()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B")), c = new OWLClass(new RDFResource("ex:C"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectIntersectionOf([a, new OWLObjectIntersectionOf([b, c])]), new OWLNamedIndividual(new RDFResource("ex:i")))
+            ]
+        };
+        List<OWLInference> inferences = OWLABoxClassAssertionEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        foreach (string cls in new[] { "ex:A", "ex:B", "ex:C" })
+            Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLClassAssertion asn
+                                                 && string.Equals(asn.ClassExpression.GetIRI().ToString(), cls)
+                                                 && string.Equals(asn.IndividualExpression.GetIRI().ToString(), "ex:i")));
+    }
+
+    [TestMethod]
+    public async Task ShouldEntailClassAssertionsOnOperandsOfInferredIntersectionAsync()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B"));
+        OWLObjectProperty knows = new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS);
+        OWLOntology ontology = new OWLOntology
+        {
+            ObjectPropertyAxioms = [ new OWLObjectPropertyRange(knows, new OWLObjectIntersectionOf([a, b])) ],
+            AssertionAxioms = [
+                new OWLObjectPropertyAssertion(knows, new OWLNamedIndividual(new RDFResource("ex:i")), new OWLNamedIndividual(new RDFResource("ex:j")))
+            ]
+        };
+        OWLReasoner reasoner = new OWLReasoner { Rules = [ OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment, OWLEnums.OWLReasonerRules.ABoxObjectPropertyRangeEntailment ] };
+        List<OWLInference> inferences = (await reasoner.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { EnableIterativeReasoning=true })).Inferences;
+
+        foreach (string cls in new[] { "ex:A", "ex:B" })
+            Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLClassAssertion asn
+                                                 && string.Equals(asn.ClassExpression.GetIRI().ToString(), cls)
+                                                 && string.Equals(asn.IndividualExpression.GetIRI().ToString(), "ex:j")));
     }
     #endregion
 }

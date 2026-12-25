@@ -160,8 +160,9 @@ namespace OWLSharp
             TBoxSubObjectPropertyOfEntailment = 18,
             /// <summary>
             /// ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)<br/>
-            /// ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)
-            /// <para>W3C OWL2 RL/RDF: cax-sco, cax-eqc1, cax-eqc2</para><para>Tier: ABox</para>
+            /// ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)<br/>
+            /// ClassAssertion(ObjectIntersectionOf(C1..CN),I) -> ClassAssertion(C1,I) ^ ... ^ ClassAssertion(CN,I)
+            /// <para>W3C OWL2 RL/RDF: cax-sco, cax-eqc1, cax-eqc2, cls-int2</para><para>Tier: ABox</para>
             /// </summary>
             ABoxClassAssertionEntailment = 19,
             /// <summary>

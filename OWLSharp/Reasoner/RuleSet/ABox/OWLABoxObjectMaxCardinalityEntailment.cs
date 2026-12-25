@@ -28,7 +28,7 @@ namespace OWLSharp.Reasoner
 
             //Temporary working variables
             List<OWLObjectPropertyAssertion> opAsns = knowledgeContext.ObjectPropertyAssertions;
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+            List<OWLClassAssertion> clsAsns = knowledgeContext.ClassAssertions;
             List<OWLSubClassOf> scofAxms = ontology.GetClassAxiomsOfType<OWLSubClassOf>();
 
 

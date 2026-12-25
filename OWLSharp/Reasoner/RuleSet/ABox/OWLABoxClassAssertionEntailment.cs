@@ -26,9 +26,10 @@ namespace OWLSharp.Reasoner
             List<OWLInference> inferences = new List<OWLInference>();
 
             //Temporary working variables
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+            List<OWLClassAssertion> clsAsns = knowledgeContext.ClassAssertions;
             //Seed the "in scope" set with every class expression that could possibly gain new individuals: declared classes,
-            //classes already used in a ClassAssertion and classes only ever mentioned as operands of EquivalentClasses/DisjointClasses/DisjointUnion
+            //classes already used in a ClassAssertion (the operands of an asserted intersection included, cls-int2)
+            //and classes only ever mentioned as operands of EquivalentClasses/DisjointClasses/DisjointUnion
             //(these last three would otherwise never surface, since they don't necessarily have their own declaration or assertion).
             //Named superclasses of general class inclusions (SubClassOf with an anonymous subclass) are seeded too: nothing else mentions
             //them when undeclared (OWL 2 Structural Specification 5.8.1 makes declarations optional) while cax-sco applies to any subClassOf triple.
@@ -53,6 +54,7 @@ namespace OWLSharp.Reasoner
 
             //ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)
             //ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)
+            //ClassAssertion(ObjectIntersectionOf(C1..CN),I) -> ClassAssertion(C1,I) ^ ... ^ ClassAssertion(CN,I)
             //Final dedup: the widening step above can have added the same class multiple times (e.g. reached both as a
             //direct seed and as someone else's superclass) and GetIndividualsOf() would otherwise be run redundantly for it
             foreach (OWLClassExpression inScopeClsExpr in OWLExpressionHelper.RemoveDuplicates(inScopeClsExprs))

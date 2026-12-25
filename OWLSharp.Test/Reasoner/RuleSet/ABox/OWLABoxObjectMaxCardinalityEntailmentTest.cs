@@ -28,6 +28,24 @@ public class OWLABoxObjectMaxCardinalityEntailmentTest
     // ── cls-maxc2 ─────────────────────────────────────────────────────────────
 
     [TestMethod]
+    public void ShouldEntailObjectMaxCardinalityInAssertedIntersection()
+    {
+        OWLObjectProperty knows = new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS);
+        OWLNamedIndividual x = new OWLNamedIndividual(new RDFResource("ex:x")), y = new OWLNamedIndividual(new RDFResource("ex:y")), z = new OWLNamedIndividual(new RDFResource("ex:z"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectIntersectionOf([new OWLObjectMaxCardinality(knows, 1), new OWLClass(new RDFResource("ex:B"))]), x),
+                new OWLObjectPropertyAssertion(knows, x, y),
+                new OWLObjectPropertyAssertion(knows, x, z)
+            ]
+        };
+        List<OWLInference> inferences = OWLABoxObjectMaxCardinalityEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLSameIndividual));
+    }
+
+    [TestMethod]
     public void ShouldEntailSameIndividualFromMaxCardinalityOneCase()
     {
         //SubClassOf(D, ObjectMaxCardinality(1, propObj)) ^ ClassAssertion(D, x)

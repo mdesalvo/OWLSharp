@@ -378,5 +378,18 @@ public class OWLDisjointClassesAnalysisTest
         Assert.HasCount(1, issues);
         Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Warning && string.Equals(iss.Suggestion, OWLDisjointClassesAnalysis.rulesugg)));
     }
+
+    [TestMethod]
+    public void ShouldAnalyzeDisjointClassesThroughAssertedIntersection()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B"));
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [ new OWLDisjointClasses([a, b]) ],
+            AssertionAxioms = [ new OWLClassAssertion(new OWLObjectIntersectionOf([a, b]), new OWLNamedIndividual(new RDFResource("ex:i"))) ]
+        };
+
+        Assert.HasCount(1, OWLDisjointClassesAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

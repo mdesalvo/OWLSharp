@@ -149,5 +149,23 @@ public class OWLABoxObjectAllValuesFromEntailmentTest
                                              && string.Equals(clsAsn.IndividualExpression.GetIRI().ToString(), "ex:y")));
     }
 
+    [TestMethod]
+    public void ShouldEntailObjectAllValuesFromInAssertedIntersection()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B"));
+        OWLObjectProperty knows = new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS);
+        OWLNamedIndividual x = new OWLNamedIndividual(new RDFResource("ex:x")), y = new OWLNamedIndividual(new RDFResource("ex:y"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectIntersectionOf([new OWLObjectAllValuesFrom(knows, a), b]), x),
+                new OWLObjectPropertyAssertion(knows, x, y)
+            ]
+        };
+        List<OWLInference> inferences = OWLABoxObjectAllValuesFromEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.HasCount(1, inferences);
+        Assert.IsTrue(inferences[0].Axiom is OWLClassAssertion asn && asn.ClassExpression.GetIRI().Equals(a.GetIRI()) && asn.IndividualExpression.GetIRI().Equals(y.GetIRI()));
+    }
     #endregion
 }

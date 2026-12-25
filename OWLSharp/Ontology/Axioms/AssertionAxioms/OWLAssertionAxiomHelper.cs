@@ -641,7 +641,7 @@ namespace OWLSharp.Ontology
                 RDFResource idvExprIRI = idvExpr.GetIRI();
                 RDFResource clsExprIRI = clsExpr.GetIRI();
 
-                foreach (OWLClassAssertion idvExprClassAsn in GetAssertionAxiomsOfType<OWLClassAssertion>(ontology).Where(ax => ax.IndividualExpression.GetIRI().Equals(idvExprIRI)))
+                foreach (OWLClassAssertion idvExprClassAsn in new OWLKnowledgeContext(ontology).ClassAssertions.Where(ax => ax.IndividualExpression.GetIRI().Equals(idvExprIRI)))
                 {
                     //Direct
                     if (idvExprClassAsn.ClassExpression is OWLObjectComplementOf directObjComplOf

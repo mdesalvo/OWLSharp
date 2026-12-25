@@ -1133,5 +1133,28 @@ public class OWLSubClassOfAnalysisTest
             Assert.HasCount(1, OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
         }
     }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ShouldAnalyzeCardinalityInAssertedIntersectionOnce(bool isOperandAsserted)
+    {
+        OWLDataProperty age = new OWLDataProperty(RDFVocabulary.FOAF.AGE);
+        OWLNamedIndividual individual = new OWLNamedIndividual(new RDFResource("ex:i"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectIntersectionOf([new OWLDataMaxCardinality(age, 1), new OWLClass(new RDFResource("ex:B"))]), individual),
+                new OWLDataPropertyAssertion(age, individual, new OWLLiteral(new RDFPlainLiteral("1"))),
+                new OWLDataPropertyAssertion(age, individual, new OWLLiteral(new RDFPlainLiteral("2")))
+            ]
+        };
+
+        //The reasoner asserts the operands of the intersection, here through a copy as when the ontology is read back from a file
+        if (isOperandAsserted)
+            ontology.AssertionAxioms.Add(new OWLClassAssertion(new OWLDataMaxCardinality(age, 1), individual));
+
+        Assert.HasCount(1, OWLSubClassOfAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

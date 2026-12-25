@@ -345,5 +345,24 @@ public class OWLABoxSameIndividualEntailmentTest
                                             && string.Equals(dpAsn.IndividualExpression.GetIRI().ToString(), "bnode:x")
                                             && string.Equals(dpAsn.Literal.Value, "Mark")));
     }
+
+    [TestMethod]
+    public void ShouldEntailClassAssertionOnSameIndividualAssertedToIntersection()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B"));
+        OWLNamedIndividual x = new OWLNamedIndividual(new RDFResource("ex:x")), y = new OWLNamedIndividual(new RDFResource("ex:y"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(a, x),
+                new OWLClassAssertion(new OWLObjectIntersectionOf([a, b]), y),
+                new OWLSameIndividual([x, y])
+            ]
+        };
+        List<OWLInference> inferences = OWLABoxSameIndividualEntailment.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        //No assertion writes A(y) yet, although the intersection implies it
+        Assert.IsTrue(inferences.Any(inf => inf.Axiom is OWLClassAssertion asn && asn.ClassExpression.GetIRI().Equals(a.GetIRI()) && asn.IndividualExpression.GetIRI().Equals(y.GetIRI())));
+    }
     #endregion
 }

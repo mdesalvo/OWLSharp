@@ -69,6 +69,11 @@ namespace OWLSharp.Ontology
         internal Dictionary<string, IndividualsOfNode> IndividualsOfNodes { get; private set; } = new Dictionary<string, IndividualsOfNode>();
 
         /// <summary>
+        /// The class assertions of the ontology, followed by those that their intersections imply on each operand and that no assertion writes yet.
+        /// </summary>
+        internal List<OWLClassAssertion> ClassAssertions => classAssertions.Value;
+
+        /// <summary>
         /// The object property assertions of the ontology with their inverse ones turned on the named property, on copies.
         /// </summary>
         internal List<OWLObjectPropertyAssertion> ObjectPropertyAssertions => objectPropertyAssertions.Value.Assertions;
@@ -97,6 +102,10 @@ namespace OWLSharp.Ontology
         //What the T-Box says against each class expression met, its disjoint classes: the validator compares with them the classes
         //of every SubClassOf and EquivalentClasses axiom, which after reasoning are thousands of pairs over far fewer classes
         private ConcurrentDictionary<string, List<OWLClassExpression>> disjointClassViews;
+
+        //The class assertions with those that the intersections imply: a restriction asserted only as the operand of an intersection
+        //binds its individual all the same, so the rules and the analyses must find it like the ones asserted on their own (#183)
+        private Lazy<List<OWLClassAssertion>> classAssertions;
 
         //The individuals asserted to each class expression, under the identity of its IRI: finding them by a scan of every class assertion,
         //for every expression a query visits, makes the cost grow with each class assertion the reasoner merges (#170)
@@ -353,13 +362,50 @@ namespace OWLSharp.Ontology
         /// </summary>
         private void ResetABox()
         {
+            //ClassAssertion(ObjectIntersectionOf(C1..CN),I) -> ClassAssertion(C1,I) ^ ... ^ ClassAssertion(CN,I), as OWL 2 RL cls-int2
+            classAssertions = new Lazy<List<OWLClassAssertion>>(() =>
+            {
+                //The asserted ones come first: without any intersection among them there is nothing to add
+                List<OWLClassAssertion> openedClsAsns = Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+                if (!openedClsAsns.Exists(clsAsn => clsAsn.ClassExpression is OWLObjectIntersectionOf))
+                    return openedClsAsns;
+
+                //The reasoner asserts the operands on their own, so after it most are written already: telling them again
+                //would make the validator report each of their violations twice
+                HashSet<string> metMemberships = new HashSet<string>(openedClsAsns.Select(GetMembershipKey), StringComparer.Ordinal);
+
+                //The walk goes on over the assertions it appends, so that the operands of a nested intersection are reached as well
+                for (int clsAsnIndex = 0; clsAsnIndex < openedClsAsns.Count; clsAsnIndex++)
+                {
+                    //Any other expression tells nothing certain about the expressions inside it
+                    OWLClassAssertion clsAsn = openedClsAsns[clsAsnIndex];
+                    if (!(clsAsn.ClassExpression is OWLObjectIntersectionOf objIntOf))
+                        continue;
+
+                    //The individual of the intersection is one of each operand
+                    foreach (OWLClassExpression operandClsExpr in objIntOf.ClassExpressions)
+                    {
+                        OWLClassAssertion operandClsAsn = new OWLClassAssertion(operandClsExpr) { IndividualExpression = clsAsn.IndividualExpression };
+                        if (metMemberships.Add(GetMembershipKey(operandClsAsn)))
+                            openedClsAsns.Add(operandClsAsn);
+                    }
+                }
+
+                //Every membership that the assertions state, each once
+                return openedClsAsns;
+
+                //A membership is known by its individual and by the key equivalences use, which the copies of an anonymous expression share
+                string GetMembershipKey(OWLClassAssertion clsAsn)
+                    => $"{clsAsn.IndividualExpression.GetIRI().PatternMemberID} {OWLClassAxiomHelper.GetEquivalenceKey(clsAsn.ClassExpression)}";
+            }, LazyThreadSafetyMode.PublicationOnly);
+
             //Each class expression collects the individuals of its assertions, with the duplicates a query drops as it gathers the members
             //Rules racing for an unread view both read it and one of the results is kept, which spares any waiting
             classMembers = new Lazy<Dictionary<long, List<OWLIndividualExpression>>>(() =>
             {
                 //The individuals are grouped under the identity of the IRI, which a lookup can match without comparing strings
                 Dictionary<long, List<OWLIndividualExpression>> membersByClass = new Dictionary<long, List<OWLIndividualExpression>>();
-                foreach (OWLClassAssertion clsAsn in Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>())
+                foreach (OWLClassAssertion clsAsn in ClassAssertions)
                 {
                     //A class expression gets its list at its first assertion
                     long clsExprID = clsAsn.ClassExpression.GetIRI().PatternMemberID;
@@ -542,7 +588,7 @@ namespace OWLSharp.Ontology
                 //After reasoning the individuals share a few classes through many assertions, so each class is resolved once
                 Dictionary<long, HashSet<long>> negatedClsExprIDsByIndividual = new Dictionary<long, HashSet<long>>();
                 Dictionary<long, List<long>> negatedClsExprIDsByClass = new Dictionary<long, List<long>>();
-                foreach (OWLClassAssertion clsAsn in Ontology.GetAssertionAxiomsOfType<OWLClassAssertion>())
+                foreach (OWLClassAssertion clsAsn in ClassAssertions)
                 {
                     //A class met for the first time gathers the classes that it, its superclasses and its equivalent classes complement
                     long clsExprID = clsAsn.ClassExpression.GetIRI().PatternMemberID;

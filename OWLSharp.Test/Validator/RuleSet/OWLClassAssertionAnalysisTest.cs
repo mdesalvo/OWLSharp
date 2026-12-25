@@ -60,5 +60,21 @@ public class OWLClassAssertionAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLClassAssertionAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLClassAssertionAnalysis.rulesugg)));
     }
+
+    [TestMethod]
+    public void ShouldAnalyzeClassAssertionThroughComplementInAssertedIntersection()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B"));
+        OWLNamedIndividual individual = new OWLNamedIndividual(new RDFResource("ex:i"));
+        OWLOntology ontology = new OWLOntology
+        {
+            AssertionAxioms = [
+                new OWLClassAssertion(new OWLObjectIntersectionOf([new OWLObjectComplementOf(a), b]), individual),
+                new OWLClassAssertion(a, individual)
+            ]
+        };
+
+        Assert.HasCount(1, OWLClassAssertionAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)));
+    }
     #endregion
 }

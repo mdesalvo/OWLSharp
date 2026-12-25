@@ -27,7 +27,7 @@ namespace OWLSharp.Reasoner
             List<OWLInference> inferences = new List<OWLInference>();
 
             //Temporary working variables
-            List<OWLClassAssertion> clsAsns = ontology.GetAssertionAxiomsOfType<OWLClassAssertion>();
+            List<OWLClassAssertion> clsAsns = knowledgeContext.ClassAssertions;
 
             #region cls-avf: ClassAssertion(ObjectAllValuesFrom(P,C),I1) ^ ObjectPropertyAssertion(P,I1,I2) -> ClassAssertion(C,I2)
             //Anonymous class expressions use random blank-node IRIs per instance, so IRI-based lookup across instances is unreliable.
