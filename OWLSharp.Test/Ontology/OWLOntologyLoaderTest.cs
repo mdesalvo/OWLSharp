@@ -1168,6 +1168,28 @@ public class OWLOntologyLoaderTest
     }
 
     [TestMethod]
+    public async Task ShouldReadAnonymousInverseTypedAsObjectPropertyFromGraphAsync()
+    {
+        //As THORS relates thors:nextEra to the inverse of time:hasBeginning: the blank node of the inverse is typed owl:ObjectProperty
+        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            """
+            @prefix owl: <http://www.w3.org/2002/07/owl#> .
+            @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+            @prefix vr: <https://vallerosa.example/vocab#> .
+            <https://vallerosa.example/ontology> a owl:Ontology .
+            vr:hasBeginning a owl:ObjectProperty .
+            vr:nextSeason a owl:ObjectProperty ; rdfs:subPropertyOf [ a owl:ObjectProperty ; owl:inverseOf vr:hasBeginning ] .
+            """)));
+        OWLOntology ontology = await OWLOntologyLoader.LoadAsync(graph);
+
+        //The blank node is the inverse of the named property: it is no property to declare nor one side of an InverseObjectProperties axiom
+        Assert.HasCount(2, ontology.DeclarationAxioms);
+        OWLSubObjectPropertyOf subObjectPropertyOf = (OWLSubObjectPropertyOf)ontology.ObjectPropertyAxioms.Single();
+        Assert.IsTrue(subObjectPropertyOf.SubObjectPropertyExpression is OWLObjectProperty { IRI: "https://vallerosa.example/vocab#nextSeason" });
+        Assert.IsTrue(subObjectPropertyOf.SuperObjectPropertyExpression is OWLObjectInverseOf { ObjectProperty.IRI: "https://vallerosa.example/vocab#hasBeginning" });
+    }
+
+    [TestMethod]
     public async Task ShouldReadPropertyTypedOnlyWithObjectPropertyCharacteristicAsObjectPropertyFromGraphAsync()
     {
         //As FOAF types foaf:isPrimaryTopicOf: rdf:Property and owl:InverseFunctionalProperty, without owl:ObjectProperty
