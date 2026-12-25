@@ -44,7 +44,9 @@ namespace OWLSharp.Validator
                     rulename,
                     "Detected class axioms causing reserved owl:Nothing class to not be the bottom entity of the ontology",
                     rulesuggN1));
-            if (ontology.GetIndividualsOf(RDFVocabulary.OWL.NOTHING.ToEntity<OWLClass>()).Count > 0)
+
+            //One member is enough to violate owl:Nothing: the individuals equal to it would tell nothing more
+            if (ontology.GetIndividualsOf(RDFVocabulary.OWL.NOTHING.ToEntity<OWLClass>(), false, knowledgeContext).Count > 0)
                 issues.Add(new OWLIssue(
                     OWLEnums.OWLIssueSeverity.Error,
                     rulename,
