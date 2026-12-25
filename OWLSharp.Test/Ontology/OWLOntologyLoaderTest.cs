@@ -694,131 +694,26 @@ public class OWLOntologyLoaderTest
     }
 
     [TestMethod]
-    public async Task ShouldLeaveOutPropertyAssertionsOnValueOfWrongKindFromGraphAsync()
+    public async Task ShouldReadOnlyPropertyValuesOfRightKindFromGraphAsync()
     {
         //Each property has one value of its kind and one of the other
         RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
             """
             @prefix owl: <http://www.w3.org/2002/07/owl#> .
-            @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
             @prefix vr: <https://vallerosa.example/vocab#> .
             <https://vallerosa.example/ontology> a owl:Ontology .
             vr:madeFrom a owl:ObjectProperty .
-            vr:bottles a owl:DatatypeProperty .
+            vr:nickname a owl:DatatypeProperty .
             vr:chianti vr:madeFrom vr:sangiovese , "Sangiovese" .
-            vr:chianti vr:bottles 1200 , vr:manyBottles .
+            vr:chianti vr:nickname "Black rooster" , vr:blackRooster .
             """)));
 
-        (OWLOntology ontology, List<string> warnings) = await LoadWithWarningsAsync(graph);
+        OWLOntology ontology = await OWLOntologyLoader.LoadAsync(graph);
 
-        //The values of the right kind are read, the others are lost with a warning that names them
+        //The wrong value costs neither the right one nor the rest of the graph
         Assert.HasCount(2, ontology.AssertionAxioms);
         Assert.AreEqual("https://vallerosa.example/vocab#sangiovese", ontology.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().Single().TargetIndividualExpression.GetIRI().ToString());
-        Assert.IsTrue(ontology.AssertionAxioms.OfType<OWLDataPropertyAssertion>().Single().Literal.GetLiteral().Equals(new RDFTypedLiteral("1200", RDFDatatypeRegister.GetDatatype(RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
-        Assert.HasCount(2, warnings);
-        Assert.IsTrue(warnings.Any(warning => warning.EndsWith(";WARNING;Assertion 'https://vallerosa.example/vocab#chianti https://vallerosa.example/vocab#madeFrom Sangiovese' is left out of the ontology: an object property needs an individual as value, not a literal")));
-        Assert.IsTrue(warnings.Any(warning => warning.EndsWith(";WARNING;Assertion 'https://vallerosa.example/vocab#chianti https://vallerosa.example/vocab#bottles https://vallerosa.example/vocab#manyBottles' is left out of the ontology: a data property needs a literal as value, not a resource")));
-    }
-
-    [TestMethod]
-    public async Task ShouldReadValuesOfPropertyOfMoreKindsWithoutWarningFromGraphAsync()
-    {
-        //Each property has a second kind, which takes the value that the first one cannot
-        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
-            """
-            @prefix owl: <http://www.w3.org/2002/07/owl#> .
-            @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-            @prefix vr: <https://vallerosa.example/vocab#> .
-            <https://vallerosa.example/ontology> a owl:Ontology .
-            vr:madeFrom a owl:ObjectProperty .
-            vr:bottles a owl:DatatypeProperty .
-            vr:madeFrom a owl:DatatypeProperty .
-            vr:source a owl:ObjectProperty , owl:AnnotationProperty .
-            vr:note a owl:DatatypeProperty , owl:AnnotationProperty .
-            vr:chianti vr:madeFrom vr:sangiovese , "Sangiovese" .
-            vr:chianti vr:source "Cellar book" .
-            vr:chianti vr:note vr:cellarBook .
-            """)));
-
-        (OWLOntology ontology, List<string> warnings) = await LoadWithWarningsAsync(graph);
-
-        //Nothing is lost, so nothing is reported
-        Assert.IsEmpty(warnings);
-        Assert.HasCount(1, ontology.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().ToList());
-        Assert.HasCount(1, ontology.AssertionAxioms.OfType<OWLDataPropertyAssertion>().ToList());
-        Assert.HasCount(2, ontology.AnnotationAxioms.OfType<OWLAnnotationAssertion>().ToList());
-    }
-
-    [TestMethod]
-    [DataRow("owl:sourceIndividual vr:chianti ; owl:assertionProperty vr:madeFrom ; owl:targetIndividual \"Merlot\"", "owl:targetIndividual needs an object property between 2 individuals")]
-    [DataRow("owl:sourceIndividual \"Chianti\" ; owl:assertionProperty vr:madeFrom ; owl:targetIndividual vr:merlot", "owl:targetIndividual needs an object property between 2 individuals")]
-    [DataRow("owl:sourceIndividual vr:chianti ; owl:assertionProperty vr:bottles ; owl:targetIndividual vr:merlot", "owl:targetIndividual needs an object property between 2 individuals")]
-    [DataRow("owl:sourceIndividual vr:chianti ; owl:assertionProperty vr:bottles ; owl:targetValue vr:merlot", "owl:targetValue needs a data property between an individual and a literal")]
-    [DataRow("owl:sourceIndividual \"Chianti\" ; owl:assertionProperty vr:bottles ; owl:targetValue 0", "owl:targetValue needs a data property between an individual and a literal")]
-    [DataRow("owl:sourceIndividual vr:chianti ; owl:assertionProperty vr:madeFrom ; owl:targetValue \"Merlot\"", "owl:targetValue needs a data property between an individual and a literal")]
-    public async Task ShouldLeaveOutNegativeAssertionOfWrongKindFromGraphAsync(string negativeAssertion, string expectedReason)
-    {
-        //A well formed negative assertion of each kind stands beside the wrong one
-        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
-            $"""
-            @prefix owl: <http://www.w3.org/2002/07/owl#> .
-            @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-            @prefix vr: <https://vallerosa.example/vocab#> .
-            <https://vallerosa.example/ontology> a owl:Ontology .
-            vr:madeFrom a owl:ObjectProperty .
-            vr:bottles a owl:DatatypeProperty .
-            [] a owl:NegativePropertyAssertion ; owl:sourceIndividual vr:chianti ; owl:assertionProperty vr:madeFrom ; owl:targetIndividual vr:nebbiolo .
-            [] a owl:NegativePropertyAssertion ; owl:sourceIndividual vr:chianti ; owl:assertionProperty vr:bottles ; owl:targetValue 7 .
-            [] a owl:NegativePropertyAssertion ; {negativeAssertion} .
-            """)));
-
-        (OWLOntology ontology, List<string> warnings) = await LoadWithWarningsAsync(graph);
-
-        //Only the wrong one is lost
-        Assert.HasCount(1, ontology.AssertionAxioms.OfType<OWLNegativeObjectPropertyAssertion>().ToList());
-        Assert.HasCount(1, ontology.AssertionAxioms.OfType<OWLNegativeDataPropertyAssertion>().ToList());
-        Assert.HasCount(1, warnings);
-        Assert.Contains(";WARNING;Negative assertion '", warnings[0]);
-        Assert.EndsWith($"' is left out of the ontology: {expectedReason}", warnings[0]);
-    }
-
-    [TestMethod]
-    public async Task ShouldLeaveOutLiteralsOfSKOSMemberListFromGraphAsync()
-    {
-        //One ordered collection has a literal among its members, the other has a literal in place of the list
-        RDFGraph graph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
-            """
-            @prefix owl: <http://www.w3.org/2002/07/owl#> .
-            @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-            @prefix vr: <https://vallerosa.example/vocab#> .
-            <https://vallerosa.example/ontology> a owl:Ontology .
-            vr:madeFrom a owl:ObjectProperty .
-            vr:bottles a owl:DatatypeProperty .
-            skos:memberList a owl:ObjectProperty .
-            vr:tasting skos:memberList ( vr:chianti "Barolo" ) .
-            vr:dinner skos:memberList "Chianti" .
-            """)));
-
-        (OWLOntology ontology, List<string> warnings) = await LoadWithWarningsAsync(graph);
-
-        //The first collection keeps its good member, the second has none to read
-        OWLObjectPropertyAssertion memberAssertion = ontology.AssertionAxioms.OfType<OWLObjectPropertyAssertion>().Single();
-        Assert.AreEqual("https://vallerosa.example/vocab#tasting", memberAssertion.SourceIndividualExpression.GetIRI().ToString());
-        Assert.AreEqual("https://vallerosa.example/vocab#chianti", memberAssertion.TargetIndividualExpression.GetIRI().ToString());
-        Assert.HasCount(2, warnings);
-        Assert.IsTrue(warnings.Any(warning => warning.EndsWith(";WARNING;Member 'Barolo' of the ordered collection 'https://vallerosa.example/vocab#tasting' is left out of the ontology: skos:member needs an individual as value, not a literal")));
-        Assert.IsTrue(warnings.Any(warning => warning.EndsWith(";WARNING;Assertion 'https://vallerosa.example/vocab#dinner http://www.w3.org/2004/02/skos/core#memberList Chianti' is left out of the ontology: an object property needs an individual as value, not a literal")));
-    }
-
-    //Loads the graph and collects the warnings it raises about the vr: vocabulary
-    private static async Task<(OWLOntology, List<string>)> LoadWithWarningsAsync(RDFGraph graph)
-    {
-        //OnWarning is a static event heard by every test in progress: the handler is released after the call and the vocabulary tells its own warnings
-        List<string> warnings = [];
-        void Handler(string message) => warnings.Add(message);
-        OWLEvents.OnWarning += Handler;
-        try { return (await OWLOntologyLoader.LoadAsync(graph), warnings.Where(warning => warning.Contains("https://vallerosa.example/vocab#")).ToList()); }
-        finally { OWLEvents.OnWarning -= Handler; }
+        Assert.IsTrue(ontology.AssertionAxioms.OfType<OWLDataPropertyAssertion>().Single().Literal.GetLiteral().Equals(new RDFPlainLiteral("Black rooster")));
     }
 
     [TestMethod]

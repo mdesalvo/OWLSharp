@@ -177,7 +177,6 @@ The `TrimEnd('Z')` is there because RDFSharp writes every date and time in UTC: 
 | a range outside the map (`xsd:gYear`, `xsd:date`, ...) | a data range only if the graph types it `rdfs:Datatype` |
 | `i rdf:type C`, with `C` a class | `ClassAssertion(C i)` and, for an IRI, `Declaration(NamedIndividual(i))` |
 | `i p j`, `i p "v"` | `ObjectPropertyAssertion`, `DataPropertyAssertion`, by the kind of `p` |
-| `i p "v"` with `p` an object property, `i p j` with `p` a data property | nothing: OWL2 has no such assertion, so it is left out with a warning |
 | `i owl:sameAs j` | `SameIndividual(i j)`, even when `j` has no type (a DBpedia resource) |
 | `x rdfs:label "..."` and the other built-in annotation properties | `AnnotationAssertion`, on any IRI and on the anonymous individuals of the assertions |
 | `rdf:List`, `rdf:Bag`, reified statements | nothing: RDF structures with no OWL2 counterpart |

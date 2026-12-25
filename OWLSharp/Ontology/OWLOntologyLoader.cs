@@ -1087,27 +1087,13 @@ namespace OWLSharp.Ontology
                             {
                                 foreach (RDFTriple skosMemberListTriple in graph.SelectTriples(p: RDFVocabulary.SKOS.MEMBER_LIST))
                                 {
-                                    //A literal is no list, so the ordered collection has no members to take from it
-                                    if (skosMemberListTriple.Object is RDFLiteral)
-                                    {
-                                        ReportLiteralOfObjectProperty(skosMemberListTriple);
-                                        continue;
-                                    }
-
                                     LoadIndividualExpression(ont, (RDFResource)skosMemberListTriple.Subject, out OWLIndividualExpression skosOrderedCollectionIE);
 
                                     if (skosOrderedCollectionIE != null)
                                     {
                                         RDFCollection skosOrderedCollectionMembers = RDFModelUtilities.DeserializeCollectionFromGraph(graph, (RDFResource)skosMemberListTriple.Object, RDFModelEnums.RDFTripleFlavors.SPO);
-                                        foreach (RDFPatternMember listMember in skosOrderedCollectionMembers.Items)
+                                        foreach (RDFResource skosOrderedCollectionMember in skosOrderedCollectionMembers.Items.Cast<RDFResource>())
                                         {
-                                            //A literal in the list costs the collection that member alone: skos:member links individuals
-                                            if (!(listMember is RDFResource skosOrderedCollectionMember))
-                                            {
-                                                OWLEvents.RaiseWarning($"Member '{listMember}' of the ordered collection '{skosMemberListTriple.Subject}' is left out of the ontology: skos:member needs an individual as value, not a literal");
-                                                continue;
-                                            }
-
                                             LoadIndividualExpression(ont, skosOrderedCollectionMember, out OWLIndividualExpression skosOrderedCollectionMemberIE);
 
                                             OWLObjectPropertyAssertion objPropAsn = new OWLObjectPropertyAssertion
@@ -1130,15 +1116,10 @@ namespace OWLSharp.Ontology
                             #endregion
 
                             OWLObjectProperty objProp = ((RDFResource)objPropTriple.Subject).ToEntity<OWLObjectProperty>();
-                            foreach (RDFTriple objPropAsnTriple in graph.SelectTriples(p: (RDFResource)objPropTriple.Subject))
+                            //An object property links individuals: OWL2 has no assertion for a literal value
+                            foreach (RDFTriple objPropAsnTriple in graph.SelectTriples(p: (RDFResource)objPropTriple.Subject)
+                                                                        .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
                             {
-                                //OWL2 cannot state an object property assertion on a literal
-                                if (objPropAsnTriple.Object is RDFLiteral)
-                                {
-                                    ReportLiteralOfObjectProperty(objPropAsnTriple);
-                                    continue;
-                                }
-
                                 LoadIndividualExpression(ont, (RDFResource)objPropAsnTriple.Subject, out OWLIndividualExpression leftIE);
                                 LoadIndividualExpression(ont, (RDFResource)objPropAsnTriple.Object, out OWLIndividualExpression rightIE);
 
@@ -1155,16 +1136,6 @@ namespace OWLSharp.Ontology
                                 }
                             }
                         }
-
-                        #region Utilities
-                        //The loss is reported only when it is one: a property that is also a data or annotation property has the literal read there
-                        void ReportLiteralOfObjectProperty(RDFTriple literalTriple)
-                        {
-                            RDFResource propertyIRI = (RDFResource)literalTriple.Predicate;
-                            if (!IsDataProperty(propertyIRI) && !IsAnnotationProperty(propertyIRI))
-                                OWLEvents.RaiseWarning($"Assertion '{literalTriple}' is left out of the ontology: an object property needs an individual as value, not a literal");
-                        }
-                        #endregion
                     }
                     void LoadNegativeObjectPropertyAssertions(OWLOntology ont, RDFGraph annAxiomsGraph)
                     {
@@ -1178,28 +1149,17 @@ namespace OWLSharp.Ontology
                         RDFSelectQueryResult result = query.ApplyToGraph(graph);
                         foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
-                            //The kind of the asserted property is the one declared or recovered in the loader's view of the types: without one there is no axiom to read
-                            RDFResource assertedProperty = (RDFResource)resultRow["?OBJP"];
-                            if (!IsObjectProperty(assertedProperty) && !IsDataProperty(assertedProperty))
+                            //The asserted property must be an object property, as declared or recovered in the loader's view of the types
+                            if (!IsObjectProperty((RDFResource)resultRow["?OBJP"]))
                                 continue;
 
-                            //owl:targetIndividual states that an object property does not link 2 individuals: with a literal in their place OWL2 has no axiom for it
-                            RDFResource sourceIndividual = resultRow["?SIDV"] as RDFResource;
-                            RDFResource targetIndividual = resultRow["?TIDV"] as RDFResource;
-                            bool linksIndividuals = sourceIndividual != null && targetIndividual != null;
-                            if (!linksIndividuals || !IsObjectProperty(assertedProperty))
-                            {
-                                OWLEvents.RaiseWarning($"Negative assertion '{resultRow["?SIDV"]} {assertedProperty} {resultRow["?TIDV"]}' is left out of the ontology: owl:targetIndividual needs an object property between 2 individuals");
-                                continue;
-                            }
-
-                            LoadIndividualExpression(ont, sourceIndividual, out OWLIndividualExpression leftIE);
-                            LoadIndividualExpression(ont, targetIndividual, out OWLIndividualExpression rightIE);
+                            LoadIndividualExpression(ont, (RDFResource)resultRow["?SIDV"], out OWLIndividualExpression leftIE);
+                            LoadIndividualExpression(ont, (RDFResource)resultRow["?TIDV"], out OWLIndividualExpression rightIE);
 
                             if (leftIE != null && rightIE != null)
                             {
                                 RDFResource axiomIRI = (RDFResource)resultRow["?NASN"];
-                                OWLObjectProperty objProp = assertedProperty.ToEntity<OWLObjectProperty>();
+                                OWLObjectProperty objProp = ((RDFResource)resultRow["?OBJP"]).ToEntity<OWLObjectProperty>();
 
                                 OWLNegativeObjectPropertyAssertion negObjPropAsn = new OWLNegativeObjectPropertyAssertion
                                 {
@@ -1221,18 +1181,10 @@ namespace OWLSharp.Ontology
                         foreach (RDFTriple dtPropTriple in typeGraph.SelectTriples(o: RDFVocabulary.OWL.DATATYPE_PROPERTY))
                         {
                             OWLDataProperty dtProp = ((RDFResource)dtPropTriple.Subject).ToEntity<OWLDataProperty>();
-                            foreach (RDFTriple dtPropAsnTriple in graph.SelectTriples(p: (RDFResource)dtPropTriple.Subject))
+                            //A data property takes literals: OWL2 has no assertion for a resource value
+                            foreach (RDFTriple dtPropAsnTriple in graph.SelectTriples(p: (RDFResource)dtPropTriple.Subject)
+                                                                       .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL))
                             {
-                                //OWL2 cannot state a data property assertion on a resource
-                                if (dtPropAsnTriple.Object is RDFResource)
-                                {
-                                    //The loss is reported only when it is one: a property that is also an object or annotation property has the resource read there
-                                    RDFResource propertyIRI = (RDFResource)dtPropAsnTriple.Predicate;
-                                    if (!IsObjectProperty(propertyIRI) && !IsAnnotationProperty(propertyIRI))
-                                        OWLEvents.RaiseWarning($"Assertion '{dtPropAsnTriple}' is left out of the ontology: a data property needs a literal as value, not a resource");
-                                    continue;
-                                }
-
                                 LoadIndividualExpression(ont, (RDFResource)dtPropAsnTriple.Subject, out OWLIndividualExpression leftIE);
 
                                 if (leftIE != null)
@@ -1291,32 +1243,19 @@ namespace OWLSharp.Ontology
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.SOURCE_INDIVIDUAL, new RDFVariable("?SIDV")))
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.ASSERTION_PROPERTY, new RDFVariable("?DTP")))
                                 .AddPattern(new RDFPattern(new RDFVariable("?NASN"), RDFVocabulary.OWL.TARGET_VALUE, new RDFVariable("?TVAL")))
-                                .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?DTP")))));
+                                .AddPattern(new RDFPattern(new RDFVariable("?DTP"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.DATATYPE_PROPERTY))
+                                .AddFilter(new RDFFilter(new RDFIsUriExpression(new RDFVariable("?DTP"))))
+                                .AddFilter(new RDFFilter(new RDFIsLiteralExpression(new RDFVariable("?TVAL")))));
                         RDFSelectQueryResult result = query.ApplyToGraph(graph);
                         foreach (RDFTableRow resultRow in result.ResultTable.Rows)
                         {
-                            //The kind of the asserted property is the one declared or recovered in the loader's view of the types: without one there is no axiom to read
-                            RDFResource assertedProperty = (RDFResource)resultRow["?DTP"];
-                            if (!IsDataProperty(assertedProperty) && !IsObjectProperty(assertedProperty))
-                                continue;
-
-                            //owl:targetValue states that a data property does not give a literal to an individual: with a literal as source or a resource as value OWL2 has no axiom for it
-                            RDFResource sourceIndividual = resultRow["?SIDV"] as RDFResource;
-                            RDFLiteral targetValue = resultRow["?TVAL"] as RDFLiteral;
-                            bool givesLiteral = sourceIndividual != null && targetValue != null;
-                            if (!givesLiteral || !IsDataProperty(assertedProperty))
-                            {
-                                OWLEvents.RaiseWarning($"Negative assertion '{resultRow["?SIDV"]} {assertedProperty} {resultRow["?TVAL"]}' is left out of the ontology: owl:targetValue needs a data property between an individual and a literal");
-                                continue;
-                            }
-
-                            LoadIndividualExpression(ont, sourceIndividual, out OWLIndividualExpression leftIE);
+                            LoadIndividualExpression(ont, (RDFResource)resultRow["?SIDV"], out OWLIndividualExpression leftIE);
 
                             if (leftIE != null)
                             {
                                 RDFResource axiomIRI = (RDFResource)resultRow["?NASN"];
-                                OWLDataProperty dtProp = assertedProperty.ToEntity<OWLDataProperty>();
-                                OWLLiteral litVal = new OWLLiteral(targetValue);
+                                OWLDataProperty dtProp = ((RDFResource)resultRow["?DTP"]).ToEntity<OWLDataProperty>();
+                                OWLLiteral litVal = new OWLLiteral((RDFLiteral)resultRow["?TVAL"]);
 
                                 OWLNegativeDataPropertyAssertion negDtPropAsn = new OWLNegativeDataPropertyAssertion
                                 {
@@ -1957,12 +1896,6 @@ namespace OWLSharp.Ontology
                     }
                     bool IsObjectProperty(RDFResource propIRI)
                         => typeGraph.SelectTriples(s: propIRI, o: RDFVocabulary.OWL.OBJECT_PROPERTY).Count > 0;
-                    bool IsDataProperty(RDFResource propIRI)
-                        => typeGraph.SelectTriples(s: propIRI, o: RDFVocabulary.OWL.DATATYPE_PROPERTY).Count > 0;
-                    //The built-in annotation properties are implicitly declared, so their assertions are read even when the graph does not type them
-                    bool IsAnnotationProperty(RDFResource propIRI)
-                        => typeGraph.SelectTriples(s: propIRI, o: RDFVocabulary.OWL.ANNOTATION_PROPERTY).Count > 0
-                            || BuiltInAnnotationProperties.Any(builtInProperty => builtInProperty.Equals(propIRI));
                     void LoadObjectPropertyExpression(OWLOntology ont, RDFResource opIRI, out OWLObjectPropertyExpression opex)
                     {
                         opex = null;
@@ -1974,7 +1907,7 @@ namespace OWLSharp.Ontology
                     void LoadDataPropertyExpression(OWLOntology ont, RDFResource dpIRI, out OWLDataPropertyExpression dpex)
                     {
                         dpex = null;
-                        if (IsDataProperty(dpIRI))
+                        if (typeGraph.SelectTriples(s: dpIRI, o: RDFVocabulary.OWL.DATATYPE_PROPERTY).Count > 0)
                             dpex = dpIRI.ToEntity<OWLDataProperty>();
                     }
                     void LoadIndividualExpression(OWLOntology ont, RDFResource idvIRI, out OWLIndividualExpression idvex)
