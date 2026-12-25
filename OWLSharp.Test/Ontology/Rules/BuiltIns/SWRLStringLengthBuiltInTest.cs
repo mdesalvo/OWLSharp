@@ -402,6 +402,24 @@ public class SWRLStringLengthBuiltInTest
         Assert.HasCount(2, predicateTable1.Columns);
         Assert.IsEmpty(predicateTable1.Rows);
     }
+
+    [TestMethod]
+    public void ShouldEvaluateStringLengthBuiltInCountingCharacters()
+    {
+        //An emoji is 1 character written with 2 UTF-16 units
+        RDFTable antecedentResults = new RDFTable();
+        antecedentResults.AddColumn("?Y");
+        antecedentResults.AddTextRow(["a\U0001F600b"]);
+
+        SWRLBuiltIn builtin = SWRLBuiltIn.StringLength(
+            new SWRLVariableArgument(new RDFVariable("?X")),
+            new SWRLVariableArgument(new RDFVariable("?Y")));
+
+        RDFTable builtinResults = builtin.EvaluateOnAntecedent(antecedentResults);
+
+        Assert.HasCount(1, builtinResults.Rows);
+        Assert.AreEqual("3^^http://www.w3.org/2001/XMLSchema#integer", builtinResults.Rows[0]["?X"]?.ToString());
+    }
     #endregion
 }
 

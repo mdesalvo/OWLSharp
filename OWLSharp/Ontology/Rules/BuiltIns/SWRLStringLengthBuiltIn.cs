@@ -44,8 +44,9 @@ namespace OWLSharp.Ontology
             if (sourceValue == null)
                 return null;
 
-            //The length is a count of characters, hence an integer
-            return new RDFTypedLiteral(sourceValue.Length.ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER);
+            //The length is a count of characters, hence an integer: an emoji is 1 of them, as in XPath fn:string-length
+            int charactersCount = RDFModelUtilities.GetValueLength(sourceValue, RDFModelEnums.RDFDatatypes.XSD_STRING);
+            return new RDFTypedLiteral(charactersCount.ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER);
         }
         #endregion
     }

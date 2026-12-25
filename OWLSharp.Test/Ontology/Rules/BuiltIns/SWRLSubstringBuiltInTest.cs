@@ -15,6 +15,7 @@
 */
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Linq;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -522,6 +523,34 @@ public class SWRLSubstringBuiltInTest
         RDFTable predicateTable3 = builtin3.EvaluateOnAntecedent(predicateResults);
         Assert.HasCount(4, predicateTable3.Columns);
         Assert.IsEmpty(predicateTable3.Rows);
+    }
+
+    [TestMethod]
+    public void ShouldEvaluateSubstringBuiltInCountingCharacters()
+    {
+        //Computes the slice of a source holding an emoji and a rare ideogram, each 1 character written with 2 UTF-16 units
+        string Cut(params int[] positions)
+        {
+            RDFTable antecedentResults = new RDFTable();
+            antecedentResults.AddColumn("?Y");
+            antecedentResults.AddTextRow(["a\U0001F600b\U00020000"]);
+
+            SWRLBuiltIn builtin = SWRLBuiltIn.Substring(
+                new SWRLVariableArgument(new RDFVariable("?X")),
+                [ new SWRLVariableArgument(new RDFVariable("?Y")),
+                  ..positions.Select(position => new SWRLLiteralArgument(new RDFTypedLiteral(position.ToString(), RDFModelEnums.RDFDatatypes.XSD_INTEGER))) ]);
+
+            RDFTable builtinResults = builtin.EvaluateOnAntecedent(antecedentResults);
+            return builtinResults.RowsCount == 0 ? null : builtinResults.Rows[0]["?X"]?.ToString();
+        }
+
+        Assert.AreEqual("b\U00020000", Cut(3));
+        Assert.AreEqual("\U0001F600", Cut(2, 1));
+        Assert.AreEqual("\U0001F600b\U00020000", Cut(2, 3));
+        Assert.AreEqual("", Cut(5));
+        //The source has 4 characters: positions and lengths beyond them are still refused
+        Assert.IsNull(Cut(6));
+        Assert.IsNull(Cut(2, 4));
     }
     #endregion
 }

@@ -44,26 +44,41 @@ namespace OWLSharp.Ontology
             if (sourceValue == null)
                 return null;
 
-            //The start position is a 1-based integer, as in XPath fn:substring: it may point just after the end of the source
+            //Positions and lengths count characters, as in XPath fn:substring: an emoji is 1 of them
+            int sourceLength = RDFModelUtilities.GetValueLength(sourceValue, RDFModelEnums.RDFDatatypes.XSD_STRING);
+
+            //The start position is a 1-based integer: it may point just after the end of the source
             if (!(SWRLHelper.GetArgumentValue(antecedentResultsRow, builtInArguments[2]) is RDFTypedLiteral startLiteral)
                  || !startLiteral.HasDecimalDatatype()
                  || !int.TryParse(startLiteral.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int startPosition)
-                 || startPosition < 1 || startPosition > sourceValue.Length + 1)
+                 || startPosition < 1
+                 || startPosition > sourceLength + 1)
                 return null;
+
+            //A character outside the basic plane takes 2 UTF-16 units of the text: the slice begins after all of those preceding it
+            int startOffset = 0;
+            for (int precedingCharacters = 0; precedingCharacters < startPosition - 1; precedingCharacters++)
+                startOffset += char.IsSurrogatePair(sourceValue, startOffset) ? 2 : 1;
 
             //Without a length the result runs up to the end of the source
             if (builtInArguments.Count == 3)
-                return new RDFPlainLiteral(sourceValue.Substring(startPosition - 1));
+                return new RDFPlainLiteral(sourceValue.Substring(startOffset));
 
             //The length is a non-negative integer that must fit within the source after the start position
             if (!(SWRLHelper.GetArgumentValue(antecedentResultsRow, builtInArguments[3]) is RDFTypedLiteral lengthLiteral)
                  || !lengthLiteral.HasDecimalDatatype()
                  || !int.TryParse(lengthLiteral.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int length)
-                 || length < 0 || length > sourceValue.Length - startPosition + 1)
+                 || length < 0
+                 || length > sourceLength - startPosition + 1)
                 return null;
 
+            //The slice ends after the requested characters, so that none of them is split
+            int endOffset = startOffset;
+            for (int slicedCharacters = 0; slicedCharacters < length; slicedCharacters++)
+                endOffset += char.IsSurrogatePair(sourceValue, endOffset) ? 2 : 1;
+
             //The result is the requested slice of the source
-            return new RDFPlainLiteral(sourceValue.Substring(startPosition - 1, length));
+            return new RDFPlainLiteral(sourceValue.Substring(startOffset, endOffset - startOffset));
         }
         #endregion
     }
