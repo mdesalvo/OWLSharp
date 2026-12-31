@@ -58,9 +58,9 @@ Both `OWLReasoner` (`Reasoner/OWLReasoner.cs`) and `OWLValidator` (`Validator/OW
 
 ### Proposal check
 
-`Ontology/Proposal/` tells what the axioms proposed for an ontology (by an LLM of the caller, typically) would bring into it: `ontology.CheckProposalAsync(axioms, reasoner, validator, options)` returns an `OWLProposalReport` that puts each axiom in one of accepted, redundant (entailed already, through `OWLEntailmentChecker.ApplyToClosureAsync`), questionable (warnings only) or rejected (errors).
+`Ontology/Proposal/` tells what the axioms proposed for an ontology (by an LLM of the caller, typically) would bring into it: `ontology.CheckProposalAsync(axioms, reasoner, validator, options, acceptValidAxioms)` returns an `OWLProposalReport` that puts each axiom in one of accepted, redundant (entailed already, through `OWLEntailmentChecker.ApplyToClosureAsync`), questionable (warnings only) or rejected (errors).
 
-- **Nothing is ever incorporated**: each axiom is judged against the ontology as it is, never against the axioms accepted before it, so the verdict does not depend on the order. What the accepted ones contradict among themselves goes in `JointIssues`.
+- **Nothing is incorporated while judging**: each axiom is judged against the ontology as it is, never against the axioms accepted before it, so the verdict does not depend on the order. What the accepted ones contradict among themselves goes in `JointIssues`. Only at the end, with `acceptValidAxioms` and no joint issue, the accepted axioms are declared to the ontology through `DeclareAxiom` (`OWLAxiomHelper`), the same dispatch by type with which the reasoner merges its inferences.
 - **Cost**: one closure serves every attempt, assertions alone keep its T-Box and its views (`OWLKnowledgeContext.ForOntology`); the axioms are tried all together first, then by halves.
 
 ### SWRL engine

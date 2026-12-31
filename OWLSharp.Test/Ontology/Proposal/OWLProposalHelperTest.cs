@@ -123,6 +123,39 @@ public class OWLProposalHelperTest
     }
 
     [TestMethod]
+    public async Task ShouldDeclareAcceptedAxiomsOnRequestAsync()
+    {
+        OWLOntology ontology = BuildOntology();
+        OWLOntology initialOntology = new OWLOntology(ontology);
+        OWLSubClassOf acceptedClassAxiom = new OWLSubClassOf(Robin, Bird);
+        OWLClassAssertion acceptedAssertion = new OWLClassAssertion(Person, Bob);
+        OWLProposalReport report = await ontology.CheckProposalAsync(
+            [ acceptedAssertion, new OWLClassAssertion(Penguin, Nemo), new OWLSubClassOf(Penguin, Fish), new OWLSubClassOf(Penguin, Animal), acceptedClassAxiom ],
+            OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
+
+        //Only the accepted axioms come in, each in its aspect of knowledge: no other axiom of the proposal and no inference
+        AssertCounts(report, 2, 1, 1, 1);
+        Assert.HasCount(initialOntology.ClassAxioms.Count + 1, ontology.ClassAxioms);
+        Assert.AreSame(acceptedClassAxiom, ontology.ClassAxioms.Last());
+        Assert.HasCount(initialOntology.AssertionAxioms.Count + 1, ontology.AssertionAxioms);
+        Assert.AreSame(acceptedAssertion, ontology.AssertionAxioms.Last());
+        Assert.HasCount(initialOntology.DeclarationAxioms.Count, ontology.DeclarationAxioms);
+    }
+
+    [TestMethod]
+    public async Task ShouldNotDeclareAcceptedAxiomsInConflictAsync()
+    {
+        OWLOntology ontology = BuildOntology();
+        string ontologyXML = OWLSerializer.SerializeOntology(ontology);
+        OWLProposalReport report = await ontology.CheckProposalAsync([ new OWLSubClassOf(Robin, Fish), new OWLSubClassOf(Robin, Bird) ],
+            OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
+
+        AssertCounts(report, 2, 0, 0, 0);
+        Assert.IsNotEmpty(report.JointIssues);
+        Assert.AreEqual(ontologyXML, OWLSerializer.SerializeOntology(ontology));
+    }
+
+    [TestMethod]
     public async Task ShouldRejectContradictionFoundByReasoningAsync()
     {
         //Owning something makes Nemo a person, which no fish is: nothing written contradicts the assertion before the reasoner draws it

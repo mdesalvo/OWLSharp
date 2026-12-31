@@ -110,7 +110,7 @@ An IRI that the model made up is not an error: OWL2 takes it as a new entity. Ch
 
 ## Nothing comes in by itself
 
-`CheckProposalAsync` works on copies: the ontology keeps its axioms and gains no inference. Each axiom is judged against the ontology as it is, not against the axioms accepted before it. The order does not matter and a wrong suggestion that nobody can object to does not turn down the right ones that come after it.
+`CheckProposalAsync` works on copies: unless you ask otherwise, the ontology keeps its axioms and gains no inference. Each axiom is judged against the ontology as it is, not against the axioms accepted before it. The order does not matter and a wrong suggestion that nobody can object to does not turn down the right ones that come after it.
 
 2 suggestions can then be fine one by one and impossible together. Ask about the 2 colours of the Vin Santo in one proposal:
 
@@ -144,6 +144,33 @@ rejected now: 1
 ```
 
 </div>
+
+## Letting the accepted ones in
+
+With `acceptValidAxioms` at `true` the accepted axioms are declared for you, each where its type belongs. All the others stay out, the questionable ones included. No inference comes in either:
+
+```csharp
+OWLOntology enriched = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
+OWLSubClassOf passitoIsSweet = new OWLSubClassOf(passito, sweetWine);
+await enriched.CheckProposalAsync(new List<OWLAxiom> { passitoIsSweet, new OWLClassAssertion(redWine, bianco) }, OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
+Console.WriteLine($"passito is in: {enriched.CheckHasClassAxiom(passitoIsSweet)}");
+Console.WriteLine($"red Bianco is in: {enriched.CheckHasAssertionAxiom(new OWLClassAssertion(redWine, bianco))}");
+
+await enriched.CheckProposalAsync(new List<OWLAxiom> { whiteVinsanto, redVinsanto }, OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
+Console.WriteLine($"a colour of the Vin Santo is in: {enriched.CheckHasAssertionAxiom(whiteVinsanto) || enriched.CheckHasAssertionAxiom(redVinsanto)}");
+```
+
+<div class="result" markdown="1">
+
+```
+passito is in: True
+red Bianco is in: False
+a colour of the Vin Santo is in: False
+```
+
+</div>
+
+The 2 colours are accepted one by one and impossible together, so neither comes in: when `JointIssues` is not empty the ontology stays as it was and the choice is yours.
 
 ## The rules of the ontology take part
 
@@ -191,6 +218,6 @@ rejected      the Bianco is a red wine
 
 </div>
 
-The reasoner and the validator are yours to choose, with no default behind your back: `OWLReasoner.Default` and `OWLValidator.Default` are there when you want every rule. Fewer rules find fewer contradictions, so they accept more: this light check knows nothing of domains and lets the winery produced by a wine through. The last parameter takes the options of the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}). Without it the reasoner runs until it finds nothing new, unless the ontology has SWRL rules, which keep the default cap of 3 iterations.
+The reasoner and the validator are yours to choose, with no default behind your back: `OWLReasoner.Default` and `OWLValidator.Default` are there when you want every rule. Fewer rules find fewer contradictions, so they accept more: this light check knows nothing of domains and lets the winery produced by a wine through. The `reasonerOptions` parameter takes the options of the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}). Without it the reasoner runs until it finds nothing new, unless the ontology has SWRL rules, which keep the default cap of 3 iterations.
 
 What follows from the ontology is worked out once, then the whole proposal is tried in one go: when it brings no issue the check ends there. Otherwise the axioms to blame are searched for by halves. One proposal of many axioms costs much less than as many proposals.

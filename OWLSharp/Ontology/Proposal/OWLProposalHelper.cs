@@ -30,12 +30,21 @@ namespace OWLSharp.Ontology
     {
         #region Methods
         /// <summary>
-        /// Tells which of the given axioms the ontology could take in, judging each one against the ontology as it is and leaving the ontology untouched
+        /// Tells which of the given axioms the ontology could take in, judging each one against the ontology as it is and declaring the accepted ones to it only on request
         /// </summary>
+        /// <param name="ontology">The ontology that the axioms are proposed for</param>
+        /// <param name="axioms">The proposed axioms, whoever proposes them</param>
+        /// <param name="reasoner">The reasoner working out what follows from the axioms</param>
+        /// <param name="validator">The validator finding the issues that the axioms bring</param>
+        /// <param name="reasonerOptions">The options of the reasoner (if null, it runs until it finds nothing new, unless the ontology has SWRL rules)</param>
+        /// <param name="acceptValidAxioms">
+        /// If true, the accepted axioms are declared to the T-BOX, A-BOX or R-BOX of the ontology that each one belongs to, but none of them if they bring joint issues.
+        /// If false (default), the ontology is left untouched
+        /// </param>
         /// <remarks>The rules of the reasoner and of the validator decide how deep the check goes: fewer rules find fewer contradictions, so they accept more.</remarks>
         /// <returns>The report sorting the axioms by what they would bring into the ontology</returns>
         /// <exception cref="OWLException"></exception>
-        public static async Task<OWLProposalReport> CheckProposalAsync(this OWLOntology ontology, List<OWLAxiom> axioms, OWLReasoner reasoner, OWLValidator validator, OWLReasonerOptions reasonerOptions=null)
+        public static async Task<OWLProposalReport> CheckProposalAsync(this OWLOntology ontology, List<OWLAxiom> axioms, OWLReasoner reasoner, OWLValidator validator, OWLReasonerOptions reasonerOptions=null, bool acceptValidAxioms=false)
         {
             #region Guards
             if (ontology == null)
@@ -98,6 +107,10 @@ namespace OWLSharp.Ontology
                 else if (report.AcceptedAxioms.Count > 1)
                     report.JointIssues = await GetNewIssuesAsync(report.AcceptedAxioms);
             }
+
+            //Axioms in conflict with each other would break the ontology if they all came in: which ones to give up is not for the library to choose
+            if (acceptValidAxioms && report.JointIssues.Count == 0)
+                report.AcceptedAxioms.ForEach(ontology.DeclareAxiom);
 
             OWLEvents.RaiseInfo($"Completed proposal check on ontology '{ontology.IRI}' => {report.AcceptedAxioms.Count} accepted, {report.RedundantAxioms.Count} redundant, {report.QuestionableAxioms.Count} questionable, {report.RejectedAxioms.Count} rejected axioms");
             return report;

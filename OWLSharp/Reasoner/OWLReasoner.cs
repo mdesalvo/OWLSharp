@@ -527,29 +527,9 @@ namespace OWLSharp.Reasoner
             // The knowledge context keeps its T-Box views unless a T-Box axiom comes in, which only the TBox phase derives
             bool tboxChanged = inferences.Any(inf => !(inf.Axiom is OWLAssertionAxiom));
 
-            // Each inference joins the list of its family as it is: the round already dropped what the ontology states
+            // Each inference joins its aspect of knowledge as it is: the round already dropped what the ontology states
             // and what more than one rule found, so no copy comes in
-            foreach (IGrouping<Type,OWLInference> inferenceGroupType in inferences.GroupBy(inf => inf.Axiom.GetType()))
-            {
-                switch (inferenceGroupType.Key.BaseType?.Name)
-                {
-                    case nameof(OWLAssertionAxiom):
-                        ontology.AssertionAxioms.AddRange(inferenceGroupType.Select(g => (OWLAssertionAxiom)g.Axiom));
-                        break;
-                    case nameof(OWLClassAxiom):
-                        ontology.ClassAxioms.AddRange(inferenceGroupType.Select(g => (OWLClassAxiom)g.Axiom));
-                        break;
-                    case nameof(OWLDataPropertyAxiom):
-                        ontology.DataPropertyAxioms.AddRange(inferenceGroupType.Select(g => (OWLDataPropertyAxiom)g.Axiom));
-                        break;
-                    case nameof(OWLObjectPropertyAxiom):
-                        ontology.ObjectPropertyAxioms.AddRange(inferenceGroupType.Select(g => (OWLObjectPropertyAxiom)g.Axiom));
-                        break;
-                    case nameof(OWLAnnotationAxiom):
-                        ontology.AnnotationAxioms.AddRange(inferenceGroupType.Select(g => (OWLAnnotationAxiom)g.Axiom));
-                        break;
-                }
-            }
+            inferences.ForEach(inf => ontology.DeclareAxiom(inf.Axiom));
 
             // The merged axioms change what the rules of the next round would learn: the context forgets what they make stale
             knowledgeContext.Refresh(tboxChanged);
