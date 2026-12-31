@@ -269,27 +269,28 @@ namespace OWLSharp.Reasoner
             if (includeSWRLRules)
                 ontology.Rules.ForEach(swrlRule => inferenceRegistry.Add(swrlRule.ToString(), null));
 
-            // Initialize axioms XML (required for inference deduplication)
-            Task<HashSet<string>> clsAsnAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> dtPropAsnAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> opPropAsnAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> sameIdvsAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> diffIdvsAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> dsjClsAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetClassAxiomsOfType<OWLDisjointClasses>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> eqvClsAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetClassAxiomsOfType<OWLEquivalentClasses>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> subClsAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetClassAxiomsOfType<OWLSubClassOf>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> dsjDtPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDisjointDataProperties>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> eqvDtPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLEquivalentDataProperties>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> subDtPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLSubDataPropertyOf>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> dsjOpPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLDisjointObjectProperties>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> eqvOpPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLEquivalentObjectProperties>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> subOpPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> invOpPropAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> opDomainAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> opRangeAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> dtDomainAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> dtRangeAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>().Select(asn => asn.GetXML())));
-            Task<HashSet<string>> annAsnAxiomsTask = Task.Run(() => new HashSet<string>(ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().Select(asn => asn.GetXML())));
+            // Prepare axioms XML (required for inference deduplication): each kind is read by the first inference of that kind,
+            // so that an ABox round never pays for the T-Box axioms, which are by far the most once the T-Box is closed
+            Lazy<HashSet<string>> clsAsnAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> dtPropAsnAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> opPropAsnAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> sameIdvsAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> diffIdvsAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetAssertionAxiomsOfType<OWLDifferentIndividuals>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> dsjClsAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetClassAxiomsOfType<OWLDisjointClasses>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> eqvClsAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetClassAxiomsOfType<OWLEquivalentClasses>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> subClsAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetClassAxiomsOfType<OWLSubClassOf>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> dsjDtPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDisjointDataProperties>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> eqvDtPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLEquivalentDataProperties>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> subDtPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLSubDataPropertyOf>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> dsjOpPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLDisjointObjectProperties>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> eqvOpPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLEquivalentObjectProperties>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> subOpPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> invOpPropAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> opDomainAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyDomain>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> opRangeAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetObjectPropertyAxiomsOfType<OWLObjectPropertyRange>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> dtDomainAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyDomain>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> dtRangeAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>().Select(asn => asn.GetXML())));
+            Lazy<HashSet<string>> annAsnAxioms = new Lazy<HashSet<string>>(() => new HashSet<string>(ontology.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().Select(asn => asn.GetXML())));
             #endregion
 
             #region Process rules
@@ -460,54 +461,51 @@ namespace OWLSharp.Reasoner
 
             #region Deduplicate & finalize inferences
             // Deduplicate inferences (in order to not state already known knowledge)
-            await Task.WhenAll(clsAsnAxiomsTask, dtPropAsnAxiomsTask, opPropAsnAxiomsTask, sameIdvsAxiomsTask, diffIdvsAxiomsTask, dsjClsAxiomsTask, eqvClsAxiomsTask, subClsAxiomsTask,
-                dsjDtPropAxiomsTask, eqvDtPropAxiomsTask, subDtPropAxiomsTask, dsjOpPropAxiomsTask, eqvOpPropAxiomsTask, subOpPropAxiomsTask, invOpPropAxiomsTask, opDomainAxiomsTask, opRangeAxiomsTask,
-                dtDomainAxiomsTask, dtRangeAxiomsTask, annAsnAxiomsTask);
             foreach (KeyValuePair<string, List<OWLInference>> inferenceRegistryEntry in inferenceRegistry.Where(ir => ir.Value?.Count > 0))
                 inferenceRegistryEntry.Value.RemoveAll(inf =>
                 {
                     switch (inf.Axiom.GetType().Name)
                     {
                         case nameof(OWLClassAssertion):
-                            return clsAsnAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return clsAsnAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDataPropertyAssertion):
-                            return dtPropAsnAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return dtPropAsnAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLObjectPropertyAssertion):
-                            return opPropAsnAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return opPropAsnAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLSameIndividual):
-                            return sameIdvsAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return sameIdvsAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDifferentIndividuals):
-                            return diffIdvsAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return diffIdvsAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDisjointClasses):
-                            return dsjClsAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return dsjClsAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLEquivalentClasses):
-                            return eqvClsAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return eqvClsAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLSubClassOf):
-                            return subClsAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return subClsAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDisjointDataProperties):
-                            return dsjDtPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return dsjDtPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLEquivalentDataProperties):
-                            return eqvDtPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return eqvDtPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLSubDataPropertyOf):
-                            return subDtPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return subDtPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDisjointObjectProperties):
-                            return dsjOpPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return dsjOpPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLEquivalentObjectProperties):
-                            return eqvOpPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return eqvOpPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLSubObjectPropertyOf):
-                            return subOpPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return subOpPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLInverseObjectProperties):
-                            return invOpPropAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return invOpPropAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLObjectPropertyDomain):
-                            return opDomainAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return opDomainAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLObjectPropertyRange):
-                            return opRangeAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return opRangeAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDataPropertyDomain):
-                            return dtDomainAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return dtDomainAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLDataPropertyRange):
-                            return dtRangeAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return dtRangeAxioms.Value.Contains(inf.Axiom.GetXML());
                         case nameof(OWLAnnotationAssertion):
-                            return annAsnAxiomsTask.Result.Contains(inf.Axiom.GetXML());
+                            return annAsnAxioms.Value.Contains(inf.Axiom.GetXML());
                         // Not explicitly handled inference type: just keep it
                         default: return false;
                     }

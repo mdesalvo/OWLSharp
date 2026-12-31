@@ -96,10 +96,11 @@ namespace OWLSharp.Ontology
             //A fact left out by the cap on the iterations would be missing from every proof, so without options of the caller the closure is complete
             if (reasonerOptions == null)
                 reasonerOptions = OWLReasonerOptions.GetClosureOptions(ontology);
-            await Reasoner.ApplyToOntologyAsync(closure, reasonerOptions);
 
-            //From here on the T-Box never changes: what is learned of it serves the validation of the closure and every proof after it
-            return await ApplyToClosureAsync(closure, new OWLKnowledgeContext(closure), reasonerOptions);
+            //Once the reasoner has closed the T-Box, it never changes: what is learned of it serves the validation of the closure and every proof after it
+            OWLKnowledgeContext closureContext = new OWLKnowledgeContext(closure);
+            await Reasoner.ApplyToOntologyAsync(closure, reasonerOptions, closureContext);
+            return await ApplyToClosureAsync(closure, closureContext, reasonerOptions);
         }
 
         /// <summary>

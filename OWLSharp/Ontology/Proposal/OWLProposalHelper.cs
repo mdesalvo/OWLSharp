@@ -56,8 +56,10 @@ namespace OWLSharp.Ontology
             if (reasonerOptions == null)
                 reasonerOptions = OWLReasonerOptions.GetClosureOptions(ontology);
             OWLOntology closure = new OWLOntology(ontology);
-            await reasoner.ApplyToOntologyAsync(closure, reasonerOptions);
+
+            //What the reasoner learns of the closed T-Box goes on to the validator and to every attempt after it
             OWLKnowledgeContext closureContext = new OWLKnowledgeContext(closure);
+            await reasoner.ApplyToOntologyAsync(closure, reasonerOptions, closureContext);
 
             //An axiom that already follows adds nothing, while a contradiction of the ontology itself would be blamed on every axiom
             OWLProposalReport report = new OWLProposalReport();
@@ -82,8 +84,9 @@ namespace OWLSharp.Ontology
             HashSet<string> ontologyIssues = new HashSet<string>(StringComparer.Ordinal);
             ontologyIssues.UnionWith((await GetNewIssuesAsync(new List<OWLAxiom>())).Select(issue => issue.ToString()));
 
-            //The other axioms are tried all together first: most proposals bring no issue at all and end here
-            List<OWLAxiom> newAxioms = axioms.Where(unprovenAxioms.Contains).ToList();
+            //The other axioms are tried all together first: most proposals bring no issue at all and end here.
+            //The assertions come last, so that a search by halves soon meets assertions alone, whose attempts keep the T-Box and cost far less
+            List<OWLAxiom> newAxioms = axioms.Where(unprovenAxioms.Contains).OrderBy(axiom => axiom is OWLAssertionAxiom).ToList();
             if (newAxioms.Count > 0)
             {
                 List<OWLIssue> proposalIssues = await GetNewIssuesAsync(newAxioms);
