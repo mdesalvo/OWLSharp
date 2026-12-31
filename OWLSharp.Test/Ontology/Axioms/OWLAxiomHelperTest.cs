@@ -40,6 +40,33 @@ public class OWLAxiomHelperTest
     }
 
     [TestMethod]
+    public void ShouldDeclareAxiomToItsAspectOfKnowledge()
+    {
+        OWLOntology ontology = new OWLOntology();
+        OWLClass person = new OWLClass(RDFVocabulary.FOAF.PERSON);
+        OWLDataProperty age = new OWLDataProperty(RDFVocabulary.FOAF.AGE);
+        ontology.DeclareAxiom(new OWLDeclaration(person));
+        ontology.DeclareAxiom(new OWLSubClassOf(person, new OWLClass(RDFVocabulary.FOAF.AGENT)));
+        ontology.DeclareAxiom(new OWLFunctionalObjectProperty(new OWLObjectProperty(RDFVocabulary.FOAF.KNOWS)));
+        ontology.DeclareAxiom(new OWLFunctionalDataProperty(age));
+        ontology.DeclareAxiom(new OWLDatatypeDefinition(new OWLDatatype(new RDFResource("ex:years")), new OWLDatatypeRestriction(new OWLDatatype(RDFVocabulary.XSD.INTEGER), null)));
+        ontology.DeclareAxiom(new OWLHasKey(person, new List<OWLDataProperty> { age }));
+        ontology.DeclareAxiom(new OWLClassAssertion(person, new OWLNamedIndividual(new RDFResource("ex:Mark"))));
+        ontology.DeclareAxiom(new OWLAnnotationAssertion(new OWLAnnotationProperty(RDFVocabulary.RDFS.COMMENT), new RDFResource("ex:Subj"), new RDFResource("ex:Obj")));
+
+        Assert.HasCount(1, ontology.DeclarationAxioms);
+        Assert.HasCount(1, ontology.ClassAxioms);
+        Assert.HasCount(1, ontology.ObjectPropertyAxioms);
+        Assert.HasCount(1, ontology.DataPropertyAxioms);
+        Assert.HasCount(1, ontology.DatatypeDefinitionAxioms);
+        Assert.HasCount(1, ontology.KeyAxioms);
+        Assert.HasCount(1, ontology.AssertionAxioms);
+        Assert.HasCount(1, ontology.AnnotationAxioms);
+        Assert.ThrowsExactly<OWLException>(() => ontology.DeclareAxiom(null));
+        Assert.ThrowsExactly<OWLException>(() => ontology.DeclareAxiom(new OWLAxiom()));
+    }
+
+    [TestMethod]
     public void ShouldRemoveDuplicates()
     {
         List<OWLAxiom> axioms = [
