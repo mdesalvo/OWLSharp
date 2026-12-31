@@ -93,9 +93,9 @@ https://vallerosa.example/id/rosso-2021
 
 </div>
 
-## 5 parts, one library
+## 6 parts, one library
 
-OWLSharp ships as a NuGet package targeting `netstandard2.0`, `net8.0` and `net10.0`, built on RDFSharp. Its 5 parts work on the same ontology object.
+OWLSharp ships as a NuGet package targeting `netstandard2.0`, `net8.0` and `net10.0`, built on RDFSharp. Its 6 parts work on the same ontology object.
 
 <div class="cards">
   <a class="card" href="{{ '/modeling/' | relative_url }}"><span class="kind">OWLSharp.Ontology</span><h3>Model</h3><p>Classes, properties, individuals and the axioms that relate them. Class expressions, datatypes, annotations, imports. OWL2/XML, Manchester and Functional syntax.</p></a>
@@ -103,6 +103,7 @@ OWLSharp ships as a NuGet package targeting `netstandard2.0`, `net8.0` and `net1
   <a class="card" href="{{ '/profiling/' | relative_url }}"><span class="kind">OWLSharp.Profiler</span><h3>Profile</h3><p>Check whether an ontology stays inside OWL2 EL, QL or RL, the profiles that trade expressivity for fast reasoning.</p></a>
   <a class="card" href="{{ '/validation/' | relative_url }}"><span class="kind">OWLSharp.Validator</span><h3>Validate</h3><p>30 analysis rules find the contradictions and the modeling pitfalls of an ontology, from disjoint classes to deprecated terms.</p></a>
   <a class="card" href="{{ '/entailment/' | relative_url }}"><span class="kind">OWLSharp.Ontology</span><h3>Ask</h3><p>Does an axiom follow from the ontology? The entailment checker puts the reasoner and the validator to work on one question and proves it by contradiction.</p></a>
+  <a class="card" href="{{ '/proposal/' | relative_url }}"><span class="kind">OWLSharp.Ontology</span><h3>Propose</h3><p>A language model suggests axioms that the ontology does not have. Learn which ones contradict it, which ones it knew already and which ones could come in.</p></a>
 </div>
 
 ## The family

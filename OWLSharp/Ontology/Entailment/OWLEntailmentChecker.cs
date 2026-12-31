@@ -91,22 +91,28 @@ namespace OWLSharp.Ontology
             OWLEvents.RaiseInfo($"Launching entailment checker on ontology '{ontology.IRI}' for {Question.Axioms.Count} axioms...");
 
             //The inferences go to a copy: a question must not change what it is asked about
-            OWLEntailmentReport report = new OWLEntailmentReport();
             OWLOntology closure = new OWLOntology(ontology);
 
-            //A fact left out by the cap on the iterations would be missing from every proof, so without options of the caller the closure is complete:
-            //the rules of OWL 2 always come to an end, while SWRL built-ins may compute new literals forever and keep the cap
+            //A fact left out by the cap on the iterations would be missing from every proof, so without options of the caller the closure is complete
             if (reasonerOptions == null)
-                reasonerOptions = ontology.Rules.Count > 0 ? new OWLReasonerOptions() : new OWLReasonerOptions { MaxAllowedIterations = uint.MaxValue };
+                reasonerOptions = OWLReasonerOptions.GetClosureOptions(ontology);
             await Reasoner.ApplyToOntologyAsync(closure, reasonerOptions);
 
             //From here on the T-Box never changes: what is learned of it serves the validation of the closure and every proof after it
-            OWLKnowledgeContext closureContext = new OWLKnowledgeContext(closure);
+            return await ApplyToClosureAsync(closure, new OWLKnowledgeContext(closure), reasonerOptions);
+        }
+
+        /// <summary>
+        /// Answers the question about the ontology whose closure is given, already worked out by the reasoner and known by the given context
+        /// </summary>
+        internal async Task<OWLEntailmentReport> ApplyToClosureAsync(OWLOntology closure, OWLKnowledgeContext closureContext, OWLReasonerOptions reasonerOptions)
+        {
+            OWLEntailmentReport report = new OWLEntailmentReport();
 
             //A contradiction of the ontology itself makes every axiom follow, which says nothing about the question: the report tells it apart
             if (await HasContradictionAsync(closure, closureContext))
             {
-                OWLEvents.RaiseWarning($"Ontology '{ontology.IRI}' is inconsistent, so it entails every axiom");
+                OWLEvents.RaiseWarning($"Ontology '{closure.IRI}' is inconsistent, so it entails every axiom");
                 report.IsOntologyConsistent = false;
                 return report;
             }
@@ -147,7 +153,7 @@ namespace OWLSharp.Ontology
                     report.UnprovenAxioms.AddRange(goal.Axioms);
             }
 
-            OWLEvents.RaiseInfo($"Completed entailment checker on ontology '{ontology.IRI}' => {report.UnprovenAxioms.Count} unproven axioms");
+            OWLEvents.RaiseInfo($"Completed entailment checker on ontology '{closure.IRI}' => {report.UnprovenAxioms.Count} unproven axioms");
             return report;
 
             #region Utilities

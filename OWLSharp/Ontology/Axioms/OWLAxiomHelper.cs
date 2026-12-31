@@ -25,6 +25,44 @@ namespace OWLSharp.Ontology
     {
         #region Methods
         /// <summary>
+        /// Declares the given axiom to the aspect of knowledge of the given ontology that its type belongs to
+        /// </summary>
+        /// <exception cref="OWLException"></exception>
+        internal static void DeclareAxiom(this OWLOntology ontology, OWLAxiom axiom)
+        {
+            //Every type of axiom has one aspect of knowledge: one without it would be lost in silence, so it is refused
+            switch (axiom)
+            {
+                case OWLDeclaration declaration:
+                    ontology.DeclarationAxioms.Add(declaration);
+                    break;
+                case OWLClassAxiom classAxiom:
+                    ontology.DeclareClassAxiom(classAxiom);
+                    break;
+                case OWLObjectPropertyAxiom objectPropertyAxiom:
+                    ontology.DeclareObjectPropertyAxiom(objectPropertyAxiom);
+                    break;
+                case OWLDataPropertyAxiom dataPropertyAxiom:
+                    ontology.DeclareDataPropertyAxiom(dataPropertyAxiom);
+                    break;
+                case OWLDatatypeDefinition datatypeDefinition:
+                    ontology.DeclareDatatypeDefinition(datatypeDefinition);
+                    break;
+                case OWLHasKey hasKey:
+                    ontology.DeclareHasKey(hasKey);
+                    break;
+                case OWLAssertionAxiom assertionAxiom:
+                    ontology.DeclareAssertionAxiom(assertionAxiom);
+                    break;
+                case OWLAnnotationAxiom annotationAxiom:
+                    ontology.DeclareAnnotationAxiom(annotationAxiom);
+                    break;
+                default:
+                    throw new OWLException($"Cannot declare axiom because '{axiom?.GetType().Name}' belongs to no aspect of knowledge of an ontology");
+            }
+        }
+
+        /// <summary>
         /// Removes the duplicate axioms from the given list
         /// </summary>
         internal static List<T> RemoveDuplicates<T>(List<T> axioms) where T : OWLAxiom

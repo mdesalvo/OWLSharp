@@ -595,5 +595,14 @@ namespace OWLSharp.Reasoner
         /// </summary>
         internal uint CurrentIteration { get; set; } = 1;
         #endregion
+
+        #region Methods
+        /// <summary>
+        /// Gets the options under which the reasoner finds everything that follows from the given ontology, as far as this always comes to an end
+        /// </summary>
+        internal static OWLReasonerOptions GetClosureOptions(OWLOntology ontology)
+            //The rules of OWL 2 always come to an end, while SWRL built-ins may compute new literals forever and keep the cap
+            => ontology.Rules.Count > 0 ? new OWLReasonerOptions() : new OWLReasonerOptions { MaxAllowedIterations = uint.MaxValue };
+        #endregion
     }
 }

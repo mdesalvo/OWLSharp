@@ -28,6 +28,11 @@ OWLSharp is a .NET library built atop <a href="https://github.com/mdesalvo/RDFSh
 <ul>
     <li>Ask whether an axiom <b>follows from an ontology</b>, with a proof by contradiction on top of reasoner and validator</li>
 </ul>
+
+<b><a href="https://mdesalvo.github.io/OWLSharp/proposal/">Proposal</a></b>
+<ul>
+    <li>Check the axioms <b>proposed for an ontology</b>, by a language model or by anyone else, before any of them comes in</li>
+</ul>
 <hr />
 
 Along with core features, it also includes a set of <a href="https://github.com/mdesalvo/OWLSharp.Extensions">extensions</a> for working with <b>LinkedData ontologies</b>!

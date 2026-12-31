@@ -56,6 +56,13 @@ Both `OWLReasoner` (`Reasoner/OWLReasoner.cs`) and `OWLValidator` (`Validator/OW
 - **Soundness first**: what cannot be proven is reported in `UnprovenAxioms`, never guessed. Structural errors of the validator (OWL 2 DL simple roles, chains) are not contradictions: a new one must join `structuralErrorSuggestions`. SWRL rules and keys never fire on fresh individuals. Data properties have no arbitrary literal, so their axioms are answered from the closure.
 - **Cost**: the T-Box views are shared by all refutations through `OWLKnowledgeContext.ForOntology`; each refutation takes from the closure only the assertions its individuals can reach.
 
+### Proposal check
+
+`Ontology/Proposal/` tells what the axioms proposed for an ontology (by an LLM of the caller, typically) would bring into it: `ontology.CheckProposalAsync(axioms, reasoner, validator, options)` returns an `OWLProposalReport` that puts each axiom in one of accepted, redundant (entailed already, through `OWLEntailmentChecker.ApplyToClosureAsync`), questionable (warnings only) or rejected (errors).
+
+- **Nothing is ever incorporated**: each axiom is judged against the ontology as it is, never against the axioms accepted before it, so the verdict does not depend on the order. What the accepted ones contradict among themselves goes in `JointIssues`.
+- **Cost**: one closure serves every attempt, assertions alone keep its T-Box and its views (`OWLKnowledgeContext.ForOntology`); the axioms are tried all together first, then by halves.
+
 ### SWRL engine
 
 `Ontology/Rules/` implements SWRL: `SWRLAntecedent`/`SWRLConsequent` combine `SWRLAtom`s (`Atoms/`) and evaluate `SWRLBuiltIn`s (`BuiltIns/`, one file per built-in, e.g. `swrlb:greaterThan`, `swrlb:substring`). Antecedent evaluation builds and combines binding tables by calling directly into Mirella (RDFSharp's query engine) internals: `RDFTable`/`RDFTableRow`/`RDFTableColumn`.
