@@ -913,6 +913,7 @@ namespace OWLSharp.Ontology
 
             //Custom built-ins expose a public DataRow-based evaluator function: this DataTable is materialized
             //lazily (at most once), only if a custom built-in is actually encountered while scanning the rows.
+            //Its cells are the RDF terms bound by the antecedent, so the evaluator can tell an individual from a literal.
             DataTable lazyDataTableForCustomBuiltIns = null;
 
             int rowIndex = -1;

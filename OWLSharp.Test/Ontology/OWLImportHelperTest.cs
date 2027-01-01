@@ -72,7 +72,8 @@ public class OWLImportHelperTest
         await ontology.ResolveImportsAsync();
 
         Assert.HasCount(3, ontology.Imports);
-        Assert.HasCount(763, ontology.AnnotationAxioms);
+        //FOAF writes the labels of owl:Thing and skos:Concept as attributes of the properties pointing to them
+        Assert.HasCount(765, ontology.AnnotationAxioms);
         Assert.IsTrue(ontology.AnnotationAxioms.TrueForAll(ax => ax.IsImport));
         //OWL-Time describes time:TemporalEntity directly with owl:unionOf, which is read as an equivalence of the class (OWL2 Mapping to RDF Graphs, Table 18);
         //time:DayOfWeek, time:TemporalEntity and foaf:OnlineAccount are subclasses of owl:Thing, which neither vocabulary declares

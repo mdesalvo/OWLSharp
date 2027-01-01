@@ -18,6 +18,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using RDFSharp.Query;
+using System;
+using System.Collections.Generic;
 using System.Data;
 
 namespace OWLSharp.Test.Ontology;
@@ -149,6 +151,53 @@ public class SWRLBuiltInTest
         return;
 
         bool Evaluator(DataRow datarow) => string.Equals(datarow["?VAR"].ToString(), "value");
+    }
+
+    [TestMethod]
+    public void ShouldEvaluateBuiltInWithEvaluatorReadingTermsOnAntecedent()
+    {
+        //The engine discards the rows whose evaluator throws, so the cells are collected here and verified outside of it
+        List<object> evaluatedCells = [];
+        SWRLBuiltIn builtin = new SWRLBuiltIn(
+            Evaluator,
+            new RDFResource("http://example.org/testBuiltInReadingTerms"),
+            new SWRLVariableArgument(new RDFVariable("?VAR")));
+        SWRLBuiltInRegister.AddBuiltIn(builtin);
+
+        //The individual and the first literal have the same text, as well as the two literals about marco: only the terms tell them apart
+        RDFPatternMember[] boundTerms = [
+            new RDFResource("http://test.org/"),
+            new RDFPlainLiteral("http://test.org/"),
+            new RDFPlainLiteral("hello @MARCO"),
+            new RDFPlainLiteral("hello ", "marco"),
+            new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_INTEGER),
+            null
+        ];
+        RDFTable table = new RDFTable();
+        table.AddColumn("?VAR");
+        foreach (RDFPatternMember boundTerm in boundTerms)
+            table.AddRow([boundTerm]);
+
+        RDFTable filteredTable = builtin.EvaluateOnAntecedent(table);
+
+        Assert.HasCount(6, evaluatedCells);
+        Assert.IsTrue(evaluatedCells[0] is RDFResource individual
+                      && individual.Equals(new RDFResource("http://test.org/")));
+        Assert.IsTrue(evaluatedCells[1] is RDFPlainLiteral { Value: "http://test.org/", Language: "" });
+        Assert.IsTrue(evaluatedCells[2] is RDFPlainLiteral { Value: "hello @MARCO", Language: "" });
+        Assert.IsTrue(evaluatedCells[3] is RDFPlainLiteral { Value: "hello ", Language: "MARCO" });
+        Assert.IsTrue(evaluatedCells[4] is RDFTypedLiteral { Value: "25" } age
+                      && age.Datatype.ToString().Equals(RDFVocabulary.XSD.INTEGER.ToString()));
+        Assert.AreEqual(DBNull.Value, evaluatedCells[5]);
+        //The evaluator accepts the literals having a language: one row only
+        Assert.HasCount(1, filteredTable.Rows);
+        return;
+
+        bool Evaluator(DataRow datarow)
+        {
+            evaluatedCells.Add(datarow["?VAR"]);
+            return datarow["?VAR"] is RDFPlainLiteral plainLiteral && plainLiteral.HasLanguage();
+        }
     }
 
     [TestMethod]
