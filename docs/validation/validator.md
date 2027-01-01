@@ -12,7 +12,7 @@ lede: The validator applies a set of analysis rules to an ontology and reports e
 
 | Member | What it does |
 |---|---|
-| `OWLValidator.Default` | a validator with all the 30 rules of `OWLEnums.OWLValidatorRules` |
+| `OWLValidator.Default` | a validator with all the 31 rules of `OWLEnums.OWLValidatorRules` |
 | `new OWLValidator().AddRule(rule)` | a validator with the rules you choose; `AddRule` returns the validator |
 | `Rules` | the rules that the validator applies |
 | `ApplyToOntologyAsync(ontology)` | applies the rules and returns an `OWLValidatorReport`; the ontology is not changed |

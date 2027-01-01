@@ -15,6 +15,7 @@
 */
 
 using RDFSharp.Model;
+using RDFSharp.Query;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -92,7 +93,7 @@ namespace OWLSharp.Ontology
 
             //Datatypes sharing a value space give the same value to different literals: "5"^^xsd:byte and "5.0"^^xsd:decimal are one number
             RDFModelEnums.RDFDatatypes writtenDatatype = ((RDFTypedLiteral)writtenLiteral).Datatype.TargetDatatype;
-            RDFModelEnums.RDFDatatypes valueSpace = GetValueSpace(writtenDatatype);
+            RDFModelEnums.RDFDatatypes valueSpace = GetValueSpaceOfDatatype(writtenDatatype);
             switch (valueSpace)
             {
                 //A string or an instant is written in the same way under each of its datatypes
@@ -101,9 +102,13 @@ namespace OWLSharp.Ontology
                     return new RDFTypedLiteral(writtenLiteral.Value, valueSpace);
 
                 //A price of "14.50" is the same as one of "14.5", but RDFSharp keeps the trailing zeros and compares literals by their text:
-                //writing the number without them gives both the same text. A rational written as a fraction has no decimal form and stands for itself
+                //writing the number without them gives both the same text
                 case RDFModelEnums.RDFDatatypes.XSD_DECIMAL when decimal.TryParse(writtenLiteral.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal number):
                     return new RDFTypedLiteral(number.ToString("0.############################", CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_DECIMAL);
+
+                //A rational is the number its fraction gives: "1/2" and "2/4" are the same as "0.5"
+                case RDFModelEnums.RDFDatatypes.XSD_DECIMAL when writtenDatatype == RDFModelEnums.RDFDatatypes.OWL_RATIONAL:
+                    return new RDFTypedLiteral(RDFArithmeticEngine.ComputeOWLRationalValue((RDFTypedLiteral)writtenLiteral).ToString("0.############################", CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_DECIMAL);
 
                 //The other datatypes share their value space with none
                 default:
@@ -114,7 +119,7 @@ namespace OWLSharp.Ontology
         /// <summary>
         /// Gets the widest datatype of the OWL 2 datatype map written like the given one and sharing its value space (Structural Specification 4)
         /// </summary>
-        internal static RDFModelEnums.RDFDatatypes GetValueSpace(RDFModelEnums.RDFDatatypes datatype)
+        internal static RDFModelEnums.RDFDatatypes GetValueSpaceOfDatatype(RDFModelEnums.RDFDatatypes datatype)
         {
             switch (datatype)
             {
@@ -145,7 +150,13 @@ namespace OWLSharp.Ontology
                 case RDFModelEnums.RDFDatatypes.XSD_NAME:
                 case RDFModelEnums.RDFDatatypes.XSD_NCNAME:
                 case RDFModelEnums.RDFDatatypes.XSD_NMTOKEN:
+                case RDFModelEnums.RDFDatatypes.XSD_ID:
                     return RDFModelEnums.RDFDatatypes.XSD_STRING;
+
+                //A duration without years and months is still a duration
+                case RDFModelEnums.RDFDatatypes.XSD_DURATION:
+                case RDFModelEnums.RDFDatatypes.XSD_DAYTIMEDURATION:
+                    return RDFModelEnums.RDFDatatypes.XSD_DURATION;
 
                 //An instant with its time zone is still an instant
                 case RDFModelEnums.RDFDatatypes.XSD_DATETIME:

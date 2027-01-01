@@ -314,7 +314,14 @@ namespace OWLSharp
             /// DataMinCardinality(N,DP[,DR]) [referenced] ^ [N distinct values of DR are fillers of DP for I] -> ClassAssertion(DataMinCardinality(N,DP[,DR]),I)
             /// <para>OWLSharp extension: minimum cardinalities are excluded from the OWL2 RL class-expression grammar. The minimum of one is the counterpart of cls-svf1 and cls-svf2</para><para>Tier: ABox</para>
             /// </summary>
-            ABoxMinCardinalityEntailment = 43
+            ABoxMinCardinalityEntailment = 43,
+            /// <summary>
+            /// DataSomeValuesFrom(DP,DR) [class assertion] ^ [LIT is the only value that DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have in common] -> DataPropertyAssertion(DP,I,LIT)<br/>
+            /// DataMinCardinality(N,DP[,DR]) [class assertion] ^ [LIT1..LITN are the only values that DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have in common] -> DataPropertyAssertion(DP,I,LIT1) ^ ... ^ DataPropertyAssertion(DP,I,LITN)<br/>
+            /// DataExactCardinality(N,DP[,DR]) is handled as DataMinCardinality(N,DP[,DR])
+            /// <para>OWLSharp extension: the OWL2 RL/RDF rule set has no rule on the values that data ranges share</para><para>Tier: ABox</para>
+            /// </summary>
+            ABoxDataValueSpaceEntailment = 44
         }
 
         /// <summary>
@@ -585,7 +592,14 @@ namespace OWLSharp
             /// <para>OWLSharp extension: no direct W3C RL/RDF correspondent for owl:top/bottomObjectProperty and owl:top/bottomDataProperty root/bottom-position checks
             /// (analogous in spirit to cls-thing/cls-nothing1, but the property-level axiomatic triples are not part of the given RL/RDF table)</para>
             /// </summary>
-            TopBottomAnalysis = 30
+            TopBottomAnalysis = 30,
+            /// <summary>
+            /// DataSomeValuesFrom(DP,DR) [class assertion] ^ [DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have no value in common] -> ERROR<br/>
+            /// Data[Exact|Min]Cardinality(N,DP[,DR]) [class assertion] ^ [DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have less than N values in common] -> ERROR<br/>
+            /// DataAllValuesFrom(DP,DR) [class assertion] ^ DataPropertyAssertion(DP,I,LIT) ^ [LIT not in DR] -> ERROR
+            /// <para>OWLSharp extension: the OWL2 RL/RDF rule set has no rule on the values that data ranges share, except cls-avf and dt-not-type on the last case</para>
+            /// </summary>
+            DataValueSpaceAnalysis = 31
         }
 
         /// <summary>

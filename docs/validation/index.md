@@ -3,7 +3,7 @@ title: Validation at a glance
 permalink: /validation/
 eyebrow: Validation
 tagline: Find what contradicts itself
-lede: "The Validator part of OWLSharp runs 30 analysis rules on an ontology and reports the contradictions that make it inconsistent and the pitfalls that make it wrong, each with its severity and a suggestion."
+lede: "The Validator part of OWLSharp runs 31 analysis rules on an ontology and reports the contradictions that make it inconsistent and the pitfalls that make it wrong, each with its severity and a suggestion."
 ---
 
 ## What you find here
@@ -16,7 +16,7 @@ using OWLSharp.Ontology;
 using OWLSharp.Validator;
 ```
 
-The first chapter runs the validator and reads its report. The second lists the 30 rules. The last one brings back the sloppy import of the RDFSharp manual, `vrd:nero-2024`, to show what OWL2 finds in it, what it does not find and why.
+The first chapter runs the validator and reads its report. The second lists the 31 rules. The last one brings back the sloppy import of the RDFSharp manual, `vrd:nero-2024`, to show what OWL2 finds in it, what it does not find and why.
 
 {% include layer-cards.html group="Validation" %}
 

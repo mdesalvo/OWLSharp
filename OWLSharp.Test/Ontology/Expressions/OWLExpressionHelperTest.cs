@@ -60,9 +60,14 @@ public class OWLExpressionHelperTest
     [DataRow("red", "token", "red", "string")]
     [DataRow("5", "double", "5", "double")]
     [DataRow("true", "boolean", "true", "boolean")]
+    [DataRow("1/2", "rational", "0.5", "decimal")]
+    [DataRow("-6/4", "rational", "-1.5", "decimal")]
+    [DataRow("0/7", "rational", "0", "decimal")]
+    [DataRow("1/3", "rational", "0.3333333333333333333333333333", "decimal")]
+    [DataRow("2/6", "rational", "0.3333333333333333333333333333", "decimal")]
     public void ShouldGetValueLiteral(string value, string datatype, string expectedValue, string expectedDatatype)
     {
-        RDFDatatype Datatype(string name) => RDFDatatypeRegister.GetDatatype($"{RDFVocabulary.XSD.BASE_URI}{name}");
+        RDFDatatype Datatype(string name) => RDFDatatypeRegister.GetDatatype($"{(name == "rational" ? RDFVocabulary.OWL.BASE_URI : RDFVocabulary.XSD.BASE_URI)}{name}");
 
         Assert.IsTrue(new OWLLiteral(new RDFTypedLiteral(value, Datatype(datatype))).GetValueLiteral().Equals(new RDFTypedLiteral(expectedValue, Datatype(expectedDatatype))));
     }

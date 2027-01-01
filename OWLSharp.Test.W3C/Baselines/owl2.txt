@@ -7,7 +7,7 @@
 # S checks need reasoning beyond the rules, M checks depend on the manifest. Every code but M1 cites its issue.
 #   R5 rdf:XMLLiteral not canonicalized, mdesalvo/RDFSharp#519
 #   N2 top and bottom properties inside asserted class expressions, #156
-#   N5 data ranges combined on one individual, #164
+#   N5 consecutive xsd:float values with none in between, #164
 #   N8 RDF import without owl:Ontology header, #167
 #   N9 blank node class expressions without rdf:type owl:Class, #168
 #   S1 case reasoning, new individuals, cardinality counting or nominals, #169
@@ -37,17 +37,7 @@ inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DBottomObjectProperty
 inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DTopObjectProperty-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D001 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DRestriction-2D002 N2 the validator does not check top and bottom properties inside asserted class expressions (#156)
-inconsistency http://owl.semanticweb.org/id/Contradicting-2Ddatatype-2Drestrictions N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Contradicting-2DdateTime-2Drestrictions N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Datacomplement-2Dplus-2Drestrictions N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Datatype-2DFloat-2DDiscrete-2D001 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Datatype-2Drestriction-2Dmin-2Dmax-2Dinconsistency N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Different-2Dtypes-2Dplus-2Dcomplement N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Inconsistent-2Dbyte-2Dfiller N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Inconsistent-2Ddisjoint-2Ddataproperties N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Inconsistent_datatypes N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/Minus-2Dinf-2Dnot-2Dowlreal N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-inconsistency http://owl.semanticweb.org/id/New-2DFeature-2DRational-2D002 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
+inconsistency http://owl.semanticweb.org/id/Datatype-2DFloat-2DDiscrete-2D001 N5 the validator does not know that two consecutive xsd:float values have none in between (#164)
 inconsistency http://owl.semanticweb.org/id/One_equals_two S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DThing-2D003 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 inconsistency http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
@@ -114,11 +104,8 @@ positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DSymmetricP
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DTransitiveProperty-2D002 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D004 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.2-2D006 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DI5.8-2D010 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
-positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2DoneOf-2D004 N5 the reasoner and the validator do not combine the data ranges of an individual (#164)
 positive-entailment http://owl.semanticweb.org/id/Consistent-2Dbut-2Dall-2Dunsat S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/New-2DFeature-2DDisjointUnion-2D001 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
-positive-entailment http://owl.semanticweb.org/id/Qualified-2Dcardinality-2Dboolean S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D201 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D205 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)
 positive-entailment http://owl.semanticweb.org/id/TestCase-3AWebOnt-2Ddescription-2Dlogic-2D208 S1 beyond a rule reasoner: needs case reasoning, new individuals, cardinality counting or nominals (#169)

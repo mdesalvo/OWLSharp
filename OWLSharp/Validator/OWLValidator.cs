@@ -105,6 +105,9 @@ namespace OWLSharp.Validator
                         case OWLEnums.OWLValidatorRules.DataPropertyRangeAnalysis:
                             issueRegistry[OWLDataPropertyRangeAnalysis.rulename] = OWLDataPropertyRangeAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;
+                        case OWLEnums.OWLValidatorRules.DataValueSpaceAnalysis:
+                            issueRegistry[OWLDataValueSpaceAnalysis.rulename] = OWLDataValueSpaceAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
+                            break;
                         case OWLEnums.OWLValidatorRules.DifferentIndividualsAnalysis:
                             issueRegistry[OWLDifferentIndividualsAnalysis.rulename] = OWLDifferentIndividualsAnalysis.ExecuteRule(ontology, knowledgeContext.ForRule());
                             break;

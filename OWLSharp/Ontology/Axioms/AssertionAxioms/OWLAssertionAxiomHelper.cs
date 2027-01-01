@@ -814,7 +814,7 @@ namespace OWLSharp.Ontology
             //Tells whether the given literal has a value in the same space as those of the given datatype
             bool HasValueSpaceOf(RDFLiteral valueLiteral, RDFModelEnums.RDFDatatypes datatype)
                 => valueLiteral is RDFTypedLiteral valueTypedLiteral
-                    && OWLExpressionHelper.GetValueSpace(valueTypedLiteral.Datatype.TargetDatatype) == OWLExpressionHelper.GetValueSpace(datatype);
+                    && OWLExpressionHelper.GetValueSpaceOfDatatype(valueTypedLiteral.Datatype.TargetDatatype) == OWLExpressionHelper.GetValueSpaceOfDatatype(datatype);
             #endregion
 
             return CheckIsLiteralOfDataRange(drExpr, new HashSet<string>(StringComparer.Ordinal));

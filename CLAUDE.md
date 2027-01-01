@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-OWLSharp is a .NET library built atop [RDFSharp](https://github.com/mdesalvo/RDFSharp) for OWL2 ontology **modeling** (OWL2/XML), **reasoning** (43 RDFS/OWL2 entailment rules + SWRL rules) and **validation** (30 analysis rules for pitfalls/inconsistencies). Extensions for LinkedData ontologies live in the separate `OWLSharp.Extensions` repo.
+OWLSharp is a .NET library built atop [RDFSharp](https://github.com/mdesalvo/RDFSharp) for OWL2 ontology **modeling** (OWL2/XML), **reasoning** (44 RDFS/OWL2 entailment rules + SWRL rules) and **validation** (31 analysis rules for pitfalls/inconsistencies). Extensions for LinkedData ontologies live in the separate `OWLSharp.Extensions` repo.
 
 ## Commands
 
@@ -75,7 +75,7 @@ Those RDFSharp types are `internal`: RDFSharp's `InternalsVisibleTo` grant (`RDF
 
 **Copies of axioms** (#171): `Declare*` add without looking for a copy, since a check per call made populating an ontology quadratic. Copies are dropped in one pass by `DeduplicateAsync(this OWLOntology)` (`Ontology/Axioms/OWLAxiomDeduplicator.cs`), public and called first by every read (`FromStreamAsync`, `OWLOntologyLoader.LoadAsync`), by `ImportAsync`, by reasoner, validator and profiler and by `ToRDFGraphAsync` and `ToStreamAsync`. Copies are axioms with the same OWL2/XML (`GetXML()`, cached); of a set of copies the asserted one stays, else the imported one, else the first inferred one; each aspect of knowledge is compacted in place and left untouched when clean. Copies written differently (operands of a set in another order, full or abbreviated IRIs) are a known limit.
 
-**Literals are compared by value**: `GetValueLiteral(this OWLLiteral)` (`OWLExpressionHelper`, internal) gives the literal standing for all those denoting the same value (`"red"` and `"red"^^xsd:string`, `"5"^^xsd:byte` and `"5.0"^^xsd:decimal`), following the value spaces of the OWL 2 datatype map (`GetValueSpace`). Rules and analyses compare through it, never through `GetLiteral()`, which keeps the literal as written.
+**Literals are compared by value**: `GetValueLiteral(this OWLLiteral)` (`OWLExpressionHelper`, internal) gives the literal standing for all those denoting the same value (`"red"` and `"red"^^xsd:string`, `"5"^^xsd:byte` and `"5.0"^^xsd:decimal`), following the value spaces of the OWL 2 datatype map (`GetValueSpaceOfDatatype`). Rules and analyses compare through it, never through `GetLiteral()`, which keeps the literal as written.
 
 `Ontology/Expressions/` mirrors the OWL2 class/property/individual/literal/data-range expression hierarchy (e.g. `ObjectHasSelf`, `ObjectHasValue`, restrictions); rule/analysis code pattern-matches on these expression types.
 

@@ -2,7 +2,7 @@
 title: ABox rules
 permalink: /reasoning/abox-rules/
 tagline: The rules that propagate facts from individual to individual
-lede: The 25 ABox rules deduce facts about individuals from the axioms and from other facts. They run after the TBox rules, in iterations, together with the SWRL rules of the ontology.
+lede: The 26 ABox rules deduce facts about individuals from the axioms and from other facts. They run after the TBox rules, in iterations, together with the SWRL rules of the ontology.
 ---
 
 > In the [Individuals and assertions]({{ '/modeling/assertions/' | relative_url }}) chapter, the cooperative feared that a wine recorded with 2 producers would make the 2 names one winery, because `vr:producedBy` is functional. This chapter shows the reasoner doing it.
@@ -16,6 +16,7 @@ Each rule reads facts and axioms and adds the facts they imply: class assertions
 |---|---|---|
 | `ABoxClassAssertionEntailment` | `ClassAssertion(C1,I) ^ SubClassOf(C1,C2) -> ClassAssertion(C2,I)`<br>`ClassAssertion(C1,I) ^ EquivalentClasses(C1,C2) -> ClassAssertion(C2,I)`<br>`ClassAssertion(ObjectIntersectionOf(C1..CN),I) -> ClassAssertion(C1,I) ^ ... ^ ClassAssertion(CN,I)` | cax-sco, cax-eqc1, cax-eqc2, cls-int2 |
 | `ABoxDataPropertyDomainEntailment` | `DataPropertyDomain(DP,C) ^ DataPropertyAssertion(DP, I, LIT) -> ClassAssertion(C,I)` | prp-dom |
+| `ABoxDataValueSpaceEntailment` | `DataSomeValuesFrom(DP,DR) [class assertion] ^ [LIT is the only value that DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have in common] -> DataPropertyAssertion(DP,I,LIT)`<br>`DataMinCardinality(N,DP[,DR]) [class assertion] ^ [LIT1..LITN are the only values that DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have in common] -> DataPropertyAssertion(DP,I,LIT1) ^ ... ^ DataPropertyAssertion(DP,I,LITN)`<br>`DataExactCardinality(N,DP[,DR]) is handled as DataMinCardinality(N,DP[,DR])` | OWLSharp extension |
 | `ABoxDifferentIndividualsEntailment` | `AllDifferent(I1,I2,...IN) -> DifferentIndividuals(I1,I2) ^ DifferentIndividuals(I1,IN) ^ ...` | OWLSharp extension |
 | `ABoxEquivalentDataPropertiesEntailment` | `EquivalentDataProperties(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)` | prp-eqp1, prp-eqp2 |
 | `ABoxEquivalentObjectPropertiesEntailment` | `EquivalentObjectProperties(P1,P2) ^ ObjectPropertyAssertion(P1,I1,I2) -> ObjectPropertyAssertion(P2,I1,I2)` | prp-eqp1, prp-eqp2 |

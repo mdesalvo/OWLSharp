@@ -645,8 +645,8 @@ namespace OWLSharp.Ontology
                 return true;
 
             //Only the integer datatypes are compared, which are intervals of one value space: the other ranges can only narrow the known ones
-            List<(decimal Min, decimal Max)> knownIntervals = knownRanges.Select(GetIntegerInterval).Where(interval => interval.HasValue).Select(interval => interval.Value).ToList();
-            (decimal Min, decimal Max)? dataRangeInterval = GetIntegerInterval(dataRange);
+            List<(decimal Min, decimal Max)> knownIntervals = knownRanges.Select(GetIntegerIntervalOf).Where(interval => interval.HasValue).Select(interval => interval.Value).ToList();
+            (decimal Min, decimal Max)? dataRangeInterval = GetIntegerIntervalOf(dataRange);
             if (knownIntervals.Count == 0 || dataRangeInterval == null)
                 return false;
 
@@ -654,44 +654,51 @@ namespace OWLSharp.Ontology
             decimal knownMin = knownIntervals.Max(interval => interval.Min);
             decimal knownMax = knownIntervals.Min(interval => interval.Max);
             return knownMin > knownMax || (knownMin >= dataRangeInterval.Value.Min && knownMax <= dataRangeInterval.Value.Max);
+        }
 
-            #region Utilities
-            //Gives the bounds of the given integer datatype (XSD 1.1 Part 2, 3.4), null for any other data range:
-            //the limits of decimal stand for the missing bounds, being beyond those of every bounded datatype
-            (decimal Min, decimal Max)? GetIntegerInterval(OWLDataRangeExpression dataRangeExpression)
-            {
-                if (!dataRangeExpression.IsDatatype)
-                    return null;
-                RDFResource datatypeIRI = dataRangeExpression.GetIRI();
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.INTEGER))
-                    return (decimal.MinValue, decimal.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.NON_NEGATIVE_INTEGER))
-                    return (0, decimal.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.POSITIVE_INTEGER))
-                    return (1, decimal.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.NON_POSITIVE_INTEGER))
-                    return (decimal.MinValue, 0);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.NEGATIVE_INTEGER))
-                    return (decimal.MinValue, -1);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.LONG))
-                    return (long.MinValue, long.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.INT))
-                    return (int.MinValue, int.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.SHORT))
-                    return (short.MinValue, short.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.BYTE))
-                    return (sbyte.MinValue, sbyte.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.UNSIGNED_LONG))
-                    return (0, ulong.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.UNSIGNED_INT))
-                    return (0, uint.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.UNSIGNED_SHORT))
-                    return (0, ushort.MaxValue);
-                if (datatypeIRI.Equals(RDFVocabulary.XSD.UNSIGNED_BYTE))
-                    return (0, byte.MaxValue);
+        /// <summary>
+        /// Gives the bounds of the given integer datatype (XSD 1.1 Part 2, 3.4), null for any other data range
+        /// </summary>
+        /// <remarks>The limits of decimal stand for the missing bounds, being beyond those of every bounded datatype.</remarks>
+        internal static (decimal Min, decimal Max)? GetIntegerIntervalOf(OWLDataRangeExpression dataRangeExpression)
+        {
+            //Only datatypes are searched: a restriction or an enumeration is not an integer datatype
+            if (!dataRangeExpression.IsDatatype)
                 return null;
+
+            //Each integer datatype tells by itself its interval
+            switch (dataRangeExpression.GetIRI().ToString().GetEnumFromDatatype())
+            {
+                case RDFModelEnums.RDFDatatypes.XSD_INTEGER:
+                    return (decimal.MinValue, decimal.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_NONNEGATIVEINTEGER:
+                    return (0, decimal.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_POSITIVEINTEGER:
+                    return (1, decimal.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_NONPOSITIVEINTEGER:
+                    return (decimal.MinValue, 0);
+                case RDFModelEnums.RDFDatatypes.XSD_NEGATIVEINTEGER:
+                    return (decimal.MinValue, -1);
+                case RDFModelEnums.RDFDatatypes.XSD_LONG:
+                    return (long.MinValue, long.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_INT:
+                    return (int.MinValue, int.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_SHORT:
+                    return (short.MinValue, short.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_BYTE:
+                    return (sbyte.MinValue, sbyte.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDLONG:
+                    return (0, ulong.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDINT:
+                    return (0, uint.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDSHORT:
+                    return (0, ushort.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDBYTE:
+                    return (0, byte.MaxValue);
+                //Any other datatype is not an interval of integers
+                default:
+                    return null;
             }
-            #endregion
         }
         #endregion
 

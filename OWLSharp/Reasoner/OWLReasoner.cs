@@ -365,6 +365,9 @@ namespace OWLSharp.Reasoner
                     case OWLEnums.OWLReasonerRules.ABoxDataPropertyDomainEntailment:
                         inferenceRegistry[OWLABoxDataPropertyDomainEntailment.rulename] = OWLABoxDataPropertyDomainEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;
+                    case OWLEnums.OWLReasonerRules.ABoxDataValueSpaceEntailment:
+                        inferenceRegistry[OWLABoxDataValueSpaceEntailment.rulename] = OWLABoxDataValueSpaceEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
+                        break;
                     case OWLEnums.OWLReasonerRules.ABoxDifferentIndividualsEntailment:
                         inferenceRegistry[OWLABoxDifferentIndividualsEntailment.rulename] = OWLABoxDifferentIndividualsEntailment.ExecuteRule(ontology, knowledgeContext.ForRule());
                         break;

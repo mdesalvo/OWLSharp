@@ -1,11 +1,11 @@
 ---
 title: Analysis rules
 permalink: /validation/analysis-rules/
-tagline: The 30 checks, from disjoint classes to deprecated terms
+tagline: The 31 checks, from disjoint classes to deprecated terms
 lede: Each analysis rule looks for one kind of problem. The rules that find contradictions report errors; the rules that find legal but suspicious modeling report warnings.
 ---
 
-> The [Running the validator]({{ '/validation/validator/' | relative_url }}) chapter caught a winery that the reasoner had made a wine. That was `DisjointClassesAnalysis`, one of the 30 rules below.
+> The [Running the validator]({{ '/validation/validator/' | relative_url }}) chapter caught a winery that the reasoner had made a wine. That was `DisjointClassesAnalysis`, one of the 31 rules below.
 {: .story}
 
 ## Errors and warnings
@@ -24,6 +24,7 @@ The **Detects** column gives what each rule looks for in Functional-Style notati
 | `ClassAssertionAnalysis` | `ClassAssertion(C,I) ^ ClassAssertion(ObjectComplementOf(C),I) -> ERROR` | Error | cls-com |
 | `DataPropertyDomainAnalysis` | `DataPropertyAssertion(DP,I,LIT) ^ DataPropertyDomain(DP,C) ^ ClassAssertion(ObjectComplementOf(C),I) -> ERROR` | Error | prp-dom |
 | `DataPropertyRangeAnalysis` | `DataPropertyAssertion(DP,I,LIT) ^ DataPropertyRange(DP,DR) ^ swrl:equal(Datatype(LIT),DataComplementOf(DR)) -> ERROR` | Error | prp-rng |
+| `DataValueSpaceAnalysis` | `DataSomeValuesFrom(DP,DR) [class assertion] ^ [DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have no value in common] -> ERROR`<br>`Data[Exact\|Min]Cardinality(N,DP[,DR]) [class assertion] ^ [DR, the ranges of DP and the DataAllValuesFrom(DP,...) of I have less than N values in common] -> ERROR`<br>`DataAllValuesFrom(DP,DR) [class assertion] ^ DataPropertyAssertion(DP,I,LIT) ^ [LIT not in DR] -> ERROR` | Error | OWLSharp extension (the last case is cls-avf with dt-not-type) |
 | `DifferentIndividualsAnalysis` | `DifferentIndividuals(I1,...,IN) ^ SameIndividual(IX,IY) for any X != Y among the N members (direct or transitive) -> ERROR`<br>`DifferentIndividuals(I,...,I) with a repeated member -> ERROR` | Error | eq-diff1, eq-diff2, eq-diff3 |
 | `DisjointClassesAnalysis` | `DisjointClasses(C1,C2) ^ SubClassOf(C1,C2) -> WARNING`<br>`DisjointClasses(C1,C2) ^ SubClassOf(C2,C1) -> WARNING`<br>`DisjointClasses(C1,C2) ^ EquivalentClasses(C1,C2) -> WARNING`<br>`DisjointClasses(C,C) -> WARNING`<br>`SubClassOf*(C,C1) ^ SubClassOf*(C,C2) ^ DisjointClasses(C1,C2) -> WARNING`<br>`DisjointClasses(C1,C2) ^ ClassAssertion(C1,I) ^ ClassAssertion(C2,I) -> ERROR` | Error / Warning | cax-dw |
 | `DisjointDataPropertiesAnalysis` | `DisjointDataProperties(DP1,DP2) ^ SubDataPropertyOf(DP1,DP2) -> WARNING`<br>`DisjointDataProperties(DP1,DP2) ^ SubDataPropertyOf(DP2,DP1) -> WARNING`<br>`DisjointDataProperties(DP1,DP2) ^ EquivalentDataProperties(DP1,DP2) -> WARNING`<br>`AllDisjointDataProperties(DP1,...,DPN) ^ DataPropertyAssertion(DPi,I,LIT) ^ DataPropertyAssertion(DPj,I,LIT), i != j -> ERROR` | Error / Warning | prp-pdw, prp-adp |

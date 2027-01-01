@@ -1,13 +1,13 @@
 # OWLSharp conformance to the W3C test suite
 
-Run of 2026-12-25 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of 2027-01-01 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 251 | 15 | 94.4% |
-| Reasoner | Positive entailment, Negative entailment | 84 | 66 | 18 | 78.6% |
-| Validator | Consistency, Inconsistency | 266 | 188 | 78 | 70.7% |
-| **All** | | **616** | **505** | **111** | **82.0%** |
+| Reasoner | Positive entailment, Negative entailment | 84 | 69 | 15 | 82.1% |
+| Validator | Consistency, Inconsistency | 266 | 198 | 68 | 74.4% |
+| **All** | | **616** | **518** | **98** | **84.1%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
@@ -298,29 +298,25 @@ OWLSharp passes 251 of the 266 checks of the profiler (94.4%).
 
 ## Reasoner
 
-OWLSharp passes 66 of the 84 checks of the reasoner (78.6%).
+OWLSharp passes 69 of the 84 checks of the reasoner (82.1%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
-| Positive entailment | 75 | 57 | 18 |
+| Positive entailment | 75 | 60 | 15 |
 | Negative entailment | 9 | 9 | 0 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
-| N5 | data ranges combined on one individual, #164 | 2 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
-| S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 15 |
+| S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 14 |
 
 ### Positive entailment
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| WebOnt-I5.8-010 | Baselined | N5 |
-| WebOnt-oneOf-004 | Baselined | N5 |
 | WebOnt-I5.5-005 | Baselined | N8 |
 | Consistent-but-all-unsat | Baselined | S1 |
 | New-Feature-DisjointUnion-001 | Baselined | S1 |
-| Qualified-cardinality-boolean | Baselined | S1 |
 | WebOnt-description-logic-201 | Baselined | S1 |
 | WebOnt-description-logic-205 | Baselined | S1 |
 | WebOnt-description-logic-208 | Baselined | S1 |
@@ -352,6 +348,7 @@ OWLSharp passes 66 of the 84 checks of the reasoner (78.6%).
 | New-Feature-SelfRestriction-002 | Pass |  |
 | owl2-rl-rules-fp-differentFrom | Pass |  |
 | owl2-rl-rules-ifp-differentFrom | Pass |  |
+| Qualified-cardinality-boolean | Pass |  |
 | somevaluesfrom2bnode | Pass |  |
 | WebOnt-allValuesFrom-001 | Pass |  |
 | WebOnt-AnnotationProperty-002 | Pass |  |
@@ -385,8 +382,10 @@ OWLSharp passes 66 of the 84 checks of the reasoner (78.6%).
 | WebOnt-I5.8-006 | Pass |  |
 | WebOnt-I5.8-008 | Pass |  |
 | WebOnt-I5.8-009 | Pass |  |
+| WebOnt-I5.8-010 | Pass |  |
 | WebOnt-I5.8-011 | Pass |  |
 | WebOnt-miscellaneous-302-Direct | Pass |  |
+| WebOnt-oneOf-004 | Pass |  |
 | WebOnt-Ontology-001 | Pass |  |
 | WebOnt-sameAs-001 | Pass |  |
 | WebOnt-someValuesFrom-003 | Pass |  |
@@ -407,18 +406,18 @@ OWLSharp passes 66 of the 84 checks of the reasoner (78.6%).
 
 ## Validator
 
-OWLSharp passes 188 of the 266 checks of the validator (70.7%).
+OWLSharp passes 198 of the 266 checks of the validator (74.4%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
 | Consistency | 169 | 167 | 2 |
-| Inconsistency | 97 | 21 | 76 |
+| Inconsistency | 97 | 31 | 66 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
 | R5 | rdf:XMLLiteral not canonicalized, mdesalvo/RDFSharp#519 | 1 |
 | N2 | top and bottom properties inside asserted class expressions, #156 | 5 |
-| N5 | data ranges combined on one individual, #164 | 11 |
+| N5 | consecutive xsd:float values with none in between, #164 | 1 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
 | S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 60 |
 
@@ -605,17 +604,7 @@ OWLSharp passes 188 of the 266 checks of the validator (70.7%).
 | New-Feature-TopObjectProperty-001 | Baselined | N2 |
 | WebOnt-Restriction-001 | Baselined | N2 |
 | WebOnt-Restriction-002 | Baselined | N2 |
-| Contradicting datatype Restrictions | Baselined | N5 |
-| Contradicting-dateTime-restrictions | Baselined | N5 |
 | Datatype-Float-Discrete-001 | Baselined | N5 |
-| datatype-restriction-min-max-inconsistency | Baselined | N5 |
-| Different types in Datatype Restrictions and Complement | Baselined | N5 |
-| Inconsistent Byte Filler | Baselined | N5 |
-| Inconsistent Data Complement with the Restrictions | Baselined | N5 |
-| Inconsistent Disjoint Dataproperties | Baselined | N5 |
-| inconsistent_datatypes | Baselined | N5 |
-| Minus Infinity is not in owl:real | Baselined | N5 |
-| New-Feature-Rational-002 | Baselined | N5 |
 | one=two | Baselined | S1 |
 | WebOnt-description-logic-001 | Baselined | S1 |
 | WebOnt-description-logic-003 | Baselined | S1 |
@@ -676,9 +665,18 @@ OWLSharp passes 188 of the 266 checks of the validator (70.7%).
 | WebOnt-description-logic-646 | Baselined | S1 |
 | WebOnt-description-logic-650 | Baselined | S1 |
 | WebOnt-Thing-003 | Baselined | S1 |
+| Contradicting datatype Restrictions | Pass |  |
+| Contradicting-dateTime-restrictions | Pass |  |
+| datatype-restriction-min-max-inconsistency | Pass |  |
+| Different types in Datatype Restrictions and Complement | Pass |  |
 | DisjointClasses-002 | Pass |  |
 | functionality-clash | Pass |  |
+| Inconsistent Byte Filler | Pass |  |
+| Inconsistent Data Complement with the Restrictions | Pass |  |
+| Inconsistent Disjoint Dataproperties | Pass |  |
 | inconsistent-integer-filler | Pass |  |
+| inconsistent_datatypes | Pass |  |
+| Minus Infinity is not in owl:real | Pass |  |
 | New-Feature-AsymmetricProperty-001 | Pass |  |
 | New-Feature-DisjointDataProperties-001 | Pass |  |
 | New-Feature-IrreflexiveProperty-001 | Pass |  |
@@ -686,6 +684,7 @@ OWLSharp passes 188 of the 266 checks of the validator (70.7%).
 | New-Feature-Keys-006 | Pass |  |
 | New-Feature-NegativeDataPropertyAssertion-001 | Pass |  |
 | New-Feature-NegativeObjectPropertyAssertion-001 | Pass |  |
+| New-Feature-Rational-002 | Pass |  |
 | Plus and Minus Zero are Distinct | Pass |  |
 | string-integer-clash | Pass |  |
 | WebOnt-description-logic-002 | Pass |  |
