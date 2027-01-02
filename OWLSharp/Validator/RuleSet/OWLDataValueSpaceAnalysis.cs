@@ -24,7 +24,7 @@ namespace OWLSharp.Validator
     internal static class OWLDataValueSpaceAnalysis
     {
         internal static readonly string rulename = nameof(OWLEnums.OWLValidatorRules.DataValueSpaceAnalysis);
-        internal const string rulesugg = "There should not be individuals violating DataSomeValuesFrom, DataMinCardinality or DataExactCardinality constraints: the data ranges of the property leave them too few literals!";
+        internal const string rulesugg = "There should not be individuals violating DataSomeValuesFrom, DataMinCardinality or DataExactCardinality constraints: the data ranges and the denied values of the property leave them too few literals!";
         internal const string rulesugg2 = "There should not be individuals violating DataAllValuesFrom constraints within DataPropertyAssertion axioms!";
 
         internal static List<OWLIssue> ExecuteRule(OWLOntology ontology, OWLKnowledgeContext knowledgeContext)
@@ -38,7 +38,7 @@ namespace OWLSharp.Validator
                     issues.Add(new OWLIssue(
                         OWLEnums.OWLIssueSeverity.Error,
                         rulename,
-                        $"Individual '{memberLiterals.MemberIdv.GetIRI()}' requires at least {memberLiterals.RequiredCount} literals of data property '{memberLiterals.DataProperty.GetIRI()}' but its data ranges allow {memberLiterals.AllowedLiterals.Count}",
+                        $"Individual '{memberLiterals.MemberIdv.GetIRI()}' requires at least {memberLiterals.RequiredCount} literals of data property '{memberLiterals.DataProperty.GetIRI()}' but its data ranges and its denied values leave {memberLiterals.AllowedLiterals.Count}",
                         rulesugg));
             }
 

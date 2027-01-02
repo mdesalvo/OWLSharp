@@ -47,8 +47,17 @@ public class OWLDataValueSpaceAnalysisTest
              [ new OWLDataPropertyRange(DP, Datatype(RDFVocabulary.XSD.BOOLEAN)), new OWLClassAssertion(new OWLDataExactCardinality(DP, 3), I) ], 1),
             ("asserted value out of a universal restriction",
              [ new OWLClassAssertion(new OWLDataAllValuesFrom(DP, OneOf(1)), I), new OWLDataPropertyAssertion(DP, Integer(2)) { IndividualExpression = I } ], 1),
+            ("all the values denied by negative assertions",
+             [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I), new OWLNegativeDataPropertyAssertion(DP, I, Integer(1)), new OWLNegativeDataPropertyAssertion(DP, I, Integer(2)) ], 1),
+            ("all the values denied by a negative assertion and by a disjoint property",
+             [ new OWLDisjointDataProperties([DP, DP2]), new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I),
+               new OWLNegativeDataPropertyAssertion(DP, I, Integer(1)), new OWLDataPropertyAssertion(DP2, I, Integer(2)) ], 1),
+            ("fewer values than the minimum once the denied one is taken away",
+             [ new OWLClassAssertion(new OWLDataMinCardinality(DP, 2, OneOf(4, 5)), I), new OWLNegativeDataPropertyAssertion(DP, I, Integer(4)) ], 1),
 
             //No contradiction
+            ("a value left by the denied ones",
+             [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I), new OWLNegativeDataPropertyAssertion(DP, I, Integer(1)) ], 0),
             ("enough values", [ new OWLClassAssertion(new OWLDataMinCardinality(DP, 2, Between(4, 5)), I) ], 0),
             ("bounds around the values out of a universal restriction",
              [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, Between(1, 3)), I), new OWLClassAssertion(new OWLDataAllValuesFrom(DP, new OWLDataComplementOf(OneOf(1, 3))), I) ], 0),
@@ -82,9 +91,9 @@ public class OWLDataValueSpaceAnalysisTest
     }
 
     [TestMethod]
-    public async Task ShouldFindTheOnlyAllowedValueDeniedAfterReasoningAsync()
+    public async Task ShouldFindTheAllowedValuesDeniedAfterReasoningAsync()
     {
-        //The reasoner asserts the only allowed value, which the analyses on negative assertions and on disjoint properties find denied
+        //The reasoner asserts none of the denied values, so that the validator finds the individual left without any
         OWLOntology deniedValue = Ontology(
             new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1)), I),
             new OWLNegativeDataPropertyAssertion(DP, Integer(1)) { IndividualExpression = I });

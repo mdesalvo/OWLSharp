@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
@@ -190,6 +191,39 @@ public class OWLKnowledgeContextTest
         knowledgeContext.Refresh(true);
         Assert.HasCount(2, knowledgeContext.GetSuperClassesView(student));
         Assert.HasCount(2, knowledgeContext.GetDisjointClassesView(person));
+    }
+
+    [TestMethod]
+    public void ShouldGetDeniedLiterals()
+    {
+        OWLDataProperty opened = new OWLDataProperty(new RDFResource("http://example.org/opened"));
+        OWLDataProperty closed = new OWLDataProperty(new RDFResource("http://example.org/closed"));
+        OWLDataProperty archived = new OWLDataProperty(new RDFResource("http://example.org/archived"));
+        OWLNamedIndividual ticket = new OWLNamedIndividual(new RDFResource("http://example.org/Ticket"));
+        OWLNamedIndividual invoice = new OWLNamedIndividual(new RDFResource("http://example.org/Invoice"));
+        OWLOntology ontology = new OWLOntology
+        {
+            DataPropertyAxioms = [ new OWLDisjointDataProperties([ opened, closed ]) ],
+            AssertionAxioms = [
+                new OWLNegativeDataPropertyAssertion(opened, ticket, new OWLLiteral(new RDFPlainLiteral("monday"))),
+                new OWLDataPropertyAssertion(closed, ticket, new OWLLiteral(new RDFPlainLiteral("tuesday"))),
+                new OWLDataPropertyAssertion(archived, ticket, new OWLLiteral(new RDFPlainLiteral("friday")))
+            ]
+        };
+        OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
+        Assert.AreEqual("monday tuesday", string.Join(" ", knowledgeContext.GetDeniedLiterals(opened, ticket).Select(lit => lit.Value)));
+        Assert.IsEmpty(knowledgeContext.GetDeniedLiterals(opened, invoice));
+        Assert.IsEmpty(knowledgeContext.GetDeniedLiterals(archived, ticket));
+
+        //The disjoint properties are read again only when the T-Box changed, the assertions always
+        ontology.DataPropertyAxioms.Add(new OWLDisjointDataProperties([ opened, archived ]));
+        ontology.AssertionAxioms.Add(new OWLDataPropertyAssertion(closed, invoice, new OWLLiteral(new RDFPlainLiteral("sunday"))));
+        knowledgeContext.Refresh(false);
+        Assert.HasCount(2, knowledgeContext.GetDeniedLiterals(opened, ticket));
+        Assert.HasCount(1, knowledgeContext.GetDeniedLiterals(opened, invoice));
+
+        knowledgeContext.Refresh(true);
+        Assert.HasCount(3, knowledgeContext.GetDeniedLiterals(opened, ticket));
     }
 
     [TestMethod]

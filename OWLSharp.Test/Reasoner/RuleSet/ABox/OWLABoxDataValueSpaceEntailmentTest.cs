@@ -47,8 +47,20 @@ public class OWLABoxDataValueSpaceEntailmentTest
              [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, Between(4, 9)), I), new OWLClassAssertion(new OWLDataAllValuesFrom(DP, Between(0, 4)), I) ], ["4"]),
             ("exact cardinality on the range of the property",
              [ new OWLDataPropertyRange(DP, OneOf(7)), new OWLClassAssertion(new OWLDataExactCardinality(DP, 1), I) ], ["7"]),
+            ("value left by a negative assertion",
+             [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I), new OWLNegativeDataPropertyAssertion(DP, I, Decimal("1.0")) ], ["2"]),
+            ("value left by a disjoint property",
+             [ new OWLDisjointDataProperties([DP, DP2]), new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I), new OWLDataPropertyAssertion(DP2, I, Decimal("1.0")) ], ["2"]),
+            ("values left to a minimum cardinality",
+             [ new OWLDisjointDataProperties([DP, DP2]), new OWLClassAssertion(new OWLDataMinCardinality(DP, 2, OneOf(1, 2, 3, 4)), I),
+               new OWLNegativeDataPropertyAssertion(DP, I, Integer(1)), new OWLDataPropertyAssertion(DP2, I, Integer(4)) ], ["2", "3"]),
 
             //Nothing certain
+            ("values denied to another individual or for another property",
+             [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I), new OWLNegativeDataPropertyAssertion(DP, J, Integer(1)), new OWLNegativeDataPropertyAssertion(DP2, I, Integer(1)) ], []),
+            ("value of a property that is not disjoint",
+             [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I), new OWLDataPropertyAssertion(DP2, I, Integer(1)) ], []),
+            ("only value denied", [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1)), I), new OWLNegativeDataPropertyAssertion(DP, I, Integer(1)) ], []),
             ("integers between 2 bounds", [ new OWLClassAssertion(new OWLDataMinCardinality(DP, 2, Between(4, 5)), I) ], []),
             ("2 values to choose from", [ new OWLClassAssertion(new OWLDataSomeValuesFrom(DP, OneOf(1, 2)), I) ], []),
             ("a universal restriction demands no value", [ new OWLClassAssertion(new OWLDataAllValuesFrom(DP, OneOf(1)), I) ], []),
@@ -86,12 +98,16 @@ public class OWLABoxDataValueSpaceEntailmentTest
     private static readonly OWLDataProperty DP = new OWLDataProperty(new RDFResource("ex:dp"));
     private static readonly OWLDataProperty DP2 = new OWLDataProperty(new RDFResource("ex:dp2"));
     private static readonly OWLNamedIndividual I = new OWLNamedIndividual(new RDFResource("ex:I"));
+    private static readonly OWLNamedIndividual J = new OWLNamedIndividual(new RDFResource("ex:J"));
 
     private static OWLDatatype Datatype(RDFResource datatypeIRI)
         => new OWLDatatype(datatypeIRI);
 
     private static OWLLiteral Integer(int value)
         => new OWLLiteral(new RDFTypedLiteral(value.ToString(), RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+
+    private static OWLLiteral Decimal(string value)
+        => new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
 
     private static OWLDataOneOf OneOf(params int[] values)
         => new OWLDataOneOf(values.Select(Integer).ToList());

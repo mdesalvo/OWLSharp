@@ -107,6 +107,10 @@ namespace OWLSharp.Ontology
         //of every SubClassOf and EquivalentClasses axiom, which after reasoning are thousands of pairs over far fewer classes
         private ConcurrentDictionary<string, List<OWLClassExpression>> disjointClassViews;
 
+        //What the T-Box says against each data property met, its disjoint properties: each answer means reading all the axioms on data properties,
+        //while the entailment checker needs the same one for every refutation
+        private ConcurrentDictionary<long, List<OWLDataProperty>> disjointDataPropertyViews;
+
         //The class assertions with those that the intersections imply: a restriction asserted only as the operand of an intersection
         //binds its individual all the same, so the rules and the analyses must find it like the ones asserted on their own (#183)
         private Lazy<List<OWLClassAssertion>> classAssertions;
@@ -122,6 +126,13 @@ namespace OWLSharp.Ontology
         //The data property assertions, with those of each property apart: the rules and the data restrictions met by the queries
         //need the assertions of one property at a time
         private Lazy<(List<OWLDataPropertyAssertion> Assertions, Dictionary<long, List<OWLDataPropertyAssertion>> AssertionsByProperty)> dataPropertyAssertions;
+
+        //The negative data property assertions of each property: the literals denied to the individuals are asked for one property at a time
+        private Lazy<ILookup<long, OWLNegativeDataPropertyAssertion>> negativeDataPropertyAssertions;
+
+        //The literals denied to each individual for each data property met: many restrictions may require values of the same property,
+        //so gathering them for each restriction would read its assertions over and over (#197)
+        private ConcurrentDictionary<long, ILookup<long, OWLLiteral>> deniedLiteralViews;
 
         //The equality classes that the SameIndividual axioms draw among the individuals, each member keyed to the one list of its class:
         //the reasoner materializes the equalities pairwise, so walking the axioms for each individual would cost far more than reading them once
@@ -226,6 +237,13 @@ namespace OWLSharp.Ontology
             => disjointClassViews.GetOrAdd(OWLClassAxiomHelper.GetEquivalenceKey(clsExpr), _ => classHierarchy.Value.GetDisjointClasses(clsExpr));
 
         /// <summary>
+        /// Gives what the T-Box says against the given data property, its disjoint data properties.
+        /// </summary>
+        internal List<OWLDataProperty> GetDisjointDataPropertiesView(OWLDataProperty dtProp)
+            //A data property is always named, so the identity of its IRI is enough to know it
+            => disjointDataPropertyViews.GetOrAdd(dtProp.GetIRI().PatternMemberID, _ => Ontology.GetDisjointDataProperties(dtProp));
+
+        /// <summary>
         /// Gives the individuals asserted to the class expression having the given IRI.
         /// </summary>
         internal List<OWLIndividualExpression> GetClassMembers(RDFResource clsExprIRI)
@@ -263,6 +281,24 @@ namespace OWLSharp.Ontology
             //A property that no assertion uses gives no literal to any individual
             => dataPropertyAssertions.Value.AssertionsByProperty.TryGetValue(dtProp.GetIRI().PatternMemberID, out List<OWLDataPropertyAssertion> assertions)
                 ? assertions : new List<OWLDataPropertyAssertion>();
+
+        /// <summary>
+        /// Gives the literals that the given individual cannot have for the given data property.
+        /// </summary>
+        internal List<OWLLiteral> GetDeniedLiterals(OWLDataProperty dtProp, OWLIndividualExpression idvExpr)
+        {
+            //NegativeDataPropertyAssertion(DP,I,LIT) denies LIT to I, as DisjointDataProperties(DP,DP2) ^ DataPropertyAssertion(DP2,I,LIT) does
+            long dtPropID = dtProp.GetIRI().PatternMemberID;
+            ILookup<long, OWLLiteral> deniedLiteralsByIndividual = deniedLiteralViews.GetOrAdd(dtPropID, _ =>
+                negativeDataPropertyAssertions.Value[dtPropID]
+                    .Select(asn => (asn.IndividualExpression, asn.Literal))
+                    .Concat(GetDisjointDataPropertiesView(dtProp).SelectMany(GetDataAssertions)
+                                                                 .Select(asn => (asn.IndividualExpression, asn.Literal)))
+                    .ToLookup(denied => denied.IndividualExpression.GetIRI().PatternMemberID, denied => denied.Literal));
+
+            //An individual that no such axiom names is denied no literal
+            return deniedLiteralsByIndividual[idvExpr.GetIRI().PatternMemberID].ToList();
+        }
 
         /// <summary>
         /// Gives the equality class of the given individual: itself and every individual the same as it.
@@ -367,6 +403,9 @@ namespace OWLSharp.Ontology
             tboxViews = new ConcurrentDictionary<string, (List<OWLClassExpression> EquivClsExprs, List<OWLClassExpression> SubClsExprs)>();
             superClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
             disjointClassViews = new ConcurrentDictionary<string, List<OWLClassExpression>>();
+
+            //The disjoint data properties are read from axioms of their own, which the hierarchy of the classes does not hold
+            disjointDataPropertyViews = new ConcurrentDictionary<long, List<OWLDataProperty>>();
         }
 
         /// <summary>
@@ -456,6 +495,14 @@ namespace OWLSharp.Ontology
                 //Rules scanning every assertion read the whole list, rules asking one property read its group
                 return (dtPropAsns, asnsByProperty);
             }, LazyThreadSafetyMode.PublicationOnly);
+
+            //The negative assertions are grouped by their property, as the positive ones
+            negativeDataPropertyAssertions = new Lazy<ILookup<long, OWLNegativeDataPropertyAssertion>>(() =>
+                Ontology.GetAssertionAxiomsOfType<OWLNegativeDataPropertyAssertion>()
+                        .ToLookup(asn => asn.DataProperty.GetIRI().PatternMemberID), LazyThreadSafetyMode.PublicationOnly);
+
+            //New assertions may deny other literals
+            deniedLiteralViews = new ConcurrentDictionary<long, ILookup<long, OWLLiteral>>();
 
             //The equality classes are drawn from the SameIndividual axioms in one pass
             equalityClasses = new Lazy<Dictionary<long, List<OWLIndividualExpression>>>(() =>

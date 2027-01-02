@@ -41,7 +41,7 @@ namespace OWLSharp.Reasoner
             //How many different values the restriction requires at least
             internal uint RequiredCount { get; set; }
 
-            //The literals respecting every data range of the member, once for each value
+            //The literals respecting every data range of the member and not denied to it, once for each value
             internal List<OWLLiteral> AllowedLiterals { get; set; }
         }
         #endregion
@@ -154,6 +154,11 @@ namespace OWLSharp.Reasoner
                     List<OWLLiteral> candidateLiterals = GetCandidateLiteralsOfDataRanges(dtRanges);
                     if (candidateLiterals == null)
                         continue;
+
+                    //Add the data range of all the values but those denied to the member
+                    List<OWLLiteral> deniedLiterals = knowledgeContext.GetDeniedLiterals(dtProp, memberIdv);
+                    if (deniedLiterals.Count > 0)
+                        dtRanges.Add(new OWLDataComplementOf(new OWLDataOneOf(deniedLiterals)));
 
                     //Forget the values of the previous member: the same value may be allowed to both
                     allowedValues.Clear();
