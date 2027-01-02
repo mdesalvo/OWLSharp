@@ -589,7 +589,12 @@ namespace OWLSharp
             /// DataProperty(DP) ^ SubDataPropertyOf(owl:topDataProperty,DP) -> WARNING<br/>
             /// DataProperty(DP) ^ SubDataPropertyOf(DP, owl:bottomDataProperty) -> WARNING<br/>
             /// ObjectPropertyAssertion(owl:bottomObjectProperty,I1,I2) -> ERROR<br/>
-            /// DataPropertyAssertion(owl:bottomDataProperty,I,LIT) -> ERROR
+            /// DataPropertyAssertion(owl:bottomDataProperty,I,LIT) -> ERROR<br/>
+            /// ClassAssertion(ObjectSomeValuesFrom(owl:bottomObjectProperty,C),I) -> ERROR<br/>
+            /// ClassAssertion(DataSomeValuesFrom(owl:bottomDataProperty,DR),I) -> ERROR<br/>
+            /// ClassAssertion(ObjectSomeValuesFrom(OP,owl:Nothing),I) -> ERROR<br/>
+            /// Object[Exact|Min]Cardinality(N,OP[,C]) and Data[Exact|Min]Cardinality(N,DP[,DR]) with N &gt; 0 are handled as the SomeValuesFrom<br/>
+            /// ClassAssertion(ObjectComplementOf(ObjectSomeValuesFrom(owl:topObjectProperty,owl:Thing)),I) -> ERROR
             /// <para>OWLSharp extension: no direct W3C RL/RDF correspondent for owl:top/bottomObjectProperty and owl:top/bottomDataProperty root/bottom-position checks
             /// (analogous in spirit to cls-thing/cls-nothing1, but the property-level axiomatic triples are not part of the given RL/RDF table)</para>
             /// </summary>

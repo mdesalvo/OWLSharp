@@ -1,13 +1,13 @@
 # OWLSharp conformance to the W3C test suite
 
-Run of 2027-01-01 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of 2027-01-02 on branch `main` with `OWLSharp.Test.W3C`, against the approved test cases of the [OWL 2 Test Case Repository](https://www.w3.org/2009/owl-test-cases) of species DL under the Direct Semantics. A check is either passing or listed in the baseline (`Baselines/owl2.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Gauge | Areas | Checks | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- | --- |
 | Profiler | Profile identification | 266 | 251 | 15 | 94.4% |
 | Reasoner | Positive entailment, Negative entailment | 84 | 69 | 15 | 82.1% |
-| Validator | Consistency, Inconsistency | 266 | 198 | 68 | 74.4% |
-| **All** | | **616** | **518** | **98** | **84.1%** |
+| Validator | Consistency, Inconsistency | 266 | 203 | 63 | 76.3% |
+| **All** | | **616** | **523** | **93** | **84.9%** |
 
 A test case of several types is checked once in each of its areas. Codes starting with R are defects of RDFSharp, with L, P and E of OWLSharp, with N enhancements of OWLSharp; S checks are out of the reach of a rule reasoner (no tableau), M and V depend on the manifest, X on the runner.
 
@@ -406,17 +406,16 @@ OWLSharp passes 69 of the 84 checks of the reasoner (82.1%).
 
 ## Validator
 
-OWLSharp passes 198 of the 266 checks of the validator (74.4%).
+OWLSharp passes 203 of the 266 checks of the validator (76.3%).
 
 | Area | Checks | Pass | Baselined |
 | --- | --- | --- | --- |
 | Consistency | 169 | 167 | 2 |
-| Inconsistency | 97 | 31 | 66 |
+| Inconsistency | 97 | 36 | 61 |
 
 | Code | Cause | Checks |
 | --- | --- | --- |
 | R5 | rdf:XMLLiteral not canonicalized, mdesalvo/RDFSharp#519 | 1 |
-| N2 | top and bottom properties inside asserted class expressions, #156 | 5 |
 | N5 | consecutive xsd:float values with none in between, #164 | 1 |
 | N8 | RDF import without owl:Ontology header, #167 | 1 |
 | S1 | case reasoning, new individuals, cardinality counting or nominals, #169 | 60 |
@@ -599,11 +598,6 @@ OWLSharp passes 198 of the 266 checks of the validator (74.4%).
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| New-Feature-BottomDataProperty-001 | Baselined | N2 |
-| New-Feature-BottomObjectProperty-001 | Baselined | N2 |
-| New-Feature-TopObjectProperty-001 | Baselined | N2 |
-| WebOnt-Restriction-001 | Baselined | N2 |
-| WebOnt-Restriction-002 | Baselined | N2 |
 | Datatype-Float-Discrete-001 | Baselined | N5 |
 | one=two | Baselined | S1 |
 | WebOnt-description-logic-001 | Baselined | S1 |
@@ -678,6 +672,8 @@ OWLSharp passes 198 of the 266 checks of the validator (74.4%).
 | inconsistent_datatypes | Pass |  |
 | Minus Infinity is not in owl:real | Pass |  |
 | New-Feature-AsymmetricProperty-001 | Pass |  |
+| New-Feature-BottomDataProperty-001 | Pass |  |
+| New-Feature-BottomObjectProperty-001 | Pass |  |
 | New-Feature-DisjointDataProperties-001 | Pass |  |
 | New-Feature-IrreflexiveProperty-001 | Pass |  |
 | New-Feature-Keys-002 | Pass |  |
@@ -685,6 +681,7 @@ OWLSharp passes 198 of the 266 checks of the validator (74.4%).
 | New-Feature-NegativeDataPropertyAssertion-001 | Pass |  |
 | New-Feature-NegativeObjectPropertyAssertion-001 | Pass |  |
 | New-Feature-Rational-002 | Pass |  |
+| New-Feature-TopObjectProperty-001 | Pass |  |
 | Plus and Minus Zero are Distinct | Pass |  |
 | string-integer-clash | Pass |  |
 | WebOnt-description-logic-002 | Pass |  |
@@ -696,3 +693,5 @@ OWLSharp passes 198 of the 266 checks of the validator (74.4%).
 | WebOnt-miscellaneous-203 | Pass |  |
 | WebOnt-miscellaneous-204 | Pass |  |
 | WebOnt-Nothing-001 | Pass |  |
+| WebOnt-Restriction-001 | Pass |  |
+| WebOnt-Restriction-002 | Pass |  |

@@ -16,6 +16,7 @@ using OWLSharp.Ontology;
 using OWLSharp.Validator;
 using RDFSharp.Model;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OWLSharp.Test.Validator;
 
@@ -174,6 +175,81 @@ public class OWLTopBottomAnalysisTest
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.RuleName, OWLTopBottomAnalysis.rulename)));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Description, "Detected data property assertion having owl:bottomDataProperty as predicate: this is not allowed")));
         Assert.IsTrue(issues.TrueForAll(iss => string.Equals(iss.Suggestion, OWLTopBottomAnalysis.rulesuggB4)));
+    }
+
+    [TestMethod]
+    public void ShouldAnalyzeTopBottomRestrictions()
+    {
+        OWLClass c = new OWLClass(new RDFResource("ex:C"));
+        OWLClass d = new OWLClass(new RDFResource("ex:D"));
+        OWLClass thing = new OWLClass(RDFVocabulary.OWL.THING);
+        OWLClass nothing = new OWLClass(RDFVocabulary.OWL.NOTHING);
+        OWLObjectProperty op = new OWLObjectProperty(new RDFResource("ex:op"));
+        OWLObjectProperty topObjectProperty = new OWLObjectProperty(RDFVocabulary.OWL.TOP_OBJECT_PROPERTY);
+        OWLObjectProperty bottomObjectProperty = new OWLObjectProperty(RDFVocabulary.OWL.BOTTOM_OBJECT_PROPERTY);
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp"));
+        OWLDataProperty bottomDataProperty = new OWLDataProperty(RDFVocabulary.OWL.BOTTOM_DATA_PROPERTY);
+        OWLDatatype literal = new OWLDatatype(RDFVocabulary.RDFS.LITERAL);
+
+        //Each case gives a class expression and the suggestions of the contradictions that an individual brings into it
+        (string Title, OWLClassExpression Restriction, string[] Suggestions)[] cases =
+        [
+            ("some value of the bottom object property", new OWLObjectSomeValuesFrom(bottomObjectProperty, c), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("some value of its inverse", new OWLObjectSomeValuesFrom(new OWLObjectInverseOf(bottomObjectProperty), c), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("minimum of the bottom object property", new OWLObjectMinCardinality(bottomObjectProperty, 1), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("exact number of the bottom object property", new OWLObjectExactCardinality(bottomObjectProperty, 2, c), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("some value of the bottom data property", new OWLDataSomeValuesFrom(bottomDataProperty, literal), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("minimum of the bottom data property", new OWLDataMinCardinality(bottomDataProperty, 1), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("exact number of the bottom data property", new OWLDataExactCardinality(bottomDataProperty, 1, literal), [OWLTopBottomAnalysis.rulesuggB5]),
+            ("some filler in owl:Nothing", new OWLObjectSomeValuesFrom(op, nothing), [OWLTopBottomAnalysis.rulesuggB6]),
+            ("minimum of fillers in owl:Nothing", new OWLObjectMinCardinality(op, 1, nothing), [OWLTopBottomAnalysis.rulesuggB6]),
+            ("exact number of fillers in owl:Nothing", new OWLObjectExactCardinality(op, 1, nothing), [OWLTopBottomAnalysis.rulesuggB6]),
+            ("some value of the bottom object property in owl:Nothing", new OWLObjectSomeValuesFrom(bottomObjectProperty, nothing), [OWLTopBottomAnalysis.rulesuggB5, OWLTopBottomAnalysis.rulesuggB6]),
+            ("no value of the top object property", new OWLObjectComplementOf(new OWLObjectSomeValuesFrom(topObjectProperty, thing)), [OWLTopBottomAnalysis.rulesuggT3]),
+            ("operand of an intersection", new OWLObjectIntersectionOf([ d, new OWLObjectSomeValuesFrom(op, nothing) ]), [OWLTopBottomAnalysis.rulesuggB6]),
+
+            //No contradiction
+            ("zero values of the bottom object property", new OWLObjectExactCardinality(bottomObjectProperty, 0), []),
+            ("zero values of the bottom data property", new OWLDataMinCardinality(bottomDataProperty, 0), []),
+            ("zero fillers in owl:Nothing", new OWLObjectMinCardinality(op, 0, nothing), []),
+            ("maximum of the bottom object property", new OWLObjectMaxCardinality(bottomObjectProperty, 1), []),
+            ("only fillers in owl:Nothing", new OWLObjectAllValuesFrom(op, nothing), []),
+            ("no value of the bottom object property", new OWLObjectComplementOf(new OWLObjectSomeValuesFrom(bottomObjectProperty, thing)), []),
+            ("no value of the top object property in a class", new OWLObjectComplementOf(new OWLObjectSomeValuesFrom(topObjectProperty, c)), []),
+            ("some value of other properties", new OWLObjectIntersectionOf([ new OWLObjectSomeValuesFrom(op, c), new OWLDataSomeValuesFrom(dp, literal) ]), [])
+        ];
+
+        foreach ((string title, OWLClassExpression restriction, string[] suggestions) in cases)
+        {
+            //The same restriction is written in the T-Box as well: its contradiction is told once
+            OWLOntology ontology = new OWLOntology
+            {
+                ClassAxioms = [ new OWLSubClassOf(d, restriction) ],
+                AssertionAxioms = [ new OWLClassAssertion(restriction, new OWLNamedIndividual(new RDFResource("ex:I"))) ]
+            };
+            List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+            Assert.IsTrue(issues.TrueForAll(iss => iss.Severity == OWLEnums.OWLIssueSeverity.Error && string.Equals(iss.RuleName, OWLTopBottomAnalysis.rulename)), title);
+            Assert.AreEqual(string.Join(" ", suggestions), string.Join(" ", issues.Select(iss => iss.Suggestion)), title);
+
+            //Without individuals the restriction is legal
+            ontology.AssertionAxioms.Clear();
+            Assert.IsEmpty(OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology)), title);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldAnalyzeTopBottomRestrictionOfClass()
+    {
+        OWLClass c = new OWLClass(new RDFResource("ex:C"));
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [ new OWLSubClassOf(c, new OWLObjectSomeValuesFrom(new OWLObjectProperty(new RDFResource("ex:op")), new OWLClass(RDFVocabulary.OWL.NOTHING))) ],
+            AssertionAxioms = [ new OWLClassAssertion(c, new OWLNamedIndividual(new RDFResource("ex:I"))) ]
+        };
+        List<OWLIssue> issues = OWLTopBottomAnalysis.ExecuteRule(ontology, new OWLKnowledgeContext(ontology));
+
+        Assert.HasCount(1, issues);
+        Assert.AreEqual(OWLTopBottomAnalysis.rulesuggB6, issues[0].Suggestion);
     }
     #endregion
 }
