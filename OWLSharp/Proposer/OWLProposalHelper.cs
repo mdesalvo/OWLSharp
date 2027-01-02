@@ -73,16 +73,16 @@ namespace OWLSharp.Proposer
             await reasoner.ApplyToOntologyAsync(closure, reasonerOptions, closureContext);
 
             //An axiom that already follows adds nothing, while a contradiction of the ontology itself would be blamed on every axiom
-            OWLProposalReport report = new OWLProposalReport();
+            OWLProposalReport proposalReport = new OWLProposalReport();
             OWLEntailmentReport entailmentReport = await new OWLEntailmentChecker(reasoner, validator, new OWLEntailmentQuestion(axioms))
                                                              .ApplyToClosureAsync(closure, closureContext, reasonerOptions);
             if (!entailmentReport.IsOntologyConsistent)
             {
-                report.IsOntologyConsistent = false;
-                return report;
+                proposalReport.IsOntologyConsistent = false;
+                return proposalReport;
             }
             HashSet<OWLAxiom> unprovenAxioms = new HashSet<OWLAxiom>(entailmentReport.UnprovenAxioms);
-            report.RedundantAxioms.AddRange(axioms.Where(axiom => !unprovenAxioms.Contains(axiom)));
+            proposalReport.RedundantAxioms.AddRange(axioms.Where(axiom => !unprovenAxioms.Contains(axiom)));
 
             //No T-Box axiom derives from an assertion, so assertions alone leave a closed T-Box as it is: only the ABox rules have something to say on them
             OWLReasoner aboxReasoner = new OWLReasoner
@@ -97,25 +97,27 @@ namespace OWLSharp.Proposer
 
             //The other axioms are tried all together first: most proposals bring no issue at all and end here.
             //The assertions come last, so that a search by halves soon meets assertions alone, whose attempts keep the T-Box and cost far less
-            List<OWLAxiom> newAxioms = axioms.Where(unprovenAxioms.Contains).OrderBy(axiom => axiom is OWLAssertionAxiom).ToList();
+            List<OWLAxiom> newAxioms = axioms.Where(unprovenAxioms.Contains)
+                                             .OrderBy(axiom => axiom is OWLAssertionAxiom)
+                                             .ToList();
             if (newAxioms.Count > 0)
             {
                 List<OWLIssue> proposalIssues = await GetNewIssuesAsync(newAxioms);
                 await SortByIssuesAsync(newAxioms, proposalIssues);
 
                 //Axioms accepted one by one may still contradict each other: when nothing was left out, the first attempt has already told it
-                if (report.AcceptedAxioms.Count == newAxioms.Count)
-                    report.JointIssues = proposalIssues;
-                else if (report.AcceptedAxioms.Count > 1)
-                    report.JointIssues = await GetNewIssuesAsync(report.AcceptedAxioms);
+                if (proposalReport.AcceptedAxioms.Count == newAxioms.Count)
+                    proposalReport.JointIssues = proposalIssues;
+                else if (proposalReport.AcceptedAxioms.Count > 1)
+                    proposalReport.JointIssues = await GetNewIssuesAsync(proposalReport.AcceptedAxioms);
             }
 
             //Axioms in conflict with each other would break the ontology if they all came in: which ones to give up is not for the library to choose
-            if (acceptValidAxioms && report.JointIssues.Count == 0)
-                report.AcceptedAxioms.ForEach(ontology.DeclareAxiom);
+            if (acceptValidAxioms && proposalReport.JointIssues.Count == 0)
+                proposalReport.AcceptedAxioms.ForEach(ontology.DeclareAxiom);
 
-            OWLEvents.RaiseInfo($"Completed proposal check on ontology '{ontology.IRI}' => {report.AcceptedAxioms.Count} accepted, {report.RedundantAxioms.Count} redundant, {report.QuestionableAxioms.Count} questionable, {report.RejectedAxioms.Count} rejected axioms");
-            return report;
+            OWLEvents.RaiseInfo($"Completed proposal check on ontology '{ontology.IRI}' => {proposalReport.AcceptedAxioms.Count} accepted, {proposalReport.RedundantAxioms.Count} redundant, {proposalReport.QuestionableAxioms.Count} questionable, {proposalReport.RejectedAxioms.Count} rejected axioms");
+            return proposalReport;
 
             #region Utilities
             //Puts each of the given axioms, which together bring the given issues, where the issues that it brings on its own place it in the report
@@ -123,13 +125,13 @@ namespace OWLSharp.Proposer
             {
                 //Axioms that bring no issue together bring none on their own, so one attempt is enough for all of them
                 if (proposedAxiomsIssues.Count == 0)
-                    report.AcceptedAxioms.AddRange(proposedAxioms);
+                    proposalReport.AcceptedAxioms.AddRange(proposedAxioms);
 
                 //The issues of a single axiom are its own: an error keeps it out, while warnings leave the decision to whoever reads the report
                 else if (proposedAxioms.Count == 1)
                 {
                     bool hasErrors = proposedAxiomsIssues.Any(issue => issue.Severity == OWLEnums.OWLIssueSeverity.Error);
-                    (hasErrors ? report.RejectedAxioms : report.QuestionableAxioms).Add(new OWLProposalFinding(proposedAxioms[0], proposedAxiomsIssues));
+                    (hasErrors ? proposalReport.RejectedAxioms : proposalReport.QuestionableAxioms).Add(new OWLProposalFinding(proposedAxioms[0], proposedAxiomsIssues));
                 }
 
                 //The axioms to blame are searched for by halves, which clears many of the others at each attempt

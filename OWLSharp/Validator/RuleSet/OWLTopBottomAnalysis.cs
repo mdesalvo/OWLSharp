@@ -11,7 +11,6 @@
   limitations under the License.
 */
 
-using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using System.Collections.Generic;
@@ -108,12 +107,12 @@ namespace OWLSharp.Validator
                         requiredClsExpr = objSomeValuesFrom.ClassExpression;
                         break;
                     //ObjectMinCardinality(N,OP[,C]) requires N fillers
-                    case OWLObjectMinCardinality objMinCardinality when OWLEntailmentRefutation.GetCardinality(objMinCardinality.Cardinality) > 0:
+                    case OWLObjectMinCardinality objMinCardinality when OWLExpressionHelper.GetCardinality(objMinCardinality.Cardinality) > 0:
                         requiredProp = objMinCardinality.ObjectPropertyExpression;
                         requiredClsExpr = objMinCardinality.ClassExpression;
                         break;
                     //ObjectExactCardinality(N,OP[,C]) requires N fillers too
-                    case OWLObjectExactCardinality objExactCardinality when OWLEntailmentRefutation.GetCardinality(objExactCardinality.Cardinality) > 0:
+                    case OWLObjectExactCardinality objExactCardinality when OWLExpressionHelper.GetCardinality(objExactCardinality.Cardinality) > 0:
                         requiredProp = objExactCardinality.ObjectPropertyExpression;
                         requiredClsExpr = objExactCardinality.ClassExpression;
                         break;
@@ -122,11 +121,11 @@ namespace OWLSharp.Validator
                         requiredProp = dtSomeValuesFrom.DataProperty;
                         break;
                     //DataMinCardinality(N,DP[,DR]) requires N literals
-                    case OWLDataMinCardinality dtMinCardinality when OWLEntailmentRefutation.GetCardinality(dtMinCardinality.Cardinality) > 0:
+                    case OWLDataMinCardinality dtMinCardinality when OWLExpressionHelper.GetCardinality(dtMinCardinality.Cardinality) > 0:
                         requiredProp = dtMinCardinality.DataProperty;
                         break;
                     //DataExactCardinality(N,DP[,DR]) requires N literals too
-                    case OWLDataExactCardinality dtExactCardinality when OWLEntailmentRefutation.GetCardinality(dtExactCardinality.Cardinality) > 0:
+                    case OWLDataExactCardinality dtExactCardinality when OWLExpressionHelper.GetCardinality(dtExactCardinality.Cardinality) > 0:
                         requiredProp = dtExactCardinality.DataProperty;
                         break;
                     //Any other class expression requires no value, as a cardinality of zero does (a value named by the expression is asserted by the reasoner, then B3/B4 meet it)

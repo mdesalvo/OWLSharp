@@ -14,7 +14,6 @@
    limitations under the License.
 */
 
-using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -109,16 +108,16 @@ namespace OWLSharp.Reasoner
                         requiredCount = 1;
                         break;
                     //DataMinCardinality(N,DP[,DR]) requires N values
-                    case OWLDataMinCardinality dtMinCardinality when OWLEntailmentRefutation.GetCardinality(dtMinCardinality.Cardinality) > 0:
+                    case OWLDataMinCardinality dtMinCardinality when OWLExpressionHelper.GetCardinality(dtMinCardinality.Cardinality) > 0:
                         dtProp = dtMinCardinality.DataProperty;
                         dtRange = dtMinCardinality.DataRangeExpression;
-                        requiredCount = OWLEntailmentRefutation.GetCardinality(dtMinCardinality.Cardinality);
+                        requiredCount = OWLExpressionHelper.GetCardinality(dtMinCardinality.Cardinality);
                         break;
                     //DataExactCardinality(N,DP[,DR]) requires N values too
-                    case OWLDataExactCardinality dtExactCardinality when OWLEntailmentRefutation.GetCardinality(dtExactCardinality.Cardinality) > 0:
+                    case OWLDataExactCardinality dtExactCardinality when OWLExpressionHelper.GetCardinality(dtExactCardinality.Cardinality) > 0:
                         dtProp = dtExactCardinality.DataProperty;
                         dtRange = dtExactCardinality.DataRangeExpression;
-                        requiredCount = OWLEntailmentRefutation.GetCardinality(dtExactCardinality.Cardinality);
+                        requiredCount = OWLExpressionHelper.GetCardinality(dtExactCardinality.Cardinality);
                         break;
                     //Any other class expression requires no value, as a cardinality of zero does
                     default:
@@ -225,7 +224,7 @@ namespace OWLSharp.Reasoner
             List<RDFTypedLiteral> upperBounds = new List<RDFTypedLiteral>();
             foreach (OWLDatatype datatype in datatypes)
             {
-                (decimal Min, decimal Max) interval = OWLEntailmentTranslator.GetIntegerIntervalOf(datatype)
+                (decimal Min, decimal Max) interval = OWLExpressionHelper.GetIntegerIntervalOf(datatype)
                                                        ?? (decimal.MinValue, decimal.MaxValue);
                 if (interval.Min != decimal.MinValue)
                     lowerBounds.Add(new RDFTypedLiteral(interval.Min.ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER));

@@ -168,6 +168,57 @@ namespace OWLSharp.Ontology
                     return datatype;
             }
         }
+
+        /// <summary>
+        /// Gives the bounds of the given integer datatype (XSD 1.1 Part 2, 3.4), null for any other data range
+        /// </summary>
+        /// <remarks>The limits of decimal stand for the missing bounds, being beyond those of every bounded datatype.</remarks>
+        internal static (decimal Min, decimal Max)? GetIntegerIntervalOf(OWLDataRangeExpression dataRangeExpression)
+        {
+            //Only datatypes are searched: a restriction or an enumeration is not an integer datatype
+            if (!dataRangeExpression.IsDatatype)
+                return null;
+
+            //Each integer datatype tells by itself its interval
+            switch (dataRangeExpression.GetIRI().ToString().GetEnumFromDatatype())
+            {
+                case RDFModelEnums.RDFDatatypes.XSD_INTEGER:
+                    return (decimal.MinValue, decimal.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_NONNEGATIVEINTEGER:
+                    return (0, decimal.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_POSITIVEINTEGER:
+                    return (1, decimal.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_NONPOSITIVEINTEGER:
+                    return (decimal.MinValue, 0);
+                case RDFModelEnums.RDFDatatypes.XSD_NEGATIVEINTEGER:
+                    return (decimal.MinValue, -1);
+                case RDFModelEnums.RDFDatatypes.XSD_LONG:
+                    return (long.MinValue, long.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_INT:
+                    return (int.MinValue, int.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_SHORT:
+                    return (short.MinValue, short.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_BYTE:
+                    return (sbyte.MinValue, sbyte.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDLONG:
+                    return (0, ulong.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDINT:
+                    return (0, uint.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDSHORT:
+                    return (0, ushort.MaxValue);
+                case RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDBYTE:
+                    return (0, byte.MaxValue);
+                //Any other datatype is not an interval of integers
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>
+        /// Gets the number written in a cardinality restriction
+        /// </summary>
+        internal static uint GetCardinality(string cardinality)
+            => uint.Parse(cardinality, CultureInfo.InvariantCulture);
         #endregion
     }
 }

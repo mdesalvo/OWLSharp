@@ -16,7 +16,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using RDFSharp.Model;
 using OWLSharp.Ontology;
@@ -209,12 +208,12 @@ namespace OWLSharp.Entailer
 
                         //The minimum cardinality requires as many different fillers
                         case OWLObjectMinCardinality objMinCardinality:
-                            CreateFillers(objMinCardinality.ObjectPropertyExpression, objMinCardinality.ClassExpression, GetCardinality(objMinCardinality.Cardinality), clsAsn.IndividualExpression);
+                            CreateFillers(objMinCardinality.ObjectPropertyExpression, objMinCardinality.ClassExpression, OWLExpressionHelper.GetCardinality(objMinCardinality.Cardinality), clsAsn.IndividualExpression);
                             break;
 
                         //The exact cardinality requires them as well: its upper bound is left to the validator
                         case OWLObjectExactCardinality objExactCardinality:
-                            CreateFillers(objExactCardinality.ObjectPropertyExpression, objExactCardinality.ClassExpression, GetCardinality(objExactCardinality.Cardinality), clsAsn.IndividualExpression);
+                            CreateFillers(objExactCardinality.ObjectPropertyExpression, objExactCardinality.ClassExpression, OWLExpressionHelper.GetCardinality(objExactCardinality.Cardinality), clsAsn.IndividualExpression);
                             break;
                     }
                 }
@@ -274,14 +273,14 @@ namespace OWLSharp.Entailer
                     break;
 
                 //Below a minimum of one means having no filler at all in its class, as for the existential restriction
-                case OWLObjectMinCardinality objMinCardinality when GetCardinality(objMinCardinality.Cardinality) == 1:
+                case OWLObjectMinCardinality objMinCardinality when OWLExpressionHelper.GetCardinality(objMinCardinality.Cardinality) == 1:
                     denialClsExprs.Add(new OWLObjectAllValuesFrom(objMinCardinality.ObjectPropertyExpression,
                         GetNegation(objMinCardinality.ClassExpression ?? RDFVocabulary.OWL.THING.ToEntity<OWLClass>())));
                     break;
 
                 //Below a minimum of N means within a maximum of N-1 (nobody is below zero: the complement alone states that absurdity)
-                case OWLObjectMinCardinality objMinCardinality when GetCardinality(objMinCardinality.Cardinality) > 1:
-                    uint objUpperBound = GetCardinality(objMinCardinality.Cardinality) - 1;
+                case OWLObjectMinCardinality objMinCardinality when OWLExpressionHelper.GetCardinality(objMinCardinality.Cardinality) > 1:
+                    uint objUpperBound = OWLExpressionHelper.GetCardinality(objMinCardinality.Cardinality) - 1;
                     denialClsExprs.Add(objMinCardinality.ClassExpression == null
                         ? new OWLObjectMaxCardinality(objMinCardinality.ObjectPropertyExpression, objUpperBound)
                         : new OWLObjectMaxCardinality(objMinCardinality.ObjectPropertyExpression, objUpperBound, objMinCardinality.ClassExpression));
@@ -289,7 +288,7 @@ namespace OWLSharp.Entailer
 
                 //Beyond a maximum of N means reaching a minimum of N+1
                 case OWLObjectMaxCardinality objMaxCardinality:
-                    uint objLowerBound = GetCardinality(objMaxCardinality.Cardinality) + 1;
+                    uint objLowerBound = OWLExpressionHelper.GetCardinality(objMaxCardinality.Cardinality) + 1;
                     denialClsExprs.Add(objMaxCardinality.ClassExpression == null
                         ? new OWLObjectMinCardinality(objMaxCardinality.ObjectPropertyExpression, objLowerBound)
                         : new OWLObjectMinCardinality(objMaxCardinality.ObjectPropertyExpression, objLowerBound, objMaxCardinality.ClassExpression));
@@ -301,8 +300,8 @@ namespace OWLSharp.Entailer
                     break;
 
                 //Below a data minimum of N means within a maximum of N-1, as for the object one
-                case OWLDataMinCardinality dtMinCardinality when GetCardinality(dtMinCardinality.Cardinality) > 0:
-                    uint dtUpperBound = GetCardinality(dtMinCardinality.Cardinality) - 1;
+                case OWLDataMinCardinality dtMinCardinality when OWLExpressionHelper.GetCardinality(dtMinCardinality.Cardinality) > 0:
+                    uint dtUpperBound = OWLExpressionHelper.GetCardinality(dtMinCardinality.Cardinality) - 1;
                     denialClsExprs.Add(dtMinCardinality.DataRangeExpression == null
                         ? new OWLDataMaxCardinality(dtMinCardinality.DataProperty, dtUpperBound)
                         : new OWLDataMaxCardinality(dtMinCardinality.DataProperty, dtUpperBound, dtMinCardinality.DataRangeExpression));
@@ -335,12 +334,6 @@ namespace OWLSharp.Entailer
                     return new OWLObjectComplementOf(clsExpr);
             }
         }
-
-        /// <summary>
-        /// Gets the number written in a cardinality restriction
-        /// </summary>
-        internal static uint GetCardinality(string cardinality)
-            => uint.Parse(cardinality, CultureInfo.InvariantCulture);
 
         /// <summary>
         /// Puts the given individual under observation, with a round of fillers for each level of restrictions nested in the given class expression
