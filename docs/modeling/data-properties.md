@@ -24,6 +24,7 @@ lede: Data property axioms say what a relation between an individual and a value
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
+using OWLSharp.Reasoner;
 using RDFSharp.Model;
 
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
@@ -31,17 +32,24 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 
+foreach (OWLFunctionalDataProperty functional in vallerosa.GetDataPropertyAxiomsOfType<OWLFunctionalDataProperty>())
+    Console.WriteLine($"functional: {functional.DataProperty.GetIRI()}");
+
 foreach (OWLDataPropertyRange range in vallerosa.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>())
-    Console.WriteLine($"{range.DataProperty.GetIRI().ToString().Replace(vr.ToString(), "vr:")} functional={vallerosa.CheckHasFunctionalDataProperty(range.DataProperty)} range={range.DataRangeExpression.GetIRI().ToString().Replace(vr.ToString(), "vr:").Replace("http://www.w3.org/2001/XMLSchema#", "xsd:")}");
+    Console.WriteLine($"{range.DataProperty.GetIRI()} -> {range.DataRangeExpression.GetIRI()}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-vr:price functional=True range=xsd:decimal
-vr:organic functional=True range=xsd:boolean
-vr:vintage functional=True range=xsd:integer
-vr:alcohol functional=True range=vr:abv
+functional: https://vallerosa.example/vocab#vintage
+functional: https://vallerosa.example/vocab#alcohol
+functional: https://vallerosa.example/vocab#price
+functional: https://vallerosa.example/vocab#organic
+https://vallerosa.example/vocab#price -> http://www.w3.org/2001/XMLSchema#decimal
+https://vallerosa.example/vocab#organic -> http://www.w3.org/2001/XMLSchema#boolean
+https://vallerosa.example/vocab#vintage -> http://www.w3.org/2001/XMLSchema#integer
+https://vallerosa.example/vocab#alcohol -> https://vallerosa.example/vocab#abv
 ```
 
 </div>
@@ -71,25 +79,28 @@ A facet is an `OWLFacetRestriction(literal, facet)`, where the facet is one of t
 
 ```csharp
 OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
-OWLDatatypeRestriction alcoholByVolume = new OWLDatatypeRestriction(xsdDecimal,
-    new List<OWLFacetRestriction> {
-        new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("0", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MIN_INCLUSIVE),
-        new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_INCLUSIVE) });
+OWLLiteral zero = new OWLLiteral(new RDFTypedLiteral("0", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLLiteral twenty = new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLFacetRestriction fromZero = new OWLFacetRestriction(zero, RDFVocabulary.XSD.MIN_INCLUSIVE);
+OWLFacetRestriction upToTwenty = new OWLFacetRestriction(twenty, RDFVocabulary.XSD.MAX_INCLUSIVE);
+List<OWLFacetRestriction> fromZeroToTwenty = new List<OWLFacetRestriction> { fromZero, upToTwenty };
+OWLDatatypeRestriction alcoholByVolume = new OWLDatatypeRestriction(xsdDecimal, fromZeroToTwenty);
+OWLDataComplementOf anythingElse = new OWLDataComplementOf(alcoholByVolume);
 
-OWLLiteral right = new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
-OWLLiteral wrong = new OWLLiteral(new RDFTypedLiteral("135", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLLiteral rightAlcohol = new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLLiteral wrongAlcohol = new OWLLiteral(new RDFTypedLiteral("135", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
 
-Console.WriteLine(vallerosa.CheckIsLiteralOf(alcoholByVolume, right));
-Console.WriteLine(vallerosa.CheckIsLiteralOf(alcoholByVolume, wrong));
-Console.WriteLine(vallerosa.CheckIsLiteralOf(new OWLDataComplementOf(alcoholByVolume), wrong));
+Console.WriteLine($"13.5 is in the range: {vallerosa.CheckIsLiteralOf(alcoholByVolume, rightAlcohol)}");
+Console.WriteLine($"135 is in the range: {vallerosa.CheckIsLiteralOf(alcoholByVolume, wrongAlcohol)}");
+Console.WriteLine($"135 is in the complement: {vallerosa.CheckIsLiteralOf(anythingElse, wrongAlcohol)}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-True
-False
-True
+13.5 is in the range: True
+135 is in the range: False
+135 is in the complement: True
 ```
 
 </div>
@@ -142,9 +153,11 @@ DataPropertyRange( vr:alcohol vr:abv )
 ```csharp
 OWLDatatype abv = new RDFResource(vr + "abv").ToEntity<OWLDatatype>();
 
-Console.WriteLine(vallerosa.CheckHasDatatypeDefinition(new OWLDatatypeDefinition(abv, alcoholByVolume)));
-Console.WriteLine(vallerosa.CheckIsLiteralOf(abv, right));
-Console.WriteLine(vallerosa.CheckIsLiteralOf(abv, wrong));
+OWLDatatypeDefinition abvDefinition = new OWLDatatypeDefinition(abv, alcoholByVolume);
+
+Console.WriteLine($"vr:abv is defined: {vallerosa.CheckHasDatatypeDefinition(abvDefinition)}");
+Console.WriteLine($"13.5 is a vr:abv: {vallerosa.CheckIsLiteralOf(abv, rightAlcohol)}");
+Console.WriteLine($"135 is a vr:abv: {vallerosa.CheckIsLiteralOf(abv, wrongAlcohol)}");
 ```
 
 </div>
@@ -152,9 +165,9 @@ Console.WriteLine(vallerosa.CheckIsLiteralOf(abv, wrong));
 <div class="result" markdown="1">
 
 ```
-True
-True
-False
+vr:abv is defined: True
+13.5 is a vr:abv: True
+135 is a vr:abv: False
 ```
 
 </div>
@@ -201,9 +214,9 @@ vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vatNumber, poggioAl
 vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(producer, registered));
 vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vatNumber, registered, number));
 
-OWLSharp.Reasoner.OWLReasonerReport report = await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-foreach (OWLSharp.Reasoner.OWLInference inference in report.Inferences.Where(inference => inference.RuleName == "ABoxHasKeyEntailment"))
-    Console.WriteLine(string.Join(" = ", ((OWLSameIndividual)inference.Axiom).IndividualExpressions.Select(individual => individual.GetIRI().ToString().Replace(vrd.ToString(), "vrd:"))));
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
+foreach (OWLIndividualExpression sameWinery in vallerosa.GetSameIndividuals(poggioAlto))
+    Console.WriteLine($"Poggio Alto is also {sameWinery.GetIRI()}");
 ```
 
 </div>
@@ -211,7 +224,7 @@ foreach (OWLSharp.Reasoner.OWLInference inference in report.Inferences.Where(inf
 <div class="result" markdown="1">
 
 ```
-vrd:poggio-alto = vrd:IT01234560527
+Poggio Alto is also https://vallerosa.example/id/IT01234560527
 ```
 
 </div>

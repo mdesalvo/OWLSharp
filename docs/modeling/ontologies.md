@@ -36,41 +36,52 @@ using RDFSharp.Model;
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 
-OWLOntology ontology = new OWLOntology(new Uri("https://vallerosa.example/ontology"), new Uri("https://vallerosa.example/ontology/2026"));
+Uri ontologyIRI = new Uri("https://vallerosa.example/ontology");
+Uri versionIRI = new Uri("https://vallerosa.example/ontology/2026");
+OWLOntology ontology = new OWLOntology(ontologyIRI, versionIRI);
 ontology.Prefix(new OWLPrefix(vr));
 ontology.Prefix(new OWLPrefix(vrd));
-OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
-ontology.Annotate(new OWLAnnotation(label,
-    new OWLLiteral(new RDFPlainLiteral("The Vallerosa ontology", "en"))));
 
-Console.WriteLine(ontology.IRI);
-Console.WriteLine(ontology.VersionIRI);
-Console.WriteLine(string.Join(" ", ontology.Prefixes.Select(prefix => prefix.Name)));
+OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
+OWLLiteral title = new OWLLiteral(new RDFPlainLiteral("The Vallerosa ontology", "en"));
+ontology.Annotate(new OWLAnnotation(label, title));
+
+Console.WriteLine($"IRI: {ontology.IRI}");
+Console.WriteLine($"version: {ontology.VersionIRI}");
+foreach (OWLPrefix prefix in ontology.Prefixes)
+    Console.WriteLine($"prefix: {prefix.Name}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-https://vallerosa.example/ontology
-https://vallerosa.example/ontology/2026
-owl rdfs rdf xsd xml vr vrd
+IRI: https://vallerosa.example/ontology
+version: https://vallerosa.example/ontology/2026
+prefix: owl
+prefix: rdfs
+prefix: rdf
+prefix: xsd
+prefix: xml
+prefix: vr
+prefix: vrd
 ```
 
 </div>
 
-The axioms go in their lists with `Add`, like any list. Here is the Vermentino of the Plain, the wine that the [RDFSharp manual](https://mdesalvo.github.io/RDFSharp/model/triples/) typed in triple by triple: a white wine with an alcohol of 12.5. What each line means is the subject of the next chapters; for now they are what the syntaxes will write.
+Each kind of axiom goes in with its own `Declare...` method. Here is the Vermentino of the Plain, the wine that the [RDFSharp manual](https://mdesalvo.github.io/RDFSharp/model/triples/) typed in triple by triple: a white wine with an alcohol of 12.5. What each line means is the subject of the next chapters; for now they are what the syntaxes will write.
 
 ```csharp
 OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
 OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProperty>();
 OWLNamedIndividual vermentino = new RDFResource(vrd + "vermentino-2023").ToEntity<OWLNamedIndividual>();
 
+OWLLiteral twelveAndHalf = new OWLLiteral(new RDFTypedLiteral("12.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+
 ontology.DeclareEntity(whiteWine);
 ontology.DeclareEntity(alcohol);
 ontology.DeclareEntity(vermentino);
 ontology.DeclareAssertionAxiom(new OWLClassAssertion(whiteWine, vermentino));
-ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, vermentino,
-    new OWLLiteral(new RDFTypedLiteral("12.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
+ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, vermentino, twelveAndHalf));
 ```
 
 ## 3 syntaxes
@@ -216,15 +227,29 @@ The Vallerosa ontology is shipped in 2 of them, OWL2/XML and Manchester. Read fr
 OWLOntology fromXml = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 OWLOntology fromManchester = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2Manchester, "vallerosa.omn");
 
-foreach (OWLOntology read in new[] { fromXml, fromManchester })
-    Console.WriteLine($"{read.IRI}: {read.DeclarationAxioms.Count} declarations, {read.ClassAxioms.Count} class axioms, {read.AssertionAxioms.Count} assertions, {read.AnnotationAxioms.Count} annotation assertions");
+foreach (OWLOntology vallerosa in new[] { fromXml, fromManchester })
+{
+    Console.WriteLine(vallerosa.IRI);
+    Console.WriteLine($"    declarations: {vallerosa.DeclarationAxioms.Count}");
+    Console.WriteLine($"    class axioms: {vallerosa.ClassAxioms.Count}");
+    Console.WriteLine($"    assertions: {vallerosa.AssertionAxioms.Count}");
+    Console.WriteLine($"    annotation assertions: {vallerosa.AnnotationAxioms.Count}");
+}
 ```
 
 <div class="result" markdown="1">
 
 ```
-https://vallerosa.example/ontology: 51 declarations, 8 class axioms, 77 assertions, 97 annotation assertions
-https://vallerosa.example/ontology: 51 declarations, 8 class axioms, 77 assertions, 97 annotation assertions
+https://vallerosa.example/ontology
+    declarations: 51
+    class axioms: 8
+    assertions: 77
+    annotation assertions: 97
+https://vallerosa.example/ontology
+    declarations: 51
+    class axioms: 8
+    assertions: 77
+    annotation assertions: 97
 ```
 
 </div>
@@ -253,10 +278,11 @@ Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
 Ontology: <https://vallerosa.example/ontology>
 Class: vr:Wine
     SubClassOf: vr:price some xsd:decimal";
+MemoryStream manchesterStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(manchester));
 
 try
 {
-    await OWLOntology.FromStreamAsync(OWLEnums.OWLFormats.OWL2Manchester, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(manchester)));
+    await OWLOntology.FromStreamAsync(OWLEnums.OWLFormats.OWL2Manchester, manchesterStream);
 }
 catch (OWLException exception)
 {

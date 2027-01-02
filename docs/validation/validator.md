@@ -38,13 +38,15 @@ using RDFSharp.Model;
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
 OWLValidatorReport asWritten = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine($"as written: consistent {asWritten.IsConsistent}, {asWritten.Issues.Count} issues");
+Console.WriteLine($"consistent: {asWritten.IsConsistent}");
+Console.WriteLine($"issues: {asWritten.Issues.Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-as written: consistent True, 0 issues
+consistent: True
+issues: 0
 ```
 
 </div>
@@ -61,24 +63,31 @@ RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
 OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividual rosso2021 = new RDFResource(vrd + "rosso-2021").ToEntity<OWLNamedIndividual>();
-vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, poggioAlto, rosso2021));
+OWLObjectPropertyAssertion wrongDirection = new OWLObjectPropertyAssertion(producedBy, poggioAlto, rosso2021);
+vallerosa.DeclareAssertionAxiom(wrongDirection);
 
 OWLValidatorReport before = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine($"before reasoning: consistent {before.IsConsistent}, {before.Issues.Count} issues");
+Console.WriteLine($"consistent before the reasoner: {before.IsConsistent}");
 
-await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, new OWLReasonerOptions { MaxAllowedIterations = 4 });
+OWLReasonerOptions fourIterations = new OWLReasonerOptions { MaxAllowedIterations = 4 };
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, fourIterations);
+
 OWLValidatorReport after = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine($"after reasoning: consistent {after.IsConsistent}");
-foreach (IGrouping<string, OWLIssue> rule in after.Issues.Where(issue => issue.Severity == OWLEnums.OWLIssueSeverity.Error).GroupBy(issue => issue.RuleName))
-    Console.WriteLine($"{rule.Count()} errors from {rule.Key}");
+Console.WriteLine($"consistent after the reasoner: {after.IsConsistent}");
+
+List<OWLIssue> errors = after.Issues.Where(issue => issue.Severity == OWLEnums.OWLIssueSeverity.Error).ToList();
+Console.WriteLine($"errors: {errors.Count}");
+foreach (string ruleName in errors.Select(error => error.RuleName).Distinct())
+    Console.WriteLine($"    {ruleName}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-before reasoning: consistent True, 0 issues
-after reasoning: consistent False
-7 errors from DisjointClassesAnalysis
+consistent before the reasoner: True
+consistent after the reasoner: False
+errors: 7
+    DisjointClassesAnalysis
 ```
 
 </div>

@@ -40,20 +40,24 @@ OWLClass affordableRed = new RDFResource(vr + "AffordableRed").ToEntity<OWLClass
 OWLDataProperty price = new RDFResource(vr + "price").ToEntity<OWLDataProperty>();
 OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
 
-OWLDatatypeRestriction underTwenty = new OWLDatatypeRestriction(
-    xsdDecimal,
-    new List<OWLFacetRestriction> {
-        new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MAX_EXCLUSIVE) });
+OWLLiteral twentyEuros = new OWLLiteral(new RDFTypedLiteral("20", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLFacetRestriction lessThanTwenty = new OWLFacetRestriction(twentyEuros, RDFVocabulary.XSD.MAX_EXCLUSIVE);
+OWLDatatypeRestriction underTwenty = new OWLDatatypeRestriction(xsdDecimal, new List<OWLFacetRestriction> { lessThanTwenty });
+
+// A red wine with a price under 20 euros
+OWLDataSomeValuesFrom pricedUnderTwenty = new OWLDataSomeValuesFrom(price, underTwenty);
+OWLObjectIntersectionOf redUnderTwenty = new OWLObjectIntersectionOf(new List<OWLClassExpression> { redWine, pricedUnderTwenty });
 
 vallerosa.DeclareEntity(affordableRed);
-vallerosa.DeclareClassAxiom(new OWLEquivalentClasses(new List<OWLClassExpression> {
-    affordableRed,
-    new OWLObjectIntersectionOf(new List<OWLClassExpression> { redWine, new OWLDataSomeValuesFrom(price, underTwenty) }) }));
+vallerosa.DeclareClassAxiom(new OWLEquivalentClasses(new List<OWLClassExpression> { affordableRed, redUnderTwenty }));
 
+// The reasoner writes the members of the new class into the ontology
 OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-foreach (OWLInference inference in report.Inferences)
-    if (inference.Axiom is OWLClassAssertion assertion && assertion.ClassExpression.GetIRI().Equals(affordableRed.GetIRI()))
-        Console.WriteLine($"{assertion.IndividualExpression.GetIRI()} | {inference.RuleName}");
+foreach (OWLClassAssertion assertion in vallerosa.GetAssertionAxiomsOfType<OWLClassAssertion>())
+    if (assertion.ClassExpression.GetIRI().Equals(affordableRed.GetIRI()))
+        Console.WriteLine(assertion.IndividualExpression.GetIRI());
+
+Console.WriteLine($"axioms deduced in all: {report.Inferences.Count}");
 ```
 
 Run it with `dotnet run`:
@@ -61,9 +65,10 @@ Run it with `dotnet run`:
 <div class="result" markdown="1">
 
 ```
-https://vallerosa.example/id/rosso-2021 | ABoxClassAssertionEntailment
+https://vallerosa.example/id/rosso-2021
+axioms deduced in all: 434
 ```
 
 </div>
 
-The Vallerosa Red costs 14.50 euros and is a red wine, so it is an affordable red; the Vallerosa Reserve, at 32.00 euros, is not. The reasoner tells which of its rules made the deduction. The next pages explain each piece: the [ontology]({{ '/modeling/ontologies/' | relative_url }}), the [class expressions]({{ '/modeling/class-expressions/' | relative_url }}) and the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}).
+The Vallerosa Red costs 14.50 euros and is a red wine, so it is an affordable red; the Vallerosa Reserve, at 32.00 euros, is not. The reasoner deduced much more than that: its report lists every axiom it added, with the rule that found it. The next pages explain each piece: the [ontology]({{ '/modeling/ontologies/' | relative_url }}), the [class expressions]({{ '/modeling/class-expressions/' | relative_url }}) and the [reasoner]({{ '/reasoning/reasoner/' | relative_url }}).

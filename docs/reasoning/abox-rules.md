@@ -57,7 +57,6 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
 OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
 OWLNamedIndividual rosso2021 = new RDFResource(vrd + "rosso-2021").ToEntity<OWLNamedIndividual>();
@@ -66,22 +65,42 @@ OWLNamedIndividual orderName = new RDFResource(vrd + "fattoria-poggio-alto").ToE
 vallerosa.DeclareEntity(orderName);
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2021, orderName));
 
-OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, new OWLReasonerOptions { MaxAllowedIterations = 4 });
+OWLReasonerOptions fourIterations = new OWLReasonerOptions { MaxAllowedIterations = 4 };
+OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, fourIterations);
 
-foreach (OWLInference inference in report.Inferences.Where(inference => inference.Axiom is OWLSameIndividual))
-    Console.WriteLine($"{string.Join(" = ", ((OWLSameIndividual)inference.Axiom).IndividualExpressions.Select(individual => Short(individual.GetIRI())))} by {inference.RuleName}");
+foreach (OWLInference inference in report.Inferences)
+    if (inference.Axiom is OWLSameIndividual sameIndividual)
+    {
+        Console.WriteLine(inference.RuleName);
+        foreach (OWLIndividualExpression individual in sameIndividual.IndividualExpressions)
+            Console.WriteLine($"    {individual.GetIRI()}");
+    }
 ```
 
 <div class="result" markdown="1">
 
 ```
-vrd:poggio-alto = vrd:fattoria-poggio-alto by ABoxFunctionalObjectPropertyEntailment
-http://dbpedia.org/resource/Sangiovese = vrd:sangiovese by ABoxSameIndividualEntailment
-http://dbpedia.org/resource/Canaiolo = vrd:canaiolo by ABoxSameIndividualEntailment
-http://dbpedia.org/resource/Trebbiano = vrd:trebbiano by ABoxSameIndividualEntailment
-http://dbpedia.org/resource/Malvasia = vrd:malvasia by ABoxSameIndividualEntailment
-http://dbpedia.org/resource/Vermentino = vrd:vermentino by ABoxSameIndividualEntailment
-vrd:fattoria-poggio-alto = vrd:poggio-alto by ABoxSameIndividualEntailment
+ABoxFunctionalObjectPropertyEntailment
+    https://vallerosa.example/id/poggio-alto
+    https://vallerosa.example/id/fattoria-poggio-alto
+ABoxSameIndividualEntailment
+    http://dbpedia.org/resource/Sangiovese
+    https://vallerosa.example/id/sangiovese
+ABoxSameIndividualEntailment
+    http://dbpedia.org/resource/Canaiolo
+    https://vallerosa.example/id/canaiolo
+ABoxSameIndividualEntailment
+    http://dbpedia.org/resource/Trebbiano
+    https://vallerosa.example/id/trebbiano
+ABoxSameIndividualEntailment
+    http://dbpedia.org/resource/Malvasia
+    https://vallerosa.example/id/malvasia
+ABoxSameIndividualEntailment
+    http://dbpedia.org/resource/Vermentino
+    https://vallerosa.example/id/vermentino
+ABoxSameIndividualEntailment
+    https://vallerosa.example/id/fattoria-poggio-alto
+    https://vallerosa.example/id/poggio-alto
 ```
 
 </div>
@@ -89,19 +108,25 @@ vrd:fattoria-poggio-alto = vrd:poggio-alto by ABoxSameIndividualEntailment
 A wine has one producer, so 2 producers of the same wine are the same winery: `ABoxFunctionalObjectPropertyEntailment` writes it down. `ABoxSameIndividualEntailment` writes every sameness in the other direction too (the DBpedia names of the grapes included) and gives each name the facts of the other. What the order system's name now knows:
 
 ```csharp
-foreach (string fact in (await new OWLNamedIndividualView(orderName, vallerosa).ObjectAssertionsAsync())
-    .Select(assertion => $"{Short(assertion.ObjectPropertyExpression.GetIRI())} {Short(assertion.TargetIndividualExpression.GetIRI())}")
-    .OrderBy(fact => fact))
-    Console.WriteLine(fact);
+OWLNamedIndividualView orderNameView = new OWLNamedIndividualView(orderName, vallerosa);
+foreach (OWLObjectPropertyAssertion link in await orderNameView.ObjectAssertionsAsync())
+{
+    Console.WriteLine(link.ObjectPropertyExpression.GetIRI());
+    Console.WriteLine($"    {link.TargetIndividualExpression.GetIRI()}");
+}
 ```
 
 <div class="result" markdown="1">
 
 ```
-vr:locatedIn vrd:poggio
-vr:memberOf vrd:vallerosa
-vr:produces vrd:riserva-2019
-vr:produces vrd:rosso-2021
+https://vallerosa.example/vocab#produces
+    https://vallerosa.example/id/rosso-2021
+https://vallerosa.example/vocab#memberOf
+    https://vallerosa.example/id/vallerosa
+https://vallerosa.example/vocab#locatedIn
+    https://vallerosa.example/id/poggio
+https://vallerosa.example/vocab#produces
+    https://vallerosa.example/id/riserva-2019
 ```
 
 </div>

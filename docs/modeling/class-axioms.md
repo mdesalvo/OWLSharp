@@ -37,23 +37,24 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
 
-string Short(OWLExpression expression)
-    => expression.GetIRI().ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
-
 OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
 OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
 OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
 OWLClass sweetWine = new RDFResource(vr + "SweetWine").ToEntity<OWLClass>();
 
-Console.WriteLine(string.Join(" ", vallerosa.GetSubClassesOf(wine).Select(Short).OrderBy(name => name)));
-Console.WriteLine(vallerosa.CheckIsSubClassOf(sweetWine, wine));
+foreach (OWLClassExpression subClass in vallerosa.GetSubClassesOf(wine))
+    Console.WriteLine(subClass.GetIRI());
+Console.WriteLine($"a sweet wine is a wine: {vallerosa.CheckIsSubClassOf(sweetWine, wine)}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-vr:RedWine vr:RoseWine vr:SweetWine vr:WhiteWine
-True
+https://vallerosa.example/vocab#RedWine
+https://vallerosa.example/vocab#WhiteWine
+https://vallerosa.example/vocab#RoseWine
+https://vallerosa.example/vocab#SweetWine
+a sweet wine is a wine: True
 ```
 
 </div>
@@ -63,13 +64,19 @@ True
 `SubClassOf` is the one class axiom that RDF Schema has too, as `rdfs:subClassOf`: the lift of the [previous chapter]({{ '/modeling/from-rdf/' | relative_url }}) brought the 4 colours below `vr:Wine`. With it, the members of a class include those of its subclasses, without any walk:
 
 ```csharp
-Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(wine).Select(Short).OrderBy(name => name)));
+foreach (OWLIndividualExpression member in vallerosa.GetIndividualsOf(wine))
+    Console.WriteLine(member.GetIRI());
 ```
 
 <div class="result" markdown="1">
 
 ```
-vrd:bianco-2023 vrd:riserva-2019 vrd:rosato-2024 vrd:rosso-2021 vrd:vermentino-2023 vrd:vinsanto-2015
+https://vallerosa.example/id/rosso-2021
+https://vallerosa.example/id/riserva-2019
+https://vallerosa.example/id/bianco-2023
+https://vallerosa.example/id/vermentino-2023
+https://vallerosa.example/id/rosato-2024
+https://vallerosa.example/id/vinsanto-2015
 ```
 
 </div>
@@ -115,11 +122,14 @@ OWLObjectProperty method = new RDFResource(vr + "method").ToEntity<OWLObjectProp
 OWLNamedIndividual appassimento = new RDFResource(vrd + "appassimento").ToEntity<OWLNamedIndividual>();
 OWLDatatype xsdDecimal = RDFVocabulary.XSD.DECIMAL.ToEntity<OWLDatatype>();
 
-OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(xsdDecimal,
-    new List<OWLFacetRestriction> {
-        new OWLFacetRestriction(new OWLLiteral(new RDFTypedLiteral("15", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)), RDFVocabulary.XSD.MIN_EXCLUSIVE) });
-OWLClassExpression strongFromDriedGrapes = new OWLObjectIntersectionOf(new List<OWLClassExpression> {
-    wine, new OWLDataSomeValuesFrom(alcohol, overFifteen), new OWLObjectHasValue(method, appassimento) });
+OWLLiteral fifteen = new OWLLiteral(new RDFTypedLiteral("15", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLFacetRestriction moreThanFifteen = new OWLFacetRestriction(fifteen, RDFVocabulary.XSD.MIN_EXCLUSIVE);
+OWLDatatypeRestriction overFifteen = new OWLDatatypeRestriction(xsdDecimal, new List<OWLFacetRestriction> { moreThanFifteen });
+
+OWLDataSomeValuesFrom strong = new OWLDataSomeValuesFrom(alcohol, overFifteen);
+OWLObjectHasValue fromDriedGrapes = new OWLObjectHasValue(method, appassimento);
+OWLObjectIntersectionOf strongFromDriedGrapes = new OWLObjectIntersectionOf(
+    new List<OWLClassExpression> { wine, strong, fromDriedGrapes });
 
 vallerosa.DeclareClassAxiom(new OWLSubClassOf(strongFromDriedGrapes, sweetWine));
 ```
@@ -132,19 +142,22 @@ The Vin Santo is already a sweet wine in the catalog. The axiom shows what it is
 
 ```csharp
 OWLNamedIndividual passito = new RDFResource(vrd + "passito-2022").ToEntity<OWLNamedIndividual>();
+OWLLiteral fifteenAndHalf = new OWLLiteral(new RDFTypedLiteral("15.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+
 vallerosa.DeclareEntity(passito);
 vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(wine, passito));
-vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, passito,
-    new OWLLiteral(new RDFTypedLiteral("15.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, passito, fifteenAndHalf));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(method, passito, appassimento));
 
-Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(sweetWine).Select(Short).OrderBy(name => name)));
+foreach (OWLIndividualExpression member in vallerosa.GetIndividualsOf(sweetWine))
+    Console.WriteLine(member.GetIRI());
 ```
 
 <div class="result" markdown="1">
 
 ```
-vrd:passito-2022 vrd:vinsanto-2015
+https://vallerosa.example/id/vinsanto-2015
+https://vallerosa.example/id/passito-2022
 ```
 
 </div>
@@ -160,19 +173,21 @@ OWLClass tuscanWine = new RDFResource(vr + "TuscanWine").ToEntity<OWLClass>();
 OWLClass organicWine = new RDFResource(vr + "OrganicWine").ToEntity<OWLClass>();
 
 foreach (OWLEquivalentClasses definition in vallerosa.GetClassAxiomsOfType<OWLEquivalentClasses>())
-    Console.WriteLine(string.Join(" = ", definition.ClassExpressions.Select(expression => expression.GetType().Name)));
+    Console.WriteLine($"defined class: {definition.ClassExpressions[0].GetIRI()}");
 
-Console.WriteLine("organic: " + string.Join(" ", vallerosa.GetIndividualsOf(organicWine).Select(Short).OrderBy(name => name)));
-Console.WriteLine("Tuscan: " + string.Join(" ", vallerosa.GetIndividualsOf(tuscanWine).Select(Short).OrderBy(name => name)));
+foreach (OWLIndividualExpression member in vallerosa.GetIndividualsOf(organicWine))
+    Console.WriteLine($"organic wine: {member.GetIRI()}");
+Console.WriteLine($"Tuscan wines: {vallerosa.GetIndividualsOf(tuscanWine).Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-OWLClass = OWLObjectIntersectionOf
-OWLClass = OWLObjectIntersectionOf
-organic: vrd:bianco-2023 vrd:vermentino-2023
-Tuscan: 
+defined class: https://vallerosa.example/vocab#TuscanWine
+defined class: https://vallerosa.example/vocab#OrganicWine
+organic wine: https://vallerosa.example/id/bianco-2023
+organic wine: https://vallerosa.example/id/vermentino-2023
+Tuscan wines: 0
 ```
 
 </div>
@@ -202,9 +217,10 @@ DisjointClasses( vr:RedWine vr:WhiteWine vr:RoseWine )
 ```
 
 ```csharp
-Console.WriteLine(vallerosa.CheckAreDisjointClasses(redWine, whiteWine));
-Console.WriteLine(vallerosa.CheckAreDisjointClasses(sweetWine, whiteWine));
-Console.WriteLine(string.Join(" ", vallerosa.GetDisjointClasses(wine).Select(Short).OrderBy(name => name)));
+Console.WriteLine($"red and white are disjoint: {vallerosa.CheckAreDisjointClasses(redWine, whiteWine)}");
+Console.WriteLine($"sweet and white are disjoint: {vallerosa.CheckAreDisjointClasses(sweetWine, whiteWine)}");
+foreach (OWLClassExpression disjointClass in vallerosa.GetDisjointClasses(wine))
+    Console.WriteLine($"never a wine: {disjointClass.GetIRI()}");
 ```
 
 </div>
@@ -212,9 +228,16 @@ Console.WriteLine(string.Join(" ", vallerosa.GetDisjointClasses(wine).Select(Sho
 <div class="result" markdown="1">
 
 ```
-True
-False
-vr:Area vr:Cooperative vr:Dish vr:Grape vr:Person vr:Producer vr:Sale vr:Shop
+red and white are disjoint: True
+sweet and white are disjoint: False
+never a wine: https://vallerosa.example/vocab#Cooperative
+never a wine: https://vallerosa.example/vocab#Producer
+never a wine: https://vallerosa.example/vocab#Area
+never a wine: https://vallerosa.example/vocab#Grape
+never a wine: https://vallerosa.example/vocab#Dish
+never a wine: https://vallerosa.example/vocab#Person
+never a wine: https://vallerosa.example/vocab#Shop
+never a wine: https://vallerosa.example/vocab#Sale
 ```
 
 </div>
@@ -247,12 +270,14 @@ DisjointUnion( vr:Wine vr:StillWine vr:SparklingWine )
 ```csharp
 OWLClass stillWine = new RDFResource(vr + "StillWine").ToEntity<OWLClass>();
 OWLClass sparklingWine = new RDFResource(vr + "SparklingWine").ToEntity<OWLClass>();
+List<OWLClassExpression> kindsOfWine = new List<OWLClassExpression> { stillWine, sparklingWine };
+
 vallerosa.DeclareEntity(stillWine);
 vallerosa.DeclareEntity(sparklingWine);
-vallerosa.DeclareClassAxiom(new OWLDisjointUnion(wine, new List<OWLClassExpression> { stillWine, sparklingWine }));
+vallerosa.DeclareClassAxiom(new OWLDisjointUnion(wine, kindsOfWine));
 
-Console.WriteLine(vallerosa.CheckAreDisjointClasses(stillWine, sparklingWine));
-Console.WriteLine(vallerosa.CheckIsSubClassOf(stillWine, wine));
+Console.WriteLine($"still and sparkling are disjoint: {vallerosa.CheckAreDisjointClasses(stillWine, sparklingWine)}");
+Console.WriteLine($"a still wine is a wine: {vallerosa.CheckIsSubClassOf(stillWine, wine)}");
 ```
 
 </div>
@@ -260,8 +285,8 @@ Console.WriteLine(vallerosa.CheckIsSubClassOf(stillWine, wine));
 <div class="result" markdown="1">
 
 ```
-True
-True
+still and sparkling are disjoint: True
+a still wine is a wine: True
 ```
 
 </div>

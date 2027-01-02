@@ -111,8 +111,6 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-string Short(OWLIndividualExpression individual)
-    => individual.GetIRI().ToString().Replace(vrd.ToString(), "vrd:").Replace("http://dbpedia.org/resource/", "dbr:");
 
 OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
 OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
@@ -131,12 +129,18 @@ vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(redWine, rosso2022));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso2022, poggioAlto));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(grape, rosso2022, sangiovese));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(grape, rosso2022, canaiolo));
-vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, rosso2022, new OWLLiteral(new RDFTypedLiteral("2022", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
-vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, rosso2022, new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
-vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(price, rosso2022, new OWLLiteral(new RDFTypedLiteral("15.00", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
-vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(organic, rosso2022, new OWLLiteral(new RDFTypedLiteral("false", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN))));
 
-Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(redWine).Select(Short).OrderBy(name => name)));
+OWLLiteral year2022 = new OWLLiteral(new RDFTypedLiteral("2022", RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+OWLLiteral thirteenAndHalf = new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLLiteral fifteenEuros = new OWLLiteral(new RDFTypedLiteral("15.00", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLLiteral no = new OWLLiteral(RDFTypedLiteral.False);
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, rosso2022, year2022));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, rosso2022, thirteenAndHalf));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(price, rosso2022, fifteenEuros));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(organic, rosso2022, no));
+
+foreach (OWLIndividualExpression wine in vallerosa.GetIndividualsOf(redWine))
+    Console.WriteLine(wine.GetIRI());
 ```
 
 </div>
@@ -144,7 +148,9 @@ Console.WriteLine(string.Join(" ", vallerosa.GetIndividualsOf(redWine).Select(Sh
 <div class="result" markdown="1">
 
 ```
-vrd:riserva-2019 vrd:rosso-2021 vrd:rosso-2022
+https://vallerosa.example/id/rosso-2021
+https://vallerosa.example/id/riserva-2019
+https://vallerosa.example/id/rosso-2022
 ```
 
 </div>
@@ -156,7 +162,9 @@ An object property assertion links 2 individuals; it is also written the other w
 The catalog links each grape to its DBpedia resource with `owl:sameAs`, which the lift reads as `SameIndividual`. 2 names, one grape:
 
 ```csharp
-Console.WriteLine(string.Join(" ", vallerosa.GetSameIndividuals(sangiovese).Select(Short)));
+foreach (OWLIndividualExpression sameGrape in vallerosa.GetSameIndividuals(sangiovese))
+    Console.WriteLine(sameGrape.GetIRI());
+
 OWLNamedIndividual dbpediaSangiovese = new RDFResource("http://dbpedia.org/resource/Sangiovese").ToEntity<OWLNamedIndividual>();
 Console.WriteLine(vallerosa.CheckIsSameIndividual(dbpediaSangiovese, sangiovese));
 ```
@@ -164,7 +172,7 @@ Console.WriteLine(vallerosa.CheckIsSameIndividual(dbpediaSangiovese, sangiovese)
 <div class="result" markdown="1">
 
 ```
-dbr:Sangiovese
+http://dbpedia.org/resource/Sangiovese
 True
 ```
 
@@ -193,10 +201,11 @@ DifferentIndividuals( vrd:poggio-alto vrd:le-crete vrd:tre-ulivi )
 ```csharp
 OWLNamedIndividual leCrete = new RDFResource(vrd + "le-crete").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividual treUlivi = new RDFResource(vrd + "tre-ulivi").ToEntity<OWLNamedIndividual>();
+List<OWLIndividualExpression> wineries = new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi };
 
-Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
-vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi }));
-Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
+Console.WriteLine($"known to be different before: {vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete)}");
+vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(wineries));
+Console.WriteLine($"known to be different after: {vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete)}");
 ```
 
 </div>
@@ -204,8 +213,8 @@ Console.WriteLine(vallerosa.CheckAreDifferentIndividuals(poggioAlto, leCrete));
 <div class="result" markdown="1">
 
 ```
-False
-True
+known to be different before: False
+known to be different after: True
 ```
 
 </div>
@@ -241,8 +250,9 @@ OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OW
 OWLNamedIndividual grilledSteak = new RDFResource(vrd + "grilled-steak").ToEntity<OWLNamedIndividual>();
 
 vallerosa.DeclareEntity(grilledSteak);
-vallerosa.DeclareAssertionAxiom(new OWLNegativeObjectPropertyAssertion(pairsWith, vinsanto, grilledSteak));
-Console.WriteLine(vallerosa.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAssertion>().Count);
+OWLNegativeObjectPropertyAssertion noSteakForVinsanto = new OWLNegativeObjectPropertyAssertion(pairsWith, vinsanto, grilledSteak);
+vallerosa.DeclareAssertionAxiom(noSteakForVinsanto);
+Console.WriteLine($"on record: {vallerosa.CheckHasAssertionAxiom(noSteakForVinsanto)}");
 ```
 
 </div>
@@ -250,7 +260,7 @@ Console.WriteLine(vallerosa.GetAssertionAxiomsOfType<OWLNegativeObjectPropertyAs
 <div class="result" markdown="1">
 
 ```
-1
+on record: True
 ```
 
 </div>

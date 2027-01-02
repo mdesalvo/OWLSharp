@@ -37,16 +37,32 @@ using OWLSharp.Profiler;
 
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
-foreach (KeyValuePair<OWLEnums.OWLProfiles, OWLProfileReport> report in await vallerosa.CheckProfilesAsync())
-    Console.WriteLine($"{report.Key}: {(report.Value.IsCompliant ? "compliant" : $"{report.Value.Violations.Count} violation{(report.Value.Violations.Count == 1 ? "" : "s")}")} ({string.Join(", ", report.Value.Violations.Select(violation => violation.RuleName).Distinct())})");
+foreach (KeyValuePair<OWLEnums.OWLProfiles, OWLProfileReport> profile in await vallerosa.CheckProfilesAsync())
+{
+    List<OWLProfileViolation> violations = profile.Value.Violations;
+    Console.WriteLine($"{profile.Key}: {violations.Count} violations");
+    foreach (string ruleName in violations.Select(violation => violation.RuleName).Distinct())
+        Console.WriteLine($"    {ruleName}");
+}
 ```
 
 <div class="result" markdown="1">
 
 ```
-EL: 12 violations (EL.Datatype, EL.DataRange, EL.ObjectPropertyAxiomType)
-QL: 25 violations (QL.ClassExpression, QL.Datatype, QL.DataRange, QL.ObjectPropertyAxiomType, QL.DataPropertyAxiomType, QL.AssertionAxiomType)
-RL: 2 violations (RL.Datatype, RL.DataRange)
+EL: 12 violations
+    EL.Datatype
+    EL.DataRange
+    EL.ObjectPropertyAxiomType
+QL: 25 violations
+    QL.ClassExpression
+    QL.Datatype
+    QL.DataRange
+    QL.ObjectPropertyAxiomType
+    QL.DataPropertyAxiomType
+    QL.AssertionAxiomType
+RL: 2 violations
+    RL.Datatype
+    RL.DataRange
 ```
 
 </div>

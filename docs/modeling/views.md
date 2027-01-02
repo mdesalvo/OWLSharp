@@ -34,31 +34,37 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
 OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividualView poggioAltoView = new OWLNamedIndividualView(poggioAlto, vallerosa);
 
-async Task DescribeAsync()
+async Task DescribePoggioAltoAsync()
 {
     foreach (OWLClassAssertion assertion in await poggioAltoView.ClassAssertionsAsync())
-        Console.WriteLine($"a {Short(assertion.ClassExpression.GetIRI())}");
-    foreach (OWLObjectPropertyAssertion assertion in (await poggioAltoView.ObjectAssertionsAsync()).OrderBy(assertion => Short(assertion.ObjectPropertyExpression.GetIRI())))
-        Console.WriteLine($"{Short(assertion.ObjectPropertyExpression.GetIRI())} {Short(assertion.TargetIndividualExpression.GetIRI())}");
+        Console.WriteLine($"is a {assertion.ClassExpression.GetIRI()}");
+
+    foreach (OWLObjectPropertyAssertion assertion in await poggioAltoView.ObjectAssertionsAsync())
+    {
+        Console.WriteLine(assertion.ObjectPropertyExpression.GetIRI());
+        Console.WriteLine($"    {assertion.TargetIndividualExpression.GetIRI()}");
+    }
+
     foreach (OWLAnnotationAssertion annotation in await poggioAltoView.DataAnnotationsAsync())
-        Console.WriteLine($"label {annotation.ValueLiteral.GetLiteral()}");
+        Console.WriteLine($"is called {annotation.ValueLiteral.GetLiteral()}");
 }
 
-await DescribeAsync();
+await DescribePoggioAltoAsync();
 ```
 
 <div class="result" markdown="1">
 
 ```
-a vr:Producer
-vr:locatedIn vrd:poggio
-vr:memberOf vrd:vallerosa
-label Fattoria Poggio Alto
+is a https://vallerosa.example/vocab#Producer
+https://vallerosa.example/vocab#memberOf
+    https://vallerosa.example/id/vallerosa
+https://vallerosa.example/vocab#locatedIn
+    https://vallerosa.example/id/poggio
+is called Fattoria Poggio Alto
 ```
 
 </div>
@@ -67,19 +73,23 @@ A member of the cooperative, located on the Hilltop, called Fattoria Poggio Alto
 
 ```csharp
 await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-await DescribeAsync();
+await DescribePoggioAltoAsync();
 ```
 
 <div class="result" markdown="1">
 
 ```
-a vr:Producer
-a http://www.w3.org/2002/07/owl#Thing
-vr:locatedIn vrd:poggio
-vr:memberOf vrd:vallerosa
-vr:produces vrd:rosso-2021
-vr:produces vrd:riserva-2019
-label Fattoria Poggio Alto
+is a https://vallerosa.example/vocab#Producer
+is a http://www.w3.org/2002/07/owl#Thing
+https://vallerosa.example/vocab#memberOf
+    https://vallerosa.example/id/vallerosa
+https://vallerosa.example/vocab#locatedIn
+    https://vallerosa.example/id/poggio
+https://vallerosa.example/vocab#produces
+    https://vallerosa.example/id/rosso-2021
+https://vallerosa.example/vocab#produces
+    https://vallerosa.example/id/riserva-2019
+is called Fattoria Poggio Alto
 ```
 
 </div>
@@ -93,18 +103,30 @@ The property that the RDFSharp manual walked by hand and the class it queried fo
 ```csharp
 OWLObjectProperty comesFrom = new RDFResource(vr + "comesFrom").ToEntity<OWLObjectProperty>();
 OWLObjectPropertyView comesFromView = new OWLObjectPropertyView(comesFrom, vallerosa);
-Console.WriteLine($"{(await comesFromView.ObjectAssertionsAsync()).Count} comesFrom links, domain {string.Join(" ", (await comesFromView.DomainsAsync()).Select(domain => Short(domain.GetIRI())))}");
+List<OWLObjectPropertyAssertion> comesFromLinks = await comesFromView.ObjectAssertionsAsync();
+Console.WriteLine($"comesFrom links: {comesFromLinks.Count}");
+foreach (OWLClassExpression domain in await comesFromView.DomainsAsync())
+    Console.WriteLine($"comesFrom domain: {domain.GetIRI()}");
 
 OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
 OWLClassView wineView = new OWLClassView(wine, vallerosa);
-Console.WriteLine($"{(await wineView.IndividualsAsync()).Count} wines, {(await wineView.SubClassesAsync()).Count(subclass => subclass.IsClass)} named subclasses, disjoint with {(await wineView.DisjointClassesAsync()).Count} classes");
+List<OWLIndividualExpression> wines = await wineView.IndividualsAsync();
+List<OWLClassExpression> subClasses = await wineView.SubClassesAsync();
+List<OWLClassExpression> disjointClasses = await wineView.DisjointClassesAsync();
+Console.WriteLine($"wines: {wines.Count}");
+Console.WriteLine($"named subclasses: {subClasses.Count(subClass => subClass.IsClass)}");
+Console.WriteLine($"disjoint classes: {disjointClasses.Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-24 comesFrom links, domain vr:Wine http://www.w3.org/2002/07/owl#Thing
-6 wines, 8 named subclasses, disjoint with 8 classes
+comesFrom links: 24
+comesFrom domain: https://vallerosa.example/vocab#Wine
+comesFrom domain: http://www.w3.org/2002/07/owl#Thing
+wines: 6
+named subclasses: 8
+disjoint classes: 8
 ```
 
 </div>
@@ -115,15 +137,25 @@ Console.WriteLine($"{(await wineView.IndividualsAsync()).Count} wines, {(await w
 
 ```csharp
 OWLOntologyView summary = new OWLOntologyView(vallerosa);
-Console.WriteLine($"{await summary.ClassCountAsync()} classes, {await summary.ObjectPropertyCountAsync()} object properties, {await summary.DataPropertyCountAsync()} data properties, {await summary.NamedIndividualCountAsync()} named individuals");
-Console.WriteLine($"{await summary.SubClassOfCountAsync()} SubClassOf, {await summary.ClassAssertionCountAsync()} class assertions, {await summary.ObjectPropertyAssertionCountAsync()} object property assertions");
+Console.WriteLine($"classes: {await summary.ClassCountAsync()}");
+Console.WriteLine($"object properties: {await summary.ObjectPropertyCountAsync()}");
+Console.WriteLine($"data properties: {await summary.DataPropertyCountAsync()}");
+Console.WriteLine($"named individuals: {await summary.NamedIndividualCountAsync()}");
+Console.WriteLine($"SubClassOf axioms: {await summary.SubClassOfCountAsync()}");
+Console.WriteLine($"class assertions: {await summary.ClassAssertionCountAsync()}");
+Console.WriteLine($"object property assertions: {await summary.ObjectPropertyAssertionCountAsync()}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-15 classes, 9 object properties, 4 data properties, 22 named individuals
-55 SubClassOf, 83 class assertions, 73 object property assertions
+classes: 15
+object properties: 9
+data properties: 4
+named individuals: 22
+SubClassOf axioms: 55
+class assertions: 83
+object property assertions: 73
 ```
 
 </div>

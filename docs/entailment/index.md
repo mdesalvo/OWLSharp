@@ -77,17 +77,28 @@ Without options the reasoner runs here until it finds nothing new, unless the on
 
 ## No, or nobody knows
 
-`IsEntailed` at `true` is a proof. At `false` it says that no proof was found, which is not the same as the opposite being true. To tell the 2 apart, ask the opposite too. A small function asks both, about 3 promises that the cooperative might make:
+`IsEntailed` at `true` is a proof. At `false` it says that no proof was found, which is not the same as the opposite being true. To tell the 2 apart, ask the opposite too. Of the 2 functions below, the first asks whether some axioms follow; the second asks about a wine and a class, then about the opposite. The cooperative tries them on 3 promises that it might make:
 
 ```csharp
-async Task<bool> FollowsAsync(OWLOntology ontology, params OWLAxiom[] axioms)
-    => (await new OWLEntailmentChecker(OWLReasoner.Default, OWLValidator.Default, new OWLEntailmentQuestion(axioms.ToList())).ApplyToOntologyAsync(ontology)).IsEntailed;
-
-async Task AskMembershipAsync(string promise, OWLClass wineClass, OWLNamedIndividual wine)
+async Task<bool> FollowsAsync(params OWLAxiom[] axioms)
 {
-    bool isMember = await FollowsAsync(vallerosa, new OWLClassAssertion(wineClass, wine));
-    bool isOutside = await FollowsAsync(vallerosa, new OWLClassAssertion(new OWLObjectComplementOf(wineClass), wine));
-    Console.WriteLine($"{promise} {(isMember ? "yes" : isOutside ? "no" : "nobody knows")}");
+    OWLEntailmentQuestion axiomsQuestion = new OWLEntailmentQuestion(axioms.ToList());
+    OWLEntailmentChecker axiomsChecker = new OWLEntailmentChecker(OWLReasoner.Default, OWLValidator.Default, axiomsQuestion);
+    OWLEntailmentReport axiomsReport = await axiomsChecker.ApplyToOntologyAsync(vallerosa);
+    return axiomsReport.IsEntailed;
+}
+
+async Task<string> IsMemberAsync(OWLNamedIndividual bottle, OWLClass wineClass)
+{
+    OWLClassAssertion promise = new OWLClassAssertion(wineClass, bottle);
+    if (await FollowsAsync(promise))
+        return "yes";
+
+    OWLClassAssertion opposite = new OWLClassAssertion(new OWLObjectComplementOf(wineClass), bottle);
+    if (await FollowsAsync(opposite))
+        return "no";
+
+    return "nobody knows";
 }
 
 OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
@@ -96,9 +107,9 @@ OWLNamedIndividual bianco = new RDFResource(vrd + "bianco-2023").ToEntity<OWLNam
 OWLNamedIndividual rosato = new RDFResource(vrd + "rosato-2024").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OWLNamedIndividual>();
 
-await AskMembershipAsync("Is the Bianco delle Crete organic?", organicWine, bianco);
-await AskMembershipAsync("Is the Rosa di Valle organic?", organicWine, rosato);
-await AskMembershipAsync("Is the Vin Santo a red wine?", redWine, vinsanto);
+Console.WriteLine($"Is the Bianco delle Crete organic? {await IsMemberAsync(bianco, organicWine)}");
+Console.WriteLine($"Is the Rosa di Valle organic? {await IsMemberAsync(rosato, organicWine)}");
+Console.WriteLine($"Is the Vin Santo a red wine? {await IsMemberAsync(vinsanto, redWine)}");
 ```
 
 <div class="result" markdown="1">
@@ -126,31 +137,34 @@ OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLOb
 OWLObjectProperty produces = new RDFResource(vr + "produces").ToEntity<OWLObjectProperty>();
 OWLObjectProperty locatedIn = new RDFResource(vr + "locatedIn").ToEntity<OWLObjectProperty>();
 OWLObjectProperty partOf = new RDFResource(vr + "partOf").ToEntity<OWLObjectProperty>();
-OWLNamedIndividual tuscany = new RDFResource(vrd + "tuscany").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividual valleRosa = new RDFResource(vrd + "valle-rosa").ToEntity<OWLNamedIndividual>();
 
 // What is made by a producer located in an area of the Rose Valley
-OWLObjectHasValue inTheValley = new OWLObjectHasValue(partOf, valleRosa);
-OWLObjectSomeValuesFrom madeInTheValley = new OWLObjectSomeValuesFrom(producedBy, new OWLObjectSomeValuesFrom(locatedIn, inTheValley));
+OWLObjectHasValue areaOfTheValley = new OWLObjectHasValue(partOf, valleRosa);
+OWLObjectSomeValuesFrom locatedInTheValley = new OWLObjectSomeValuesFrom(locatedIn, areaOfTheValley);
+OWLObjectSomeValuesFrom madeInTheValley = new OWLObjectSomeValuesFrom(producedBy, locatedInTheValley);
+
+OWLObjectMaxCardinality atMostOneProducer = new OWLObjectMaxCardinality(producedBy, 1);
+OWLObjectMinCardinality atLeastOneProducer = new OWLObjectMinCardinality(producedBy, 1);
 
 Dictionary<string, OWLAxiom> guarantees = new Dictionary<string, OWLAxiom>
 {
     ["whatever is made in the valley is a Tuscan wine"] = new OWLSubClassOf(madeInTheValley, tuscanWine),
-    ["no wine has 2 producers"] = new OWLSubClassOf(wine, new OWLObjectMaxCardinality(producedBy, 1)),
+    ["no wine has 2 producers"] = new OWLSubClassOf(wine, atMostOneProducer),
     ["a wine belongs to one producer only"] = new OWLInverseFunctionalObjectProperty(produces),
-    ["every wine has a producer"] = new OWLSubClassOf(wine, new OWLObjectMinCardinality(producedBy, 1))
+    ["every wine has a producer"] = new OWLSubClassOf(wine, atLeastOneProducer)
 };
 foreach (KeyValuePair<string, OWLAxiom> guarantee in guarantees)
-    Console.WriteLine($"{(await FollowsAsync(vallerosa, guarantee.Value) ? "yes" : "not proven"),-10} {guarantee.Key}");
+    Console.WriteLine($"{guarantee.Key}: {await FollowsAsync(guarantee.Value)}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-yes        whatever is made in the valley is a Tuscan wine
-yes        no wine has 2 producers
-yes        a wine belongs to one producer only
-not proven every wine has a producer
+whatever is made in the valley is a Tuscan wine: True
+no wine has 2 producers: True
+a wine belongs to one producer only: True
+every wine has a producer: False
 ```
 
 </div>
@@ -169,11 +183,15 @@ OWLAnonymousIndividual someWine = new OWLAnonymousIndividual("someWine");
 OWLAnonymousIndividual someProducer = new OWLAnonymousIndividual("someProducer");
 OWLAnonymousIndividual someDish = new OWLAnonymousIndividual("someDish");
 
-Console.WriteLine($"an organic wine made by a member: {await FollowsAsync(vallerosa,
+// Somebody who is a member makes some wine, which is organic
+bool hasOrganicWine = await FollowsAsync(
     new OWLClassAssertion(organicWine, someWine),
     new OWLObjectPropertyAssertion(producedBy, someWine, someProducer),
-    new OWLObjectPropertyAssertion(memberOf, someProducer, cooperative))}");
-Console.WriteLine($"a dish for the Rosso: {await FollowsAsync(vallerosa, new OWLObjectPropertyAssertion(pairsWith, rosso, someDish))}");
+    new OWLObjectPropertyAssertion(memberOf, someProducer, cooperative));
+Console.WriteLine($"an organic wine made by a member: {hasOrganicWine}");
+
+bool hasDish = await FollowsAsync(new OWLObjectPropertyAssertion(pairsWith, rosso, someDish));
+Console.WriteLine($"a dish for the Rosso: {hasDish}");
 ```
 
 <div class="result" markdown="1">
@@ -192,33 +210,38 @@ The anonymous individuals of one question must form a tree, as OWL 2 DL asks: 2 
 The best use of the checker comes after the first answer. The guarantees above are what the cooperative counts on: put in one question, they tell after every change whether the ontology still keeps them. Someone tidies up the vocabulary and drops the chains of `vr:comesFrom`, which look like a detail:
 
 ```csharp
-List<OWLAxiom> promises = new List<OWLAxiom>
+Dictionary<OWLAxiom, string> promises = new Dictionary<OWLAxiom, string>
 {
-    rossoIsNotWhite,
-    new OWLClassAssertion(tuscanWine, rosso),
-    new OWLSubClassOf(madeInTheValley, tuscanWine),
-    new OWLSubClassOf(wine, new OWLObjectMaxCardinality(producedBy, 1))
+    [rossoIsNotWhite] = "the Rosso is not a white wine",
+    [new OWLClassAssertion(tuscanWine, rosso)] = "the Rosso is a Tuscan wine",
+    [new OWLSubClassOf(madeInTheValley, tuscanWine)] = "whatever is made in the valley is a Tuscan wine",
+    [new OWLSubClassOf(wine, atMostOneProducer)] = "no wine has 2 producers"
 };
-OWLEntailmentChecker promiseChecker = new OWLEntailmentChecker(OWLReasoner.Default, OWLValidator.Default, new OWLEntailmentQuestion(promises));
+OWLEntailmentQuestion promisesQuestion = new OWLEntailmentQuestion(promises.Keys.ToList());
+OWLEntailmentChecker promisesChecker = new OWLEntailmentChecker(OWLReasoner.Default, OWLValidator.Default, promisesQuestion);
 
-OWLEntailmentReport before = await promiseChecker.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine($"before: {before.IsEntailed}");
+OWLEntailmentReport before = await promisesChecker.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"all kept before: {before.IsEntailed}");
 
+// The same ontology without its chains
 OWLOntology tidied = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-tidied.ObjectPropertyAxioms.RemoveAll(axiom => axiom is OWLSubObjectPropertyOf inclusion && inclusion.SubObjectPropertyChain != null);
-OWLEntailmentReport after = await promiseChecker.ApplyToOntologyAsync(tidied);
-Console.WriteLine($"after: {after.IsEntailed}, consistent {after.IsOntologyConsistent}");
-foreach (OWLAxiom broken in after.UnprovenAxioms)
-    Console.WriteLine($"broken promise {promises.IndexOf(broken) + 1}: {broken.GetType().Name}");
+tidied.ObjectPropertyAxioms.RemoveAll(axiom => axiom is OWLSubObjectPropertyOf);
+
+OWLEntailmentReport after = await promisesChecker.ApplyToOntologyAsync(tidied);
+Console.WriteLine($"all kept after: {after.IsEntailed}");
+Console.WriteLine($"consistent after: {after.IsOntologyConsistent}");
+foreach (OWLAxiom brokenPromise in after.UnprovenAxioms)
+    Console.WriteLine($"broken: {promises[brokenPromise]}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-before: True
-after: False, consistent True
-broken promise 2: OWLClassAssertion
-broken promise 3: OWLSubClassOf
+all kept before: True
+all kept after: False
+consistent after: True
+broken: the Rosso is a Tuscan wine
+broken: whatever is made in the valley is a Tuscan wine
 ```
 
 </div>
@@ -228,16 +251,19 @@ The ontology is still consistent: nothing in it is wrong, 2 promises are gone. T
 One answer needs care. An ontology that contradicts itself entails everything, the true and the absurd, so the report keeps the 2 cases apart:
 
 ```csharp
-OWLOntology broke = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-broke.DeclareAssertionAxiom(new OWLClassAssertion(whiteWine, rosso));
-OWLEntailmentReport absurd = await promiseChecker.ApplyToOntologyAsync(broke);
-Console.WriteLine($"entailed {absurd.IsEntailed}, consistent {absurd.IsOntologyConsistent}");
+OWLOntology contradictory = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
+contradictory.DeclareAssertionAxiom(new OWLClassAssertion(whiteWine, rosso));
+
+OWLEntailmentReport contradictoryReport = await promisesChecker.ApplyToOntologyAsync(contradictory);
+Console.WriteLine($"entailed: {contradictoryReport.IsEntailed}");
+Console.WriteLine($"consistent: {contradictoryReport.IsOntologyConsistent}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-entailed True, consistent False
+entailed: True
+consistent: False
 ```
 
 </div>

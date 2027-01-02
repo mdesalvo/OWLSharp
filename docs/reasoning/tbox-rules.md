@@ -46,32 +46,42 @@ using RDFSharp.Model;
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
-string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:");
 OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
 OWLClass tuscanWine = new RDFResource(vr + "TuscanWine").ToEntity<OWLClass>();
 OWLClass sweetWine = new RDFResource(vr + "SweetWine").ToEntity<OWLClass>();
-bool HasSubClassOf(OWLClass subClass, OWLClass superClass) => vallerosa.CheckHasClassAxiom(new OWLSubClassOf(subClass, superClass));
+OWLSubClassOf tuscanIsWine = new OWLSubClassOf(tuscanWine, wine);
 
-Console.WriteLine($"helper {vallerosa.CheckIsSubClassOf(tuscanWine, wine)}, axiom {HasSubClassOf(tuscanWine, wine)}");
+Console.WriteLine($"the helper knows: {vallerosa.CheckIsSubClassOf(tuscanWine, wine)}");
+Console.WriteLine($"the axiom is there: {vallerosa.CheckHasClassAxiom(tuscanIsWine)}");
 
 OWLReasoner tboxReasoner = new OWLReasoner();
-foreach (OWLEnums.OWLReasonerRules rule in Enum.GetValues(typeof(OWLEnums.OWLReasonerRules)))
+foreach (OWLEnums.OWLReasonerRules rule in Enum.GetValues<OWLEnums.OWLReasonerRules>())
     if (rule.ToString().StartsWith("TBox"))
         tboxReasoner.AddRule(rule);
 OWLReasonerReport report = await tboxReasoner.ApplyToOntologyAsync(vallerosa);
 
-Console.WriteLine($"{tboxReasoner.Rules.Count} rules, {report.Inferences.Count} inferences in {report.TBoxClosureRounds} rounds, {report.IterationsPerformed} ABox iterations");
-Console.WriteLine($"axiom {HasSubClassOf(tuscanWine, wine)}, by " + string.Join(", ", report.Inferences
-    .Where(inference => inference.Axiom is OWLSubClassOf axiom && axiom.SubClassExpression.GetIRI().Equals(tuscanWine.GetIRI()) && axiom.SuperClassExpression.GetIRI().Equals(wine.GetIRI()))
-    .Select(inference => inference.RuleName)));
+Console.WriteLine($"rules: {tboxReasoner.Rules.Count}");
+Console.WriteLine($"inferences: {report.Inferences.Count}");
+Console.WriteLine($"TBox rounds: {report.TBoxClosureRounds}");
+Console.WriteLine($"ABox iterations: {report.IterationsPerformed}");
+
+Console.WriteLine($"the axiom is there now: {vallerosa.CheckHasClassAxiom(tuscanIsWine)}");
+foreach (OWLInference inference in report.Inferences)
+    if (inference.Axiom.GetXML() == tuscanIsWine.GetXML())
+        Console.WriteLine($"written by: {inference.RuleName}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-helper False, axiom False
-18 rules, 287 inferences in 5 rounds, 0 ABox iterations
-axiom True, by TBoxSubClassOfEntailment
+the helper knows: False
+the axiom is there: False
+rules: 18
+inferences: 287
+TBox rounds: 5
+ABox iterations: 0
+the axiom is there now: True
+written by: TBoxSubClassOfEntailment
 ```
 
 </div>
@@ -83,24 +93,22 @@ axiom True, by TBoxSubClassOfEntailment
 The ontology says that a wine is never a winery, an area or a grape, at the level of the top classes. The TBox rules carry it down to every subclass:
 
 ```csharp
-foreach (string disjoint in report.Inferences
-    .Where(inference => inference.Axiom is OWLDisjointClasses axiom && axiom.ClassExpressions[0].GetIRI().Equals(sweetWine.GetIRI()))
-    .Select(inference => Short(((OWLDisjointClasses)inference.Axiom).ClassExpressions[1].GetIRI()))
-    .OrderBy(name => name))
-    Console.WriteLine(disjoint);
+foreach (OWLDisjointClasses disjointness in vallerosa.GetClassAxiomsOfType<OWLDisjointClasses>())
+    if (disjointness.ClassExpressions[0].GetIRI().Equals(sweetWine.GetIRI()))
+        Console.WriteLine(disjointness.ClassExpressions[1].GetIRI());
 ```
 
 <div class="result" markdown="1">
 
 ```
-vr:Area
-vr:Cooperative
-vr:Dish
-vr:Grape
-vr:Person
-vr:Producer
-vr:Sale
-vr:Shop
+https://vallerosa.example/vocab#Cooperative
+https://vallerosa.example/vocab#Producer
+https://vallerosa.example/vocab#Area
+https://vallerosa.example/vocab#Grape
+https://vallerosa.example/vocab#Dish
+https://vallerosa.example/vocab#Person
+https://vallerosa.example/vocab#Shop
+https://vallerosa.example/vocab#Sale
 ```
 
 </div>

@@ -37,22 +37,22 @@ Italian VAT on wine is 22%. A rule computes the price with VAT of every wine int
 
 ```manchester
 Rule:
-    vr:Wine(?w), vr:price(?w, ?p),
-    swrlb:multiply(?t, ?p, "1.22"^^xsd:decimal)
-    -> vr:priceWithVAT(?w, ?t)
+    vr:Wine(?wine), vr:price(?wine, ?price),
+    swrlb:multiply(?total, ?price, "1.22"^^xsd:decimal)
+    -> vr:priceWithVAT(?wine, ?total)
 ```
 
 ```functional
 DLSafeRule(
     Body(
-        ClassAtom( vr:Wine Variable( <urn:swrl:var#w> ) )
-        DataPropertyAtom( vr:price Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#p> ) )
+        ClassAtom( vr:Wine Variable( <urn:swrl:var#wine> ) )
+        DataPropertyAtom( vr:price Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#price> ) )
         BuiltInAtom(
             swrlb:multiply
-            Variable( <urn:swrl:var#t> )
-            Variable( <urn:swrl:var#p> )
+            Variable( <urn:swrl:var#total> )
+            Variable( <urn:swrl:var#price> )
             "1.22"^^xsd:decimal ) )
-    Head( DataPropertyAtom( vr:priceWithVAT Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#t> ) ) ) )
+    Head( DataPropertyAtom( vr:priceWithVAT Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#total> ) ) ) )
 ```
 
 ```xml
@@ -60,24 +60,24 @@ DLSafeRule(
   <Body>
     <ClassAtom>
       <Class IRI="https://vallerosa.example/vocab#Wine" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
     </ClassAtom>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#price" />
-      <Variable IRI="urn:swrl:var#w" />
-      <Variable IRI="urn:swrl:var#p" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#price" />
     </DataPropertyAtom>
     <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#multiply">
-      <Variable IRI="urn:swrl:var#t" />
-      <Variable IRI="urn:swrl:var#p" />
+      <Variable IRI="urn:swrl:var#total" />
+      <Variable IRI="urn:swrl:var#price" />
       <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">1.22</Literal>
     </BuiltInAtom>
   </Body>
   <Head>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#priceWithVAT" />
-      <Variable IRI="urn:swrl:var#w" />
-      <Variable IRI="urn:swrl:var#t" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#total" />
     </DataPropertyAtom>
   </Head>
 </DLSafeRule>
@@ -94,48 +94,58 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
-OWLLiteral Decimal(string value) => new OWLLiteral(new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
 
 OWLClass wine = new RDFResource(vr + "Wine").ToEntity<OWLClass>();
 OWLDataProperty price = new RDFResource(vr + "price").ToEntity<OWLDataProperty>();
 OWLDataProperty priceWithVAT = new RDFResource(vr + "priceWithVAT").ToEntity<OWLDataProperty>();
-SWRLVariableArgument w = new SWRLVariableArgument(new RDFVariable("?w"));
-SWRLVariableArgument p = new SWRLVariableArgument(new RDFVariable("?p"));
-SWRLVariableArgument t = new SWRLVariableArgument(new RDFVariable("?t"));
+SWRLVariableArgument wineVariable = new SWRLVariableArgument(new RDFVariable("?wine"));
+SWRLVariableArgument priceVariable = new SWRLVariableArgument(new RDFVariable("?price"));
+SWRLVariableArgument totalVariable = new SWRLVariableArgument(new RDFVariable("?total"));
+SWRLLiteralArgument vatRate = new SWRLLiteralArgument(new RDFTypedLiteral("1.22", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+
+SWRLAntecedent pricedWine = new SWRLAntecedent
+{
+    Atoms =
+    {
+        new SWRLClassAtom(wine, wineVariable),
+        new SWRLDataPropertyAtom(price, wineVariable, priceVariable)
+    },
+    BuiltIns = { SWRLBuiltIn.Multiply(totalVariable, priceVariable, vatRate) }
+};
+SWRLConsequent hasPriceWithVAT = new SWRLConsequent
+{
+    Atoms = { new SWRLDataPropertyAtom(priceWithVAT, wineVariable, totalVariable) }
+};
 
 vallerosa.DeclareEntity(priceWithVAT);
 vallerosa.DeclareRule(new SWRLRule(
-    new RDFPlainLiteral("VAT"), new RDFPlainLiteral("The price with Italian VAT"),
-    new SWRLAntecedent {
-        Atoms = { new SWRLClassAtom(wine, w), new SWRLDataPropertyAtom(price, w, p) },
-        BuiltIns = { SWRLBuiltIn.Multiply(t, p, new SWRLLiteralArgument(Decimal("1.22").GetLiteral())) } },
-    new SWRLConsequent { Atoms = { new SWRLDataPropertyAtom(priceWithVAT, w, t) } }));
+    new RDFPlainLiteral("VAT"),
+    new RDFPlainLiteral("The price with Italian VAT"),
+    pricedWine,
+    hasPriceWithVAT));
 ```
 
 </div>
 
-`?t` appears in no atom of the antecedent, so `swrlb:multiply` binds it to the product of `?p` and 1.22; the consequent writes it down. The rule needs the members of `vr:Wine`, which the catalog states through the subclasses, so the reasoner is the default one:
+`?total` appears in no atom of the antecedent, so `swrlb:multiply` binds it to the product of `?price` and 1.22; the consequent writes it down. The rule needs the members of `vr:Wine`, which the catalog states through the subclasses, so the reasoner is the default one:
 
 ```csharp
-OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-foreach (OWLInference inference in report.Inferences.Where(inference => inference.RuleName == "VAT")
-                                                    .OrderBy(inference => ((OWLDataPropertyAssertion)inference.Axiom).IndividualExpression.GetIRI().ToString()))
-{
-    OWLDataPropertyAssertion assertion = (OWLDataPropertyAssertion)inference.Axiom;
-    Console.WriteLine($"{Short(assertion.IndividualExpression.GetIRI())} {assertion.Literal.GetLiteral()}");
-}
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
+
+OWLDataPropertyView priceWithVATView = new OWLDataPropertyView(priceWithVAT, vallerosa);
+foreach (OWLDataPropertyAssertion assertion in await priceWithVATView.DataAssertionsAsync())
+    Console.WriteLine($"{assertion.IndividualExpression.GetIRI()} costs {assertion.Literal.Value}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-vrd:bianco-2023 13.42^^http://www.w3.org/2001/XMLSchema#decimal
-vrd:riserva-2019 39.04^^http://www.w3.org/2001/XMLSchema#decimal
-vrd:rosato-2024 12.2^^http://www.w3.org/2001/XMLSchema#decimal
-vrd:rosso-2021 17.69^^http://www.w3.org/2001/XMLSchema#decimal
-vrd:vermentino-2023 15.86^^http://www.w3.org/2001/XMLSchema#decimal
-vrd:vinsanto-2015 46.36^^http://www.w3.org/2001/XMLSchema#decimal
+https://vallerosa.example/id/rosso-2021 costs 17.69
+https://vallerosa.example/id/riserva-2019 costs 39.04
+https://vallerosa.example/id/bianco-2023 costs 13.42
+https://vallerosa.example/id/vermentino-2023 costs 15.86
+https://vallerosa.example/id/rosato-2024 costs 12.2
+https://vallerosa.example/id/vinsanto-2015 costs 46.36
 ```
 
 </div>
@@ -150,18 +160,18 @@ A wine above 40 euros with VAT is a premium wine. The rule reads the value that 
 
 ```manchester
 Rule:
-    vr:Wine(?w), vr:priceWithVAT(?w, ?t),
-    swrlb:greaterThan(?t, "40"^^xsd:decimal)
-    -> vr:PremiumWine(?w)
+    vr:Wine(?wine), vr:priceWithVAT(?wine, ?total),
+    swrlb:greaterThan(?total, "40"^^xsd:decimal)
+    -> vr:PremiumWine(?wine)
 ```
 
 ```functional
 DLSafeRule(
     Body(
-        ClassAtom( vr:Wine Variable( <urn:swrl:var#w> ) )
-        DataPropertyAtom( vr:priceWithVAT Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#t> ) )
-        BuiltInAtom( swrlb:greaterThan Variable( <urn:swrl:var#t> ) "40"^^xsd:decimal ) )
-    Head( ClassAtom( vr:PremiumWine Variable( <urn:swrl:var#w> ) ) ) )
+        ClassAtom( vr:Wine Variable( <urn:swrl:var#wine> ) )
+        DataPropertyAtom( vr:priceWithVAT Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#total> ) )
+        BuiltInAtom( swrlb:greaterThan Variable( <urn:swrl:var#total> ) "40"^^xsd:decimal ) )
+    Head( ClassAtom( vr:PremiumWine Variable( <urn:swrl:var#wine> ) ) ) )
 ```
 
 ```xml
@@ -169,22 +179,22 @@ DLSafeRule(
   <Body>
     <ClassAtom>
       <Class IRI="https://vallerosa.example/vocab#Wine" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
     </ClassAtom>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#priceWithVAT" />
-      <Variable IRI="urn:swrl:var#w" />
-      <Variable IRI="urn:swrl:var#t" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#total" />
     </DataPropertyAtom>
     <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#greaterThan">
-      <Variable IRI="urn:swrl:var#t" />
+      <Variable IRI="urn:swrl:var#total" />
       <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#decimal">40</Literal>
     </BuiltInAtom>
   </Body>
   <Head>
     <ClassAtom>
       <Class IRI="https://vallerosa.example/vocab#PremiumWine" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
     </ClassAtom>
   </Head>
 </DLSafeRule>
@@ -192,17 +202,32 @@ DLSafeRule(
 
 ```csharp
 OWLClass premiumWine = new RDFResource(vr + "PremiumWine").ToEntity<OWLClass>();
+SWRLLiteralArgument fortyEuros = new SWRLLiteralArgument(new RDFTypedLiteral("40", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+
+SWRLAntecedent wineAboveForty = new SWRLAntecedent
+{
+    Atoms =
+    {
+        new SWRLClassAtom(wine, wineVariable),
+        new SWRLDataPropertyAtom(priceWithVAT, wineVariable, totalVariable)
+    },
+    BuiltIns = { SWRLBuiltIn.GreaterThan(totalVariable, fortyEuros) }
+};
+SWRLConsequent isPremium = new SWRLConsequent
+{
+    Atoms = { new SWRLClassAtom(premiumWine, wineVariable) }
+};
+
 vallerosa.DeclareEntity(premiumWine);
 vallerosa.DeclareRule(new SWRLRule(
-    new RDFPlainLiteral("Premium"), new RDFPlainLiteral("Above 40 euros with VAT"),
-    new SWRLAntecedent {
-        Atoms = { new SWRLClassAtom(wine, w), new SWRLDataPropertyAtom(priceWithVAT, w, t) },
-        BuiltIns = { SWRLBuiltIn.GreaterThan(t, new SWRLLiteralArgument(Decimal("40").GetLiteral())) } },
-    new SWRLConsequent { Atoms = { new SWRLClassAtom(premiumWine, w) } }));
+    new RDFPlainLiteral("Premium"),
+    new RDFPlainLiteral("Above 40 euros with VAT"),
+    wineAboveForty,
+    isPremium));
 
-OWLReasonerReport premium = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine(string.Join(" ", premium.Inferences.Where(inference => inference.RuleName == "Premium")
-                                                     .Select(inference => Short(((OWLClassAssertion)inference.Axiom).IndividualExpression.GetIRI()))));
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
+foreach (OWLIndividualExpression member in vallerosa.GetIndividualsOf(premiumWine))
+    Console.WriteLine(member.GetIRI());
 ```
 
 </div>
@@ -210,12 +235,12 @@ Console.WriteLine(string.Join(" ", premium.Inferences.Where(inference => inferen
 <div class="result" markdown="1">
 
 ```
-vrd:vinsanto-2015
+https://vallerosa.example/id/vinsanto-2015
 ```
 
 </div>
 
-Here `?t` is bound by the atom `vr:priceWithVAT(?w, ?t)`, so `swrlb:greaterThan` only tests it. Written in one rule with the multiplication, the same condition would read `swrlb:multiply(?t, ?p, 1.22), swrlb:greaterThan(?t, 40)`: the built-ins run in order, so the second one sees the value bound by the first.
+Here `?total` is bound by the atom `vr:priceWithVAT(?wine, ?total)`, so `swrlb:greaterThan` only tests it. Written in one rule with the multiplication, the same condition would read `swrlb:multiply(?total, ?price, 1.22), swrlb:greaterThan(?total, 40)`: the built-ins run in order, so the second one sees the value bound by the first.
 
 ## The age of a wine
 
@@ -225,22 +250,22 @@ The vintages are integers ([From RDF to OWL]({{ '/modeling/from-rdf/' | relative
 
 ```manchester
 Rule:
-    vr:Wine(?w), vr:vintage(?w, ?y),
-    swrlb:subtract(?age, "2026"^^xsd:integer, ?y)
-    -> vr:age(?w, ?age)
+    vr:Wine(?wine), vr:vintage(?wine, ?vintage),
+    swrlb:subtract(?age, "2026"^^xsd:integer, ?vintage)
+    -> vr:age(?wine, ?age)
 ```
 
 ```functional
 DLSafeRule(
     Body(
-        ClassAtom( vr:Wine Variable( <urn:swrl:var#w> ) )
-        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#y> ) )
+        ClassAtom( vr:Wine Variable( <urn:swrl:var#wine> ) )
+        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#vintage> ) )
         BuiltInAtom(
             swrlb:subtract
             Variable( <urn:swrl:var#age> )
             "2026"^^xsd:integer
-            Variable( <urn:swrl:var#y> ) ) )
-    Head( DataPropertyAtom( vr:age Variable( <urn:swrl:var#w> ) Variable( <urn:swrl:var#age> ) ) ) )
+            Variable( <urn:swrl:var#vintage> ) ) )
+    Head( DataPropertyAtom( vr:age Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#age> ) ) ) )
 ```
 
 ```xml
@@ -248,23 +273,23 @@ DLSafeRule(
   <Body>
     <ClassAtom>
       <Class IRI="https://vallerosa.example/vocab#Wine" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
     </ClassAtom>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
-      <Variable IRI="urn:swrl:var#w" />
-      <Variable IRI="urn:swrl:var#y" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#vintage" />
     </DataPropertyAtom>
     <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#subtract">
       <Variable IRI="urn:swrl:var#age" />
       <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#integer">2026</Literal>
-      <Variable IRI="urn:swrl:var#y" />
+      <Variable IRI="urn:swrl:var#vintage" />
     </BuiltInAtom>
   </Body>
   <Head>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#age" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
       <Variable IRI="urn:swrl:var#age" />
     </DataPropertyAtom>
   </Head>
@@ -274,24 +299,36 @@ DLSafeRule(
 ```csharp
 OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
 OWLDataProperty age = new RDFResource(vr + "age").ToEntity<OWLDataProperty>();
-SWRLVariableArgument y = new SWRLVariableArgument(new RDFVariable("?y"));
-SWRLVariableArgument years = new SWRLVariableArgument(new RDFVariable("?age"));
+SWRLVariableArgument vintageVariable = new SWRLVariableArgument(new RDFVariable("?vintage"));
+SWRLVariableArgument ageVariable = new SWRLVariableArgument(new RDFVariable("?age"));
+SWRLLiteralArgument thisYear = new SWRLLiteralArgument(new RDFTypedLiteral("2026", RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+
+SWRLAntecedent wineWithVintage = new SWRLAntecedent
+{
+    Atoms =
+    {
+        new SWRLClassAtom(wine, wineVariable),
+        new SWRLDataPropertyAtom(vintage, wineVariable, vintageVariable)
+    },
+    BuiltIns = { SWRLBuiltIn.Subtract(ageVariable, thisYear, vintageVariable) }
+};
+SWRLConsequent hasAge = new SWRLConsequent
+{
+    Atoms = { new SWRLDataPropertyAtom(age, wineVariable, ageVariable) }
+};
 
 vallerosa.DeclareEntity(age);
 vallerosa.DeclareRule(new SWRLRule(
-    new RDFPlainLiteral("Age"), new RDFPlainLiteral("Years since the vintage, in 2026"),
-    new SWRLAntecedent {
-        Atoms = { new SWRLClassAtom(wine, w), new SWRLDataPropertyAtom(vintage, w, y) },
-        BuiltIns = { SWRLBuiltIn.Subtract(years, new SWRLLiteralArgument(new RDFTypedLiteral("2026", RDFModelEnums.RDFDatatypes.XSD_INTEGER)), y) } },
-    new SWRLConsequent { Atoms = { new SWRLDataPropertyAtom(age, w, years) } }));
+    new RDFPlainLiteral("Age"),
+    new RDFPlainLiteral("Years since the vintage, in 2026"),
+    wineWithVintage,
+    hasAge));
 
-OWLReasonerReport ages = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-foreach (OWLInference inference in ages.Inferences.Where(inference => inference.RuleName == "Age")
-                                                  .OrderBy(inference => ((OWLDataPropertyAssertion)inference.Axiom).IndividualExpression.GetIRI().ToString()))
-{
-    OWLDataPropertyAssertion assertion = (OWLDataPropertyAssertion)inference.Axiom;
-    Console.WriteLine($"{Short(assertion.IndividualExpression.GetIRI())} {assertion.Literal.GetLiteral()}");
-}
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
+
+OWLDataPropertyView ageView = new OWLDataPropertyView(age, vallerosa);
+foreach (OWLDataPropertyAssertion assertion in await ageView.DataAssertionsAsync())
+    Console.WriteLine($"{assertion.IndividualExpression.GetIRI()} is {assertion.Literal.Value} years old");
 ```
 
 </div>
@@ -299,12 +336,12 @@ foreach (OWLInference inference in ages.Inferences.Where(inference => inference.
 <div class="result" markdown="1">
 
 ```
-vrd:bianco-2023 3^^http://www.w3.org/2001/XMLSchema#integer
-vrd:riserva-2019 7^^http://www.w3.org/2001/XMLSchema#integer
-vrd:rosato-2024 2^^http://www.w3.org/2001/XMLSchema#integer
-vrd:rosso-2021 5^^http://www.w3.org/2001/XMLSchema#integer
-vrd:vermentino-2023 3^^http://www.w3.org/2001/XMLSchema#integer
-vrd:vinsanto-2015 11^^http://www.w3.org/2001/XMLSchema#integer
+https://vallerosa.example/id/rosso-2021 is 5 years old
+https://vallerosa.example/id/riserva-2019 is 7 years old
+https://vallerosa.example/id/bianco-2023 is 3 years old
+https://vallerosa.example/id/vermentino-2023 is 3 years old
+https://vallerosa.example/id/rosato-2024 is 2 years old
+https://vallerosa.example/id/vinsanto-2015 is 11 years old
 ```
 
 </div>

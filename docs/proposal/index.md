@@ -44,22 +44,27 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 vallerosa.DeclareEntity(palePink);
 vallerosa.DeclareClassAxiom(new OWLSubClassOf(palePink, roseWine));
 
-Dictionary<string, OWLAxiom> suggestions = new Dictionary<string, OWLAxiom>
+// Each suggested axiom, with the sentence of the model it was built from
+Dictionary<OWLAxiom, string> suggestions = new Dictionary<OWLAxiom, string>
 {
-    ["a passito is a sweet wine"] = new OWLSubClassOf(passito, sweetWine),
-    ["a pale pink is a red wine"] = new OWLSubClassOf(palePink, redWine),
-    ["the Rosso comes from Tuscany"] = new OWLObjectPropertyAssertion(comesFrom, rosso, tuscany),
-    ["the Bianco is a red wine"] = new OWLClassAssertion(redWine, bianco),
-    ["Poggio Alto is produced by the Rosso"] = new OWLObjectPropertyAssertion(producedBy, poggioAlto, rosso),
-    ["the Vin Santo is a white wine"] = new OWLClassAssertion(whiteWine, vinsanto)
+    [new OWLSubClassOf(passito, sweetWine)] = "a passito is a sweet wine",
+    [new OWLSubClassOf(palePink, redWine)] = "a pale pink is a red wine",
+    [new OWLObjectPropertyAssertion(comesFrom, rosso, tuscany)] = "the Rosso comes from Tuscany",
+    [new OWLClassAssertion(redWine, bianco)] = "the Bianco is a red wine",
+    [new OWLObjectPropertyAssertion(producedBy, poggioAlto, rosso)] = "Poggio Alto is produced by the Rosso",
+    [new OWLClassAssertion(whiteWine, vinsanto)] = "the Vin Santo is a white wine"
 };
-OWLProposalReport report = await vallerosa.CheckProposalAsync(suggestions.Values.ToList(), OWLReasoner.Default, OWLValidator.Default);
+List<OWLAxiom> proposal = suggestions.Keys.ToList();
+OWLProposalReport report = await vallerosa.CheckProposalAsync(proposal, OWLReasoner.Default, OWLValidator.Default);
 
-string NameOf(OWLAxiom axiom) => suggestions.First(suggestion => suggestion.Value == axiom).Key;
-report.AcceptedAxioms.ForEach(axiom => Console.WriteLine($"accepted      {NameOf(axiom)}"));
-report.RedundantAxioms.ForEach(axiom => Console.WriteLine($"redundant     {NameOf(axiom)}"));
-report.QuestionableAxioms.ForEach(finding => Console.WriteLine($"questionable  {NameOf(finding.Axiom)}"));
-report.RejectedAxioms.ForEach(finding => Console.WriteLine($"rejected      {NameOf(finding.Axiom)}"));
+foreach (OWLAxiom axiom in report.AcceptedAxioms)
+    Console.WriteLine($"accepted      {suggestions[axiom]}");
+foreach (OWLAxiom axiom in report.RedundantAxioms)
+    Console.WriteLine($"redundant     {suggestions[axiom]}");
+foreach (OWLProposalFinding finding in report.QuestionableAxioms)
+    Console.WriteLine($"questionable  {suggestions[finding.Axiom]}");
+foreach (OWLProposalFinding finding in report.RejectedAxioms)
+    Console.WriteLine($"rejected      {suggestions[finding.Axiom]}");
 ```
 
 <div class="result" markdown="1">
@@ -91,8 +96,8 @@ The pale pink shows why a warning deserves a look. The ontology knows it as a ro
 An issue names the rule that found it, so a rejection can go back to the model as a reason to think again:
 
 ```csharp
-foreach (string ruleName in report.RejectedAxioms[0].Issues.Select(issue => issue.RuleName).Distinct())
-    Console.WriteLine($"{NameOf(report.RejectedAxioms[0].Axiom)}: {ruleName}");
+OWLProposalFinding firstRejection = report.RejectedAxioms[0];
+Console.WriteLine($"{suggestions[firstRejection.Axiom]}: {firstRejection.Issues[0].RuleName}");
 ```
 
 <div class="result" markdown="1">
@@ -118,14 +123,18 @@ An IRI that the model made up is not an error: OWL2 takes it as a new entity. Ch
 ```csharp
 OWLClassAssertion whiteVinsanto = new OWLClassAssertion(whiteWine, vinsanto);
 OWLClassAssertion redVinsanto = new OWLClassAssertion(redWine, vinsanto);
-OWLProposalReport colours = await vallerosa.CheckProposalAsync(new List<OWLAxiom> { whiteVinsanto, redVinsanto }, OWLReasoner.Default, OWLValidator.Default);
-Console.WriteLine($"accepted: {colours.AcceptedAxioms.Count}, fine together: {colours.JointIssues.Count == 0}");
+List<OWLAxiom> bothColours = new List<OWLAxiom> { whiteVinsanto, redVinsanto };
+
+OWLProposalReport coloursReport = await vallerosa.CheckProposalAsync(bothColours, OWLReasoner.Default, OWLValidator.Default);
+Console.WriteLine($"accepted: {coloursReport.AcceptedAxioms.Count}");
+Console.WriteLine($"fine together: {coloursReport.JointIssues.Count == 0}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-accepted: 2, fine together: False
+accepted: 2
+fine together: False
 ```
 
 </div>
@@ -134,8 +143,10 @@ When `JointIssues` is empty, all of the accepted axioms can be declared. When it
 
 ```csharp
 vallerosa.DeclareAssertionAxiom(whiteVinsanto);
-OWLProposalReport secondLook = await vallerosa.CheckProposalAsync(new List<OWLAxiom> { redVinsanto }, OWLReasoner.Default, OWLValidator.Default);
-Console.WriteLine($"rejected now: {secondLook.RejectedAxioms.Count}");
+List<OWLAxiom> otherColour = new List<OWLAxiom> { redVinsanto };
+
+OWLProposalReport otherColourReport = await vallerosa.CheckProposalAsync(otherColour, OWLReasoner.Default, OWLValidator.Default);
+Console.WriteLine($"rejected now: {otherColourReport.RejectedAxioms.Count}");
 ```
 
 <div class="result" markdown="1">
@@ -152,21 +163,26 @@ With `acceptValidAxioms` at `true` the accepted axioms are declared for you, eac
 
 ```csharp
 OWLOntology enriched = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-OWLSubClassOf passitoIsSweet = new OWLSubClassOf(passito, sweetWine);
-await enriched.CheckProposalAsync(new List<OWLAxiom> { passitoIsSweet, new OWLClassAssertion(redWine, bianco) }, OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
-Console.WriteLine($"passito is in: {enriched.CheckHasClassAxiom(passitoIsSweet)}");
-Console.WriteLine($"red Bianco is in: {enriched.CheckHasAssertionAxiom(new OWLClassAssertion(redWine, bianco))}");
+OWLSubClassOf sweetPassito = new OWLSubClassOf(passito, sweetWine);
+OWLClassAssertion redBianco = new OWLClassAssertion(redWine, bianco);
+List<OWLAxiom> rightAndWrong = new List<OWLAxiom> { sweetPassito, redBianco };
 
-await enriched.CheckProposalAsync(new List<OWLAxiom> { whiteVinsanto, redVinsanto }, OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
-Console.WriteLine($"a colour of the Vin Santo is in: {enriched.CheckHasAssertionAxiom(whiteVinsanto) || enriched.CheckHasAssertionAxiom(redVinsanto)}");
+await enriched.CheckProposalAsync(rightAndWrong, OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
+Console.WriteLine($"sweet passito is in: {enriched.CheckHasClassAxiom(sweetPassito)}");
+Console.WriteLine($"red Bianco is in: {enriched.CheckHasAssertionAxiom(redBianco)}");
+
+await enriched.CheckProposalAsync(bothColours, OWLReasoner.Default, OWLValidator.Default, acceptValidAxioms: true);
+Console.WriteLine($"white Vin Santo is in: {enriched.CheckHasAssertionAxiom(whiteVinsanto)}");
+Console.WriteLine($"red Vin Santo is in: {enriched.CheckHasAssertionAxiom(redVinsanto)}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-passito is in: True
+sweet passito is in: True
 red Bianco is in: False
-a colour of the Vin Santo is in: False
+white Vin Santo is in: False
+red Vin Santo is in: False
 ```
 
 </div>
@@ -180,22 +196,31 @@ The [SWRL rules]({{ '/reasoning/swrl-rules/' | relative_url }}) of the ontology 
 ```csharp
 OWLObjectProperty pairsWith = new RDFResource(vr + "pairsWith").ToEntity<OWLObjectProperty>();
 OWLNamedIndividual grilledSteak = new RDFResource(vrd + "grilled-steak").ToEntity<OWLNamedIndividual>();
-SWRLVariableArgument w = new SWRLVariableArgument(new RDFVariable("?w"));
-vallerosa.DeclareRule(new SWRLRule(
-    new RDFPlainLiteral("SteakWine"), new RDFPlainLiteral("What pairs with grilled steak is a red wine"),
-    new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(pairsWith, w, new SWRLIndividualArgument(grilledSteak.GetIRI())) } },
-    new SWRLConsequent { Atoms = { new SWRLClassAtom(redWine, w) } }));
+SWRLVariableArgument wineVariable = new SWRLVariableArgument(new RDFVariable("?wine"));
+SWRLIndividualArgument steakArgument = new SWRLIndividualArgument(grilledSteak.GetIRI());
 
-OWLProposalReport pairings = await vallerosa.CheckProposalAsync(new List<OWLAxiom> {
+// pairsWith(?wine, grilled-steak) -> RedWine(?wine)
+vallerosa.DeclareRule(new SWRLRule(
+    new RDFPlainLiteral("SteakWine"),
+    new RDFPlainLiteral("What pairs with grilled steak is a red wine"),
+    new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(pairsWith, wineVariable, steakArgument) } },
+    new SWRLConsequent { Atoms = { new SWRLClassAtom(redWine, wineVariable) } }));
+
+List<OWLAxiom> pairings = new List<OWLAxiom>
+{
     new OWLObjectPropertyAssertion(pairsWith, rosso, grilledSteak),
-    new OWLObjectPropertyAssertion(pairsWith, bianco, grilledSteak) }, OWLReasoner.Default, OWLValidator.Default);
-Console.WriteLine($"accepted: {pairings.AcceptedAxioms.Count}, rejected: {pairings.RejectedAxioms.Count}");
+    new OWLObjectPropertyAssertion(pairsWith, bianco, grilledSteak)
+};
+OWLProposalReport pairingsReport = await vallerosa.CheckProposalAsync(pairings, OWLReasoner.Default, OWLValidator.Default);
+Console.WriteLine($"accepted: {pairingsReport.AcceptedAxioms.Count}");
+Console.WriteLine($"rejected: {pairingsReport.RejectedAxioms.Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-accepted: 1, rejected: 1
+accepted: 1
+rejected: 1
 ```
 
 </div>
@@ -205,10 +230,15 @@ The proposal itself holds axioms only: a rule is not an axiom, so it cannot be p
 ## How deep to look
 
 ```csharp
-OWLReasoner lightReasoner = new OWLReasoner().AddRule(OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment).AddRule(OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment);
-OWLValidator lightValidator = new OWLValidator().AddRule(OWLEnums.OWLValidatorRules.DisjointClassesAnalysis);
-OWLProposalReport lightReport = await vallerosa.CheckProposalAsync(suggestions.Values.ToList(), lightReasoner, lightValidator);
-lightReport.RejectedAxioms.ForEach(finding => Console.WriteLine($"rejected      {NameOf(finding.Axiom)}"));
+OWLReasoner lightReasoner = new OWLReasoner()
+    .AddRule(OWLEnums.OWLReasonerRules.TBoxSubClassOfEntailment)
+    .AddRule(OWLEnums.OWLReasonerRules.ABoxClassAssertionEntailment);
+OWLValidator lightValidator = new OWLValidator()
+    .AddRule(OWLEnums.OWLValidatorRules.DisjointClassesAnalysis);
+
+OWLProposalReport lightReport = await vallerosa.CheckProposalAsync(proposal, lightReasoner, lightValidator);
+foreach (OWLProposalFinding finding in lightReport.RejectedAxioms)
+    Console.WriteLine($"rejected      {suggestions[finding.Axiom]}");
 ```
 
 <div class="result" markdown="1">

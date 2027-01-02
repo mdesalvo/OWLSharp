@@ -30,30 +30,31 @@ using RDFSharp.Model;
 
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
-List<OWLAxiom> Axioms(OWLOntology ontology)
-    => ontology.DeclarationAxioms.Cast<OWLAxiom>().Concat(ontology.ClassAxioms).Concat(ontology.ObjectPropertyAxioms)
-               .Concat(ontology.DataPropertyAxioms).Concat(ontology.DatatypeDefinitionAxioms).Concat(ontology.KeyAxioms)
-               .Concat(ontology.AssertionAxioms).Concat(ontology.AnnotationAxioms).ToList();
+Console.WriteLine($"assertions written: {vallerosa.AssertionAxioms.Count}");
 
-Console.WriteLine($"{Axioms(vallerosa).Count} axioms written");
-OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, new OWLReasonerOptions { MaxAllowedIterations = 4 });
-Console.WriteLine($"{Axioms(vallerosa).Count} axioms, {Axioms(vallerosa).Count(axiom => axiom.IsInference)} of them inferred, {report.Inferences.Count} in the report");
+OWLReasonerOptions fourIterations = new OWLReasonerOptions { MaxAllowedIterations = 4 };
+OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, fourIterations);
+Console.WriteLine($"assertions after the reasoner: {vallerosa.AssertionAxioms.Count}");
+Console.WriteLine($"inferred among them: {vallerosa.AssertionAxioms.Count(assertion => assertion.IsInference)}");
+Console.WriteLine($"inferences of every kind: {report.Inferences.Count}");
 
-OWLReasonerReport again = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, new OWLReasonerOptions { MaxAllowedIterations = 4 });
-Console.WriteLine($"a second run finds {again.Inferences.Count}");
+OWLReasonerReport secondReport = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, fourIterations);
+Console.WriteLine($"inferences of a second run: {secondReport.Inferences.Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-268 axioms written
-668 axioms, 400 of them inferred, 400 in the report
-a second run finds 0
+assertions written: 77
+assertions after the reasoner: 190
+inferred among them: 113
+inferences of every kind: 400
+inferences of a second run: 0
 ```
 
 </div>
 
-The axioms with `IsInference` are exactly those of the report: since the reasoner merges every inference of the run, also when the ABox phase stops at its cap, the report and the ontology agree. A second run finds nothing new because the reasoner leaves out every deduction that the ontology already holds.
+The inferences that are not assertions are axioms about classes and properties, in the other lists of the ontology. All together, the axioms with `IsInference` are exactly those of the report: since the reasoner merges every inference of the run, also when the ABox phase stops at its cap, the report and the ontology agree. A second run finds nothing new because the reasoner leaves out every deduction that the ontology already holds.
 
 ## Inferences in the files
 
@@ -62,21 +63,27 @@ The flag lives in memory. A file has no place for it: OWL2/XML, like every synta
 ```csharp
 await vallerosa.ToFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa-reasoned.owx");
 OWLOntology reread = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa-reasoned.owx");
-Console.WriteLine($"with inferences: {Axioms(reread).Count} axioms read back, {Axioms(reread).Count(axiom => axiom.IsInference)} inferred");
+Console.WriteLine($"assertions with the inferences: {reread.AssertionAxioms.Count}");
+Console.WriteLine($"inferred among them: {reread.AssertionAxioms.Count(assertion => assertion.IsInference)}");
 
 await vallerosa.ToFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa-asserted.owx", includeInferences: false);
 OWLOntology asserted = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa-asserted.owx");
-Console.WriteLine($"without inferences: {Axioms(asserted).Count} axioms read back");
+Console.WriteLine($"assertions without the inferences: {asserted.AssertionAxioms.Count}");
 
-Console.WriteLine($"graph: {(await vallerosa.ToRDFGraphAsync()).TriplesCount} triples with inferences, {(await vallerosa.ToRDFGraphAsync(false)).TriplesCount} without");
+RDFGraph fullGraph = await vallerosa.ToRDFGraphAsync();
+RDFGraph assertedGraph = await vallerosa.ToRDFGraphAsync(includeInferences: false);
+Console.WriteLine($"triples with the inferences: {fullGraph.TriplesCount}");
+Console.WriteLine($"triples without the inferences: {assertedGraph.TriplesCount}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-with inferences: 668 axioms read back, 0 inferred
-without inferences: 268 axioms read back
-graph: 836 triples with inferences, 364 without
+assertions with the inferences: 190
+inferred among them: 0
+assertions without the inferences: 77
+triples with the inferences: 836
+triples without the inferences: 364
 ```
 
 </div>
@@ -93,13 +100,13 @@ vallerosa.ObjectPropertyAxioms.RemoveAll(axiom => axiom.IsInference);
 vallerosa.DataPropertyAxioms.RemoveAll(axiom => axiom.IsInference);
 vallerosa.AssertionAxioms.RemoveAll(axiom => axiom.IsInference);
 vallerosa.AnnotationAxioms.RemoveAll(axiom => axiom.IsInference);
-Console.WriteLine($"{Axioms(vallerosa).Count} axioms after taking the inferences out");
+Console.WriteLine($"assertions left: {vallerosa.AssertionAxioms.Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-268 axioms after taking the inferences out
+assertions left: 77
 ```
 
 </div>

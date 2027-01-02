@@ -66,6 +66,7 @@ FunctionalObjectProperty( vr:producedBy )
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
+using OWLSharp.Reasoner;
 using RDFSharp.Model;
 
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
@@ -79,9 +80,13 @@ OWLObjectProperty produces = new RDFResource(vr + "produces").ToEntity<OWLObject
 OWLObjectProperty locatedIn = new RDFResource(vr + "locatedIn").ToEntity<OWLObjectProperty>();
 OWLObjectProperty comesFrom = new RDFResource(vr + "comesFrom").ToEntity<OWLObjectProperty>();
 
-Console.WriteLine(vallerosa.CheckHasTransitiveObjectProperty(partOf));
-Console.WriteLine(vallerosa.CheckHasFunctionalObjectProperty(producedBy));
-Console.WriteLine(vallerosa.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>().Count);
+Console.WriteLine($"vr:partOf is transitive: {vallerosa.CheckHasTransitiveObjectProperty(partOf)}");
+Console.WriteLine($"vr:producedBy is functional: {vallerosa.CheckHasFunctionalObjectProperty(producedBy)}");
+foreach (OWLInverseObjectProperties inverse in vallerosa.GetObjectPropertyAxiomsOfType<OWLInverseObjectProperties>())
+{
+    Console.WriteLine($"inverse: {inverse.LeftObjectPropertyExpression.GetIRI()}");
+    Console.WriteLine($"     of: {inverse.RightObjectPropertyExpression.GetIRI()}");
+}
 ```
 
 </div>
@@ -89,9 +94,10 @@ Console.WriteLine(vallerosa.GetObjectPropertyAxiomsOfType<OWLInverseObjectProper
 <div class="result" markdown="1">
 
 ```
-True
-True
-1
+vr:partOf is transitive: True
+vr:producedBy is functional: True
+inverse: https://vallerosa.example/vocab#producedBy
+     of: https://vallerosa.example/vocab#produces
 ```
 
 </div>
@@ -148,10 +154,12 @@ ObjectPropertyRange( vr:comesFrom vr:Area )
 ```
 
 ```csharp
-foreach (OWLSubObjectPropertyOf subProperty in vallerosa.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>())
-    if (subProperty.SubObjectPropertyChain != null)
-        Console.WriteLine(string.Join(" o ", subProperty.SubObjectPropertyChain.ObjectPropertyExpressions.Select(link => link.GetIRI().ToString().Replace(vr.ToString(), "vr:")))
-                          + " -> " + subProperty.SuperObjectPropertyExpression.GetIRI().ToString().Replace(vr.ToString(), "vr:"));
+foreach (OWLSubObjectPropertyOf chainAxiom in vallerosa.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>())
+{
+    Console.WriteLine($"{chainAxiom.SuperObjectPropertyExpression.GetIRI()} follows from");
+    foreach (OWLObjectPropertyExpression link in chainAxiom.SubObjectPropertyChain.ObjectPropertyExpressions)
+        Console.WriteLine($"    {link.GetIRI()}");
+}
 ```
 
 </div>
@@ -159,8 +167,12 @@ foreach (OWLSubObjectPropertyOf subProperty in vallerosa.GetObjectPropertyAxioms
 <div class="result" markdown="1">
 
 ```
-vr:producedBy o vr:locatedIn -> vr:comesFrom
-vr:comesFrom o vr:partOf -> vr:comesFrom
+https://vallerosa.example/vocab#comesFrom follows from
+    https://vallerosa.example/vocab#producedBy
+    https://vallerosa.example/vocab#locatedIn
+https://vallerosa.example/vocab#comesFrom follows from
+    https://vallerosa.example/vocab#comesFrom
+    https://vallerosa.example/vocab#partOf
 ```
 
 </div>
@@ -171,8 +183,9 @@ A chain is built with `OWLObjectPropertyChain`, a list of object property expres
 
 <!-- pagecheck: skip -->
 ```csharp
-vallerosa.DeclareObjectPropertyAxiom(new OWLSubObjectPropertyOf(
-    new OWLObjectPropertyChain(new List<OWLObjectPropertyExpression> { producedBy, locatedIn }), comesFrom));
+List<OWLObjectPropertyExpression> links = new List<OWLObjectPropertyExpression> { producedBy, locatedIn };
+OWLObjectPropertyChain areaOfTheProducer = new OWLObjectPropertyChain(links);
+vallerosa.DeclareObjectPropertyAxiom(new OWLSubObjectPropertyOf(areaOfTheProducer, comesFrom));
 ```
 
 ## What OWL 2 DL forbids
@@ -187,22 +200,28 @@ The axioms add no fact by themselves; the [reasoner]({{ '/reasoning/reasoner/' |
 OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividual leCrete = new RDFResource(vrd + "le-crete").ToEntity<OWLNamedIndividual>();
 
-await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
 
-async Task PrintLinksAsync(string label, OWLNamedIndividual individual, OWLObjectProperty property)
-    => Console.WriteLine(label + string.Join(" ", (await new OWLNamedIndividualView(individual, vallerosa).ObjectAssertionsAsync())
-        .Where(assertion => assertion.ObjectPropertyExpression.GetIRI().Equals(property.GetIRI()))
-        .Select(assertion => assertion.TargetIndividualExpression.GetIRI().ToString().Replace(vrd.ToString(), "vrd:")).OrderBy(target => target)));
+OWLNamedIndividualView vinsantoView = new OWLNamedIndividualView(vinsanto, vallerosa);
+foreach (OWLObjectPropertyAssertion link in await vinsantoView.ObjectAssertionsAsync())
+    if (link.ObjectPropertyExpression.GetIRI().Equals(comesFrom.GetIRI()))
+        Console.WriteLine($"the Vin Santo comes from {link.TargetIndividualExpression.GetIRI()}");
 
-await PrintLinksAsync("comes from: ", vinsanto, comesFrom);
-await PrintLinksAsync("Le Crete produces: ", leCrete, produces);
+OWLNamedIndividualView leCreteView = new OWLNamedIndividualView(leCrete, vallerosa);
+foreach (OWLObjectPropertyAssertion link in await leCreteView.ObjectAssertionsAsync())
+    if (link.ObjectPropertyExpression.GetIRI().Equals(produces.GetIRI()))
+        Console.WriteLine($"Le Crete produces {link.TargetIndividualExpression.GetIRI()}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-comes from: vrd:colle-nord vrd:italy vrd:tuscany vrd:valle-rosa
-Le Crete produces: vrd:bianco-2023 vrd:vinsanto-2015
+the Vin Santo comes from https://vallerosa.example/id/colle-nord
+the Vin Santo comes from https://vallerosa.example/id/valle-rosa
+the Vin Santo comes from https://vallerosa.example/id/tuscany
+the Vin Santo comes from https://vallerosa.example/id/italy
+Le Crete produces https://vallerosa.example/id/bianco-2023
+Le Crete produces https://vallerosa.example/id/vinsanto-2015
 ```
 
 </div>

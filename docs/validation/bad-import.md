@@ -28,29 +28,37 @@ OWLDataProperty alcohol = new RDFResource(vr + "alcohol").ToEntity<OWLDataProper
 OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();
 OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
 
+OWLLiteral frenchLabel = new OWLLiteral(new RDFPlainLiteral("Vin rouge de Vallerosa", "fr"));
+OWLLiteral oneHundredThirtyFive = new OWLLiteral(new RDFTypedLiteral("135", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+OWLDataPropertyAssertion wrongAlcohol = new OWLDataPropertyAssertion(alcohol, nero, oneHundredThirtyFive);
+
 vallerosa.DeclareEntity(nero);
 vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(redWine, nero));
-vallerosa.DeclareAnnotationAxiom(new OWLAnnotationAssertion(label, nero.GetIRI(),
-    new OWLLiteral(new RDFPlainLiteral("Vin rouge de Vallerosa", "fr"))));
-OWLDataPropertyAssertion wrongAlcohol = new OWLDataPropertyAssertion(alcohol, nero, new OWLLiteral(new RDFTypedLiteral("135", RDFModelEnums.RDFDatatypes.XSD_DECIMAL)));
 vallerosa.DeclareAssertionAxiom(wrongAlcohol);
+vallerosa.DeclareAnnotationAxiom(new OWLAnnotationAssertion(label, nero.GetIRI(), frenchLabel));
 
-async Task ValidateAsync(OWLOntology ontology)
+async Task ReasonAndValidateAsync()
 {
-    await OWLReasoner.Default.ApplyToOntologyAsync(ontology, new OWLReasonerOptions { MaxAllowedIterations = 4 });
-    OWLValidatorReport report = await OWLValidator.Default.ApplyToOntologyAsync(ontology);
-    Console.WriteLine($"consistent {report.IsConsistent}");
-    foreach (IGrouping<string, OWLIssue> rule in report.Issues.Where(issue => issue.Severity == OWLEnums.OWLIssueSeverity.Error).GroupBy(issue => issue.RuleName))
-        Console.WriteLine($"{rule.Count()} from {rule.Key}: {rule.First().Description.Split(" with signature")[0]}");
+    OWLReasonerOptions fourIterations = new OWLReasonerOptions { MaxAllowedIterations = 4 };
+    await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa, fourIterations);
+
+    OWLValidatorReport report = await OWLValidator.Default.ApplyToOntologyAsync(vallerosa);
+    Console.WriteLine($"consistent: {report.IsConsistent}");
+
+    List<OWLIssue> errors = report.Issues.Where(issue => issue.Severity == OWLEnums.OWLIssueSeverity.Error).ToList();
+    Console.WriteLine($"errors: {errors.Count}");
+    foreach (string ruleName in errors.Select(error => error.RuleName).Distinct())
+        Console.WriteLine($"    {ruleName}");
 }
-await ValidateAsync(vallerosa);
+await ReasonAndValidateAsync();
 ```
 
 <div class="result" markdown="1">
 
 ```
-consistent False
-1 from DataPropertyRangeAnalysis: Violated DataPropertyRange axiom
+consistent: False
+errors: 1
+    DataPropertyRangeAnalysis
 ```
 
 </div>
@@ -63,16 +71,20 @@ One error out of 4 mistakes. The alcohol is outside `vr:abv`, the range of `vr:a
 Both views are useful. SHACL says whether the data is complete enough for an application; OWL2 says whether what the data says can be true. The cooperative fixes the alcohol, the one thing that cannot be true:
 
 ```csharp
+// The deductions made from the old facts go first
 vallerosa.AssertionAxioms.RemoveAll(axiom => axiom.IsInference);
 vallerosa.AssertionAxioms.Remove(wrongAlcohol);
-vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, nero, new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL))));
-await ValidateAsync(vallerosa);
+
+OWLLiteral thirteenAndHalf = new OWLLiteral(new RDFTypedLiteral("13.5", RDFModelEnums.RDFDatatypes.XSD_DECIMAL));
+vallerosa.DeclareAssertionAxiom(new OWLDataPropertyAssertion(alcohol, nero, thirteenAndHalf));
+await ReasonAndValidateAsync();
 ```
 
 <div class="result" markdown="1">
 
 ```
-consistent True
+consistent: True
+errors: 0
 ```
 
 </div>
@@ -88,21 +100,24 @@ OWLNamedIndividual leCrete = new RDFResource(vrd + "le-crete").ToEntity<OWLNamed
 OWLNamedIndividual treUlivi = new RDFResource(vrd + "tre-ulivi").ToEntity<OWLNamedIndividual>();
 OWLClass whiteWine = new RDFResource(vr + "WhiteWine").ToEntity<OWLClass>();
 
+// The deductions made from the old facts go first
 vallerosa.AssertionAxioms.RemoveAll(axiom => axiom.IsInference);
-vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi }));
+List<OWLIndividualExpression> wineries = new List<OWLIndividualExpression> { poggioAlto, leCrete, treUlivi };
+vallerosa.DeclareAssertionAxiom(new OWLDifferentIndividuals(wineries));
 vallerosa.DeclareAssertionAxiom(new OWLClassAssertion(whiteWine, nero));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, nero, leCrete));
 vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, nero, treUlivi));
-await ValidateAsync(vallerosa);
+await ReasonAndValidateAsync();
 ```
 
 <div class="result" markdown="1">
 
 ```
-consistent False
-3 from DifferentIndividualsAnalysis: Violated DifferentIndividuals axiom
-3 from DisjointClassesAnalysis: Violated DisjointClasses axiom (A-BOX)
-5 from FunctionalObjectPropertyAnalysis: Violated FunctionalObjectProperty axiom
+consistent: False
+errors: 11
+    DifferentIndividualsAnalysis
+    DisjointClassesAnalysis
+    FunctionalObjectPropertyAnalysis
 ```
 
 </div>

@@ -34,23 +34,26 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
+RDFVariable wine = new RDFVariable("?WINE");
+RDFResource tuscanWineIRI = new RDFResource(vr + "TuscanWine");
+RDFPattern isTuscanWine = new RDFPattern(wine, RDFVocabulary.RDF.TYPE, tuscanWineIRI);
 RDFSelectQuery winesOfTuscany = new RDFSelectQuery()
-    .AddPatternGroup(new RDFPatternGroup()
-        .AddPattern(new RDFPattern(new RDFVariable("?WINE"), RDFVocabulary.RDF.TYPE, new RDFResource(vr + "TuscanWine"))))
-    .AddProjectionVariable(new RDFVariable("?WINE"));
+    .AddPatternGroup(new RDFPatternGroup().AddPattern(isTuscanWine))
+    .AddProjectionVariable(wine);
 
-Console.WriteLine((await winesOfTuscany.ApplyToOntologyAsync(vallerosa)).SelectResultsCount);
+RDFSelectQueryResult before = await winesOfTuscany.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"before the reasoner: {before.SelectResultsCount}");
 OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine((await winesOfTuscany.ApplyToOntologyAsync(vallerosa)).SelectResultsCount);
+RDFSelectQueryResult after = await winesOfTuscany.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"after the reasoner: {after.SelectResultsCount}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-0
-6
+before the reasoner: 0
+after the reasoner: 6
 ```
 
 </div>
@@ -61,23 +64,27 @@ The Vin Santo, typed `vr:SweetWine` in the catalog, shows the other promise. The
 
 ```csharp
 OWLNamedIndividual vinsanto = new RDFResource(vrd + "vinsanto-2015").ToEntity<OWLNamedIndividual>();
-foreach (OWLInference inference in report.Inferences.Where(inference => inference.Axiom is OWLClassAssertion assertion
-                                                                        && assertion.IndividualExpression.GetIRI().Equals(vinsanto.GetIRI())
-                                                                        && assertion.ClassExpression.IsClass))
-    Console.WriteLine($"{Short(((OWLClassAssertion)inference.Axiom).ClassExpression.GetIRI())} by {inference.RuleName}");
+foreach (OWLInference inference in report.Inferences)
+    if (inference.Axiom is OWLClassAssertion assertion)
+    {
+        bool isAboutVinsanto = assertion.IndividualExpression.GetIRI().Equals(vinsanto.GetIRI());
+        bool hasNamedClass = assertion.ClassExpression.IsClass;
+        if (isAboutVinsanto && hasNamedClass)
+            Console.WriteLine($"{assertion.ClassExpression.GetIRI()} by {inference.RuleName}");
+    }
 ```
 
 <div class="result" markdown="1">
 
 ```
-vr:Wine by ABoxClassAssertionEntailment
+https://vallerosa.example/vocab#Wine by ABoxClassAssertionEntailment
 http://www.w3.org/2002/07/owl#Thing by ABoxClassAssertionEntailment
-vr:TuscanWine by ABoxClassAssertionEntailment
+https://vallerosa.example/vocab#TuscanWine by ABoxClassAssertionEntailment
 ```
 
 </div>
 
-Every sweet wine is a wine: the Vin Santo now is one by an axiom of the ontology, not by a walk written in a query. `owl:Thing` is printed with its full IRI: it is the class of everything.
+Every sweet wine is a wine: the Vin Santo now is one by an axiom of the ontology, not by a walk written in a query. `owl:Thing` is the class of everything. The classes without a name are left out: the reasoner also writes that the Vin Santo belongs to the expressions in the definitions of the ontology.
 
 ## 2 phases
 
@@ -96,20 +103,34 @@ The report tells how each phase went:
 | `ReachedFixpoint` | `true` when the last ABox iteration found nothing new, `false` when the phase stopped at the cap |
 
 ```csharp
-Console.WriteLine($"{report.Inferences.Count} inferences: {report.TBoxClosureRounds} TBox rounds, {report.IterationsPerformed} ABox iterations, fixpoint {report.ReachedFixpoint}");
-foreach (IGrouping<string, OWLInference> rule in report.Inferences.GroupBy(inference => inference.RuleName).OrderByDescending(rule => rule.Count()).Take(5))
-    Console.WriteLine($"{rule.Count(),4} {rule.Key}");
+Console.WriteLine($"inferences: {report.Inferences.Count}");
+Console.WriteLine($"TBox rounds: {report.TBoxClosureRounds}");
+Console.WriteLine($"ABox iterations: {report.IterationsPerformed}");
+Console.WriteLine($"fixpoint: {report.ReachedFixpoint}");
+
+foreach (IGrouping<string, OWLInference> rule in report.Inferences.GroupBy(inference => inference.RuleName))
+    Console.WriteLine($"{rule.Key}: {rule.Count()}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-400 inferences: 5 TBox rounds, 3 ABox iterations, fixpoint False
- 174 TBoxDisjointClassesEntailment
-  60 TBoxClassEntailment
-  57 ABoxClassAssertionEntailment
-  24 ABoxObjectPropertyChainEntailment
-  19 ABoxSameIndividualEntailment
+inferences: 400
+TBox rounds: 5
+ABox iterations: 3
+fixpoint: False
+TBoxClassEntailment: 60
+TBoxDisjointClassesEntailment: 174
+TBoxObjectPropertyEntailment: 18
+TBoxDataPropertyEntailment: 8
+TBoxPropertyDomainEntailment: 13
+TBoxPropertyRangeEntailment: 8
+TBoxSubClassOfEntailment: 6
+ABoxClassAssertionEntailment: 57
+ABoxInverseObjectPropertiesEntailment: 6
+ABoxObjectPropertyChainEntailment: 24
+ABoxSameIndividualEntailment: 19
+ABoxTransitiveObjectPropertyEntailment: 7
 ```
 
 </div>
@@ -133,19 +154,25 @@ OWLClass tuscanWine = new RDFResource(vr + "TuscanWine").ToEntity<OWLClass>();
 foreach (uint cap in new uint[] { 1, 2, 3, 4 })
 {
     OWLOntology fresh = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-    OWLReasonerReport capped = await OWLReasoner.Default.ApplyToOntologyAsync(fresh, new OWLReasonerOptions { MaxAllowedIterations = cap });
-    int tuscan = fresh.GetAssertionAxiomsOfType<OWLClassAssertion>().Count(assertion => assertion.ClassExpression.GetIRI().Equals(tuscanWine.GetIRI()));
-    Console.WriteLine($"cap {cap}: {capped.IterationsPerformed} iterations, {capped.Inferences.Count} inferences, {tuscan} Tuscan wines, fixpoint {capped.ReachedFixpoint}");
+    OWLReasonerOptions options = new OWLReasonerOptions { MaxAllowedIterations = cap };
+    OWLReasonerReport cappedReport = await OWLReasoner.Default.ApplyToOntologyAsync(fresh, options);
+
+    int tuscanWines = 0;
+    foreach (OWLClassAssertion assertion in fresh.GetAssertionAxiomsOfType<OWLClassAssertion>())
+        if (assertion.ClassExpression.GetIRI().Equals(tuscanWine.GetIRI()))
+            tuscanWines++;
+
+    Console.WriteLine($"cap {cap}: {tuscanWines} Tuscan wines, fixpoint {cappedReport.ReachedFixpoint}");
 }
 ```
 
 <div class="result" markdown="1">
 
 ```
-cap 1: 1 iterations, 364 inferences, 0 Tuscan wines, fixpoint False
-cap 2: 2 iterations, 382 inferences, 0 Tuscan wines, fixpoint False
-cap 3: 3 iterations, 400 inferences, 6 Tuscan wines, fixpoint False
-cap 4: 4 iterations, 400 inferences, 6 Tuscan wines, fixpoint True
+cap 1: 0 Tuscan wines, fixpoint False
+cap 2: 0 Tuscan wines, fixpoint False
+cap 3: 6 Tuscan wines, fixpoint False
+cap 4: 6 Tuscan wines, fixpoint True
 ```
 
 </div>
@@ -156,14 +183,17 @@ cap 4: 4 iterations, 400 inferences, 6 Tuscan wines, fixpoint True
 
 ```csharp
 OWLOntology forced = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-OWLReasonerReport forcedReport = await OWLReasoner.Default.ApplyToOntologyAsync(forced, new OWLReasonerOptions { ForceRLFixpointConvergence = true });
-Console.WriteLine($"{forcedReport.IterationsPerformed} iterations, fixpoint {forcedReport.ReachedFixpoint}");
+OWLReasonerOptions untilFixpoint = new OWLReasonerOptions { ForceRLFixpointConvergence = true };
+OWLReasonerReport forcedReport = await OWLReasoner.Default.ApplyToOntologyAsync(forced, untilFixpoint);
+Console.WriteLine($"iterations: {forcedReport.IterationsPerformed}");
+Console.WriteLine($"fixpoint: {forcedReport.ReachedFixpoint}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-3 iterations, fixpoint False
+iterations: 3
+fixpoint: False
 ```
 
 </div>
@@ -174,15 +204,22 @@ A reasoner with fewer rules does less work and answers a narrower question. Only
 
 ```csharp
 OWLOntology chainsOnly = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-OWLReasoner chainReasoner = new OWLReasoner().AddRule(OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment);
-OWLReasonerReport chainReport = await chainReasoner.ApplyToOntologyAsync(chainsOnly, new OWLReasonerOptions { MaxAllowedIterations = 10 });
-Console.WriteLine($"{chainReport.Inferences.Count} comesFrom links in {chainReport.IterationsPerformed} iterations, fixpoint {chainReport.ReachedFixpoint}");
+OWLReasoner chainReasoner = new OWLReasoner()
+    .AddRule(OWLEnums.OWLReasonerRules.ABoxObjectPropertyChainEntailment);
+OWLReasonerOptions tenIterations = new OWLReasonerOptions { MaxAllowedIterations = 10 };
+
+OWLReasonerReport chainReport = await chainReasoner.ApplyToOntologyAsync(chainsOnly, tenIterations);
+Console.WriteLine($"comesFrom links: {chainReport.Inferences.Count}");
+Console.WriteLine($"iterations: {chainReport.IterationsPerformed}");
+Console.WriteLine($"fixpoint: {chainReport.ReachedFixpoint}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-24 comesFrom links in 5 iterations, fixpoint True
+comesFrom links: 24
+iterations: 5
+fixpoint: True
 ```
 
 </div>
@@ -191,36 +228,31 @@ Alone, the chain climbs one level at each iteration: the subzone of the producer
 
 ## Following the reasoner
 
-The reasoner reports its progress on `OWLEvents.OnInfo`, as the importer reports its warnings on `OWLEvents.OnWarning`: one message when each phase starts and ends, one when each rule runs, one when the inferences of an ABox iteration are merged. Each message starts with the time and the word `INFO`, separated by semicolons. The phases of a run:
+The reasoner reports its progress on `OWLEvents.OnInfo`, as the importer reports its warnings on `OWLEvents.OnWarning`: one message when each phase starts and ends, one when each rule runs, one when the inferences of an ABox iteration are merged. Each message starts with the time and the word `INFO`, separated by semicolons. Any method that takes a string can listen, `Console.WriteLine` included:
 
+<!-- pagecheck: sample -->
 ```csharp
-List<string> phases = new List<string>();
-void CollectPhase(string message)
-{
-    string text = message.Split(';')[2];
-    if (text.Contains("phase") || text.Contains("two-phase"))
-        phases.Add(text);
-}
-OWLEvents.OnInfo += CollectPhase;
-await OWLReasoner.Default.ApplyToOntologyAsync(await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx"));
-OWLEvents.OnInfo -= CollectPhase;
-phases.ForEach(Console.WriteLine);
+OWLOntology followed = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
+
+OWLEvents.OnInfo += Console.WriteLine;
+await OWLReasoner.Default.ApplyToOntologyAsync(followed);
+OWLEvents.OnInfo -= Console.WriteLine;
 ```
 
-<div class="result" markdown="1">
+<div class="result" markdown="1" data-label="The messages of the phases">
 
 ```
-Launching two-phase reasoner on ontology 'https://vallerosa.example/ontology'...
-Launching TBox phase (T-Box closure)...
-Completed TBox phase in 5 round(s) => 287 inferences
-Launching ABox phase (assertion/individual-level propagation and SWRL rules)...
-Merging inferences after ABox-phase iteration 1...
-Merging inferences after ABox-phase iteration 2...
-Merging inferences after ABox-phase iteration 3...
-Completed ABox phase in 3 iteration(s) => 113 inferences
-Completed two-phase reasoner on ontology 'https://vallerosa.example/ontology' => 400 total inferences
+2027-01-02T11:40:08Z;INFO;Launching two-phase reasoner on ontology 'https://vallerosa.example/ontology'...
+2027-01-02T11:40:08Z;INFO;Launching TBox phase (T-Box closure)...
+2027-01-02T11:40:08Z;INFO;Completed TBox phase in 5 round(s) => 287 inferences
+2027-01-02T11:40:08Z;INFO;Launching ABox phase (assertion/individual-level propagation and SWRL rules)...
+2027-01-02T11:40:08Z;INFO;Merging inferences after ABox-phase iteration 1...
+2027-01-02T11:40:08Z;INFO;Merging inferences after ABox-phase iteration 2...
+2027-01-02T11:40:08Z;INFO;Merging inferences after ABox-phase iteration 3...
+2027-01-02T11:40:08Z;INFO;Completed ABox phase in 3 iteration(s) => 113 inferences
+2027-01-02T11:40:08Z;INFO;Completed two-phase reasoner on ontology 'https://vallerosa.example/ontology' => 400 total inferences
 ```
 
 </div>
 
-The rules of a phase run in parallel, so their own messages come in no fixed order; the phase messages above always come in this one.
+These are the messages of the phases, which always come in this order. Among them the program prints 2 more for each rule, when it starts and when it ends: the rules of a phase run in parallel, so theirs come in no fixed order.

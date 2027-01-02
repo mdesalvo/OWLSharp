@@ -34,8 +34,7 @@ OWLProfileReport rl = await vallerosa.CheckProfileAsync(OWLEnums.OWLProfiles.RL)
 foreach (OWLProfileViolation violation in rl.Violations)
 {
     Console.WriteLine(violation.RuleName);
-    Console.WriteLine(violation.Description.Split(" — ")[0]);
-    Console.WriteLine(violation.Suggestion);
+    Console.WriteLine($"    {violation.Suggestion}");
 }
 ```
 
@@ -43,16 +42,14 @@ foreach (OWLProfileViolation violation in rl.Violations)
 
 ```
 RL.Datatype
-Datatype 'https://vallerosa.example/vocab#abv' is not part of the RL profile's allowed datatype map (§4.2.1)
-Use one of the datatypes admitted by the RL profile (e.g. xsd:string, xsd:integer, xsd:boolean, xsd:double...)
+    Use one of the datatypes admitted by the RL profile (e.g. xsd:string, xsd:integer, xsd:boolean, xsd:double...)
 RL.DataRange
-Data range construct 'OWLDatatypeRestriction' is not admitted by the RL profile grammar (§4.2.4)
-Remove or rewrite this construct using only Datatype or DataIntersectionOf
+    Remove or rewrite this construct using only Datatype or DataIntersectionOf
 ```
 
 </div>
 
-Each description goes on with the XML of the offending axiom: the range of `vr:alcohol` for the first, the definition of `vr:abv` for the second. OWL 2 RL admits a fixed list of datatypes ([OWL 2 Profiles, 4.2.1](https://www.w3.org/TR/owl2-profiles/#Entities_3)) and `vr:abv`, a datatype of the cooperative, is not in it. Nor does RL admit the facets that define it: a data range can only be a datatype or an intersection of datatypes.
+The `Description` of each violation says what does not fit and gives the OWL2/XML of the axiom: the range of `vr:alcohol` for the first, the definition of `vr:abv` for the second. OWL 2 RL admits a fixed list of datatypes ([OWL 2 Profiles, 4.2.1](https://www.w3.org/TR/owl2-profiles/#Entities_3)) and `vr:abv`, a datatype of the cooperative, is not in it. Nor does RL admit the facets that define it: a data range can only be a datatype or an intersection of datatypes.
 
 ## Into RL
 
@@ -60,22 +57,33 @@ The cooperative can keep `vr:abv` for the [validator]({{ '/validation/' | relati
 
 ```csharp
 RDFResource alcoholIRI = new RDFResource("https://vallerosa.example/vocab#alcohol");
+
+// The same ontology without the range of vr:alcohol and the definition of vr:abv
 OWLOntology forRules = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
-forRules.DataPropertyAxioms.RemoveAll(axiom => axiom is OWLDataPropertyRange range && range.DataProperty.GetIRI().Equals(alcoholIRI));
+foreach (OWLDataPropertyRange range in forRules.GetDataPropertyAxiomsOfType<OWLDataPropertyRange>())
+    if (range.DataProperty.GetIRI().Equals(alcoholIRI))
+        forRules.DataPropertyAxioms.Remove(range);
 forRules.DatatypeDefinitionAxioms.Clear();
 
-Console.WriteLine($"RL compliant: {(await forRules.CheckProfileAsync(OWLEnums.OWLProfiles.RL)).IsCompliant}");
-OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(forRules, new OWLReasonerOptions { ForceRLFixpointConvergence = true });
-Console.WriteLine($"{report.IterationsPerformed} iterations, fixpoint {report.ReachedFixpoint}");
-Console.WriteLine($"after the reasoner, still RL compliant: {(await forRules.CheckProfileAsync(OWLEnums.OWLProfiles.RL)).IsCompliant}");
+OWLProfileReport written = await forRules.CheckProfileAsync(OWLEnums.OWLProfiles.RL);
+Console.WriteLine($"RL compliant: {written.IsCompliant}");
+
+OWLReasonerOptions untilFixpoint = new OWLReasonerOptions { ForceRLFixpointConvergence = true };
+OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(forRules, untilFixpoint);
+Console.WriteLine($"iterations: {report.IterationsPerformed}");
+Console.WriteLine($"fixpoint: {report.ReachedFixpoint}");
+
+OWLProfileReport reasoned = await forRules.CheckProfileAsync(OWLEnums.OWLProfiles.RL);
+Console.WriteLine($"RL compliant after the reasoner: {reasoned.IsCompliant}");
 ```
 
 <div class="result" markdown="1">
 
 ```
 RL compliant: True
-4 iterations, fixpoint True
-after the reasoner, still RL compliant: True
+iterations: 4
+fixpoint: True
+RL compliant after the reasoner: True
 ```
 
 </div>

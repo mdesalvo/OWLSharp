@@ -50,28 +50,33 @@ RDFResource ontologyIRI = new RDFResource("https://vallerosa.example/ontology");
 graph.AddTriple(new RDFTriple(ontologyIRI, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.ONTOLOGY));
 
 List<string> warnings = new List<string>();
-void CollectWarning(string message) => warnings.Add(message.Split(';')[2]);
-OWLEvents.OnWarning += CollectWarning;
+OWLEvents.OnWarning += warnings.Add;
 OWLOntology firstTry = await OWLOntology.FromRDFGraphAsync(graph);
-OWLEvents.OnWarning -= CollectWarning;
+OWLEvents.OnWarning -= warnings.Add;
 
-Console.WriteLine($"{firstTry.DeclarationAxioms.Count} declarations, {firstTry.ClassAxioms.Count} class axioms");
-Console.WriteLine($"{firstTry.ObjectPropertyAxioms.Count} object property axioms, {firstTry.DataPropertyAxioms.Count} data property axioms");
-Console.WriteLine($"{firstTry.GetAssertionAxiomsOfType<OWLClassAssertion>().Count()} class assertions, {firstTry.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {firstTry.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count()} data property assertions");
-Console.WriteLine($"{firstTry.AnnotationAxioms.Count} annotation assertions");
-Console.WriteLine($"{warnings.Count} warnings, the first one:");
-Console.WriteLine(warnings[0]);
+Console.WriteLine($"declarations: {firstTry.DeclarationAxioms.Count}");
+Console.WriteLine($"class axioms: {firstTry.ClassAxioms.Count}");
+Console.WriteLine($"object property axioms: {firstTry.ObjectPropertyAxioms.Count}");
+Console.WriteLine($"data property axioms: {firstTry.DataPropertyAxioms.Count}");
+Console.WriteLine($"class assertions: {firstTry.GetAssertionAxiomsOfType<OWLClassAssertion>().Count}");
+Console.WriteLine($"object property assertions: {firstTry.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count}");
+Console.WriteLine($"data property assertions: {firstTry.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count}");
+Console.WriteLine($"annotation assertions: {firstTry.AnnotationAxioms.Count}");
+Console.WriteLine($"warnings: {warnings.Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-35 declarations, 4 class axioms
-0 object property axioms, 0 data property axioms
-21 class assertions, 0 object property assertions, 0 data property assertions
-94 annotation assertions
-19 warnings, the first one:
-Property 'https://vallerosa.example/vocab#memberOf' is typed rdf:Property only, so it is left out of the ontology together with its domain, range and assertions: type it as owl:ObjectProperty, owl:DatatypeProperty or owl:AnnotationProperty to keep it
+declarations: 35
+class axioms: 4
+object property axioms: 0
+data property axioms: 0
+class assertions: 21
+object property assertions: 0
+data property assertions: 0
+annotation assertions: 94
+warnings: 19
 ```
 
 </div>
@@ -80,32 +85,46 @@ The classes are there: `rdfs:Class` counts as a class declaration and `rdfs:subC
 
 ## 2. What a property links
 
-RDF Schema types every property with `rdf:Property` and says nothing more. OWL2 needs to know whether a property links an individual to another individual (an **object property**, `owl:ObjectProperty`) or to a value (a **data property**, `owl:DatatypeProperty`): the mapping has no rule for a bare `rdf:Property`, so the importer leaves those properties out, together with their domains, ranges and every assertion that uses them. It says so on `OWLEvents.OnWarning`, once for each property it drops: those are the warnings of the first try. The event is static, so the example removes its handler as soon as the import is over.
+RDF Schema types every property with `rdf:Property` and says nothing more. OWL2 needs to know whether a property links an individual to another individual (an **object property**, `owl:ObjectProperty`) or to a value (a **data property**, `owl:DatatypeProperty`): the mapping has no rule for a bare `rdf:Property`, so the importer leaves those properties out, together with their domains, ranges and every assertion that uses them. It says so on `OWLEvents.OnWarning`, once for each property it drops: those are the warnings of the first try. Each one names the property and how to keep it: "type it as owl:ObjectProperty, owl:DatatypeProperty or owl:AnnotationProperty". The event is static, so the example removes its handler as soon as the import is over.
 
 The vocabulary itself knows the answer: a range that is a class means an object property, a range that is an XML Schema type means a data property. The cooperative types the properties it wants in the ontology:
 
 ```csharp
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 
-foreach (string objectProperty in new[] { "memberOf", "locatedIn", "partOf", "producedBy", "produces", "grape", "pairsWith" })
-    graph.AddTriple(new RDFTriple(new RDFResource(vr + objectProperty), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
-foreach (string dataProperty in new[] { "vintage", "alcohol", "price", "organic" })
-    graph.AddTriple(new RDFTriple(new RDFResource(vr + dataProperty), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.DATATYPE_PROPERTY));
+foreach (string name in new[] { "memberOf", "locatedIn", "partOf", "producedBy", "produces", "grape", "pairsWith" })
+{
+    RDFResource objectProperty = new RDFResource(vr + name);
+    graph.AddTriple(new RDFTriple(objectProperty, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY));
+}
+foreach (string name in new[] { "vintage", "alcohol", "price", "organic" })
+{
+    RDFResource dataProperty = new RDFResource(vr + name);
+    graph.AddTriple(new RDFTriple(dataProperty, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.DATATYPE_PROPERTY));
+}
 
 OWLOntology ontology = await OWLOntology.FromRDFGraphAsync(graph);
-Console.WriteLine($"{ontology.DeclarationAxioms.Count} declarations, {ontology.ClassAxioms.Count} class axioms");
-Console.WriteLine($"{ontology.ObjectPropertyAxioms.Count} object property axioms, {ontology.DataPropertyAxioms.Count} data property axioms");
-Console.WriteLine($"{ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Count()} class assertions, {ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count()} object property assertions, {ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count()} data property assertions");
-Console.WriteLine($"{ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Count()} same individuals");
+Console.WriteLine($"declarations: {ontology.DeclarationAxioms.Count}");
+Console.WriteLine($"class axioms: {ontology.ClassAxioms.Count}");
+Console.WriteLine($"object property axioms: {ontology.ObjectPropertyAxioms.Count}");
+Console.WriteLine($"data property axioms: {ontology.DataPropertyAxioms.Count}");
+Console.WriteLine($"class assertions: {ontology.GetAssertionAxiomsOfType<OWLClassAssertion>().Count}");
+Console.WriteLine($"object property assertions: {ontology.GetAssertionAxiomsOfType<OWLObjectPropertyAssertion>().Count}");
+Console.WriteLine($"data property assertions: {ontology.GetAssertionAxiomsOfType<OWLDataPropertyAssertion>().Count}");
+Console.WriteLine($"same individuals: {ontology.GetAssertionAxiomsOfType<OWLSameIndividual>().Count}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-46 declarations, 4 class axioms
-14 object property axioms, 7 data property axioms
-21 class assertions, 26 object property assertions, 24 data property assertions
-5 same individuals
+declarations: 46
+class axioms: 4
+object property axioms: 14
+data property axioms: 7
+class assertions: 21
+object property assertions: 26
+data property assertions: 24
+same individuals: 5
 ```
 
 </div>
@@ -141,22 +160,32 @@ The Vallerosa ontology counts its vintages as integers instead. The assertions a
 OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
 OWLDatatype xsdInteger = RDFVocabulary.XSD.INTEGER.ToEntity<OWLDatatype>();
 
-foreach (OWLDataPropertyAssertion vintageAssertion in await new OWLDataPropertyView(vintage, ontology).DataAssertionsAsync())
+OWLDataPropertyView vintageView = new OWLDataPropertyView(vintage, ontology);
+foreach (OWLDataPropertyAssertion yearAssertion in await vintageView.DataAssertionsAsync())
 {
-    string year = vintageAssertion.Literal.Value.TrimEnd('Z');
-    ontology.AssertionAxioms.Remove(vintageAssertion);
-    ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, (OWLNamedIndividual)vintageAssertion.IndividualExpression,
-        new OWLLiteral(new RDFTypedLiteral(year, RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+    // "2021Z" is the year 2021 in UTC
+    string year = yearAssertion.Literal.Value.TrimEnd('Z');
+    OWLLiteral integerYear = new OWLLiteral(new RDFTypedLiteral(year, RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+    OWLNamedIndividual wine = (OWLNamedIndividual)yearAssertion.IndividualExpression;
+
+    ontology.AssertionAxioms.Remove(yearAssertion);
+    ontology.DeclareAssertionAxiom(new OWLDataPropertyAssertion(vintage, wine, integerYear));
 }
 ontology.DeclareDataPropertyAxiom(new OWLDataPropertyRange(vintage, xsdInteger));
 
-Console.WriteLine((await new OWLDataPropertyView(vintage, ontology).DataAssertionsAsync()).First().Literal.GetLiteral());
+foreach (OWLDataPropertyAssertion vintageAssertion in await vintageView.DataAssertionsAsync())
+    Console.WriteLine(vintageAssertion.Literal.GetLiteral());
 ```
 
 <div class="result" markdown="1">
 
 ```
 2021^^http://www.w3.org/2001/XMLSchema#integer
+2019^^http://www.w3.org/2001/XMLSchema#integer
+2023^^http://www.w3.org/2001/XMLSchema#integer
+2015^^http://www.w3.org/2001/XMLSchema#integer
+2023^^http://www.w3.org/2001/XMLSchema#integer
+2024^^http://www.w3.org/2001/XMLSchema#integer
 ```
 
 </div>
@@ -187,15 +216,19 @@ The `TrimEnd('Z')` is there because RDFSharp writes every date and time in UTC: 
 
 ```csharp
 RDFGraph lifted = await ontology.ToRDFGraphAsync();
-Console.WriteLine(lifted.ContainsTriple(new RDFTriple(new RDFResource(vr + "partOf"), RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY)));
-Console.WriteLine(lifted.ContainsTriple(new RDFTriple(new RDFResource(vr + "partOf"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.PROPERTY)));
+RDFResource partOf = new RDFResource(vr + "partOf");
+RDFTriple typedByOwl = new RDFTriple(partOf, RDFVocabulary.RDF.TYPE, RDFVocabulary.OWL.OBJECT_PROPERTY);
+RDFTriple typedByRdf = new RDFTriple(partOf, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.PROPERTY);
+
+Console.WriteLine($"vr:partOf is an owl:ObjectProperty: {lifted.ContainsTriple(typedByOwl)}");
+Console.WriteLine($"vr:partOf is an rdf:Property: {lifted.ContainsTriple(typedByRdf)}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-True
-False
+vr:partOf is an owl:ObjectProperty: True
+vr:partOf is an rdf:Property: False
 ```
 
 </div>

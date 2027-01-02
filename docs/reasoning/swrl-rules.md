@@ -17,7 +17,7 @@ A rule has an **antecedent** (the facts it looks for) and a **consequent** (the 
 | `SWRLRule(name, description, antecedent, consequent)` | the rule; `name` and `description` become its `rdfs:label` and `rdfs:comment` |
 | `SWRLAntecedent` | `Atoms` for the facts to match and `BuiltIns` for the conditions on their values ([SWRL built-ins]({{ '/reasoning/swrl-builtins/' | relative_url }})) |
 | `SWRLConsequent` | `Atoms`, the facts to add |
-| `SWRLVariableArgument(variable)` | a variable such as `?w`, the same individual or value wherever it appears in the rule |
+| `SWRLVariableArgument(variable)` | a variable such as `?wine`, the same individual or value wherever it appears in the rule |
 | `SWRLIndividualArgument(iri)`, `SWRLLiteralArgument(literal)` | a fixed individual, a fixed value |
 
 | Atom | Matches or adds |
@@ -39,14 +39,14 @@ The pairing of Poggio Alto as a rule: every wine produced by Poggio Alto pairs w
 
 ```manchester
 Rule:
-    vr:producedBy(?w, vrd:poggio-alto)
-    -> vr:pairsWith(?w, vrd:grilled-steak)
+    vr:producedBy(?wine, vrd:poggio-alto)
+    -> vr:pairsWith(?wine, vrd:grilled-steak)
 ```
 
 ```functional
 DLSafeRule(
-    Body( ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#w> ) vrd:poggio-alto ) )
-    Head( ObjectPropertyAtom( vr:pairsWith Variable( <urn:swrl:var#w> ) vrd:grilled-steak ) ) )
+    Body( ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#wine> ) vrd:poggio-alto ) )
+    Head( ObjectPropertyAtom( vr:pairsWith Variable( <urn:swrl:var#wine> ) vrd:grilled-steak ) ) )
 ```
 
 ```xml
@@ -54,14 +54,14 @@ DLSafeRule(
   <Body>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
       <NamedIndividual IRI="https://vallerosa.example/id/poggio-alto" />
     </ObjectPropertyAtom>
   </Body>
   <Head>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#pairsWith" />
-      <Variable IRI="urn:swrl:var#w" />
+      <Variable IRI="urn:swrl:var#wine" />
       <NamedIndividual IRI="https://vallerosa.example/id/grilled-steak" />
     </ObjectPropertyAtom>
   </Head>
@@ -79,19 +79,21 @@ OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-string Short(RDFResource iri) => iri.ToString().Replace(vr.ToString(), "vr:").Replace(vrd.ToString(), "vrd:");
 
 OWLObjectProperty producedBy = new RDFResource(vr + "producedBy").ToEntity<OWLObjectProperty>();
 OWLObjectProperty pairsWith = new RDFResource(vr + "pairsWith").ToEntity<OWLObjectProperty>();
 OWLNamedIndividual grilledSteak = new RDFResource(vrd + "grilled-steak").ToEntity<OWLNamedIndividual>();
 OWLNamedIndividual poggioAlto = new RDFResource(vrd + "poggio-alto").ToEntity<OWLNamedIndividual>();
-SWRLVariableArgument w = new SWRLVariableArgument(new RDFVariable("?w"));
+SWRLVariableArgument wineVariable = new SWRLVariableArgument(new RDFVariable("?wine"));
+SWRLIndividualArgument poggioAltoArgument = new SWRLIndividualArgument(poggioAlto.GetIRI());
+SWRLIndividualArgument steakArgument = new SWRLIndividualArgument(grilledSteak.GetIRI());
 
 vallerosa.DeclareEntity(grilledSteak);
 vallerosa.DeclareRule(new SWRLRule(
-    new RDFPlainLiteral("Steak"), new RDFPlainLiteral("Every wine of Poggio Alto pairs with grilled steak"),
-    new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(producedBy, w, new SWRLIndividualArgument(poggioAlto.GetIRI())) } },
-    new SWRLConsequent { Atoms = { new SWRLObjectPropertyAtom(pairsWith, w, new SWRLIndividualArgument(grilledSteak.GetIRI())) } }));
+    new RDFPlainLiteral("Steak"),
+    new RDFPlainLiteral("Every wine of Poggio Alto pairs with grilled steak"),
+    new SWRLAntecedent { Atoms = { new SWRLObjectPropertyAtom(producedBy, wineVariable, poggioAltoArgument) } },
+    new SWRLConsequent { Atoms = { new SWRLObjectPropertyAtom(pairsWith, wineVariable, steakArgument) } }));
 ```
 
 </div>
@@ -105,15 +107,16 @@ vallerosa.DeclareAssertionAxiom(new OWLObjectPropertyAssertion(producedBy, rosso
 
 OWLReasonerReport report = await new OWLReasoner().ApplyToOntologyAsync(vallerosa);
 foreach (OWLInference inference in report.Inferences)
-    Console.WriteLine($"{Short(((OWLObjectPropertyAssertion)inference.Axiom).SourceIndividualExpression.GetIRI())} pairs with grilled steak, by {inference.RuleName}");
+    if (inference.Axiom is OWLObjectPropertyAssertion pairing)
+        Console.WriteLine($"{pairing.SourceIndividualExpression.GetIRI()} by {inference.RuleName}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-vrd:rosso-2021 pairs with grilled steak, by Steak
-vrd:riserva-2019 pairs with grilled steak, by Steak
-vrd:rosso-2022 pairs with grilled steak, by Steak
+https://vallerosa.example/id/rosso-2021 by Steak
+https://vallerosa.example/id/riserva-2019 by Steak
+https://vallerosa.example/id/rosso-2022 by Steak
 ```
 
 </div>
@@ -128,24 +131,24 @@ A **vertical** is a tasting of several vintages of one wine: same winery, same g
 
 ```manchester
 Rule:
-    vr:producedBy(?a, ?p), vr:producedBy(?b, ?p),
-    vr:grape(?a, ?g), vr:grape(?b, ?g),
-    vr:vintage(?a, ?ya), vr:vintage(?b, ?yb),
-    swrlb:notEqual(?ya, ?yb)
-    -> vr:verticalWith(?a, ?b)
+    vr:producedBy(?wine, ?winery), vr:producedBy(?otherWine, ?winery),
+    vr:grape(?wine, ?grape), vr:grape(?otherWine, ?grape),
+    vr:vintage(?wine, ?year), vr:vintage(?otherWine, ?otherYear),
+    swrlb:notEqual(?year, ?otherYear)
+    -> vr:verticalWith(?wine, ?otherWine)
 ```
 
 ```functional
 DLSafeRule(
     Body(
-        ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#p> ) )
-        ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#b> ) Variable( <urn:swrl:var#p> ) )
-        ObjectPropertyAtom( vr:grape Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#g> ) )
-        ObjectPropertyAtom( vr:grape Variable( <urn:swrl:var#b> ) Variable( <urn:swrl:var#g> ) )
-        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#ya> ) )
-        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#b> ) Variable( <urn:swrl:var#yb> ) )
-        BuiltInAtom( swrlb:notEqual Variable( <urn:swrl:var#ya> ) Variable( <urn:swrl:var#yb> ) ) )
-    Head( ObjectPropertyAtom( vr:verticalWith Variable( <urn:swrl:var#a> ) Variable( <urn:swrl:var#b> ) ) ) )
+        ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#winery> ) )
+        ObjectPropertyAtom( vr:producedBy Variable( <urn:swrl:var#otherWine> ) Variable( <urn:swrl:var#winery> ) )
+        ObjectPropertyAtom( vr:grape Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#grape> ) )
+        ObjectPropertyAtom( vr:grape Variable( <urn:swrl:var#otherWine> ) Variable( <urn:swrl:var#grape> ) )
+        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#year> ) )
+        DataPropertyAtom( vr:vintage Variable( <urn:swrl:var#otherWine> ) Variable( <urn:swrl:var#otherYear> ) )
+        BuiltInAtom( swrlb:notEqual Variable( <urn:swrl:var#year> ) Variable( <urn:swrl:var#otherYear> ) ) )
+    Head( ObjectPropertyAtom( vr:verticalWith Variable( <urn:swrl:var#wine> ) Variable( <urn:swrl:var#otherWine> ) ) ) )
 ```
 
 ```xml
@@ -153,44 +156,44 @@ DLSafeRule(
   <Body>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
-      <Variable IRI="urn:swrl:var#a" />
-      <Variable IRI="urn:swrl:var#p" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#winery" />
     </ObjectPropertyAtom>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#producedBy" />
-      <Variable IRI="urn:swrl:var#b" />
-      <Variable IRI="urn:swrl:var#p" />
+      <Variable IRI="urn:swrl:var#otherWine" />
+      <Variable IRI="urn:swrl:var#winery" />
     </ObjectPropertyAtom>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
-      <Variable IRI="urn:swrl:var#a" />
-      <Variable IRI="urn:swrl:var#g" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#grape" />
     </ObjectPropertyAtom>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#grape" />
-      <Variable IRI="urn:swrl:var#b" />
-      <Variable IRI="urn:swrl:var#g" />
+      <Variable IRI="urn:swrl:var#otherWine" />
+      <Variable IRI="urn:swrl:var#grape" />
     </ObjectPropertyAtom>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
-      <Variable IRI="urn:swrl:var#a" />
-      <Variable IRI="urn:swrl:var#ya" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#year" />
     </DataPropertyAtom>
     <DataPropertyAtom>
       <DataProperty IRI="https://vallerosa.example/vocab#vintage" />
-      <Variable IRI="urn:swrl:var#b" />
-      <Variable IRI="urn:swrl:var#yb" />
+      <Variable IRI="urn:swrl:var#otherWine" />
+      <Variable IRI="urn:swrl:var#otherYear" />
     </DataPropertyAtom>
     <BuiltInAtom IRI="http://www.w3.org/2003/11/swrlb#notEqual">
-      <Variable IRI="urn:swrl:var#ya" />
-      <Variable IRI="urn:swrl:var#yb" />
+      <Variable IRI="urn:swrl:var#year" />
+      <Variable IRI="urn:swrl:var#otherYear" />
     </BuiltInAtom>
   </Body>
   <Head>
     <ObjectPropertyAtom>
       <ObjectProperty IRI="https://vallerosa.example/vocab#verticalWith" />
-      <Variable IRI="urn:swrl:var#a" />
-      <Variable IRI="urn:swrl:var#b" />
+      <Variable IRI="urn:swrl:var#wine" />
+      <Variable IRI="urn:swrl:var#otherWine" />
     </ObjectPropertyAtom>
   </Head>
 </DLSafeRule>
@@ -200,26 +203,45 @@ DLSafeRule(
 OWLObjectProperty grape = new RDFResource(vr + "grape").ToEntity<OWLObjectProperty>();
 OWLObjectProperty verticalWith = new RDFResource(vr + "verticalWith").ToEntity<OWLObjectProperty>();
 OWLDataProperty vintage = new RDFResource(vr + "vintage").ToEntity<OWLDataProperty>();
-SWRLVariableArgument a = new SWRLVariableArgument(new RDFVariable("?a"));
-SWRLVariableArgument b = new SWRLVariableArgument(new RDFVariable("?b"));
-SWRLVariableArgument p = new SWRLVariableArgument(new RDFVariable("?p"));
-SWRLVariableArgument g = new SWRLVariableArgument(new RDFVariable("?g"));
-SWRLVariableArgument ya = new SWRLVariableArgument(new RDFVariable("?ya"));
-SWRLVariableArgument yb = new SWRLVariableArgument(new RDFVariable("?yb"));
+SWRLVariableArgument otherWineVariable = new SWRLVariableArgument(new RDFVariable("?otherWine"));
+SWRLVariableArgument wineryVariable = new SWRLVariableArgument(new RDFVariable("?winery"));
+SWRLVariableArgument grapeVariable = new SWRLVariableArgument(new RDFVariable("?grape"));
+SWRLVariableArgument yearVariable = new SWRLVariableArgument(new RDFVariable("?year"));
+SWRLVariableArgument otherYearVariable = new SWRLVariableArgument(new RDFVariable("?otherYear"));
+
+SWRLAntecedent sameWineInOtherYear = new SWRLAntecedent
+{
+    Atoms =
+    {
+        new SWRLObjectPropertyAtom(producedBy, wineVariable, wineryVariable),
+        new SWRLObjectPropertyAtom(producedBy, otherWineVariable, wineryVariable),
+        new SWRLObjectPropertyAtom(grape, wineVariable, grapeVariable),
+        new SWRLObjectPropertyAtom(grape, otherWineVariable, grapeVariable),
+        new SWRLDataPropertyAtom(vintage, wineVariable, yearVariable),
+        new SWRLDataPropertyAtom(vintage, otherWineVariable, otherYearVariable)
+    },
+    BuiltIns = { SWRLBuiltIn.NotEqual(yearVariable, otherYearVariable) }
+};
+SWRLConsequent areVertical = new SWRLConsequent
+{
+    Atoms = { new SWRLObjectPropertyAtom(verticalWith, wineVariable, otherWineVariable) }
+};
 
 vallerosa.DeclareEntity(verticalWith);
 vallerosa.DeclareRule(new SWRLRule(
-    new RDFPlainLiteral("Vertical"), new RDFPlainLiteral("Two vintages of the same winery and the same grape"),
-    new SWRLAntecedent {
-        Atoms = { new SWRLObjectPropertyAtom(producedBy, a, p), new SWRLObjectPropertyAtom(producedBy, b, p),
-                  new SWRLObjectPropertyAtom(grape, a, g), new SWRLObjectPropertyAtom(grape, b, g),
-                  new SWRLDataPropertyAtom(vintage, a, ya), new SWRLDataPropertyAtom(vintage, b, yb) },
-        BuiltIns = { SWRLBuiltIn.NotEqual(ya, yb) } },
-    new SWRLConsequent { Atoms = { new SWRLObjectPropertyAtom(verticalWith, a, b) } }));
+    new RDFPlainLiteral("Vertical"),
+    new RDFPlainLiteral("Two vintages of the same winery and the same grape"),
+    sameWineInOtherYear,
+    areVertical));
 
-OWLReasonerReport verticals = await new OWLReasoner().ApplyToOntologyAsync(vallerosa);
-foreach (OWLInference inference in verticals.Inferences.Where(inference => inference.RuleName == "Vertical"))
-    Console.WriteLine($"{Short(((OWLObjectPropertyAssertion)inference.Axiom).SourceIndividualExpression.GetIRI())} with {Short(((OWLObjectPropertyAssertion)inference.Axiom).TargetIndividualExpression.GetIRI())}");
+await new OWLReasoner().ApplyToOntologyAsync(vallerosa);
+
+OWLObjectPropertyView verticalWithView = new OWLObjectPropertyView(verticalWith, vallerosa);
+foreach (OWLObjectPropertyAssertion vertical in await verticalWithView.ObjectAssertionsAsync())
+{
+    Console.WriteLine(vertical.SourceIndividualExpression.GetIRI());
+    Console.WriteLine($"    with {vertical.TargetIndividualExpression.GetIRI()}");
+}
 ```
 
 </div>
@@ -227,12 +249,16 @@ foreach (OWLInference inference in verticals.Inferences.Where(inference => infer
 <div class="result" markdown="1">
 
 ```
-vrd:rosso-2021 with vrd:riserva-2019
-vrd:riserva-2019 with vrd:rosso-2021
-vrd:bianco-2023 with vrd:vinsanto-2015
-vrd:vinsanto-2015 with vrd:bianco-2023
+https://vallerosa.example/id/rosso-2021
+    with https://vallerosa.example/id/riserva-2019
+https://vallerosa.example/id/riserva-2019
+    with https://vallerosa.example/id/rosso-2021
+https://vallerosa.example/id/bianco-2023
+    with https://vallerosa.example/id/vinsanto-2015
+https://vallerosa.example/id/vinsanto-2015
+    with https://vallerosa.example/id/bianco-2023
 ```
 
 </div>
 
-2 verticals in the catalog: the Sangiovese of Poggio Alto in the Red and the Reserve; the Trebbiano with Malvasia of Le Crete in the White and the Vin Santo. Each comes in both directions, since the rule does not tell `?a` from `?b`. The Rosso of 2022 is in neither: this page gave it a producer only, with no grape and no vintage for the rule to match. `swrlb:notEqual` keeps a wine from being a vertical with itself; the [built-ins]({{ '/reasoning/swrl-builtins/' | relative_url }}) are the subject of the next chapter.
+2 verticals in the catalog: the Sangiovese of Poggio Alto in the Red and the Reserve; the Trebbiano with Malvasia of Le Crete in the White and the Vin Santo. Each comes in both directions, since the rule does not tell `?wine` from `?otherWine`. The Rosso of 2022 is in neither: this page gave it a producer only, with no grape and no vintage for the rule to match. `swrlb:notEqual` keeps a wine from being a vertical with itself; the [built-ins]({{ '/reasoning/swrl-builtins/' | relative_url }}) are the subject of the next chapter.

@@ -21,26 +21,26 @@ The value of an annotation is a literal, an IRI or an anonymous individual. The 
 
 ## Labels
 
-Every entity of the Vallerosa ontology has labels, most of them in English and Italian:
+Every entity of the Vallerosa ontology has labels, most of them in English and Italian. The [view]({{ '/modeling/views/' | relative_url }}) of an individual gives the annotations whose value is a literal:
 
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
+using OWLSharp.Reasoner;
 using RDFSharp.Model;
 
 OWLOntology vallerosa = await OWLOntology.FromFileAsync(OWLEnums.OWLFormats.OWL2XML, "vallerosa.owx");
 
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
 RDFNamespace vrd = new RDFNamespace("vrd", "https://vallerosa.example/id/");
-OWLAnnotationProperty label = RDFVocabulary.RDFS.LABEL.ToEntity<OWLAnnotationProperty>();
 OWLNamedIndividual riserva = new RDFResource(vrd + "riserva-2019").ToEntity<OWLNamedIndividual>();
 
-foreach (OWLAnnotationAssertion assertion in vallerosa.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>()
-                                                      .Where(assertion => assertion.SubjectIRI == riserva.GetIRI().ToString()
-                                                                          && assertion.AnnotationProperty.GetIRI().Equals(label.GetIRI())))
-    Console.WriteLine(assertion.ValueLiteral.GetLiteral());
+OWLNamedIndividualView riservaView = new OWLNamedIndividualView(riserva, vallerosa);
+foreach (OWLAnnotationAssertion annotation in await riservaView.DataAnnotationsAsync())
+    Console.WriteLine(annotation.ValueLiteral.GetLiteral());
 
-Console.WriteLine(vallerosa.Annotations.First(annotation => annotation.AnnotationProperty.GetIRI().Equals(label.GetIRI())).ValueLiteral.GetLiteral());
+foreach (OWLAnnotation annotation in vallerosa.Annotations)
+    Console.WriteLine(annotation.ValueLiteral.GetLiteral());
 ```
 
 <div class="result" markdown="1">
@@ -49,11 +49,12 @@ Console.WriteLine(vallerosa.Annotations.First(annotation => annotation.Annotatio
 Vallerosa Riserva@IT
 Vallerosa Reserve@EN
 The Vallerosa ontology@EN
+The running example of the OWLSharp manual (https://mdesalvo.github.io/OWLSharp/): the vocabulary and the catalog of the RDFSharp manual, grown into an OWL2 ontology.@EN
 ```
 
 </div>
 
-The last line is the label of the ontology itself, an annotation of its header. RDFSharp writes language tags in upper case; tags compare without regard to case.
+The last 2 lines are the label and the comment of the ontology itself, the annotations of its header. RDFSharp writes language tags in upper case; tags compare without regard to case.
 
 ## Advice without assertion
 
@@ -121,16 +122,19 @@ The advice is in the ontology with its author, yet it is not a fact about the wi
 OWLObjectProperty pairsWith = new RDFResource(vr + "pairsWith").ToEntity<OWLObjectProperty>();
 OWLNamedIndividual stew = wildBoarStew.ToEntity<OWLNamedIndividual>();
 
-await OWLSharp.Reasoner.OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
-Console.WriteLine(vallerosa.GetIndividualsOf(new OWLObjectHasValue(pairsWith, stew)).Count);
-Console.WriteLine(vallerosa.GetAnnotationAxiomsOfType<OWLAnnotationAssertion>().Count(assertion => assertion.AnnotationProperty.GetIRI().Equals(suggestedPairing.GetIRI())));
+OWLObjectHasValue pairsWithStew = new OWLObjectHasValue(pairsWith, stew);
+
+await OWLReasoner.Default.ApplyToOntologyAsync(vallerosa);
+Console.WriteLine($"wines that pair with the stew: {vallerosa.GetIndividualsOf(pairsWithStew).Count}");
+foreach (OWLAnnotationAssertion annotation in await riservaView.ObjectAnnotationsAsync())
+    Console.WriteLine($"suggested for the Reserve: {annotation.ValueIRI}");
 ```
 
 <div class="result" markdown="1">
 
 ```
-0
-1
+wines that pair with the stew: 0
+suggested for the Reserve: https://vallerosa.example/id/wild-boar-stew
 ```
 
 </div>
@@ -142,23 +146,32 @@ If the cooperative adopts the advice, it states the fact with `vr:pairsWith` and
 Any axiom can carry annotations, the facts of the catalog as much as the rules of the vocabulary. Say the cooperative wants to remember when it decided that the colours never meet:
 
 ```csharp
-OWLDisjointClasses colours = vallerosa.GetClassAxiomsOfType<OWLDisjointClasses>()
-                                      .First(axiom => axiom.ClassExpressions.Any(expression => expression.GetIRI().Equals(new RDFResource(vr + "RedWine"))));
-OWLAnnotationProperty comment = RDFVocabulary.RDFS.COMMENT.ToEntity<OWLAnnotationProperty>();
-colours.Annotations.Add(new OWLAnnotation(comment,
-    new OWLLiteral(new RDFPlainLiteral("Agreed by the three wineries in 2026", "en"))));
+// The first of the 2 disjointness axioms of the ontology is the one of the colours
+OWLDisjointClasses colours = vallerosa.GetClassAxiomsOfType<OWLDisjointClasses>()[0];
 
-MemoryStream stream = new MemoryStream();
+OWLAnnotationProperty comment = RDFVocabulary.RDFS.COMMENT.ToEntity<OWLAnnotationProperty>();
+OWLLiteral agreement = new OWLLiteral(new RDFPlainLiteral("Agreed by the three wineries in 2026", "en"));
+colours.Annotations.Add(new OWLAnnotation(comment, agreement));
+
+// An ontology with that axiom alone, to read how it is written
 OWLOntology excerpt = new OWLOntology(new Uri("https://vallerosa.example/excerpt"));
 excerpt.DeclareClassAxiom(colours);
-await excerpt.ToStreamAsync(OWLEnums.OWLFormats.OWL2Functional, stream);
-Console.WriteLine(System.Text.Encoding.UTF8.GetString(stream.ToArray()).Split('\n').First(line => line.Contains("DisjointClasses")).Trim());
+await excerpt.ToFileAsync(OWLEnums.OWLFormats.OWL2Functional, "colours.ofn");
+Console.WriteLine(await File.ReadAllTextAsync("colours.ofn"));
 ```
 
 <div class="result" markdown="1">
 
 ```
-DisjointClasses( Annotation( rdfs:comment "Agreed by the three wineries in 2026"@EN ) <https://vallerosa.example/vocab#RedWine> <https://vallerosa.example/vocab#WhiteWine> <https://vallerosa.example/vocab#RoseWine> )
+Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
+Prefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)
+Prefix(rdf:=<http://www.w3.org/1999/02/22-rdf-syntax-ns#>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Prefix(xml:=<http://www.w3.org/XML/1998/namespace>)
+
+Ontology( <https://vallerosa.example/excerpt>
+    DisjointClasses( Annotation( rdfs:comment "Agreed by the three wineries in 2026"@EN ) <https://vallerosa.example/vocab#RedWine> <https://vallerosa.example/vocab#WhiteWine> <https://vallerosa.example/vocab#RoseWine> )
+)
 ```
 
 </div>

@@ -94,7 +94,7 @@ https://vallerosa.example/id/rosso-2021
 
 Add `data-label="vallerosa.omn"` to name it after a file instead of "Result".
 
-**Checking the pages.** The C# blocks of a page run in order as one program, so a later block uses what an earlier one declared; every result block is compared with what its block prints. 2 HTML comments, invisible on the site, steer that check: `<!-- pagecheck: skip -->` on the line before a fence leaves that block out (a signature, a fragment) while a comment opened by `<!-- pagecheck: prelude` holds code run before the first block, for a page that shows only part of what it needs.
+**Checking the pages.** The C# blocks of a page run in order as one program, so a later block uses what an earlier one declared; every result block is compared with what its block prints. 3 HTML comments, invisible on the site, steer that check: `<!-- pagecheck: skip -->` on the line before a fence leaves that block out (a signature, a fragment); `<!-- pagecheck: sample -->` runs it without comparing its result, for the output that changes at every run such as a timestamp; a comment opened by `<!-- pagecheck: prelude` holds code run before the first block, for a page that shows only part of what it needs.
 
 **Diagrams.** A fenced `mermaid` block becomes a diagram, in the notation of the RDFSharp manual: individuals and classes are stadiums with the class `res`, literals are boxes with the class `lit`, anonymous individuals are stadiums with the class `blank`, properties are labelled arrows. Write quotes inside labels as `#quot;`. A diagram earns its place when it shows a shape the text cannot, such as the chain that links a wine to Tuscany. One per page at most, usually none.
 
@@ -108,6 +108,8 @@ Add `data-label="vallerosa.omn"` to name it after a file instead of "Result".
 - Numbers in digits: 44 rules, 31 checks, 2 phases. A quotation of another document stays as it was written.
 - C# uses the helpers of the library rather than the axiom lists: `DeclareEntity` and the `Declare...Axiom` methods to add, `Get...AxiomsOfType<T>()`, the `Check...` methods and the views to read. A list is touched directly only where no helper does the job (`RemoveAll`, counts).
 - C# follows the library: explicit types, entities made with `ToEntity<T>()` (`OWLClass redWine = new RDFResource(vr + "RedWine").ToEntity<OWLClass>();`), descriptive names, entities declared as locals before the axioms that use them, the `Async` methods. No `var`.
+- C# is there to be understood at first sight by someone who is learning the library. Each part of an expression is a local with a name that says what it is, before the axiom that uses it. A result is read with a plain `foreach` and printed one fact per line, with its full IRI. No LINQ chain inside a `Console.WriteLine`, no nested ternary, no function that hides the method being explained.
+- C# uses the public members of the library only, as a reader can. It never takes apart the text of a message or of a description: their wording is not a contract.
 - Every claim about OWL2 is checked against the W3C recommendation and against the source of the library.
 - Every example must compile and run against the current source of the library, not against older documentation. Every output shown must come from running it.
 
