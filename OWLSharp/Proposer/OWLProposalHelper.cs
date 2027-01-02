@@ -18,10 +18,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using OWLSharp.Entailer;
+using OWLSharp.Ontology;
 using OWLSharp.Reasoner;
 using OWLSharp.Validator;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Proposer
 {
     /// <summary>
     /// OWLProposalHelper judges the axioms proposed for an ontology, whoever proposes them, before any of them comes in

@@ -16,8 +16,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OWLSharp.Ontology;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Entailer
 {
     /// <summary>
     /// OWLEntailmentQuestion is what an OWLEntailmentChecker is asked: whether all of its axioms follow from an ontology.

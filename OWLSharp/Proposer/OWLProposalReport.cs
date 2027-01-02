@@ -15,9 +15,10 @@
 */
 
 using System.Collections.Generic;
+using OWLSharp.Ontology;
 using OWLSharp.Validator;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Proposer
 {
     /// <summary>
     /// OWLProposalReport tells what would happen to an ontology if each of the axioms proposed for it came in.

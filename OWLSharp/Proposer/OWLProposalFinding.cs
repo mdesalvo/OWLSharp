@@ -15,9 +15,10 @@
 */
 
 using System.Collections.Generic;
+using OWLSharp.Ontology;
 using OWLSharp.Validator;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Proposer
 {
     /// <summary>
     /// OWLProposalFinding is a proposed axiom together with the issues it would bring into the ontology.

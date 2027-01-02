@@ -13,6 +13,7 @@ lede: The reasoner writes what its rules deduce and the validator finds what con
 
 ```csharp
 using OWLSharp;
+using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using OWLSharp.Reasoner;
 using OWLSharp.Validator;

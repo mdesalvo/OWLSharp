@@ -19,12 +19,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using OWLSharp.Reasoner;
 using OWLSharp.Validator;
 using RDFSharp.Model;
 
-namespace OWLSharp.Test.Ontology;
+namespace OWLSharp.Test.Entailer;
 
 [TestClass]
 public class OWLEntailmentCheckerTest

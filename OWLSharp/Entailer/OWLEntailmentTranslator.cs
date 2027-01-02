@@ -19,8 +19,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 using RDFSharp.Model;
+using OWLSharp.Ontology;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Entailer
 {
     /// <summary>
     /// OWLEntailmentTranslator turns the axioms of a question into goals, each with the negations that the ontology must contradict.

@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using OWLSharp.Profiler;
 using OWLSharp.Reasoner;

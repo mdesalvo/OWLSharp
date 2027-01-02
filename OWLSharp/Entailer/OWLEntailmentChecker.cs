@@ -18,10 +18,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using OWLSharp.Ontology;
 using OWLSharp.Reasoner;
 using OWLSharp.Validator;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Entailer
 {
     /// <summary>
     /// OWLEntailmentChecker tells whether the axioms of a question follow from an ontology, by looking for a contradiction between the ontology and their negation.

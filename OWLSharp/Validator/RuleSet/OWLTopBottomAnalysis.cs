@@ -11,6 +11,7 @@
   limitations under the License.
 */
 
+using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 using System.Collections.Generic;

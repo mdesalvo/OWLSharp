@@ -16,10 +16,11 @@
 
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using OWLSharp.Entailer;
 using OWLSharp.Ontology;
 using RDFSharp.Model;
 
-namespace OWLSharp.Test.Ontology;
+namespace OWLSharp.Test.Entailer;
 
 [TestClass]
 public class OWLEntailmentQuestionTest

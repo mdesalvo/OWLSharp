@@ -15,8 +15,9 @@
 */
 
 using System.Collections.Generic;
+using OWLSharp.Ontology;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Entailer
 {
     /// <summary>
     /// OWLEntailmentGoal is the part of a question that is proven on its own: an axiom, or the axioms sharing the same anonymous individuals.

@@ -15,8 +15,9 @@
 */
 
 using System.Collections.Generic;
+using OWLSharp.Ontology;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Entailer
 {
     /// <summary>
     /// OWLEntailmentReport is the answer of an OWLEntailmentChecker to its question about an ontology.

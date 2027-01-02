@@ -20,12 +20,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OWLSharp.Ontology;
+using OWLSharp.Proposer;
 using OWLSharp.Reasoner;
 using OWLSharp.Validator;
 using RDFSharp.Model;
 using RDFSharp.Query;
 
-namespace OWLSharp.Test.Ontology;
+namespace OWLSharp.Test.Proposer;
 
 [TestClass]
 public class OWLProposalHelperTest

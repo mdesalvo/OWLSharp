@@ -16,6 +16,7 @@ The model stays on your side: OWLSharp starts from the `List<OWLAxiom>` that you
 ```csharp
 using OWLSharp;
 using OWLSharp.Ontology;
+using OWLSharp.Proposer;
 using OWLSharp.Reasoner;
 using OWLSharp.Validator;
 using RDFSharp.Model;

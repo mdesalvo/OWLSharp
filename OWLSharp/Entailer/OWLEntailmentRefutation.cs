@@ -19,8 +19,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using RDFSharp.Model;
+using OWLSharp.Ontology;
 
-namespace OWLSharp.Ontology
+namespace OWLSharp.Entailer
 {
     /// <summary>
     /// OWLEntailmentRefutation is a negation of an entailment goal, written as assertions that the ontology is expected to contradict.
