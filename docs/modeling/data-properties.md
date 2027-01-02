@@ -19,7 +19,7 @@ lede: Data property axioms say what a relation between an individual and a value
 | `OWLDisjointDataProperties(list)` | `DisjointWith:` | no individual has the same value for 2 of them |
 | `OWLFunctionalDataProperty(d)` | `Characteristics: Functional` | an individual has at most one `d` value |
 
-`DeclareDataPropertyAxiom` adds them to `DataPropertyAxioms`, unless the ontology already has them. The ontology answers with `GetSubDataPropertiesOf`, `GetSuperDataPropertiesOf`, `GetEquivalentDataProperties`, `GetDisjointDataProperties`, their `Check...` forms and `CheckHasFunctionalDataProperty`. The 4 data properties of the Vallerosa ontology are functional, each with its range:
+`DeclareDataPropertyAxiom` adds them to `DataPropertyAxioms`. It does not look for copies of them: the copies are dropped all together when the ontology is read, written, reasoned on, validated or profiled, or when you call `DeduplicateAsync`. The ontology answers with `GetSubDataPropertiesOf`, `GetSuperDataPropertiesOf`, `GetEquivalentDataProperties`, `GetDisjointDataProperties`, their `Check...` forms and `CheckHasFunctionalDataProperty`. The 4 data properties of the Vallerosa ontology are functional, each with its range:
 
 ```csharp
 using OWLSharp;

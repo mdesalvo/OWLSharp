@@ -27,7 +27,7 @@ lede: Object property axioms say what a relation between individuals is like. A 
 | `OWLReflexiveObjectProperty(p)` | `Characteristics: Reflexive` | every individual is linked to itself |
 | `OWLIrreflexiveObjectProperty(p)` | `Characteristics: Irreflexive` | no individual is linked to itself |
 
-`DeclareObjectPropertyAxiom` adds them to `ObjectPropertyAxioms`, unless the ontology already has them. The characteristics take an object property or its inverse; the other axioms take any object property expression. The ontology answers questions about them with `GetSubObjectPropertiesOf`, `GetSuperObjectPropertiesOf`, `GetEquivalentObjectProperties`, `GetDisjointObjectProperties` and their `Check...` forms, plus one `CheckHas...ObjectProperty` method for each characteristic.
+`DeclareObjectPropertyAxiom` adds them to `ObjectPropertyAxioms`. It does not look for copies of them: the copies are dropped all together when the ontology is read, written, reasoned on, validated or profiled, or when you call `DeduplicateAsync`. The characteristics take an object property or its inverse; the other axioms take any object property expression. The ontology answers questions about them with `GetSubObjectPropertiesOf`, `GetSuperObjectPropertiesOf`, `GetEquivalentObjectProperties`, `GetDisjointObjectProperties` and their `Check...` forms, plus one `CheckHas...ObjectProperty` method for each characteristic.
 
 ## Characteristics
 

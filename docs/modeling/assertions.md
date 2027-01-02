@@ -20,7 +20,7 @@ lede: Assertions are the facts of an ontology. They say which class an individua
 | `OWLSameIndividual(list)` | `SameIndividual: a, b` | the names stand for one individual |
 | `OWLDifferentIndividuals(list)` | `DifferentIndividuals: a, b, c` | the names stand for individuals that are all different |
 
-They take named or anonymous individuals. `DeclareAssertionAxiom` adds one to `AssertionAxioms`, unless the ontology already has it. The ontology answers questions about them:
+They take named or anonymous individuals. `DeclareAssertionAxiom` adds one to `AssertionAxioms`. It does not look for a copy of it: the copies are dropped all together when the ontology is read, written, reasoned on, validated or profiled, or when you call `DeduplicateAsync`. The ontology answers questions about them:
 
 | Method | Answers |
 |---|---|

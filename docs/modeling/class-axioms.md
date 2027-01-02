@@ -17,7 +17,7 @@ lede: 4 axioms relate classes to each other. A subclass is contained in its supe
 | `OWLDisjointClasses(list)` | `DisjointClasses: A, B, C` | no individual belongs to 2 of them |
 | `OWLDisjointUnion(C, list)` | `Class: C DisjointUnionOf: A, B` | `C` is the union of the expressions, which are disjoint |
 
-They take class expressions, named or not. `DeclareClassAxiom` adds one to `ClassAxioms`, unless the ontology already has it. On the ontology, a family of extension methods answers questions about them:
+They take class expressions, named or not. `DeclareClassAxiom` adds one to `ClassAxioms`. It does not look for a copy of it: the copies are dropped all together when the ontology is read, written, reasoned on, validated or profiled, or when you call `DeduplicateAsync`. On the ontology, a family of extension methods answers questions about them:
 
 | Method | Answers |
 |---|---|
