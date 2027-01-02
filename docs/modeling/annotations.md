@@ -13,9 +13,9 @@ lede: Annotations carry labels, comments, sources and notes. They can sit on an 
 | On | Built with | Lives in |
 |---|---|---|
 | an entity, or any IRI | `OWLAnnotationAssertion(property, subject, value)` | `AnnotationAxioms` |
-| an axiom | `OWLAnnotation(property, value)` added to the axiom's `Annotations` | the axiom |
+| an axiom | `OWLAnnotation(property, value)` passed to its `Annotate` | its `Annotations` |
 | the ontology | `OWLAnnotation(property, value)` passed to `Annotate` | `Annotations` |
-| another annotation | `OWLAnnotation(property, value)` set as its `Annotation` | the annotation |
+| another annotation | `OWLAnnotation(property, value)` passed to its `Annotate` | its `Annotation`, one only |
 
 The value of an annotation is a literal, an IRI or an anonymous individual. The property is an `OWLAnnotationProperty`: the 9 built into OWL2 need no declaration (`rdfs:label`, `rdfs:comment`, `rdfs:seeAlso`, `rdfs:isDefinedBy`, `owl:deprecated`, `owl:versionInfo`, `owl:priorVersion`, `owl:backwardCompatibleWith`, `owl:incompatibleWith`), any other is declared like an entity.
 
@@ -110,7 +110,7 @@ vallerosa.DeclareEntity(suggestedPairing);
 vallerosa.DeclareEntity(suggestedBy);
 
 OWLAnnotationAssertion advice = new OWLAnnotationAssertion(suggestedPairing, riserva.GetIRI(), wildBoarStew);
-advice.Annotations.Add(new OWLAnnotation(suggestedBy, giuliaNeri));
+advice.Annotate(new OWLAnnotation(suggestedBy, giuliaNeri));
 vallerosa.DeclareAnnotationAxiom(advice);
 ```
 
@@ -151,7 +151,7 @@ OWLDisjointClasses colours = vallerosa.GetClassAxiomsOfType<OWLDisjointClasses>(
 
 OWLAnnotationProperty comment = RDFVocabulary.RDFS.COMMENT.ToEntity<OWLAnnotationProperty>();
 OWLLiteral agreement = new OWLLiteral(new RDFPlainLiteral("Agreed by the three wineries in 2026", "en"));
-colours.Annotations.Add(new OWLAnnotation(comment, agreement));
+colours.Annotate(new OWLAnnotation(comment, agreement));
 
 // An ontology with that axiom alone, to read how it is written
 OWLOntology excerpt = new OWLOntology(new Uri("https://vallerosa.example/excerpt"));
