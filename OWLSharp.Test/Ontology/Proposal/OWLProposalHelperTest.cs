@@ -93,6 +93,15 @@ public class OWLProposalHelperTest
     }
 
     [TestMethod]
+    public async Task ShouldQuestionAxiomEmptyingClassNotDeclaredAsync()
+    {
+        //Nobody can be both a bird and a fish: the ontology knows nothing of the class that the proposal brings
+        OWLProposalReport report = await CheckAsync(BuildOntology(), new OWLSubClassOf(new OWLClass(new RDFResource("ex:FlyingFish")), new OWLObjectIntersectionOf([ Bird, Fish ])));
+
+        AssertCounts(report, 0, 0, 1, 0);
+    }
+
+    [TestMethod]
     public async Task ShouldSortAxiomsByWhatTheyBringAsync()
     {
         OWLSubClassOf acceptedAxiom = new OWLSubClassOf(Robin, Bird);

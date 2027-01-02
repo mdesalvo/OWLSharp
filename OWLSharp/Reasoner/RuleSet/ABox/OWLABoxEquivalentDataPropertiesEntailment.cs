@@ -27,18 +27,17 @@ namespace OWLSharp.Reasoner
 
             if (ontology.DataPropertyAxioms.Any(clsAxm => clsAxm is OWLEquivalentDataProperties))
             {
-                foreach (OWLDataProperty declaredDataProperty in ontology.GetDeclarationAxiomsOfType<OWLDataProperty>()
-                                                                         .Select(ax => (OWLDataProperty)ax.Entity))
+                foreach (OWLDataProperty tboxDataProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLDataProperty>())
                 {
-                    List<OWLDataProperty> equivalentDataProperties = ontology.GetEquivalentDataProperties(declaredDataProperty);
+                    List<OWLDataProperty> equivalentDataProperties = ontology.GetEquivalentDataProperties(tboxDataProperty);
                     if (equivalentDataProperties.Count == 0)
                         continue;
 
                     //EquivalentDataProperties(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)
-                    foreach (OWLDataPropertyAssertion declaredDataPropertyAsn in knowledgeContext.GetDataAssertions(declaredDataProperty))
+                    foreach (OWLDataPropertyAssertion dataPropertyAsn in knowledgeContext.GetDataAssertions(tboxDataProperty))
                         foreach (OWLDataProperty equivalentDataProperty in equivalentDataProperties)
                         {
-                            OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(equivalentDataProperty, declaredDataPropertyAsn.Literal) { IndividualExpression=declaredDataPropertyAsn.IndividualExpression, IsInference=true };
+                            OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(equivalentDataProperty, dataPropertyAsn.Literal) { IndividualExpression=dataPropertyAsn.IndividualExpression, IsInference=true };
                             inference.GetXML();
                             inferences.Add(new OWLInference(rulename, inference));
                         }

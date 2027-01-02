@@ -25,26 +25,25 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            foreach (OWLClass declaredClass in ontology.GetDeclarationAxiomsOfType<OWLClass>()
-                                                       .Select(ax => (OWLClass)ax.Entity))
+            foreach (OWLClass tboxClass in knowledgeContext.GetTBoxEntitiesOfType<OWLClass>())
             {
                 //SubClassOf(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 //SubClassOf(C1,C2) ^ EquivalentClasses(C2,C3) -> SubClassOf(C1,C3)
                 //EquivalentClasses(C1,C2) ^ SubClassOf(C2,C3) -> SubClassOf(C1,C3)
                 //DisjointUnion(C1,(C2 C3)) -> SubClassOf(C2,C1) ^ SubClassOf(C3,C1)
-                foreach (OWLClassExpression superClass in knowledgeContext.GetSuperClassesView(declaredClass))
+                foreach (OWLClassExpression superClass in knowledgeContext.GetSuperClassesView(tboxClass))
                 {
-                    OWLSubClassOf inference = new OWLSubClassOf(declaredClass, superClass) { IsInference=true };
+                    OWLSubClassOf inference = new OWLSubClassOf(tboxClass, superClass) { IsInference=true };
                     inference.GetXML();
                     inferences.Add(new OWLInference(rulename, inference));
 
                     //SubClassOf(C1,ObjectIntersectionOf(C2,C3)) -> SubClassOf(C1,C2) ^ SubClassOf(C1,C3)
                     //Decompose here (rather than in a dedicated rule) because the intersection is only reachable once
-                    //it has already surfaced as a superClass of declaredClass via GetSuperClassesOf just above
+                    //it has already surfaced as a superClass of tboxClass via GetSuperClassesOf just above
                     if (superClass is OWLObjectIntersectionOf objIntOf)
                         foreach (OWLClassExpression objIntOfCls in objIntOf.ClassExpressions)
                         {
-                            OWLSubClassOf inferenceObjIntOf = new OWLSubClassOf(declaredClass, objIntOfCls) { IsInference=true };
+                            OWLSubClassOf inferenceObjIntOf = new OWLSubClassOf(tboxClass, objIntOfCls) { IsInference=true };
                             inferenceObjIntOf.GetXML();
                             inferences.Add(new OWLInference(rulename, inferenceObjIntOf));
                         }

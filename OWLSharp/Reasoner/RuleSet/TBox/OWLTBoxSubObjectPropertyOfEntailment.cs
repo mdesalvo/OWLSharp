@@ -25,19 +25,18 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Cheap short-circuit: skip the O(declaredObjectProperties) scan below entirely when the R-Box has no SubObjectPropertyOf axiom at all
+            //Cheap short-circuit: skip the O(object properties) scan below entirely when the R-Box has no SubObjectPropertyOf axiom at all
             List<OWLSubObjectPropertyOf> sopofAxms = ontology.GetObjectPropertyAxiomsOfType<OWLSubObjectPropertyOf>();
             if (sopofAxms.Count > 0)
             {
-                foreach (OWLObjectProperty declaredObjectProperty in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
-                                                                             .Select(ax => (OWLObjectProperty)ax.Entity))
+                foreach (OWLObjectProperty tboxObjectProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLObjectProperty>())
                 {
                     //SubObjectPropertyOf(P1,P2) ^ SubObjectPropertyOf(P2,P3) -> SubObjectPropertyOf(P1,P3)
                     //SubObjectPropertyOf(P1,P2) ^ EquivalentObjectProperties(P2,P3) -> SubObjectPropertyOf(P1,P3)
-                    List<OWLObjectPropertyExpression> superObjectPropertyExprs = ontology.GetSuperObjectPropertiesOf(declaredObjectProperty);
+                    List<OWLObjectPropertyExpression> superObjectPropertyExprs = ontology.GetSuperObjectPropertiesOf(tboxObjectProperty);
                     foreach (OWLObjectProperty superObjectProperty in superObjectPropertyExprs.OfType<OWLObjectProperty>())
                     {
-                        OWLSubObjectPropertyOf inference = new OWLSubObjectPropertyOf(declaredObjectProperty, superObjectProperty) { IsInference=true };
+                        OWLSubObjectPropertyOf inference = new OWLSubObjectPropertyOf(tboxObjectProperty, superObjectProperty) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }
@@ -45,7 +44,7 @@ namespace OWLSharp.Reasoner
                     //OWLObjectProperty, so it would silently be skipped by the plain-property loop above
                     foreach (OWLObjectInverseOf superObjectInverseOf in superObjectPropertyExprs.OfType<OWLObjectInverseOf>())
                     {
-                        OWLSubObjectPropertyOf inference = new OWLSubObjectPropertyOf(declaredObjectProperty, superObjectInverseOf) { IsInference=true };
+                        OWLSubObjectPropertyOf inference = new OWLSubObjectPropertyOf(tboxObjectProperty, superObjectInverseOf) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }

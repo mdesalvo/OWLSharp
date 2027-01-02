@@ -111,6 +111,10 @@ namespace OWLSharp.Ontology
         //while the entailment checker needs the same one for every refutation
         private ConcurrentDictionary<long, List<OWLDataProperty>> disjointDataPropertyViews;
 
+        //Every class and every property that the T-Box declares or names: OWL 2 asks no declaration, so the rules working on one entity at a time
+        //must find also those just used by the axioms
+        private Lazy<List<OWLExpression>> tboxEntities;
+
         //The class assertions with those that the intersections imply: a restriction asserted only as the operand of an intersection
         //binds its individual all the same, so the rules and the analyses must find it like the ones asserted on their own (#183)
         private Lazy<List<OWLClassAssertion>> classAssertions;
@@ -242,6 +246,13 @@ namespace OWLSharp.Ontology
         internal List<OWLDataProperty> GetDisjointDataPropertiesView(OWLDataProperty dtProp)
             //A data property is always named, so the identity of its IRI is enough to know it
             => disjointDataPropertyViews.GetOrAdd(dtProp.GetIRI().PatternMemberID, _ => Ontology.GetDisjointDataProperties(dtProp));
+
+        /// <summary>
+        /// Gives the classes or the properties, depending on the given type, that the T-Box declares or names in its axioms.
+        /// </summary>
+        internal List<T> GetTBoxEntitiesOfType<T>() where T : OWLExpression, IOWLEntity
+            //A rule on one kind of entity reads only the entities of that kind
+            => tboxEntities.Value.OfType<T>().ToList();
 
         /// <summary>
         /// Gives the individuals asserted to the class expression having the given IRI.
@@ -406,6 +417,58 @@ namespace OWLSharp.Ontology
 
             //The disjoint data properties are read from axioms of their own, which the hierarchy of the classes does not hold
             disjointDataPropertyViews = new ConcurrentDictionary<long, List<OWLDataProperty>>();
+
+            //The declared entities come first, followed by those that only the axioms name
+            tboxEntities = new Lazy<List<OWLExpression>>(() =>
+            {
+                //An entity is known by its IRI together with its type, since OWL 2 lets a class and a property share one IRI (punning)
+                HashSet<(Type, long)> metEntities = new HashSet<(Type, long)>();
+                List<OWLExpression> entities = new List<OWLExpression>();
+
+                //A declared entity counts even when no axiom names it
+                foreach (OWLDeclaration declaration in Ontology.DeclarationAxioms)
+                    AddEntity((OWLExpression)declaration.Entity);
+
+                //The entities are at any depth of the axioms, as the property inside an inverse
+                Stack<OWLExpression> pendingExpressions = new Stack<OWLExpression>();
+                foreach (OWLAxiom tboxAxiom in Ontology.ClassAxioms.Cast<OWLAxiom>()
+                                                                   .Concat(Ontology.ObjectPropertyAxioms)
+                                                                   .Concat(Ontology.DataPropertyAxioms))
+                {
+                    //The axiom gives the expressions that it relates, such as the two classes of a SubClassOf
+                    tboxAxiom.PushNestedExpressions(pendingExpressions);
+
+                    //Each expression is opened in turn, until only entities and literals are left: they hold nothing else
+                    while (pendingExpressions.Count > 0)
+                    {
+                        //An unqualified cardinality leaves an empty place where its filler would be
+                        OWLExpression pendingExpression = pendingExpressions.Pop();
+                        if (pendingExpression == null)
+                            continue;
+
+                        //owl:Nothing is below every class and disjoint with every class: working on it would only fill the T-Box with what its definition says
+                        if (!pendingExpression.GetIRI().Equals(RDFVocabulary.OWL.NOTHING))
+                            AddEntity(pendingExpression);
+
+                        //A restriction names its property and its filler, which may be a restriction in turn
+                        pendingExpression.PushNestedExpressions(pendingExpressions);
+                    }
+                }
+
+                //Every class and every property of the T-Box, each once
+                return entities;
+
+                #region Utilities
+                //Keeps the given expression if it is a class or a property not met yet
+                void AddEntity(OWLExpression expression)
+                {
+                    //Datatypes and individuals are entities as well, but no rule works on them from the T-Box
+                    bool isClassOrProperty = expression is OWLClass || expression is OWLObjectProperty || expression is OWLDataProperty;
+                    if (isClassOrProperty && metEntities.Add((expression.GetType(), expression.GetIRI().PatternMemberID)))
+                        entities.Add(expression);
+                }
+                #endregion
+            }, LazyThreadSafetyMode.PublicationOnly);
         }
 
         /// <summary>

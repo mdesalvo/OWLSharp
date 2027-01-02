@@ -25,17 +25,16 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Cheap short-circuit: skip the O(declaredDataProperties) scan below entirely when the R-Box has no EquivalentDataProperties axiom at all
+            //Cheap short-circuit: skip the O(data properties) scan below entirely when the R-Box has no EquivalentDataProperties axiom at all
             if (ontology.DataPropertyAxioms.Any(clsAxm => clsAxm is OWLEquivalentDataProperties))
             {
-                foreach (OWLDataProperty declaredDataProperty in ontology.GetDeclarationAxiomsOfType<OWLDataProperty>()
-                                                                         .Select(ax => (OWLDataProperty)ax.Entity))
+                foreach (OWLDataProperty tboxDataProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLDataProperty>())
                 {
                     //EquivalentDataProperties(P1,P2) ^ EquivalentDataProperties(P2,P3) -> EquivalentDataProperties(P1,P3)
-                    List<OWLDataProperty> equivalentDataProperties = ontology.GetEquivalentDataProperties(declaredDataProperty);
+                    List<OWLDataProperty> equivalentDataProperties = ontology.GetEquivalentDataProperties(tboxDataProperty);
                     foreach (OWLDataProperty equivalentDataProperty in equivalentDataProperties)
                     {
-                        OWLEquivalentDataProperties inference = new OWLEquivalentDataProperties(new List<OWLDataProperty> { declaredDataProperty, equivalentDataProperty }) { IsInference=true };
+                        OWLEquivalentDataProperties inference = new OWLEquivalentDataProperties(new List<OWLDataProperty> { tboxDataProperty, equivalentDataProperty }) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }

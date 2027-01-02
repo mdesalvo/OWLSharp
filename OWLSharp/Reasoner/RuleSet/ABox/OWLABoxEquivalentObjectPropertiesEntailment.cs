@@ -27,34 +27,33 @@ namespace OWLSharp.Reasoner
 
             if (ontology.ObjectPropertyAxioms.Any(opAxm => opAxm is OWLEquivalentObjectProperties))
             {
-                foreach (OWLObjectProperty declaredObjectProperty in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
-                                                                             .Select(ax => (OWLObjectProperty)ax.Entity))
+                foreach (OWLObjectProperty tboxObjectProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLObjectProperty>())
                 {
-                    List<OWLObjectPropertyExpression> equivObjectPropertyExprs = ontology.GetEquivalentObjectProperties(declaredObjectProperty);
+                    List<OWLObjectPropertyExpression> equivObjectPropertyExprs = ontology.GetEquivalentObjectProperties(tboxObjectProperty);
                     if (equivObjectPropertyExprs.Count == 0)
                         continue;
 
                     //EquivalentObjectProperties(P1,P2) ^ ObjectPropertyAssertion(P1,I1,I2) -> ObjectPropertyAssertion(P2,I1,I2)
-                    List<OWLObjectPropertyAssertion> declaredObjectPropertyAsns = knowledgeContext.GetObjectAssertions(declaredObjectProperty);
-                    foreach (OWLObjectPropertyAssertion declaredObjectPropertyAsn in declaredObjectPropertyAsns)
-                        if (declaredObjectPropertyAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf)
+                    List<OWLObjectPropertyAssertion> objectPropertyAsns = knowledgeContext.GetObjectAssertions(tboxObjectProperty);
+                    foreach (OWLObjectPropertyAssertion objectPropertyAsn in objectPropertyAsns)
+                        if (objectPropertyAsn.ObjectPropertyExpression is OWLObjectInverseOf objInvOf)
                         {
-                            (declaredObjectPropertyAsn.SourceIndividualExpression, declaredObjectPropertyAsn.TargetIndividualExpression) = (declaredObjectPropertyAsn.TargetIndividualExpression, declaredObjectPropertyAsn.SourceIndividualExpression);
-                            declaredObjectPropertyAsn.ObjectPropertyExpression = objInvOf.ObjectProperty;
+                            (objectPropertyAsn.SourceIndividualExpression, objectPropertyAsn.TargetIndividualExpression) = (objectPropertyAsn.TargetIndividualExpression, objectPropertyAsn.SourceIndividualExpression);
+                            objectPropertyAsn.ObjectPropertyExpression = objInvOf.ObjectProperty;
                         }
 
-                    foreach (OWLObjectPropertyAssertion declaredObjectPropertyAsn in OWLAxiomHelper.RemoveDuplicates(declaredObjectPropertyAsns))
+                    foreach (OWLObjectPropertyAssertion objectPropertyAsn in OWLAxiomHelper.RemoveDuplicates(objectPropertyAsns))
                         foreach (OWLObjectPropertyExpression equivObjectPropertyExpr in equivObjectPropertyExprs)
                         {
                             if (equivObjectPropertyExpr is OWLObjectInverseOf objInvOf)
                             {
-                                OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(objInvOf.ObjectProperty, declaredObjectPropertyAsn.TargetIndividualExpression, declaredObjectPropertyAsn.SourceIndividualExpression) { IsInference=true };
+                                OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(objInvOf.ObjectProperty, objectPropertyAsn.TargetIndividualExpression, objectPropertyAsn.SourceIndividualExpression) { IsInference=true };
                                 inference.GetXML();
                                 inferences.Add(new OWLInference(rulename, inference));
                             }
                             else
                             {
-                                OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(equivObjectPropertyExpr, declaredObjectPropertyAsn.SourceIndividualExpression, declaredObjectPropertyAsn.TargetIndividualExpression) { IsInference=true };
+                                OWLObjectPropertyAssertion inference = new OWLObjectPropertyAssertion(equivObjectPropertyExpr, objectPropertyAsn.SourceIndividualExpression, objectPropertyAsn.TargetIndividualExpression) { IsInference=true };
                                 inference.GetXML();
                                 inferences.Add(new OWLInference(rulename, inference));
                             }

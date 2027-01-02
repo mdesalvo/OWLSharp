@@ -25,17 +25,16 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Cheap short-circuit: skip the O(declaredClasses) scan below entirely when the T-Box has no DisjointClasses axiom at all
+            //Cheap short-circuit: skip the O(classes) scan below entirely when the T-Box has no DisjointClasses axiom at all
             if (ontology.ClassAxioms.Any(clsAxm => clsAxm is OWLDisjointClasses))
             {
                 //EquivalentClasses(C1,C2) ^ DisjointClasses(C2,C3) -> DisjointClasses(C1,C3)
                 //SubClassOf(C1,C2) ^ DisjointClasses(C2,C3) -> DisjointClasses(C1,C3)
-                foreach (OWLClass declaredClass in ontology.GetDeclarationAxiomsOfType<OWLClass>()
-                                                           .Select(ax => (OWLClass)ax.Entity))
+                foreach (OWLClass tboxClass in knowledgeContext.GetTBoxEntitiesOfType<OWLClass>())
                 {
-                    foreach (OWLClassExpression disjointClass in knowledgeContext.GetDisjointClassesView(declaredClass))
+                    foreach (OWLClassExpression disjointClass in knowledgeContext.GetDisjointClassesView(tboxClass))
                     {
-                        OWLDisjointClasses inference = new OWLDisjointClasses(new List<OWLClassExpression> { declaredClass, disjointClass }) { IsInference=true };
+                        OWLDisjointClasses inference = new OWLDisjointClasses(new List<OWLClassExpression> { tboxClass, disjointClass }) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }

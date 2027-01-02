@@ -25,24 +25,23 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Cheap short-circuit: skip the O(declaredObjectProperties) scan below entirely when the R-Box has no DisjointObjectProperties axiom at all
+            //Cheap short-circuit: skip the O(object properties) scan below entirely when the R-Box has no DisjointObjectProperties axiom at all
             if (ontology.ObjectPropertyAxioms.Any(opAxm => opAxm is OWLDisjointObjectProperties))
             {
-                foreach (OWLObjectProperty declaredObjectProperty in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
-                                                                             .Select(ax => (OWLObjectProperty)ax.Entity))
+                foreach (OWLObjectProperty tboxObjectProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLObjectProperty>())
                 {
-                    List<OWLObjectPropertyExpression> disjointObjectPropertyExpressions = ontology.GetDisjointObjectProperties(declaredObjectProperty);
+                    List<OWLObjectPropertyExpression> disjointObjectPropertyExpressions = ontology.GetDisjointObjectProperties(tboxObjectProperty);
 
                     //AllDisjointProperties(OP1,OP2,...OPN) -> DisjointObjectProperties(OP1,OP2) ^ DisjointObjectProperties(OP1,OPN) ^ ...
                     foreach (OWLObjectProperty disjointObjectProperty in disjointObjectPropertyExpressions.OfType<OWLObjectProperty>())
                     {
                         //DisjointObjectProperties is symmetric but not auto-normalized: materialize both orderings so
                         //downstream lookups keyed on either property as the "first" operand still find the axiom
-                        OWLDisjointObjectProperties inferenceA = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { declaredObjectProperty, disjointObjectProperty }) { IsInference=true };
+                        OWLDisjointObjectProperties inferenceA = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { tboxObjectProperty, disjointObjectProperty }) { IsInference=true };
                         inferenceA.GetXML();
                         inferences.Add(new OWLInference(rulename, inferenceA));
 
-                        OWLDisjointObjectProperties inferenceB = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { disjointObjectProperty, declaredObjectProperty }) { IsInference=true };
+                        OWLDisjointObjectProperties inferenceB = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { disjointObjectProperty, tboxObjectProperty }) { IsInference=true };
                         inferenceB.GetXML();
                         inferences.Add(new OWLInference(rulename, inferenceB));
                     }
@@ -50,11 +49,11 @@ namespace OWLSharp.Reasoner
                     //with an inverse-typed expression needs its own OfType<> branch besides the plain OWLObjectProperty one above
                     foreach (OWLObjectInverseOf disjointObjectInverseOf in disjointObjectPropertyExpressions.OfType<OWLObjectInverseOf>())
                     {
-                        OWLDisjointObjectProperties inferenceA = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { declaredObjectProperty, disjointObjectInverseOf }) { IsInference=true };
+                        OWLDisjointObjectProperties inferenceA = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { tboxObjectProperty, disjointObjectInverseOf }) { IsInference=true };
                         inferenceA.GetXML();
                         inferences.Add(new OWLInference(rulename, inferenceA));
 
-                        OWLDisjointObjectProperties inferenceB = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { disjointObjectInverseOf, declaredObjectProperty }) { IsInference=true };
+                        OWLDisjointObjectProperties inferenceB = new OWLDisjointObjectProperties(new List<OWLObjectPropertyExpression> { disjointObjectInverseOf, tboxObjectProperty }) { IsInference=true };
                         inferenceB.GetXML();
                         inferences.Add(new OWLInference(rulename, inferenceB));
                     }

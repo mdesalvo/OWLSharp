@@ -10,7 +10,7 @@ lede: The 18 TBox rules deduce axioms about classes and properties from other ax
 
 ## The rules
 
-Each rule reads axioms of the T-BOX and adds the ones they imply. The **Deduces** column gives the rule in the notation of the Functional-Style syntax, premises on the left of the arrow; `[declared]` means that the rule applies to every entity of that kind declared in the ontology, `[referenced]` to every expression of that shape that the ontology uses somewhere. The **OWL 2 RL** column names the rule of the [OWL 2 RL/RDF rule set](https://www.w3.org/TR/owl2-profiles/#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules) that the rule implements; an OWLSharp extension has no single counterpart there, usually because it writes down in one step what the RL rules reach in several.
+Each rule reads axioms of the T-BOX and adds the ones they imply. The **Deduces** column gives the rule in the notation of the Functional-Style syntax, premises on the left of the arrow; `[declared]` means that the rule applies to every entity of that kind declared in the ontology, `[referenced]` to every expression of that shape that the ontology uses somewhere. A rule with neither mark works on every entity that the axioms use, declared or not. The **OWL 2 RL** column names the rule of the [OWL 2 RL/RDF rule set](https://www.w3.org/TR/owl2-profiles/#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules) that the rule implements; an OWLSharp extension has no single counterpart there, usually because it writes down in one step what the RL rules reach in several.
 
 | Rule | Deduces | OWL 2 RL |
 |---|---|---|

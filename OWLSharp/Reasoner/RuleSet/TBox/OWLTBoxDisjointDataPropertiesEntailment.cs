@@ -25,16 +25,15 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Cheap short-circuit: skip the O(declaredDataProperties) scan below entirely when the R-Box has no DisjointDataProperties axiom at all
+            //Cheap short-circuit: skip the O(data properties) scan below entirely when the R-Box has no DisjointDataProperties axiom at all
             if (ontology.DataPropertyAxioms.Any(clsAxm => clsAxm is OWLDisjointDataProperties))
             {
                 //AllDisjointProperties(DP1,DP2,...DPN) -> DisjointDataProperties(DP1,DP2) ^ DisjointDataProperties(DP1,DPN) ^ ...
-                foreach (OWLDataProperty declaredDataProperty in ontology.GetDeclarationAxiomsOfType<OWLDataProperty>()
-                                                                         .Select(ax => (OWLDataProperty)ax.Entity))
+                foreach (OWLDataProperty tboxDataProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLDataProperty>())
                 {
-                    foreach (OWLDataProperty disjointDataProperty in ontology.GetDisjointDataProperties(declaredDataProperty))
+                    foreach (OWLDataProperty disjointDataProperty in ontology.GetDisjointDataProperties(tboxDataProperty))
                     {
-                        OWLDisjointDataProperties inference = new OWLDisjointDataProperties(new List<OWLDataProperty> { declaredDataProperty, disjointDataProperty }) { IsInference=true };
+                        OWLDisjointDataProperties inference = new OWLDisjointDataProperties(new List<OWLDataProperty> { tboxDataProperty, disjointDataProperty }) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }

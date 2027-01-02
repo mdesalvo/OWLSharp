@@ -116,6 +116,85 @@ public class OWLReasonerTest
     }
 
     [TestMethod]
+    public async Task ShouldEntailTheSameOnEntitiesNotDeclaredAsync()
+    {
+        OWLClass a = new OWLClass(new RDFResource("ex:A")), b = new OWLClass(new RDFResource("ex:B")), c = new OWLClass(new RDFResource("ex:C"));
+        OWLObjectProperty p = new OWLObjectProperty(new RDFResource("ex:p")), q = new OWLObjectProperty(new RDFResource("ex:q")), r = new OWLObjectProperty(new RDFResource("ex:r"));
+        OWLDataProperty dp = new OWLDataProperty(new RDFResource("ex:dp")), dq = new OWLDataProperty(new RDFResource("ex:dq")), dr = new OWLDataProperty(new RDFResource("ex:dr"));
+        OWLNamedIndividual i = new OWLNamedIndividual(new RDFResource("ex:i")), j = new OWLNamedIndividual(new RDFResource("ex:j"));
+        OWLLiteral v = new OWLLiteral(new RDFPlainLiteral("v"));
+
+        //Each case gives the axioms and one that follows from them
+        (string Title, OWLAxiom[] Axioms, OWLAxiom ExpectedAxiom)[] cases =
+        [
+            ("transitive inclusion of classes", [ new OWLSubClassOf(a, b), new OWLSubClassOf(b, c) ], new OWLSubClassOf(a, c)),
+            ("inclusion in an intersection", [ new OWLSubClassOf(a, new OWLObjectIntersectionOf([ b, c ])) ], new OWLSubClassOf(a, b)),
+            ("classes including each other", [ new OWLSubClassOf(a, b), new OWLSubClassOf(b, a) ], new OWLEquivalentClasses([ a, b ])),
+            ("transitive equivalence of classes", [ new OWLEquivalentClasses([ a, b ]), new OWLEquivalentClasses([ b, c ]) ], new OWLEquivalentClasses([ a, c ])),
+            ("inherited disjointness", [ new OWLSubClassOf(a, b), new OWLDisjointClasses([ b, c ]) ], new OWLDisjointClasses([ a, c ])),
+            ("transitive inclusion of object properties", [ new OWLSubObjectPropertyOf(p, q), new OWLSubObjectPropertyOf(q, r) ], new OWLSubObjectPropertyOf(p, r)),
+            ("transitive equivalence of object properties", [ new OWLEquivalentObjectProperties([ p, q ]), new OWLEquivalentObjectProperties([ q, r ]) ], new OWLEquivalentObjectProperties([ p, r ])),
+            ("pairs of disjoint object properties", [ new OWLDisjointObjectProperties([ p, q, r ]) ], new OWLDisjointObjectProperties([ p, r ])),
+            ("transitive inclusion of data properties", [ new OWLSubDataPropertyOf(dp, dq), new OWLSubDataPropertyOf(dq, dr) ], new OWLSubDataPropertyOf(dp, dr)),
+            ("transitive equivalence of data properties", [ new OWLEquivalentDataProperties([ dp, dq ]), new OWLEquivalentDataProperties([ dq, dr ]) ], new OWLEquivalentDataProperties([ dp, dr ])),
+            ("pairs of disjoint data properties", [ new OWLDisjointDataProperties([ dp, dq, dr ]) ], new OWLDisjointDataProperties([ dp, dr ])),
+            ("assertion of a sub object property", [ new OWLSubObjectPropertyOf(p, q), new OWLObjectPropertyAssertion(p, i, j) ], new OWLObjectPropertyAssertion(q, i, j)),
+            ("assertion of an equivalent object property", [ new OWLEquivalentObjectProperties([ p, q ]), new OWLObjectPropertyAssertion(p, i, j) ], new OWLObjectPropertyAssertion(q, i, j)),
+            ("assertion of an inverse object property", [ new OWLInverseObjectProperties(p, q), new OWLObjectPropertyAssertion(p, i, j) ], new OWLObjectPropertyAssertion(q, j, i)),
+            ("assertion of a sub data property", [ new OWLSubDataPropertyOf(dp, dq), new OWLDataPropertyAssertion(dp, i, v) ], new OWLDataPropertyAssertion(dq, i, v)),
+            ("assertion of an equivalent data property", [ new OWLEquivalentDataProperties([ dp, dq ]), new OWLDataPropertyAssertion(dp, i, v) ], new OWLDataPropertyAssertion(dq, i, v))
+        ];
+
+        //The rules asking for a declaration are left out: only they may tell the two ontologies apart
+        OWLReasoner reasoner = new OWLReasoner();
+        foreach (OWLEnums.OWLReasonerRules rule in Enum.GetValues<OWLEnums.OWLReasonerRules>())
+            if (rule is not (OWLEnums.OWLReasonerRules.TBoxClassEntailment or OWLEnums.OWLReasonerRules.TBoxObjectPropertyEntailment or OWLEnums.OWLReasonerRules.TBoxDataPropertyEntailment))
+                reasoner.AddRule(rule);
+
+        foreach ((string title, OWLAxiom[] axioms, OWLAxiom expectedAxiom) in cases)
+        {
+            List<string> inferencesWithoutDeclarations = await GetInferencesAsync(axioms);
+            List<string> inferencesWithDeclarations = await GetInferencesAsync(
+                [ new OWLDeclaration(a), new OWLDeclaration(b), new OWLDeclaration(c), new OWLDeclaration(p), new OWLDeclaration(q), new OWLDeclaration(r),
+                  new OWLDeclaration(dp), new OWLDeclaration(dq), new OWLDeclaration(dr), .. axioms ]);
+
+            Assert.Contains(expectedAxiom.GetXML(), inferencesWithoutDeclarations, title);
+            CollectionAssert.AreEquivalent(inferencesWithDeclarations, inferencesWithoutDeclarations, title);
+        }
+
+        async Task<List<string>> GetInferencesAsync(OWLAxiom[] axioms)
+        {
+            OWLOntology ontology = new OWLOntology(new Uri("ex:ont"));
+            foreach (OWLAxiom axiom in axioms)
+                ontology.DeclareAxiom(axiom);
+            return (await reasoner.ApplyToOntologyAsync(ontology)).Inferences.ConvertAll(inference => inference.Axiom.GetXML());
+        }
+    }
+
+    [TestMethod]
+    public async Task ShouldKeepApartPunnedEntitiesNotDeclaredAsync()
+    {
+        //A class, an object property and a data property share each IRI, but each hierarchy ends in a term of its own
+        RDFResource x = new RDFResource("ex:X"), y = new RDFResource("ex:Y");
+        OWLOntology ontology = new OWLOntology
+        {
+            ClassAxioms = [ new OWLSubClassOf(new OWLClass(x), new OWLClass(y)), new OWLSubClassOf(new OWLClass(y), new OWLClass(new RDFResource("ex:C"))) ],
+            ObjectPropertyAxioms = [ new OWLSubObjectPropertyOf(new OWLObjectProperty(x), new OWLObjectProperty(y)), new OWLSubObjectPropertyOf(new OWLObjectProperty(y), new OWLObjectProperty(new RDFResource("ex:op"))) ],
+            DataPropertyAxioms = [ new OWLSubDataPropertyOf(new OWLDataProperty(x), new OWLDataProperty(y)), new OWLSubDataPropertyOf(new OWLDataProperty(y), new OWLDataProperty(new RDFResource("ex:dp"))) ]
+        };
+        OWLReasonerReport report = await OWLReasoner.Default.ApplyToOntologyAsync(ontology);
+
+        CollectionAssert.AreEquivalent(
+            new List<string>
+            {
+                new OWLSubClassOf(new OWLClass(x), new OWLClass(new RDFResource("ex:C"))).GetXML(),
+                new OWLSubObjectPropertyOf(new OWLObjectProperty(x), new OWLObjectProperty(new RDFResource("ex:op"))).GetXML(),
+                new OWLSubDataPropertyOf(new OWLDataProperty(x), new OWLDataProperty(new RDFResource("ex:dp"))).GetXML()
+            },
+            report.Inferences.ConvertAll(inference => inference.Axiom.GetXML()));
+    }
+
+    [TestMethod]
     public async Task ShouldRemoveCopiesBeforeReasoningAsync()
     {
         OWLOntology ontology = new OWLOntology();

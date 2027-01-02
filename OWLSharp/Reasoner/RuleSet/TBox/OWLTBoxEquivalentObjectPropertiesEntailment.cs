@@ -27,16 +27,15 @@ namespace OWLSharp.Reasoner
 
             if (ontology.ObjectPropertyAxioms.Any(opAxm => opAxm is OWLEquivalentObjectProperties))
             {
-                foreach (OWLObjectProperty declaredObjectProperty in ontology.GetDeclarationAxiomsOfType<OWLObjectProperty>()
-                                                                             .Select(ax => (OWLObjectProperty)ax.Entity))
+                foreach (OWLObjectProperty tboxObjectProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLObjectProperty>())
                 {
                     //EquivalentObjectProperties(P1,P2) ^ EquivalentObjectProperties(P2,P3) -> EquivalentObjectProperties(P1,P3)
-                    List<OWLObjectPropertyExpression> equivObjectPropertyExprs = ontology.GetEquivalentObjectProperties(declaredObjectProperty);
+                    List<OWLObjectPropertyExpression> equivObjectPropertyExprs = ontology.GetEquivalentObjectProperties(tboxObjectProperty);
                     if (equivObjectPropertyExprs.Count == 0)
                         continue; //Nothing to propagate for this property: avoid falling through to two no-op OfType<> loops
                     foreach (OWLObjectProperty equivalentObjectProperty in equivObjectPropertyExprs.OfType<OWLObjectProperty>())
                     {
-                        OWLEquivalentObjectProperties inference = new OWLEquivalentObjectProperties(new List<OWLObjectPropertyExpression> { declaredObjectProperty, equivalentObjectProperty }) { IsInference=true };
+                        OWLEquivalentObjectProperties inference = new OWLEquivalentObjectProperties(new List<OWLObjectPropertyExpression> { tboxObjectProperty, equivalentObjectProperty }) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }
@@ -44,7 +43,7 @@ namespace OWLSharp.Reasoner
                     //OfType<> branch, since OWLObjectInverseOf is not an OWLObjectProperty and would be skipped by the loop above
                     foreach (OWLObjectInverseOf equivalentObjectInverseOf in equivObjectPropertyExprs.OfType<OWLObjectInverseOf>())
                     {
-                        OWLEquivalentObjectProperties inference = new OWLEquivalentObjectProperties(new List<OWLObjectPropertyExpression> { declaredObjectProperty, equivalentObjectInverseOf }) { IsInference=true };
+                        OWLEquivalentObjectProperties inference = new OWLEquivalentObjectProperties(new List<OWLObjectPropertyExpression> { tboxObjectProperty, equivalentObjectInverseOf }) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }

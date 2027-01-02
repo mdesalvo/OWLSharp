@@ -194,6 +194,34 @@ public class OWLKnowledgeContextTest
     }
 
     [TestMethod]
+    public void ShouldGetTBoxEntities()
+    {
+        OWLClass person = new OWLClass(new RDFResource("http://example.org/Person"));
+        OWLClass animal = new OWLClass(new RDFResource("http://example.org/Animal"));
+        OWLClass nothing = new OWLClass(RDFVocabulary.OWL.NOTHING);
+        OWLObjectProperty owns = new OWLObjectProperty(new RDFResource("http://example.org/owns"));
+        OWLObjectProperty ownedBy = new OWLObjectProperty(new RDFResource("http://example.org/ownedBy"));
+        OWLDataProperty animalCode = new OWLDataProperty(new RDFResource("http://example.org/Animal"));
+        OWLOntology ontology = new OWLOntology
+        {
+            DeclarationAxioms = [ new OWLDeclaration(animal) ],
+            ClassAxioms = [ new OWLSubClassOf(person, new OWLObjectMinCardinality(owns, 1)), new OWLSubClassOf(animal, new OWLObjectComplementOf(person)), new OWLSubClassOf(nothing, person) ],
+            ObjectPropertyAxioms = [ new OWLSubObjectPropertyOf(owns, new OWLObjectInverseOf(ownedBy)) ],
+            DataPropertyAxioms = [ new OWLFunctionalDataProperty(animalCode) ]
+        };
+
+        //Declared or just used, at any depth, each once: a class and a property may share one IRI, while owl:Nothing counts only when declared
+        OWLKnowledgeContext knowledgeContext = new OWLKnowledgeContext(ontology);
+        Assert.AreEqual("http://example.org/Animal http://example.org/Person", string.Join(" ", knowledgeContext.GetTBoxEntitiesOfType<OWLClass>().Select(cls => cls.GetIRI())));
+        Assert.AreEqual("http://example.org/ownedBy http://example.org/owns", string.Join(" ", knowledgeContext.GetTBoxEntitiesOfType<OWLObjectProperty>().Select(op => op.GetIRI().ToString()).Order()));
+        Assert.AreEqual("http://example.org/Animal", string.Join(" ", knowledgeContext.GetTBoxEntitiesOfType<OWLDataProperty>().Select(dp => dp.GetIRI())));
+
+        ontology.DeclarationAxioms.Add(new OWLDeclaration(nothing));
+        knowledgeContext.Refresh(true);
+        Assert.HasCount(3, knowledgeContext.GetTBoxEntitiesOfType<OWLClass>());
+    }
+
+    [TestMethod]
     public void ShouldGetDeniedLiterals()
     {
         OWLDataProperty opened = new OWLDataProperty(new RDFResource("http://example.org/opened"));

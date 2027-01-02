@@ -26,20 +26,18 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Equivalences are deduced only for the classes the ontology declares
-            List<OWLClass> declaredClasses = ontology.GetDeclarationAxiomsOfType<OWLClass>()
-                                                     .Select(ax => (OWLClass)ax.Entity)
-                                                     .ToList();
+            //Equivalences are deduced for every class of the T-Box, which OWL 2 does not ask to declare
+            List<OWLClass> tboxClasses = knowledgeContext.GetTBoxEntitiesOfType<OWLClass>();
 
-            //Cheap short-circuit: skip the O(declaredClasses) scan below entirely when the T-Box has no EquivalentClasses axiom at all
+            //Cheap short-circuit: skip the O(classes) scan below entirely when the T-Box has no EquivalentClasses axiom at all
             if (ontology.ClassAxioms.Any(clsAxm => clsAxm is OWLEquivalentClasses))
             {
                 //EquivalentClasses(C1,C2) ^ EquivalentClasses(C2,C3) -> EquivalentClasses(C1,C3)
-                foreach (OWLClass declaredClass in declaredClasses)
+                foreach (OWLClass tboxClass in tboxClasses)
                 {
-                    foreach (OWLClassExpression equivalentClass in knowledgeContext.GetTBoxView(declaredClass).EquivClsExprs)
+                    foreach (OWLClassExpression equivalentClass in knowledgeContext.GetTBoxView(tboxClass).EquivClsExprs)
                     {
-                        OWLEquivalentClasses inference = new OWLEquivalentClasses(new List<OWLClassExpression> { declaredClass, equivalentClass }) { IsInference=true };
+                        OWLEquivalentClasses inference = new OWLEquivalentClasses(new List<OWLClassExpression> { tboxClass, equivalentClass }) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }
@@ -49,10 +47,10 @@ namespace OWLSharp.Reasoner
             //Cheap short-circuit: two classes can include each other only through SubClassOf axioms
             if (ontology.ClassAxioms.Any(clsAxm => clsAxm is OWLSubClassOf))
             {
-                //Superclasses of every declared class, direct or reached through other inclusions and equivalences, kept by IRI: each class is met again
+                //Superclasses of every class, direct or reached through other inclusions and equivalences, kept by IRI: each class is met again
                 //as superclass of the classes it includes, so they are looked up once; an anonymous superclass is read with a fresh blank node in every axiom
-                //and never matches a declared class, which leaves the rule to pairs of named classes
-                Dictionary<string, HashSet<string>> superClassIRIsByClassIRI = declaredClasses.GroupBy(declaredClass => declaredClass.GetIRI().ToString())
+                //and never matches a named class, which leaves the rule to pairs of named classes
+                Dictionary<string, HashSet<string>> superClassIRIsByClassIRI = tboxClasses.GroupBy(tboxClass => tboxClass.GetIRI().ToString())
                                                                                               .ToDictionary(sameIRIClasses => sameIRIClasses.Key,
                                                                                                             sameIRIClasses => new HashSet<string>(knowledgeContext.GetSuperClassesView(sameIRIClasses.First())
                                                                                                                                                           .Select(superClass => superClass.GetIRI().ToString())));

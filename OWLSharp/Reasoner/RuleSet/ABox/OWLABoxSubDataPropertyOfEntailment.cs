@@ -28,18 +28,17 @@ namespace OWLSharp.Reasoner
             List<OWLSubDataPropertyOf> sdpofAxms = ontology.GetDataPropertyAxiomsOfType<OWLSubDataPropertyOf>();
             if (sdpofAxms.Count > 0)
             {
-                foreach (OWLDataProperty declaredDataProperty in ontology.GetDeclarationAxiomsOfType<OWLDataProperty>()
-                                                                         .Select(ax => (OWLDataProperty)ax.Entity))
+                foreach (OWLDataProperty tboxDataProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLDataProperty>())
                 {
-                    List<OWLDataProperty> superDataProperties = ontology.GetSuperDataPropertiesOf(declaredDataProperty);
+                    List<OWLDataProperty> superDataProperties = ontology.GetSuperDataPropertiesOf(tboxDataProperty);
                     if (superDataProperties.Count == 0)
                         continue;
 
                     //SubDataPropertyOf(P1,P2) ^ DataPropertyAssertion(P1,I,LIT) -> DataPropertyAssertion(P2,I,LIT)
-                    foreach (OWLDataPropertyAssertion declaredDataPropertyAsn in knowledgeContext.GetDataAssertions(declaredDataProperty))
+                    foreach (OWLDataPropertyAssertion dataPropertyAsn in knowledgeContext.GetDataAssertions(tboxDataProperty))
                         foreach (OWLDataProperty superDataProperty in superDataProperties)
                         {
-                            OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(superDataProperty, declaredDataPropertyAsn.Literal) { IndividualExpression = declaredDataPropertyAsn.IndividualExpression, IsInference=true };
+                            OWLDataPropertyAssertion inference = new OWLDataPropertyAssertion(superDataProperty, dataPropertyAsn.Literal) { IndividualExpression = dataPropertyAsn.IndividualExpression, IsInference=true };
                             inference.GetXML();
                             inferences.Add(new OWLInference(rulename, inference));
                         }

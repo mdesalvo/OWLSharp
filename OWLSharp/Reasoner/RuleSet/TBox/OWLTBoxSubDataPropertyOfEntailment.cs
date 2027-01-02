@@ -25,20 +25,19 @@ namespace OWLSharp.Reasoner
         {
             List<OWLInference> inferences = new List<OWLInference>();
 
-            //Cheap short-circuit: skip the O(declaredDataProperties) scan below entirely when the R-Box has no SubDataPropertyOf axiom at all
-            //(GetSuperDataPropertiesOf would just return empty lists for every declared property in that case)
+            //Cheap short-circuit: skip the O(data properties) scan below entirely when the R-Box has no SubDataPropertyOf axiom at all
+            //(GetSuperDataPropertiesOf would just return empty lists for every property in that case)
             List<OWLSubDataPropertyOf> sdpofAxms = ontology.GetDataPropertyAxiomsOfType<OWLSubDataPropertyOf>();
             if (sdpofAxms.Count > 0)
             {
-                foreach (OWLDataProperty declaredDataProperty in ontology.GetDeclarationAxiomsOfType<OWLDataProperty>()
-                                                                         .Select(ax => (OWLDataProperty)ax.Entity))
+                foreach (OWLDataProperty tboxDataProperty in knowledgeContext.GetTBoxEntitiesOfType<OWLDataProperty>())
                 {
                     //SubDataPropertyOf(P1,P2) ^ SubDataPropertyOf(P2,P3) -> SubDataPropertyOf(P1,P3)
                     //SubDataPropertyOf(P1,P2) ^ EquivalentDataProperties(P2,P3) -> SubDataPropertyOf(P1,P3)
-                    List<OWLDataProperty> superDataProperties = ontology.GetSuperDataPropertiesOf(declaredDataProperty);
+                    List<OWLDataProperty> superDataProperties = ontology.GetSuperDataPropertiesOf(tboxDataProperty);
                     foreach (OWLDataProperty superDataProperty in superDataProperties)
                     {
-                        OWLSubDataPropertyOf inference = new OWLSubDataPropertyOf(declaredDataProperty, superDataProperty) { IsInference=true };
+                        OWLSubDataPropertyOf inference = new OWLSubDataPropertyOf(tboxDataProperty, superDataProperty) { IsInference=true };
                         inference.GetXML();
                         inferences.Add(new OWLInference(rulename, inference));
                     }
